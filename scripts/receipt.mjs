@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 /**
  * Turn a successful CI build into a candidate receipt for the 42i ledger.
@@ -16,7 +16,7 @@ const root = process.cwd()
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const statementHash = (value) =>
   sha256(Buffer.from(`${String(value).replace(/\r\n/g, '\n').trim()}\n`))
-const read = (path) => readFileSync(join(root, path))
+const read = (path) => readFileSync(resolve(root, path))
 const text = (path) => read(path).toString('utf8')
 
 function walk(dir) {
