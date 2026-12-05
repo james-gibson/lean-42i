@@ -25,12 +25,38 @@ noncomputable def Wobble (s : ℂ) : ℝ := |s.re - 1 / 2|
 /-- `H_pos`: the wobble is zero at every non-trivial zero. -/
 def H_pos : Prop := ∀ s : ℂ, NontrivialZero s → Wobble s = 0
 
+/-- The one-sided half: no non-trivial zero has real part below `1/2`. -/
+def H_pos_sign : Prop := ∀ s : ℂ, NontrivialZero s → 1 / 2 ≤ s.re
+
+/-- The zero set is symmetric under `s ↦ 1 - s` (the functional equation). -/
+def H_zero_symmetry : Prop := ∀ s : ℂ, NontrivialZero s → NontrivialZero (1 - s)
+
 /-- `H_cal`: the weight calibration. A placeholder in this file. -/
 def H_cal : Prop := True
 
-/-- The open positivity lemma. The `sorry` is the gap. -/
-theorem h_pos : H_pos := by
+/-- The one-sided sign. This is the hard analytic half. -/
+theorem h_pos_sign : H_pos_sign := by
   sorry
+
+/-- The functional-equation symmetry of the zero set. -/
+theorem h_zero_symmetry : H_zero_symmetry := by
+  sorry
+
+/-- One-sided sign plus the zero-set symmetry give the full zero departure. -/
+theorem h_pos_of_parts (hsign : H_pos_sign) (hsym : H_zero_symmetry) : H_pos := by
+  intro s hz
+  have hleft : 1 / 2 ≤ s.re := hsign s hz
+  have hz' : NontrivialZero (1 - s) := hsym s hz
+  have hright : s.re ≤ 1 / 2 := by
+    have h := hsign (1 - s) hz'
+    have hre : (1 - s).re = 1 - s.re := by simp
+    rw [hre] at h
+    linarith
+  have hsub : s.re - 1 / 2 = 0 := by linarith
+  simp [Wobble, hsub]
+
+/-- `H_pos`, from the two parts. -/
+theorem h_pos : H_pos := h_pos_of_parts h_pos_sign h_zero_symmetry
 
 theorem h_cal : H_cal := by
   trivial

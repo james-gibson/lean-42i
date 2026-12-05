@@ -127,7 +127,7 @@ const receipt = {
     built_at: new Date().toISOString(),
     command,
   },
-  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_pos']) : ['H_pos', 'H_cal'],
+  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_pos_sign', 'H_zero_symmetry']) : ['H_pos', 'H_cal'],
 }
 
 writeFileSync(join(root, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`, 'utf8')
