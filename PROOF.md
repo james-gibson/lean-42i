@@ -1,4 +1,4 @@
-# The formal interface
+# The formal interface and the analytic target
 
 This is the map from the 42i brief's Part II to the Lean scaffold. It is a statement of
 obligations, not a proof.
@@ -17,7 +17,7 @@ obligations, not a proof.
 | `PlaneChargeInvolution` | structure | `qa + qb = 0` |
 | `DeduplicatedQuorum` | structure | `F = ⌊(N − 1)/3⌋` |
 
-## The theorem
+## The abstract theorem
 
 ```lean
 theorem riemann_invariance_42i
@@ -26,33 +26,48 @@ theorem riemann_invariance_42i
     ∀ z : Carrier, IsZero z → OnNominalAxis Carrier departure z
 ```
 
-The proof is `intro` and `exact`/`simpa`: `H_pos` is exactly the conclusion's hypothesis. The
-theorem has no `sorry` and no non-standard axioms. It is a conditional interface, not the analytic
-result.
+The proof is `intro` and `simpa`: `H_pos` is exactly the conclusion's hypothesis. The theorem has
+no `sorry` and no non-standard axioms. It is a conditional interface, not the analytic result.
+
+## The analytic target
+
+`FortyTwoI/Analytic.lean` replaces the abstract carrier with mathlib's `riemannZeta` and states the
+ledger target's exact theorem:
+
+```lean
+theorem riemann_invariance_42i (s : ℂ)
+    (hζ : riemannZeta s = 0) (hne : s ≠ 1)
+    (hpos : 0 < s.re) (hlt : s.re < 1) : s.re = 1 / 2
+```
+
+The proof is `sorry`. That `sorry` is the `H_pos` gap, not a hidden axiom. The statement hash
+matches the ledger target; the receipt targets `riemann-invariance-42i` and is a **draft**. The
+ledger's `add-version` refuses it on `sorry` and `sorryAx`.
 
 ## The obligations
 
-1. **Analytic instantiation.** `Carrier` must become the zeros of the completed zeta function;
-   `IsZero` the zero predicate; `departure` the 42i distance. Until then the theorem speaks about
-   an abstract carrier.
-2. **`H_pos`.** The folded charges agree at every zero; the wobble is zero. The local readout in a
-   direction is the proposed first step. The universal quantifier over every direction is the
-   global lemma.
+1. **The analytic statement is now stated.** `riemannZeta`, the critical strip and `Re(s) = 1/2`
+   are in `Analytic.lean`. The remaining work is the proof, not the vocabulary.
+2. **`H_pos`.** Replace the `sorry` with the positivity/alignment lemma: the folded charges agree
+   at every zero; the wobble is zero. The local readout in a direction is the proposed first step;
+   the universal quantifier over every direction is the global lemma.
 3. **`H_cal`.** The weight table is hand-chosen; the calibration is open. The skeleton does not
    pretend otherwise.
-4. **The target match.** The ledger target `riemann-invariance-42i` pins a formal statement in
-   terms of `riemannZeta` and `Re(s) = 1/2`. The skeleton's statement is not that statement. A
-   version that targets it must pin the same text.
+4. **The target match.** The analytic theorem's statement now hashes to the target's formal
+   statement. A `sorry`-free proof with no hypotheses is what marks the target **verified**.
 
 ## What the receipt means
 
-The receipt records a machine-checked conditional theorem on abstract carriers. It does not mean
-the target is proved. The ledger's target status is derived: only a **verified** version with no
-open hypotheses and the target's statement hash can mark it proved.
+The analytic receipt is a **draft**: it targets the exact theorem but reports `sorry_count: 1` and
+`axioms: [sorryAx]`. The ledger refuses it. The recordable receipt is the abstract conditional
+interface (`Basic.lean`, no `sorry`, no non-standard axioms); it is conditional, not the target.
+
+The ledger's target status is derived: only a **verified** version with no open hypotheses and the
+target's statement hash can mark it proved.
 
 ## Next increments
 
-1. Add mathlib and replace the abstract carrier with the completed zeta.
-2. State the target's exact formal text in the analytic file.
-3. Prove `H_pos` or keep it as the named open hypothesis.
-4. Add the one-way tests: the wobble limit, the small-prime cases, the multiset failure.
+1. Prove `H_pos` and remove the `sorry` from `Analytic.lean`.
+2. Re-run CI; the receipt becomes a target-matching candidate with `sorry 0`.
+3. Add the one-way tests: the wobble limit, the small-prime cases, the multiset failure.
+4. Keep the abstract interface as the conditional artifact until the analytic proof lands.

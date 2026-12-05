@@ -30,16 +30,20 @@ function walk(dir) {
 }
 
 const leanFiles = walk(join(root, 'FortyTwoI')).filter((file) => file.endsWith('.lean'))
+const stripComments = (source) =>
+  source.replace(/\/-[\s\S]*?-\//g, ' ').replace(/--[^\n]*/g, ' ')
 const sorryCount = leanFiles.reduce((total, file) => {
-  const matches = text(file).match(/\bsorry\b/g)
+  const matches = stripComments(text(file)).match(/\bsorry\b/g)
   return total + (matches?.length ?? 0)
 }, 0)
 
 const statement = text('statement.txt').trim()
+const analytic = existsSync(join(root, 'FortyTwoI/Analytic.lean'))
+const proofPath = analytic ? 'FortyTwoI/Analytic.lean' : 'FortyTwoI/Basic.lean'
 const normalizedStatement = statement.replace(/\s+/g, ' ').trim()
-const normalizedBasic = text('FortyTwoI/Basic.lean').replace(/\s+/g, ' ').trim()
-if (!normalizedBasic.includes(normalizedStatement)) {
-  console.error('receipt: statement.txt does not appear in FortyTwoI/Basic.lean')
+const normalizedSource = text(proofPath).replace(/\s+/g, ' ').trim()
+if (!normalizedSource.includes(normalizedStatement)) {
+  console.error(`receipt: statement.txt does not appear in ${proofPath}`)
   process.exit(1)
 }
 
@@ -82,15 +86,19 @@ const command = hasMathlib
 
 const receipt = {
   schema: 1,
-  id: hasMathlib ? '0.2.0' : '0.1.0',
+  id: analytic ? '0.3.0' : hasMathlib ? '0.2.0' : '0.1.0',
   date: new Date().toISOString().slice(0, 10),
-  title: hasMathlib
-    ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
-    : 'Skeleton — the conditional interface (abstract carriers)',
-  status: 'conditional',
-  summary: hasMathlib
-    ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
-    : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
+  title: analytic
+    ? 'Analytic target — the exact statement (sorry for H_pos)'
+    : hasMathlib
+      ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
+      : 'Skeleton — the conditional interface (abstract carriers)',
+  status: analytic ? (sorryCount === 0 ? 'verified' : 'draft') : 'conditional',
+  summary: analytic
+    ? 'States the ledger target on mathlib’s riemannZeta. The proof is a sorry for H_pos; the ledger refuses a sorry receipt.'
+    : hasMathlib
+      ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
+      : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
   spec: {
     path: specPath,
     sha256: sha256(read(specPath)),
@@ -98,15 +106,18 @@ const receipt = {
   proof: {
     repo,
     commit,
-    path: 'FortyTwoI/Basic.lean',
+    path: proofPath,
     toolchain: text('lean-toolchain').trim(),
     mathlib,
   },
   theorem: {
-    name: 'FortyTwoI.riemann_invariance_42i',
+    name: analytic
+      ? 'FortyTwoI.Analytic.riemann_invariance_42i'
+      : 'FortyTwoI.riemann_invariance_42i',
     statement,
     statement_sha256: statementHash(statement),
   },
+  ...(analytic ? { target: 'riemann-invariance-42i' } : {}),
   checks: {
     build: 'pass',
     sorry_count: sorryCount,
@@ -116,7 +127,7 @@ const receipt = {
     built_at: new Date().toISOString(),
     command,
   },
-  hypotheses: ['H_pos', 'H_cal'],
+  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_pos']) : ['H_pos', 'H_cal'],
 }
 
 writeFileSync(join(root, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`, 'utf8')
