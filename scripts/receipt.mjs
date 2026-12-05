@@ -1,0 +1,101 @@
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+/**
+ * Turn a successful CI build into a candidate receipt for the 42i ledger.
+ *
+ * The receipt is evidence, not a proof: it records the pins, the build result, the
+ * `sorry` count, the axioms printed by `#print axioms`, and the run that produced it.
+ * The ledger's `add-version` validates it; a skeleton with an open hypothesis stays
+ * conditional and never marks the RH target proved.
+ */
+
+const root = process.cwd()
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const statementHash = (value) =>
+  sha256(Buffer.from(`${String(value).replace(/\r\n/g, '\n').trim()}\n`))
+const read = (path) => readFileSync(join(root, path))
+const text = (path) => read(path).toString('utf8')
+
+function walk(dir) {
+  const out = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...walk(full))
+    else out.push(full)
+  }
+  return out
+}
+
+const leanFiles = walk(join(root, 'FortyTwoI')).filter((file) => file.endsWith('.lean'))
+const sorryCount = leanFiles.reduce((total, file) => {
+  const matches = text(file).match(/\bsorry\b/g)
+  return total + (matches?.length ?? 0)
+}, 0)
+
+const statement = text('statement.txt').trim()
+const normalizedStatement = statement.replace(/\s+/g, ' ').trim()
+const normalizedBasic = text('FortyTwoI/Basic.lean').replace(/\s+/g, ' ').trim()
+if (!normalizedBasic.includes(normalizedStatement)) {
+  console.error('receipt: statement.txt does not appear in FortyTwoI/Basic.lean')
+  process.exit(1)
+}
+
+const check = text('check.out')
+let axioms
+if (/does not depend on any axioms/.test(check)) {
+  axioms = []
+} else {
+  const match = check.match(/depends on axioms:\s*\[([^\]]*)\]/)
+  axioms = match ? match[1].split(',').map((axiom) => axiom.trim()).filter(Boolean) : ['UNPARSED']
+}
+
+const specPath = 'specs/2026-12-05-15aab2a4.md'
+const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+const repo = process.env.GITHUB_REPOSITORY
+  ? `https://github.com/${process.env.GITHUB_REPOSITORY}`
+  : 'https://github.com/james-gibson/lean-42i'
+const runUrl =
+  process.env.RUN_URL || 'https://github.com/james-gibson/lean-42i/actions'
+
+const receipt = {
+  schema: 1,
+  id: '0.1.0',
+  date: new Date().toISOString().slice(0, 10),
+  title: 'Skeleton — the conditional interface (abstract carriers)',
+  status: 'conditional',
+  summary:
+    'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
+  spec: {
+    path: specPath,
+    sha256: sha256(read(specPath)),
+  },
+  proof: {
+    repo,
+    commit,
+    path: 'FortyTwoI/Basic.lean',
+    toolchain: text('lean-toolchain').trim(),
+    mathlib: null,
+  },
+  theorem: {
+    name: 'FortyTwoI.riemann_invariance_42i',
+    statement,
+    statement_sha256: statementHash(statement),
+  },
+  checks: {
+    build: 'pass',
+    sorry_count: sorryCount,
+    axioms,
+    allowed_axioms: ['propext', 'Classical.choice', 'Quot.sound'],
+    run_url: runUrl,
+    built_at: new Date().toISOString(),
+    command: 'lake build && lake env lean FortyTwoI/Check.lean',
+  },
+  hypotheses: ['H_pos', 'H_cal'],
+}
+
+writeFileSync(join(root, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`, 'utf8')
+console.log(`receipt: wrote receipt.json (${sorryCount} sorry, ${axioms.length} axiom(s))`)
+console.log(`  statement ${receipt.theorem.statement_sha256}`)
