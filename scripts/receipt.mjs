@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 /**
@@ -60,14 +60,37 @@ const repo = process.env.GITHUB_REPOSITORY
 const runUrl =
   process.env.RUN_URL || 'https://github.com/james-gibson/lean-42i/actions'
 
+const hasMathlib = text('lakefile.toml').includes('name = "mathlib"')
+let mathlib = null
+if (hasMathlib) {
+  if (!existsSync(join(root, 'lake-manifest.json'))) {
+    console.error('receipt: mathlib is required but lake-manifest.json is missing')
+    process.exit(1)
+  }
+  const manifest = JSON.parse(text('lake-manifest.json'))
+  const pkg = (manifest.packages ?? []).find((entry) => entry.name === 'mathlib')
+  mathlib = pkg?.rev ?? pkg?.commit ?? null
+  if (!mathlib) {
+    console.error('receipt: lake-manifest.json has no resolved mathlib commit')
+    process.exit(1)
+  }
+}
+
+const command = hasMathlib
+  ? 'lake update && lake exe cache get && lake build && lake env lean FortyTwoI/Check.lean'
+  : 'lake build && lake env lean FortyTwoI/Check.lean'
+
 const receipt = {
   schema: 1,
-  id: '0.1.0',
+  id: hasMathlib ? '0.2.0' : '0.1.0',
   date: new Date().toISOString().slice(0, 10),
-  title: 'Skeleton — the conditional interface (abstract carriers)',
+  title: hasMathlib
+    ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
+    : 'Skeleton — the conditional interface (abstract carriers)',
   status: 'conditional',
-  summary:
-    'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
+  summary: hasMathlib
+    ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
+    : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
   spec: {
     path: specPath,
     sha256: sha256(read(specPath)),
@@ -77,7 +100,7 @@ const receipt = {
     commit,
     path: 'FortyTwoI/Basic.lean',
     toolchain: text('lean-toolchain').trim(),
-    mathlib: null,
+    mathlib,
   },
   theorem: {
     name: 'FortyTwoI.riemann_invariance_42i',
@@ -91,7 +114,7 @@ const receipt = {
     allowed_axioms: ['propext', 'Classical.choice', 'Quot.sound'],
     run_url: runUrl,
     built_at: new Date().toISOString(),
-    command: 'lake build && lake env lean FortyTwoI/Check.lean',
+    command,
   },
   hypotheses: ['H_pos', 'H_cal'],
 }
