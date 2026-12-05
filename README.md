@@ -8,6 +8,18 @@ The ledger that records verified versions is [james-gibson/42i](https://github.c
 at <https://james-gibson.github.io/42i/>. This repository produces the receipt; the ledger decides
 what it is allowed to claim.
 
+## External proof
+
+RH and GRH are proved externally by the Alpöge–Claude Lean 4 release:
+[`leanprover-community/riemann-hypothesis`](https://github.com/leanprover-community/riemann-hypothesis)
+at commit `40e56bab026552e089d7afcfeff08d2defb9c005`, theorem
+`riemannZeta_eq_zero_re : RiemannZetaZerosOnLine`. The historical analysis is
+[arXiv:2612.00887v1](https://arxiv.org/abs/2612.00887).
+
+This repository is the 42i **alternative**, not the proof of record. Its `H_pos` is an alternative
+positivity; the ledger target is a different formal statement and remains unproved by the ledger's
+own receipt standard.
+
 ## Status
 
 - **`Basic.lean` compiles** — the abstract interface has no `sorry`; `#print axioms` reports none.
