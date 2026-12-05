@@ -47,16 +47,6 @@ theorem wobble_one_sub (s : ℂ) : Wobble (1 - s) = Wobble s := by
   have h' : 1 - s.re - 1 / 2 = -(s.re - 1 / 2) := by ring
   rw [h', abs_neg]
 
-/-- The pole `s = 1` has wobble `1/2`. -/
-theorem wobble_pole : Wobble (1 : ℂ) = 1 / 2 := by
-  rw [wobble_ofReal]
-  norm_num
-
-/-- A trivial zero, `s = -2`, has wobble `5/2`. -/
-theorem wobble_trivial : Wobble (-2 : ℂ) = 5 / 2 := by
-  rw [wobble_ofReal]
-  norm_num
-
 /-- The wobble of a point with real part `x` and any height is `|x - 1/2|`. -/
 theorem wobble_ofReal_add_I (x t : ℝ) : Wobble ((x : ℂ) + (t : ℂ) * Complex.I) = |x - 1 / 2| := by
   simp [Wobble]
@@ -75,8 +65,7 @@ theorem wobble_fault (t : ℝ) : Wobble ((3 / 4 : ℝ) + (t : ℂ) * Complex.I) 
 theorem h_pos_limit (h : H_pos) {u : ℕ → ℂ} (hu : ∀ n, NontrivialZero (u n)) :
     Filter.Tendsto (fun n => Wobble (u n)) Filter.atTop (nhds 0) := by
   have hzero : ∀ n, Wobble (u n) = 0 := fun n => h (u n) (hu n)
-  have : Filter.Tendsto (fun _ : ℕ => (0 : ℝ)) Filter.atTop (nhds 0) := tendsto_const_nhds
-  simpa [hzero] using this
+  simp [hzero]
 
 /-- The ledger target's exact theorem, proved from `H_pos`. -/
 theorem riemann_invariance_42i (s : ℂ)

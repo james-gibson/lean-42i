@@ -49,8 +49,7 @@ theorem h_pos : H_pos := by sorry
 ```
 
 The line and fault calculations (`wobble_on_line`, `wobble_fault`), the involution
-(`wobble_one_sub`), the boundary points (`wobble_pole`, `wobble_trivial`) and the limit test
-(`h_pos_limit`) are proved; only `h_pos` is a `sorry`.
+(`wobble_one_sub`) and the limit test (`h_pos_limit`) are proved; only `h_pos` is a `sorry`.
 
 For a zero `σ + it`, the per-zero calculation is `|σ - 1/2|`. A known zero gives `0`; the fault
 `0.75 + 14.134725i` gives `0.25`. That is the analytic shadow. The 42i side would compute the folded

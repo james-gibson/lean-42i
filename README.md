@@ -35,9 +35,8 @@ it.
 
 The per-point calculations are Lean theorems now: `wobble_on_line`, `wobble_fault`, and
 `h_pos_limit` (`H_pos` ⇒ the wobble tends to zero along any sequence of zeros). The involution
-`wobble_one_sub` (`s ↦ 1 - s` preserves the wobble) and the boundary calculations
-`wobble_pole` / `wobble_trivial` are proved too. They are `sorry`-free; `h_pos` is the only
-remaining `sorry`.
+`wobble_one_sub` (`s ↦ 1 - s` preserves the wobble) is proved too. They are `sorry`-free;
+`h_pos` is the only remaining `sorry`.
 
 ## What is here
 
