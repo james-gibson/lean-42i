@@ -43,10 +43,13 @@ theorem riemann_invariance_42i (s : ℂ)
 The target theorem is **proved from `H_pos`**, and the only `sorry` is `h_pos`:
 
 ```lean
-def Wobble (s : ℂ) : ℝ := |s.re - 1 / 2|
+noncomputable def Wobble (s : ℂ) : ℝ := |s.re - 1 / 2|
 def H_pos : Prop := ∀ s, NontrivialZero s → Wobble s = 0
 theorem h_pos : H_pos := by sorry
 ```
+
+The line and fault calculations (`wobble_on_line`, `wobble_fault`) and the limit test
+(`h_pos_limit`) are proved; only `h_pos` is a `sorry`.
 
 For a zero `σ + it`, the per-zero calculation is `|σ - 1/2|`. A known zero gives `0`; the fault
 `0.75 + 14.134725i` gives `0.25`. That is the analytic shadow. The 42i side would compute the folded
@@ -78,7 +81,7 @@ target's statement hash can mark it proved.
 
 ## Next increments
 
-1. Prove `H_pos` and remove the `sorry` from `Analytic.lean`.
+1. Prove `h_pos`; the line/fault calculations and the limit test are already proved.
 2. Re-run CI; the receipt becomes a target-matching candidate with `sorry 0`.
-3. Add the one-way tests: the wobble limit, the small-prime cases, the multiset failure.
+3. Add the one-way tests: the small-prime cases, the multiset failure.
 4. Keep the abstract interface as the conditional artifact until the analytic proof lands.

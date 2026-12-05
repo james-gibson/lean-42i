@@ -33,6 +33,10 @@ not formalized yet. Defining `Wobble` as `|Re(s) - 1/2|` makes `H_pos` equivalen
 different notation; the real work is deriving it from the 42i phase/charge structure, not assuming
 it.
 
+The per-point calculations are Lean theorems now: `wobble_on_line`, `wobble_fault`, and
+`h_pos_limit` (`H_pos` ⇒ the wobble tends to zero along any sequence of zeros). They are
+`sorry`-free; `h_pos` is the only remaining `sorry`.
+
 ## What is here
 
 | Path | What it is |
