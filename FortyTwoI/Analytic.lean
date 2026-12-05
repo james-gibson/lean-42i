@@ -20,7 +20,7 @@ def NontrivialZero (s : ℂ) : Prop :=
   riemannZeta s = 0 ∧ s ≠ 1 ∧ 0 < s.re ∧ s.re < 1
 
 /-- The analytic shadow of the 42i departure: the distance from the nominal axis. -/
-def Wobble (s : ℂ) : ℝ := |s.re - 1 / 2|
+noncomputable def Wobble (s : ℂ) : ℝ := |s.re - 1 / 2|
 
 /-- `H_pos`: the wobble is zero at every non-trivial zero. -/
 def H_pos : Prop := ∀ s : ℂ, NontrivialZero s → Wobble s = 0
