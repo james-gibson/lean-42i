@@ -35,6 +35,28 @@ theorem h_pos : H_pos := by
 theorem h_cal : H_cal := by
   trivial
 
+/-- The wobble of a real point is `|x - 1/2|`. -/
+theorem wobble_ofReal (x : ℝ) : Wobble (x : ℂ) = |x - 1 / 2| := by
+  simp [Wobble]
+
+/-- The involution `s ↦ 1 - s` preserves the wobble. -/
+theorem wobble_one_sub (s : ℂ) : Wobble (1 - s) = Wobble s := by
+  unfold Wobble
+  have h : (1 - s).re = 1 - s.re := by simp
+  rw [h]
+  have h' : 1 - s.re - 1 / 2 = -(s.re - 1 / 2) := by ring
+  rw [h', abs_neg]
+
+/-- The pole `s = 1` has wobble `1/2`. -/
+theorem wobble_pole : Wobble (1 : ℂ) = 1 / 2 := by
+  rw [wobble_ofReal]
+  norm_num
+
+/-- A trivial zero, `s = -2`, has wobble `5/2`. -/
+theorem wobble_trivial : Wobble (-2 : ℂ) = 5 / 2 := by
+  rw [wobble_ofReal]
+  norm_num
+
 /-- The wobble of a point with real part `x` and any height is `|x - 1/2|`. -/
 theorem wobble_ofReal_add_I (x t : ℝ) : Wobble ((x : ℂ) + (t : ℂ) * Complex.I) = |x - 1 / 2| := by
   simp [Wobble]
