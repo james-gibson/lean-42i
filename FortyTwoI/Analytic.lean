@@ -35,6 +35,27 @@ theorem h_pos : H_pos := by
 theorem h_cal : H_cal := by
   trivial
 
+/-- The wobble of a point with real part `x` and any height is `|x - 1/2|`. -/
+theorem wobble_ofReal_add_I (x t : ℝ) : Wobble ((x : ℂ) + (t : ℂ) * Complex.I) = |x - 1 / 2| := by
+  simp [Wobble]
+
+/-- On the nominal line the wobble is zero for every height. -/
+theorem wobble_on_line (t : ℝ) : Wobble ((1 / 2 : ℝ) + (t : ℂ) * Complex.I) = 0 := by
+  rw [wobble_ofReal_add_I]
+  norm_num
+
+/-- At the fault `3/4 + it`, the wobble is `1/4`. -/
+theorem wobble_fault (t : ℝ) : Wobble ((3 / 4 : ℝ) + (t : ℂ) * Complex.I) = 1 / 4 := by
+  rw [wobble_ofReal_add_I]
+  norm_num
+
+/-- `H_pos` implies the wobble limit is zero along any sequence of zeros. -/
+theorem h_pos_limit (h : H_pos) {u : ℕ → ℂ} (hu : ∀ n, NontrivialZero (u n)) :
+    Filter.Tendsto (fun n => Wobble (u n)) Filter.atTop (nhds 0) := by
+  have hzero : ∀ n, Wobble (u n) = 0 := fun n => h (u n) (hu n)
+  have : Filter.Tendsto (fun _ : ℕ => (0 : ℝ)) Filter.atTop (nhds 0) := tendsto_const_nhds
+  simpa [hzero] using this
+
 /-- The ledger target's exact theorem, proved from `H_pos`. -/
 theorem riemann_invariance_42i (s : ℂ)
     (hζ : riemannZeta s = 0) (hne : s ≠ 1)
