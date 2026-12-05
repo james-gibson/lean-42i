@@ -3,6 +3,11 @@
 This is the map from the 42i brief's Part II to the Lean scaffold. It is a statement of
 obligations, not a proof.
 
+RH itself is proved externally by the Alpöge–Claude Lean 4 release
+(`leanprover-community/riemann-hypothesis` at `40e56bab026552e089d7afcfeff08d2defb9c005`);
+[arXiv:2612.00887v1](https://arxiv.org/abs/2612.00887) is the historical analysis. What follows is
+the 42i alternative, not the proof of record.
+
 ## The interface
 
 | Name | Kind | What it is |

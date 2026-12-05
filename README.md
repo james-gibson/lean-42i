@@ -38,6 +38,18 @@ The per-point calculations are Lean theorems now: `wobble_on_line`, `wobble_faul
 `wobble_one_sub` (`s ↦ 1 - s` preserves the wobble) is proved too. They are `sorry`-free;
 `h_pos` is the only remaining `sorry`.
 
+## External proof
+
+RH and GRH are proved externally by the Alpöge–Claude Lean 4 release:
+[`leanprover-community/riemann-hypothesis`](https://github.com/leanprover-community/riemann-hypothesis)
+at commit `40e56bab026552e089d7afcfeff08d2defb9c005`, theorem
+`riemannZeta_eq_zero_re : RiemannZetaZerosOnLine`. The historical analysis is
+[arXiv:2612.00887v1](https://arxiv.org/abs/2612.00887).
+
+This repository is an **alternative 42i interface**, not the proof of record. Its `H_pos` is an
+alternative positivity, not the missing step for RH. The ledger target is a different formal
+statement and remains unproved by the ledger's own receipt standard.
+
 ## What is here
 
 | Path | What it is |
@@ -108,5 +120,6 @@ conditional skeleton version is labelled as such; the RH target stays unproved.
 ## What this does not prove
 
 It does not prove RH, and it does not prove `H_pos`. The analytic theorem is a `sorry`; the
-abstract theorem is the conditional interface. The ledger target remains unproved until a
+abstract theorem is the conditional interface. RH itself is proved externally by the Alpöge–Claude
+Lean release; this repository is the 42i alternative. The ledger target remains unproved until a
 `sorry`-free proof of the exact statement lands.
