@@ -13,9 +13,25 @@ what it is allowed to claim.
 - **`Basic.lean` compiles** — the abstract interface has no `sorry`; `#print axioms` reports none.
   It is a conditional theorem with `H_pos` and `H_cal` as hypotheses.
 - **`Analytic.lean` states the target** — mathlib's `riemannZeta`, the critical strip, and the
-  ledger target's exact theorem. The proof is `sorry` for `H_pos`; the receipt is a `draft`, and
-  the ledger's `add-version` refuses it.
-- **The target is not proved.** The analytic statement matches the target; the proof is the gap.
+  ledger target's exact theorem. The target theorem is proved from the isolated `H_pos`; the
+  `sorry` is in `h_pos`. The receipt is a `draft`, and the ledger's `add-version` refuses it.
+- **The target is not proved.** `H_pos` is the open lemma; the analytic statement is pinned.
+
+## Calculating H_pos
+
+In the analytic shadow, `Wobble(s) = |Re(s) - 1/2|`. For a zero `σ + it`, the value is
+`|σ - 1/2|`:
+
+- a known zero, `1/2 + 14.134725i` → `0`;
+- the fault injection, `0.75 + 14.134725i` → `0.25`.
+
+That is the per-zero calculation. `H_pos` is the universal: `∀ s, NontrivialZero s → Wobble s = 0`.
+
+This is the analytic shadow, **not** the 42i folded-charge calculation. The 42i side would
+compute the folded charge readings at the zero; `H_pos` is the claim that they agree. That map is
+not formalized yet. Defining `Wobble` as `|Re(s) - 1/2|` makes `H_pos` equivalent to the target in
+different notation; the real work is deriving it from the 42i phase/charge structure, not assuming
+it.
 
 ## What is here
 
@@ -47,13 +63,13 @@ than hours.
 
 ## What is missing
 
-1. **Replace the `sorry` in `Analytic.lean` with a proof of `H_pos`.** The analytic statement is
-   now stated on `riemannZeta`; the proof is the gap. A `sorry`-free proof of the exact target is
-   the result the ledger would record as verified.
+1. **Prove `h_pos`.** The target theorem is already proved from the isolated `H_pos`; the only
+   `sorry` is `h_pos`. The 42i side must derive `H_pos` from the folded charges, not from the
+   analytic shadow `|Re(s) - 1/2|`.
 2. **Keep the abstract interface recordable.** `Basic.lean` is the conditional skeleton with no
    `sorry`; it is the version the ledger can record as conditional.
 3. **Calibrate `H_cal`.** The weight table is hand-chosen; the calibration is open.
-4. **Match the target in the ledger.** The analytic theorem's statement now hashes to the target's
+4. **Match the target in the ledger.** The analytic theorem's statement hashes to the target's
    formal statement. The `draft` receipt targets `riemann-invariance-42i`; the ledger refuses it on
    `sorry` and `sorryAx`, which is exactly the gate.
 

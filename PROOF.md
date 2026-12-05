@@ -40,21 +40,32 @@ theorem riemann_invariance_42i (s : ℂ)
     (hpos : 0 < s.re) (hlt : s.re < 1) : s.re = 1 / 2
 ```
 
-The proof is `sorry`. That `sorry` is the `H_pos` gap, not a hidden axiom. The statement hash
-matches the ledger target; the receipt targets `riemann-invariance-42i` and is a **draft**. The
-ledger's `add-version` refuses it on `sorry` and `sorryAx`.
+The target theorem is **proved from `H_pos`**, and the only `sorry` is `h_pos`:
+
+```lean
+def Wobble (s : ℂ) : ℝ := |s.re - 1 / 2|
+def H_pos : Prop := ∀ s, NontrivialZero s → Wobble s = 0
+theorem h_pos : H_pos := by sorry
+```
+
+For a zero `σ + it`, the per-zero calculation is `|σ - 1/2|`. A known zero gives `0`; the fault
+`0.75 + 14.134725i` gives `0.25`. That is the analytic shadow. The 42i side would compute the folded
+charge readings at the zero and show they agree; that map is not formalized.
+
+The statement hash matches the ledger target; the receipt targets `riemann-invariance-42i` and is a
+**draft**. The ledger's `add-version` refuses it on `sorry` and `sorryAx`.
 
 ## The obligations
 
-1. **The analytic statement is now stated.** `riemannZeta`, the critical strip and `Re(s) = 1/2`
-   are in `Analytic.lean`. The remaining work is the proof, not the vocabulary.
-2. **`H_pos`.** Replace the `sorry` with the positivity/alignment lemma: the folded charges agree
-   at every zero; the wobble is zero. The local readout in a direction is the proposed first step;
-   the universal quantifier over every direction is the global lemma.
-3. **`H_cal`.** The weight table is hand-chosen; the calibration is open. The skeleton does not
+1. **`H_pos`.** Replace the `h_pos` `sorry` with the 42i positivity/alignment lemma. The analytic
+   shadow `|Re(s) - 1/2| = 0` is equivalent to the target; the substantive work is the folded
+   charge calculation.
+2. **`H_cal`.** The weight table is hand-chosen; the calibration is open. The skeleton does not
    pretend otherwise.
-4. **The target match.** The analytic theorem's statement now hashes to the target's formal
-   statement. A `sorry`-free proof with no hypotheses is what marks the target **verified**.
+3. **The target match.** The analytic theorem's statement hashes to the target's formal statement.
+   A `sorry`-free `h_pos` with no non-standard axioms is what marks the target **verified**.
+4. **The 42i bridge.** Define the map from a zero to the folded charge readings and prove that
+   agreement forces `Wobble = 0`. That is the missing formalization, not a numeric step.
 
 ## What the receipt means
 
