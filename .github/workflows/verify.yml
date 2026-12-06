@@ -2,7 +2,7 @@ name: verify
 
 on:
   push:
-    branches: [main, mathlib-smoke, analytic]
+    branches: [main, mathlib-smoke, analytic, anchor]
   workflow_dispatch:
 
 permissions:

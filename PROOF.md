@@ -72,6 +72,37 @@ charge readings at the zero and show they agree; that map is not formalized.
 The statement hash matches the ledger target; the receipt targets `riemann-invariance-42i` and is a
 **draft**. The ledger's `add-version` refuses it on `sorry` and `sorryAx`.
 
+## The 42i primitives
+
+`FortyTwoI/Basic.lean` now declares the primitives the bridge may use without circularity:
+
+```lean
+structure LocalZeroAnchor (Carrier : Type) (departure : Carrier → Int) where
+  ordinal : Nat
+  anchor : Carrier
+  anchor_on_axis : departure anchor = 0
+
+def OrdinalCoherence (chain : Nat → OrdinalPrimeChain) : Prop :=
+  (∀ n, (chain n).ordinal = n) ∧
+    ∃ s : Int, ∀ n, (chain (n + 1)).phase - (chain n).phase = s
+
+def PhaseCoherent (w : List (Nat × Int)) : Prop := ...
+```
+
+- **`LocalZeroAnchor`** is the per-ordinal declared origin `0·42i`. It is a **gauge choice**:
+  a structure field with its own on-axis witness, never a bare `∃`. The analytic instance
+  fixes the anchor to `1/2 + t_n·i`.
+- **`OrdinalCoherence`** states the strict well-ordering plus a constant phase step: the
+  chain of authority. **`PhaseCoherent`** is its finite-walk form.
+
+Both one-way tests are proved, `sorry`-free:
+
+- `multiset_does_not_determine_coherence` (`isotope#9`): two walks over the same prime
+  multiset `{2, 3, 5}`, one phase-coherent and one not — the multiset projection forgets
+  exactly the structure the coherence needs.
+- `duplicate_prime_zero_step`: the brief's duplicate fixture `{2, 2, 3, 5, 5}` forces a
+  zero phase step at the repeat, so the ordinal advance carries no phase there.
+
 ## The obligations
 
 1. **`H_pos_sign`.** The one-sided half: every non-trivial zero has `1/2 ≤ Re(s)`. The analytic
@@ -102,5 +133,6 @@ target's statement hash can mark it proved.
 1. Prove `h_pos_sign` and `h_zero_symmetry`; `h_pos_of_parts` already assembles them.
    The line/fault calculations and the limit test are proved.
 2. Re-run CI; the receipt becomes a target-matching candidate with `sorry 0`.
-3. Add the one-way tests: the small-prime cases, the multiset failure.
+3. Add the remaining one-way tests: the small-prime cases (the multiset failure is
+   proved; the duplicate fixture has its zero-step lemma).
 4. Keep the abstract interface as the conditional artifact until the analytic proof lands.
