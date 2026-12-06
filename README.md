@@ -17,8 +17,8 @@ at commit `40e56bab026552e089d7afcfeff08d2defb9c005`, theorem
 [arXiv:2612.00887v1](https://arxiv.org/abs/2612.00887).
 
 This repository is the 42i **alternative**, not the proof of record. Its `H_pos` is an alternative
-positivity; the ledger target is a different formal statement and remains unproved by the ledger's
-own receipt standard.
+positivity, not the missing step for RH. The ledger target is a different formal statement and
+remains unproved by the ledger's own receipt standard.
 
 ## Status
 
@@ -62,18 +62,6 @@ The per-point calculations are Lean theorems now: `wobble_on_line`, `wobble_faul
 `h_pos_limit` (`H_pos` ⇒ the wobble tends to zero along any sequence of zeros). The involution
 `wobble_one_sub` (`s ↦ 1 - s` preserves the wobble) is proved too. They are `sorry`-free;
 `h_pos_sign` and `h_zero_symmetry` are the remaining `sorry`s.
-
-## External proof
-
-RH and GRH are proved externally by the Alpöge–Claude Lean 4 release:
-[`leanprover-community/riemann-hypothesis`](https://github.com/leanprover-community/riemann-hypothesis)
-at commit `40e56bab026552e089d7afcfeff08d2defb9c005`, theorem
-`riemannZeta_eq_zero_re : RiemannZetaZerosOnLine`. The historical analysis is
-[arXiv:2612.00887v1](https://arxiv.org/abs/2612.00887).
-
-This repository is an **alternative 42i interface**, not the proof of record. Its `H_pos` is an
-alternative positivity, not the missing step for RH. The ledger target is a different formal
-statement and remains unproved by the ledger's own receipt standard.
 
 ## What is here
 
