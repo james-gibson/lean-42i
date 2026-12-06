@@ -49,28 +49,41 @@ The target theorem is **proved from `H_pos`**, and `H_pos` splits into two parts
 
 ```lean
 noncomputable def Wobble (s : ℂ) : ℝ := |s.re - 1 / 2|
+noncomputable def Departure (s : ℂ) : ℝ := s.re - 1 / 2
 def H_pos : Prop := ∀ s, NontrivialZero s → Wobble s = 0
 
+def H_bridge : Prop := ∀ s, NontrivialZero s → 0 ≤ Departure s
 def H_pos_sign : Prop := ∀ s, NontrivialZero s → 1 / 2 ≤ s.re
 def H_zero_symmetry : Prop := ∀ s, NontrivialZero s → NontrivialZero (1 - s)
 
+theorem h_pos_sign_of_bridge (hb : H_bridge) : H_pos_sign
 theorem h_pos_of_parts (hsign : H_pos_sign) (hsym : H_zero_symmetry) : H_pos
 theorem h_pos : H_pos := h_pos_of_parts h_pos_sign h_zero_symmetry
 ```
 
-The assembly `h_pos_of_parts` is proved. The two remaining `sorry`s are `h_pos_sign` and
-`h_zero_symmetry`. The one-sided sign is the hard analytic half; the zero symmetry is the
-functional equation, and mathlib has `completedRiemannZeta_one_sub` / `riemannZeta_one_sub`.
+The assemblies are proved: `h_pos_sign_of_bridge` (the bridge discharges the sign by
+arithmetic) and `h_pos_of_parts` (sign plus symmetry give the full departure). The two
+remaining `sorry`s are `h_bridge` and `h_zero_symmetry`. The bridge is the hard analytic
+half — the missing 42i derivation; the zero symmetry is the functional equation, and
+mathlib has `completedRiemannZeta_one_sub` / `riemannZeta_one_sub`.
 
 The line and fault calculations (`wobble_on_line`, `wobble_fault`), the metric involution
-(`wobble_one_sub`) and the limit test (`h_pos_limit`) are proved.
+(`wobble_one_sub`), the signed involution (`departure_one_sub`, odd under `s ↦ 1 - s`), the
+twin exclusion (`twin_departure_neg`: an off-axis zero forces an opposite-side twin, the
+`±δ·42i` pair the bridge excludes), and the limit test (`h_pos_limit`) are proved. So are
+the harness fixtures: `fault_departure` (`0.75 + 14.134725i` reads `1/4` off-axis),
+`not_nontrivial_zero_of_neg_re` (the trivial zeros `-2, -4, -6, …` are outside the strip),
+`not_nontrivial_zero_one` (the pole is excluded), and `phase_distinct_primes` (distinct
+primes carry distinct phases).
 
 For a zero `σ + it`, the per-zero calculation is `|σ - 1/2|`. A known zero gives `0`; the fault
 `0.75 + 14.134725i` gives `0.25`. That is the analytic shadow. The 42i side would compute the folded
 charge readings at the zero and show they agree; that map is not formalized.
 
 The statement hash matches the ledger target; the receipt targets `riemann-invariance-42i` and is a
-**draft**. The ledger's `add-version` refuses it on `sorry` and `sorryAx`.
+**draft**. The ledger's `add-version` refuses it on `sorry` and `sorryAx`. The interface receipt
+(`receipt-interface.json`) is the recordable conditional version: `Basic.lean` only, `sorry 0`,
+no non-standard axioms.
 
 ## The 42i primitives
 
@@ -105,19 +118,22 @@ Both one-way tests are proved, `sorry`-free:
 
 ## The obligations
 
-1. **`H_pos_sign`.** The one-sided half: every non-trivial zero has `1/2 ≤ Re(s)`. The analytic
-   shadow `|Re(s) - 1/2| = 0` is equivalent to the target; the substantive work is the folded
-   charge calculation. The audit's sign, host, order and estimate classes are the obligations
-   inside this lemma.
+1. **`H_bridge`.** Folded-charge agreement at every zero forces the one-sided sign
+   `0 ≤ Departure s`, i.e. `1/2 ≤ Re(s)`. The derivation may use only the four
+   primitives — the `LocalZeroAnchor`, the `OrdinalCoherence`, the
+   `PlaneChargeInvolution` and the `DeduplicatedQuorum` — and nothing circular. This is
+   the missing formalization, not a numeric step; `h_pos_sign_of_bridge` already turns
+   it into the sign.
 2. **`H_zero_symmetry`.** The zero set is symmetric under `s ↦ 1 - s`. This is the functional
    equation; mathlib has the completed and uncompleted forms. It is tractable, not the hard half.
 3. **`H_cal`.** The weight table is hand-chosen; the calibration is open. The skeleton does not
    pretend otherwise.
 4. **The target match.** The analytic theorem's statement hashes to the target's formal statement.
-   A `sorry`-free `h_pos_sign` and `h_zero_symmetry` with no non-standard axioms is what marks the
+   A `sorry`-free `h_bridge` and `h_zero_symmetry` with no non-standard axioms is what marks the
    target **verified**.
-5. **The 42i bridge.** Define the map from a zero to the folded charge readings and prove that
-   agreement forces the one-sided sign. That is the missing formalization, not a numeric step.
+5. **The 42i bridge map.** Define the map from a zero to the folded charge readings
+   (`LocalZeroAnchor` per ordinal, `OrdinalCoherence` along the chain) and prove that agreement
+   discharges `H_bridge`. `h_pos_sign_of_bridge` and `h_pos_of_parts` do the rest.
 
 ## What the receipt means
 
@@ -130,9 +146,11 @@ target's statement hash can mark it proved.
 
 ## Next increments
 
-1. Prove `h_pos_sign` and `h_zero_symmetry`; `h_pos_of_parts` already assembles them.
-   The line/fault calculations and the limit test are proved.
+1. Prove `h_bridge` (the 42i derivation) and `h_zero_symmetry`; `h_pos_sign_of_bridge`
+   and `h_pos_of_parts` already assemble them. The line/fault calculations, the twin
+   exclusion, the boundary fixtures, the small-prime phase distinctness and the limit
+   test are proved.
 2. Re-run CI; the receipt becomes a target-matching candidate with `sorry 0`.
-3. Add the remaining one-way tests: the small-prime cases (the multiset failure is
-   proved; the duplicate fixture has its zero-step lemma).
+3. Publish the interface receipt (`receipt-interface.json`, sorry 0) to the ledger as a
+   conditional version; the analytic draft stays refused until `sorry 0`.
 4. Keep the abstract interface as the conditional artifact until the analytic proof lands.

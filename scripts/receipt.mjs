@@ -48,13 +48,20 @@ if (!normalizedSource.includes(normalizedStatement)) {
 }
 
 const check = text('check.out')
-let axioms
-if (/does not depend on any axioms/.test(check)) {
-  axioms = []
-} else {
-  const match = check.match(/depends on axioms:\s*\[([^\]]*)\]/)
-  axioms = match ? match[1].split(',').map((axiom) => axiom.trim()).filter(Boolean) : ['UNPARSED']
+const parseAxioms = (name) => {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const re = new RegExp(
+    `'${escaped}' (depends on axioms: \\[([^\\]]*)\\]|does not depend on any axioms)`,
+  )
+  const match = check.match(re)
+  if (!match) return ['UNPARSED']
+  if (match[1] === 'does not depend on any axioms') return []
+  return match[2].split(',').map((axiom) => axiom.trim()).filter(Boolean)
 }
+const sorryCountIn = (file) => (stripComments(text(file)).match(/\bsorry\b/g) ?? []).length
+const axioms = parseAxioms(
+  analytic ? 'FortyTwoI.Analytic.riemann_invariance_42i' : 'FortyTwoI.riemann_invariance_42i',
+)
 
 const specPath = 'specs/2026-12-05-15aab2a4.md'
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
@@ -127,9 +134,70 @@ const receipt = {
     built_at: new Date().toISOString(),
     command,
   },
-  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_pos_sign', 'H_zero_symmetry']) : ['H_pos', 'H_cal'],
+  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_bridge', 'H_zero_symmetry']) : ['H_pos', 'H_cal'],
 }
 
 writeFileSync(join(root, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`, 'utf8')
 console.log(`receipt: wrote receipt.json (${sorryCount} sorry, ${axioms.length} axiom(s))`)
 console.log(`  statement ${receipt.theorem.statement_sha256}`)
+
+// The interface receipt: the recordable conditional version of the abstract skeleton.
+// It is emitted alongside the analytic receipt. The ledger accepts it (sorry 0, no
+// sorryAx, standard axioms only); the analytic receipt stays a refused draft.
+const interfaceStatementFile = 'statement-interface.txt'
+if (existsSync(join(root, interfaceStatementFile))) {
+  const interfaceStatement = text(interfaceStatementFile).trim()
+  const normalizedInterface = interfaceStatement.replace(/\s+/g, ' ').trim()
+  const basicSource = text('FortyTwoI/Basic.lean').replace(/\s+/g, ' ').trim()
+  if (!basicSource.includes(normalizedInterface)) {
+    console.error('receipt: statement-interface.txt does not appear in FortyTwoI/Basic.lean')
+    process.exit(1)
+  }
+  const interfaceId = hasMathlib ? '0.2.0' : '0.1.0'
+  const interfaceReceipt = {
+    schema: 1,
+    id: interfaceId,
+    date: new Date().toISOString().slice(0, 10),
+    title: hasMathlib
+      ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
+      : 'Skeleton — the conditional interface (abstract carriers)',
+    status: 'conditional',
+    summary: hasMathlib
+      ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
+      : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
+    spec: {
+      path: specPath,
+      sha256: sha256(read(specPath)),
+    },
+    proof: {
+      repo,
+      commit,
+      path: 'FortyTwoI/Basic.lean',
+      toolchain: text('lean-toolchain').trim(),
+      mathlib,
+    },
+    theorem: {
+      name: 'FortyTwoI.riemann_invariance_42i',
+      statement: interfaceStatement,
+      statement_sha256: statementHash(interfaceStatement),
+    },
+    checks: {
+      build: 'pass',
+      sorry_count: sorryCountIn('FortyTwoI/Basic.lean'),
+      axioms: parseAxioms('FortyTwoI.riemann_invariance_42i'),
+      allowed_axioms: ['propext', 'Classical.choice', 'Quot.sound'],
+      run_url: runUrl,
+      built_at: new Date().toISOString(),
+      command,
+    },
+    hypotheses: ['H_pos', 'H_cal'],
+  }
+  writeFileSync(
+    join(root, 'receipt-interface.json'),
+    `${JSON.stringify(interfaceReceipt, null, 2)}\n`,
+    'utf8',
+  )
+  console.log(
+    `receipt: wrote receipt-interface.json (${interfaceReceipt.checks.sorry_count} sorry, status conditional)`,
+  )
+}

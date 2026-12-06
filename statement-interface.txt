@@ -1,0 +1,4 @@
+theorem riemann_invariance_42i
+    (Carrier : Type) (IsZero : Carrier → Prop) (departure : Carrier → Int)
+    (hpos : H_pos Carrier IsZero departure) (hcal : H_cal) :
+    ∀ z : Carrier, IsZero z → OnNominalAxis Carrier departure z

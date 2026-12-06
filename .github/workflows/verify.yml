@@ -2,7 +2,7 @@ name: verify
 
 on:
   push:
-    branches: [main, mathlib-smoke, analytic, anchor]
+    branches: [main, mathlib-smoke, analytic, anchor, bridge]
   workflow_dispatch:
 
 permissions:
@@ -46,4 +46,10 @@ jobs:
         with:
           name: receipt
           path: receipt.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: receipt-interface
+          path: receipt-interface.json
           if-no-files-found: error
