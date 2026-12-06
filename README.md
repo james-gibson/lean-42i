@@ -26,10 +26,11 @@ remains unproved by the ledger's own receipt standard.
   It is a conditional theorem with `H_pos` and `H_cal` as hypotheses.
 - **`Analytic.lean` states the target** — mathlib's `riemannZeta`, the critical strip, and the
   ledger target's exact theorem. The target theorem is proved from the split `H_pos`: the
-  one-sided `H_pos_sign` and the functional-equation `H_zero_symmetry`. Both parts are `sorry`;
-  the assembly `h_pos_of_parts` is proved. The receipt is a `draft`, and the ledger's
-  `add-version` refuses it.
-- **The target is not proved.** The one-sided sign and the zero symmetry are open; the analytic
+  bridge `H_bridge` (folded-charge agreement forces the one-sided sign) and the
+  functional-equation `H_zero_symmetry`. Both are `sorry`; the assemblies
+  `h_pos_sign_of_bridge` and `h_pos_of_parts` are proved. The receipt is a `draft`, and the
+  ledger's `add-version` refuses it.
+- **The target is not proved.** The bridge and the zero symmetry are open; the analytic
   statement is pinned.
 
 ## Calculating H_pos
@@ -44,11 +45,14 @@ That is the per-zero calculation. `H_pos` is the universal: `∀ s, NontrivialZe
 
 It splits cleanly:
 
-- `H_pos_sign` — the one-sided half: every non-trivial zero has `1/2 ≤ Re(s)`.
+- `H_bridge` — folded-charge agreement at every zero forces `0 ≤ Re(s) - 1/2`: the 42i
+  derivation, the missing formalization.
+- `H_pos_sign` — the one-sided half: every non-trivial zero has `1/2 ≤ Re(s)`; it follows
+  from the bridge by arithmetic (`h_pos_sign_of_bridge`).
 - `H_zero_symmetry` — the zero set is symmetric under `s ↦ 1 - s`, from the functional equation.
 - `h_pos_of_parts` — one-sided sign plus symmetry gives the full zero departure.
 
-The one-sided sign is the hard analytic half; the audit's sign, host, order and estimate classes
+The bridge is the hard analytic half; the audit's sign, host, order and estimate classes
 are its proof obligations. The zero symmetry is the functional equation; mathlib has
 `completedRiemannZeta_one_sub` and `riemannZeta_one_sub`, so that half is tractable.
 
@@ -68,10 +72,11 @@ The per-point calculations are Lean theorems now: `wobble_on_line`, `wobble_faul
 | Path | What it is |
 | --- | --- |
 | `FortyTwoI/Basic.lean` | the abstract interface (`H_pos`, `H_cal`, `riemann_invariance_42i`), the `LocalZeroAnchor` and `OrdinalCoherence` primitives, and the `isotope#9` one-way tests |
-| `FortyTwoI/Analytic.lean` | the exact target on `riemannZeta`, with a `sorry` for `H_pos` |
+| `FortyTwoI/Analytic.lean` | the exact target on `riemannZeta`, with the `sorry`s on `h_bridge` and `h_zero_symmetry` |
 | `FortyTwoI/Check.lean` | `#check` and `#print axioms` for the receipt |
-| `statement.txt` | the exact theorem statement the receipt pins |
-| `scripts/receipt.mjs` | turns a successful CI build into a ledger candidate or draft |
+| `statement.txt` | the exact analytic theorem statement the draft receipt pins |
+| `statement-interface.txt` | the abstract interface statement the conditional receipt pins |
+| `scripts/receipt.mjs` | turns a successful CI build into the analytic draft and the interface candidate |
 | `specs/` | the brief snapshot the receipt pins |
 | `.github/workflows/verify.yml` | elan, mathlib cache, build, axiom check, receipt artifact |
 
@@ -106,24 +111,21 @@ than hours.
 
 ## Receipt
 
-The workflow uploads `receipt.json` as an artifact. It records:
+The workflow uploads two artifacts:
 
-- the proof repository and commit;
-- the Lean toolchain and the resolved mathlib commit;
-- the exact theorem statement and its hash;
-- the build result, `sorry` count, axioms, run URL, command and timestamp.
+- `receipt.json` — the **analytic** receipt. On the `bridge` branch it is a **draft**:
+  `status: draft`, `sorry_count: 2`, axioms `[sorryAx]`. It targets
+  `riemann-invariance-42i`, but the ledger's `add-version` refuses it. That is the gate
+  doing its job.
+- `receipt-interface.json` — the **conditional interface** receipt: `Basic.lean` only,
+  `sorry 0`, no non-standard axioms. This is the recordable one.
 
-On the `analytic` branch the receipt is a **draft**: `status: draft`, `sorry_count: 1`, axioms
-`[sorryAx]`. It targets `riemann-invariance-42i`, but the ledger's `add-version` refuses it. That
-is the gate doing its job.
-
-The recordable receipt is the abstract conditional interface (`Basic.lean`, no `sorry`, no
-non-standard axioms). To record one:
+To record the conditional version:
 
 ```sh
-gh run download <run-id> -R james-gibson/lean-42i -n receipt -D /tmp/lean-42i
+gh run download <run-id> -R james-gibson/lean-42i -n receipt-interface -D /tmp/lean-42i
 cd ~/projects/42i
-node scripts/add-version.mjs /tmp/lean-42i/receipt.json
+node scripts/add-version.mjs /tmp/lean-42i/receipt-interface.json
 npm run build
 ```
 
