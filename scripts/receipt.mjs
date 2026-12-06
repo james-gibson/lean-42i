@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 /**
@@ -30,16 +30,20 @@ function walk(dir) {
 }
 
 const leanFiles = walk(join(root, 'FortyTwoI')).filter((file) => file.endsWith('.lean'))
+const stripComments = (source) =>
+  source.replace(/\/-[\s\S]*?-\//g, ' ').replace(/--[^\n]*/g, ' ')
 const sorryCount = leanFiles.reduce((total, file) => {
-  const matches = text(file).match(/\bsorry\b/g)
+  const matches = stripComments(text(file)).match(/\bsorry\b/g)
   return total + (matches?.length ?? 0)
 }, 0)
 
 const statement = text('statement.txt').trim()
+const analytic = existsSync(join(root, 'FortyTwoI/Analytic.lean'))
+const proofPath = analytic ? 'FortyTwoI/Analytic.lean' : 'FortyTwoI/Basic.lean'
 const normalizedStatement = statement.replace(/\s+/g, ' ').trim()
-const normalizedBasic = text('FortyTwoI/Basic.lean').replace(/\s+/g, ' ').trim()
-if (!normalizedBasic.includes(normalizedStatement)) {
-  console.error('receipt: statement.txt does not appear in FortyTwoI/Basic.lean')
+const normalizedSource = text(proofPath).replace(/\s+/g, ' ').trim()
+if (!normalizedSource.includes(normalizedStatement)) {
+  console.error(`receipt: statement.txt does not appear in ${proofPath}`)
   process.exit(1)
 }
 
@@ -60,14 +64,41 @@ const repo = process.env.GITHUB_REPOSITORY
 const runUrl =
   process.env.RUN_URL || 'https://github.com/james-gibson/lean-42i/actions'
 
+const hasMathlib = text('lakefile.toml').includes('name = "mathlib"')
+let mathlib = null
+if (hasMathlib) {
+  if (!existsSync(join(root, 'lake-manifest.json'))) {
+    console.error('receipt: mathlib is required but lake-manifest.json is missing')
+    process.exit(1)
+  }
+  const manifest = JSON.parse(text('lake-manifest.json'))
+  const pkg = (manifest.packages ?? []).find((entry) => entry.name === 'mathlib')
+  mathlib = pkg?.rev ?? pkg?.commit ?? null
+  if (!mathlib) {
+    console.error('receipt: lake-manifest.json has no resolved mathlib commit')
+    process.exit(1)
+  }
+}
+
+const command = hasMathlib
+  ? 'lake update && lake exe cache get && lake build && lake env lean FortyTwoI/Check.lean'
+  : 'lake build && lake env lean FortyTwoI/Check.lean'
+
 const receipt = {
   schema: 1,
-  id: '0.1.0',
+  id: analytic ? '0.3.0' : hasMathlib ? '0.2.0' : '0.1.0',
   date: new Date().toISOString().slice(0, 10),
-  title: 'Skeleton — the conditional interface (abstract carriers)',
-  status: 'conditional',
-  summary:
-    'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
+  title: analytic
+    ? 'Analytic target — the exact statement (sorry for H_pos)'
+    : hasMathlib
+      ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
+      : 'Skeleton — the conditional interface (abstract carriers)',
+  status: analytic ? (sorryCount === 0 ? 'verified' : 'draft') : 'conditional',
+  summary: analytic
+    ? 'States the ledger target on mathlib’s riemannZeta. The proof is a sorry for H_pos; the ledger refuses a sorry receipt.'
+    : hasMathlib
+      ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
+      : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
   spec: {
     path: specPath,
     sha256: sha256(read(specPath)),
@@ -75,15 +106,18 @@ const receipt = {
   proof: {
     repo,
     commit,
-    path: 'FortyTwoI/Basic.lean',
+    path: proofPath,
     toolchain: text('lean-toolchain').trim(),
-    mathlib: null,
+    mathlib,
   },
   theorem: {
-    name: 'FortyTwoI.riemann_invariance_42i',
+    name: analytic
+      ? 'FortyTwoI.Analytic.riemann_invariance_42i'
+      : 'FortyTwoI.riemann_invariance_42i',
     statement,
     statement_sha256: statementHash(statement),
   },
+  ...(analytic ? { target: 'riemann-invariance-42i' } : {}),
   checks: {
     build: 'pass',
     sorry_count: sorryCount,
@@ -91,9 +125,9 @@ const receipt = {
     allowed_axioms: ['propext', 'Classical.choice', 'Quot.sound'],
     run_url: runUrl,
     built_at: new Date().toISOString(),
-    command: 'lake build && lake env lean FortyTwoI/Check.lean',
+    command,
   },
-  hypotheses: ['H_pos', 'H_cal'],
+  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_pos_sign', 'H_zero_symmetry']) : ['H_pos', 'H_cal'],
 }
 
 writeFileSync(join(root, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`, 'utf8')

@@ -1,4 +1,3 @@
-theorem riemann_invariance_42i
-    (Carrier : Type) (IsZero : Carrier → Prop) (departure : Carrier → Int)
-    (hpos : H_pos Carrier IsZero departure) (hcal : H_cal) :
-    ∀ z : Carrier, IsZero z → OnNominalAxis Carrier departure z
+theorem riemann_invariance_42i (s : ℂ)
+    (hζ : riemannZeta s = 0) (hne : s ≠ 1)
+    (hpos : 0 < s.re) (hlt : s.re < 1) : s.re = 1 / 2
