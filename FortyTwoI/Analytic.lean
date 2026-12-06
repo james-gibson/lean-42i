@@ -52,8 +52,10 @@ theorem h_pos_of_parts (hsign : H_pos_sign) (hsym : H_zero_symmetry) : H_pos := 
     have hre : (1 - s).re = 1 - s.re := by simp
     rw [hre] at h
     linarith
-  have hsub : s.re - 1 / 2 = 0 := by linarith
-  simp [Wobble, hsub]
+  have hsub : |s.re - 1 / 2| = 0 := by
+    rw [abs_eq_zero]
+    linarith
+  simpa [Wobble] using hsub
 
 /-- `H_pos`, from the two parts. -/
 theorem h_pos : H_pos := h_pos_of_parts h_pos_sign h_zero_symmetry
