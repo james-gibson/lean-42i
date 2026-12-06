@@ -67,7 +67,7 @@ The per-point calculations are Lean theorems now: `wobble_on_line`, `wobble_faul
 
 | Path | What it is |
 | --- | --- |
-| `FortyTwoI/Basic.lean` | the abstract interface, `H_pos`, `H_cal`, and `riemann_invariance_42i` |
+| `FortyTwoI/Basic.lean` | the abstract interface (`H_pos`, `H_cal`, `riemann_invariance_42i`), the `LocalZeroAnchor` and `OrdinalCoherence` primitives, and the `isotope#9` one-way tests |
 | `FortyTwoI/Analytic.lean` | the exact target on `riemannZeta`, with a `sorry` for `H_pos` |
 | `FortyTwoI/Check.lean` | `#check` and `#print axioms` for the receipt |
 | `statement.txt` | the exact theorem statement the receipt pins |
