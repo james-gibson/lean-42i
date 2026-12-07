@@ -8,9 +8,10 @@ The abstract carrier is replaced here with `riemannZeta` and the critical strip.
 axis, `|Re(s) - 1/2|`.
 
 It is **not** the 42i folded-charge calculation. `H_pos` says the wobble is zero at every
-non-trivial zero; that is the open lemma. The target theorem is proved *from* `H_pos`, so
-the only `sorry` is in `h_pos`. The 42i derivation — why the folded charges force the
-wobble to zero — is the missing bridge.
+non-trivial zero; that is the open lemma. The target theorem is proved *from* `H_pos`, which
+splits into `h_pos_sign` and `h_zero_symmetry`. The latter is proved; `h_pos_sign` is the only
+remaining `sorry`. The 42i derivation — why the folded charges force the wobble to zero — is
+the missing bridge.
 -/
 
 namespace FortyTwoI.Analytic
@@ -40,7 +41,45 @@ theorem h_pos_sign : H_pos_sign := by
 
 /-- The functional-equation symmetry of the zero set. -/
 theorem h_zero_symmetry : H_zero_symmetry := by
-  sorry
+  intro s hs
+  rcases hs with ⟨hζ, hne, hpos, hlt⟩
+  have hs0 : s ≠ 0 := by
+    intro hs0
+    simp [hs0] at hpos
+  have hs1 : 1 - s ≠ 0 := by
+    intro h1s0
+    apply hne
+    calc
+      s = 1 - (1 - s) := by ring
+      _ = 1 - 0 := by rw [h1s0]
+      _ = 1 := by simp
+  have hnot1 : 1 - s ≠ 1 := by
+    intro h1s1
+    apply hs0
+    calc
+      s = 1 - (1 - s) := by ring
+      _ = 1 - 1 := by rw [h1s1]
+      _ = 0 := by simp
+  have hre1 : 0 < (1 - s).re := by
+    have hre : (1 - s).re = 1 - s.re := by simp
+    rw [hre]
+    linarith
+  have hre2 : (1 - s).re < 1 := by
+    have hre : (1 - s).re = 1 - s.re := by simp
+    rw [hre]
+    linarith
+  refine ⟨?_, hnot1, hre1, hre2⟩
+  have hζ' : riemannZeta s = 0 := hζ
+  rw [riemannZeta_def_of_ne_zero hs0] at hζ'
+  have hGs : Complex.Gammaℝ s ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos hpos
+  have hCs : completedRiemannZeta s = 0 := by
+    by_contra hCs
+    have hnezero : completedRiemannZeta s / Complex.Gammaℝ s ≠ 0 := div_ne_zero hCs hGs
+    exact hnezero hζ'
+  have hC1s : completedRiemannZeta (1 - s) = 0 := by
+    rw [completedRiemannZeta_one_sub]
+    exact hCs
+  rw [riemannZeta_def_of_ne_zero hs1, hC1s, zero_div]
 
 /-- One-sided sign plus the zero-set symmetry give the full zero departure. -/
 theorem h_pos_of_parts (hsign : H_pos_sign) (hsym : H_zero_symmetry) : H_pos := by

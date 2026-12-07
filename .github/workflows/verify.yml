@@ -2,7 +2,7 @@ name: verify
 
 on:
   push:
-    branches: [main, mathlib-smoke, analytic]
+    branches: [main, mathlib-smoke, analytic, 42i-verified-tests]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +27,9 @@ jobs:
 
       - name: Build
         run: lake build
+
+      - name: Check verified 42i tests
+        run: bash scripts/check-42i.sh
 
       - name: Check axioms
         run: |

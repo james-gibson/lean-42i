@@ -89,13 +89,15 @@ const receipt = {
   id: analytic ? '0.3.0' : hasMathlib ? '0.2.0' : '0.1.0',
   date: new Date().toISOString().slice(0, 10),
   title: analytic
-    ? 'Analytic target — the exact statement (sorry for H_pos)'
+    ? 'Analytic target — the exact statement'
     : hasMathlib
       ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
       : 'Skeleton — the conditional interface (abstract carriers)',
   status: analytic ? (sorryCount === 0 ? 'verified' : 'draft') : 'conditional',
   summary: analytic
-    ? 'States the ledger target on mathlib’s riemannZeta. The proof is a sorry for H_pos; the ledger refuses a sorry receipt.'
+    ? sorryCount === 0
+      ? 'Proves the ledger target on mathlib’s riemannZeta; no sorry remains; standard axiom, hypothesis, receipt and target checks still apply.'
+      : 'States the ledger target on mathlib’s riemannZeta. The proof is incomplete while sorry remains; the ledger refuses a sorry receipt.'
     : hasMathlib
       ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
       : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
@@ -127,7 +129,7 @@ const receipt = {
     built_at: new Date().toISOString(),
     command,
   },
-  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_pos_sign', 'H_zero_symmetry']) : ['H_pos', 'H_cal'],
+  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_pos_sign']) : ['H_pos', 'H_cal'],
 }
 
 writeFileSync(join(root, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`, 'utf8')
