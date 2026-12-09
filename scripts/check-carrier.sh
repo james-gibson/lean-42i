@@ -4,6 +4,7 @@ set -euo pipefail
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 
+lake build FortyTwoI.CarrierBridge FortyTwoI.Plane
 lake env lean FortyTwoI/CheckCarrier.lean > "$tmp"
 cat "$tmp"
 
