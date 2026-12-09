@@ -2,7 +2,7 @@ name: verify
 
 on:
   push:
-    branches: [main, mathlib-smoke, analytic, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0]
+    branches: [main, mathlib-smoke, analytic, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0, 42i-conditional-quadrature-0.7.0]
   workflow_dispatch:
 
 permissions:
@@ -36,6 +36,9 @@ jobs:
 
       - name: Check verified trust zone tests
         run: bash scripts/check-trust-zone.sh
+
+      - name: Check verified quadrature tests
+        run: bash scripts/check-quadrature.sh
 
       - name: Check axioms
         run: |
