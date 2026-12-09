@@ -58,9 +58,10 @@ theorem h_pos_of_parts (hsign : H_pos_sign) (hsym : H_zero_symmetry) : H_pos
 theorem h_pos : H_pos := h_pos_of_parts h_pos_sign h_zero_symmetry
 ```
 
-The assembly `h_pos_of_parts` is proved. The two remaining `sorry`s are `h_pos_sign` and
-`h_zero_symmetry`. The one-sided sign is the hard analytic half; the zero symmetry is the
-functional equation, and mathlib has `completedRiemannZeta_one_sub` / `riemannZeta_one_sub`.
+The assembly `h_pos_of_parts` and `h_zero_symmetry` are proved. `h_zero_symmetry` follows from
+mathlib's `completedRiemannZeta_one_sub`, with `riemannZeta_def_of_ne_zero` transferring the zero;
+the `Gammaℝ` factor is nonzero inside the critical strip. The one-sided sign `h_pos_sign` is the
+only remaining `sorry`, and is the hard analytic half.
 
 The line and fault calculations (`wobble_on_line`, `wobble_fault`), the metric involution
 (`wobble_one_sub`) and the limit test (`h_pos_limit`) are proved.
@@ -78,19 +79,19 @@ The statement hash matches the ledger target; the receipt targets `riemann-invar
    shadow `|Re(s) - 1/2| = 0` is equivalent to the target; the substantive work is the folded
    charge calculation. The audit's sign, host, order and estimate classes are the obligations
    inside this lemma.
-2. **`H_zero_symmetry`.** The zero set is symmetric under `s ↦ 1 - s`. This is the functional
-   equation; mathlib has the completed and uncompleted forms. It is tractable, not the hard half.
+2. **`H_zero_symmetry`.** The zero set is symmetric under `s ↦ 1 - s`. This is proved from the
+   completed functional equation `Λ(1 - s) = Λ s`; no `sorry` remains in this lemma.
 3. **`H_cal`.** The weight table is hand-chosen; the calibration is open. The skeleton does not
    pretend otherwise.
 4. **The target match.** The analytic theorem's statement hashes to the target's formal statement.
-   A `sorry`-free `h_pos_sign` and `h_zero_symmetry` with no non-standard axioms is what marks the
-   target **verified**.
+   `h_zero_symmetry` already has no `sorry` and no non-standard axioms. A `sorry`-free proof of
+   `h_pos_sign`, with no non-standard axioms, is what can mark the target **verified**.
 5. **The 42i bridge.** Define the map from a zero to the folded charge readings and prove that
    agreement forces the one-sided sign. That is the missing formalization, not a numeric step.
 
 ## What the receipt means
 
-The analytic receipt is a **draft**: it targets the exact theorem but reports `sorry_count: 2` and
+The analytic receipt is a **draft**: it targets the exact theorem but reports `sorry_count: 1` and
 `axioms: [sorryAx]`. The ledger refuses it. The recordable receipt is the abstract conditional
 interface (`Basic.lean`, no `sorry`, no non-standard axioms); it is conditional, not the target.
 
@@ -99,7 +100,7 @@ target's statement hash can mark it proved.
 
 ## Next increments
 
-1. Prove `h_pos_sign` and `h_zero_symmetry`; `h_pos_of_parts` already assembles them.
+1. Prove `h_pos_sign`; `h_zero_symmetry` and `h_pos_of_parts` already assemble it with the rest.
    The line/fault calculations and the limit test are proved.
 2. Re-run CI; the receipt becomes a target-matching candidate with `sorry 0`.
 3. Add the one-way tests: the small-prime cases, the multiset failure.
