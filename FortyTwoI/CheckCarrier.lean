@@ -29,3 +29,4 @@ theorem riemann_invariance_42i_of_foldedCarrier
   exact hp
 
 #print axioms riemann_invariance_42i_of_foldedCarrier
+#print axioms FortyTwoI.Analytic.riemann_invariance_42i_grounded

@@ -44,4 +44,31 @@ theorem carrierZero_on_nominal_plane (c : FoldedCarrier) {s : ℂ}
     (hz : CarrierZero c s) : OnNominalPlane s :=
   onNominalPlane_of_balanced (carrier_is_balanced c) hz
 
+/-- `FoldedCarrier` + non-negative charges + `null` ground + `ordinalState` floor. -/
+structure GroundedCarrier extends FoldedCarrier where
+  charge_nonneg : ∀ s : ℂ, 0 ≤ charge s
+  dualCharge_nonneg : ∀ s : ℂ, 0 ≤ dualCharge s
+  null_ground : ∀ s : ℂ, charge s + dualCharge s = 0 → CarrierZero toFoldedCarrier s
+  ordinal_floor : ∀ s : ℂ, CarrierZero toFoldedCarrier s → ordinalState s = .null
+
+/-- `GroundedCarrier` retains `Is42iBalanced`. -/
+theorem grounded_carrier_is_balanced (c : GroundedCarrier) :
+    Is42iBalanced (CarrierZero c.toFoldedCarrier) :=
+  carrier_is_balanced c.toFoldedCarrier
+
+/-- Every `GroundedCarrier` zero lies on nominal plane Re(s) = 1/2. -/
+theorem groundedCarrierZero_on_nominal_plane (c : GroundedCarrier) {s : ℂ}
+    (hz : CarrierZero c.toFoldedCarrier s) : OnNominalPlane s :=
+  carrierZero_on_nominal_plane c.toFoldedCarrier hz
+
+/-- Sum-zero + non-negativity imply `CarrierZero`. -/
+theorem carrierZero_of_sum_zero (c : GroundedCarrier) (s : ℂ)
+    (hsum : c.charge s + c.dualCharge s = 0) : CarrierZero c.toFoldedCarrier s :=
+  c.null_ground s hsum
+
+/-- `CarrierZero` reads `ordinalState` as `null`. -/
+theorem ordinalState_null_of_carrierZero (c : GroundedCarrier) (s : ℂ)
+    (hz : CarrierZero c.toFoldedCarrier s) : ordinalState s = .null :=
+  c.ordinal_floor s hz
+
 end FortyTwoI.CarrierBridge

@@ -1,3 +1,4 @@
+import FortyTwoI.CarrierBridge
 import Mathlib
 
 /-!
@@ -142,5 +143,15 @@ theorem riemann_invariance_42i (s : ℂ)
   unfold Wobble at hp
   have h : s.re - 1 / 2 = 0 := abs_eq_zero.mp hp
   linarith
+
+/-- Conditional `GroundedCarrier` route. Kept separate from matching ledger
+    `riemann_invariance_42i`; no `sorry`, no verified target. -/
+theorem riemann_invariance_42i_grounded
+    (c : FortyTwoI.CarrierBridge.GroundedCarrier)
+    (h_bridge : ∀ s : ℂ,
+      NontrivialZero s ↔ FortyTwoI.CarrierBridge.CarrierZero c.toFoldedCarrier s)
+    (s : ℂ) (hs : NontrivialZero s) :
+    FortyTwoI.Plane.OnNominalPlane s :=
+  FortyTwoI.CarrierBridge.groundedCarrierZero_on_nominal_plane c ((h_bridge s).mp hs)
 
 end FortyTwoI.Analytic

@@ -1,8 +1,11 @@
+import FortyTwoI.Ordinal
 import Mathlib.Data.Complex.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 namespace FortyTwoI.Plane
+
+open FortyTwoI.Ordinal
 
 /-- The 42i nominal plane declared at Re(s) = 1/2. -/
 def OnNominalPlane (s : ℂ) : Prop :=
@@ -19,6 +22,10 @@ noncomputable def signedDeparture (s : ℂ) : ℝ :=
 /-- Unsigned departure (wobble) from the nominal plane. -/
 noncomputable def Wobble (s : ℂ) : ℝ :=
   |signedDeparture s|
+
+/-- Ordinal reading: `null` exactly when `Wobble` vanishes, `witnessNull` otherwise. -/
+noncomputable def ordinalState (s : ℂ) : FortyTwoI.Ordinal.GroundOrdinal :=
+  if Wobble s = 0 then .null else .witnessNull
 
 /-- Reflection is an involution on ℂ. -/
 theorem reflect_involutive (s : ℂ) : reflect (reflect s) = s := by
