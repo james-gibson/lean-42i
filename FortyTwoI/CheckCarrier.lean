@@ -1,0 +1,31 @@
+import FortyTwoI.Analytic
+import FortyTwoI.CarrierBridge
+
+open FortyTwoI.CarrierBridge
+open FortyTwoI.Plane
+
+#check FoldedCarrier
+#check CarrierZero
+#check FoldedCarrier.calibrated
+#check FoldedCarrier.reflect_swaps
+#check carrierZero_reflect
+#check carrierZero_left_barrier
+#check carrier_is_balanced
+#check carrierZero_on_nominal_plane
+
+#print axioms FortyTwoI.Plane.onNominalPlane_of_balanced
+#print axioms FortyTwoI.CarrierBridge.carrierZero_reflect
+#print axioms FortyTwoI.CarrierBridge.carrierZero_left_barrier
+#print axioms FortyTwoI.CarrierBridge.carrier_is_balanced
+#print axioms FortyTwoI.CarrierBridge.carrierZero_on_nominal_plane
+
+/-- Checked conditional assembly from a concrete calibrated carrier matching zero. -/
+theorem riemann_invariance_42i_of_foldedCarrier
+    (c : FoldedCarrier)
+    (hZC : ∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s ↔ CarrierZero c s)
+    (s : ℂ) (hs : FortyTwoI.Analytic.NontrivialZero s) : s.re = 1 / 2 := by
+  have hc : CarrierZero c s := (hZC s).1 hs
+  have hp := carrierZero_on_nominal_plane c hc
+  exact hp
+
+#print axioms riemann_invariance_42i_of_foldedCarrier
