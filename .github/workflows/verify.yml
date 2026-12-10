@@ -2,7 +2,7 @@ name: verify
 
 on:
   push:
-    branches: [main, mathlib-smoke, analytic, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0, 42i-conditional-quadrature-0.7.0]
+    branches: [main, mathlib-smoke, analytic, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0, 42i-conditional-quadrature-0.7.0, 42i-conditional-prepayment-0.8.0]
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,9 @@ jobs:
 
       - name: Check verified quadrature tests
         run: bash scripts/check-quadrature.sh
+
+      - name: Check verified prepayment tests
+        run: bash scripts/check-prepayment.sh
 
       - name: Check axioms
         run: |
