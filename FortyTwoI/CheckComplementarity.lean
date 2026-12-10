@@ -1,0 +1,14 @@
+import FortyTwoI.Complementarity
+
+#print axioms FortyTwoI.Complementarity.paradoxicalStationary_iff_half
+#print axioms FortyTwoI.Complementarity.stationary_iff_sign
+#print axioms FortyTwoI.Complementarity.bridge_transport
+#print axioms FortyTwoI.Complementarity.ordinalState_null_iff_wobble_zero
+#print axioms FortyTwoI.Complementarity.ordinalState_null_iff_onNominalPlane
+#print axioms FortyTwoI.Complementarity.null_axis_exists
+#print axioms FortyTwoI.Complementarity.null_sign_ne_zero
+#print axioms FortyTwoI.Complementarity.no_zero_sign
+#print axioms FortyTwoI.Complementarity.flip_fixed_point_free
+#print axioms FortyTwoI.Complementarity.flip_breaks_live_grant
+#print axioms FortyTwoI.Complementarity.null_complementarity_invariant
+#check FortyTwoI.Complementarity.NullComplementarity
