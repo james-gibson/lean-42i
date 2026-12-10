@@ -2,7 +2,7 @@ name: verify
 
 on:
   push:
-    branches: [main, mathlib-smoke, analytic, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0, 42i-conditional-quadrature-0.7.0, 42i-conditional-prepayment-0.8.0, 42i-conditional-parabolic-vertex-0.9.0, 42i-verified-complementarity-0.10.0, 42i-verified-truth-value-0.11.0]
+    branches: [main, mathlib-smoke, analytic, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0, 42i-conditional-quadrature-0.7.0, 42i-conditional-prepayment-0.8.0, 42i-conditional-parabolic-vertex-0.9.0, 42i-verified-complementarity-0.10.0, 42i-verified-truth-value-0.11.0, 42i-verified-null-order-0.12.0]
   workflow_dispatch:
 
 permissions:
@@ -51,6 +51,9 @@ jobs:
 
       - name: Check verified truth-value tests
         run: bash scripts/check-truth-value.sh
+
+      - name: Check verified null-order tests
+        run: bash scripts/check-null-order.sh
 
       - name: Check axioms
         run: |
