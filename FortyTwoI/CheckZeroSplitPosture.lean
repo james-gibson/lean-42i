@@ -1,0 +1,18 @@
+import FortyTwoI.ZeroSplitPosture
+
+#print axioms FortyTwoI.ZeroSplitPosture.posZero_status
+#print axioms FortyTwoI.ZeroSplitPosture.negZero_status
+#print axioms FortyTwoI.ZeroSplitPosture.posZero_ne_negZero
+#print axioms FortyTwoI.ZeroSplitPosture.complement3_posZero
+#print axioms FortyTwoI.ZeroSplitPosture.complement4_posZero
+#print axioms FortyTwoI.ZeroSplitPosture.neg3_posZero_register
+#print axioms FortyTwoI.ZeroSplitPosture.neg4_posZero_register
+#print axioms FortyTwoI.ZeroSplitPosture.rotate3_posZero_register
+#print axioms FortyTwoI.ZeroSplitPosture.rotate4_posZero_register
+#print axioms FortyTwoI.ZeroSplitPosture.rotate3_negZero_register
+#print axioms FortyTwoI.ZeroSplitPosture.rotate4_negZero_register
+#print axioms FortyTwoI.ZeroSplitPosture.rotate3_posZero_ne_negZero_register
+#print axioms FortyTwoI.ZeroSplitPosture.mirror3_half
+#print axioms FortyTwoI.ZeroSplitPosture.mirror4_half
+#print axioms FortyTwoI.ZeroSplitPosture.zero_split_posture
+#check FortyTwoI.ZeroSplitPosture.ZeroSplitLayer
