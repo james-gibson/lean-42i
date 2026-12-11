@@ -43,6 +43,7 @@ Every file in `lean/` compiles under the pinned toolchain with no `sorryAx`.
 | `cluster-window.lean` | The window is `w + 1` addresses; a miss is not re-addressed; leaders two apart never collide; the doubling is what buys that |
 | `pair-window.lean` | Safety is `window < spacing`; capacity is `burst ≤ period`; the structure has **no** field relating the two |
 | `h-closure-vs-h-pos.lean` | `(P → Q) ↔ Q` when `P` is proved; `h_closure` at a point **is** `s.re = 1/2`; universal over zeros it is `H_pos`; universal over ℂ it is false |
+| `inversion-refuted.lean` | `H_pos` restricted to zeros **is** the closure schema (`H_pos_is_the_restricted_closure`); the unrestricted form is false at `s = 1`; identifying the two entails `¬ H_pos`, i.e. RH fails |
 
 `evidence/axiom-audit.lean` is the positive control: it must still print
 `sorryAx`, because the tree's only `sorry` has not closed. `check.sh` fails if it
@@ -76,6 +77,7 @@ Analytic.h_pos_sign            → propext, sorryAx, Classical.choice, Quot.soun
 | Functional-equation symmetry supplies the line | `symmetry-countermodel.lean`: `{1/4, 3/4}` is closed under `1 - s` and off the line |
 | One zero on the line propagates to the set | `continuation-countermodel.lean`: `{1/4, 3/4, 1/2}` is closed and carries both |
 | `h_closure` is a bridge | `h-closure-vs-h-pos.lean`: its antecedent is proved, so it is the consequent |
+| `h_pos` and `h_closure` can be inverted | `inversion-refuted.lean`: they coincide only after restricting to the zeros; unrestricted, the identification entails `¬ H_pos`. The domain restriction is the content |
 | 42i "almost forces a new axiom" at null and zero | the two boundary theorems depend on **no axioms**; the only non-standard axiom in the tree is `sorryAx` from `h_pos_sign` |
 | `0 > 1` is an order | it is a charge parity on the zero axis; off the axis it fails |
 | "The real zeros are at `42 + 0i = 0`" | `¬ NontrivialZero 0`; `NontrivialZero` carries `0 < s.re` |
@@ -134,7 +136,7 @@ Run at the base commit, `2026-12-11`:
 
 | Command | Result |
 | --- | --- |
-| `bash docs/analysis/check.sh` | 16 artefacts compile, no `sorryAx`; audit control shows `sorryAx` as documented |
+| `bash docs/analysis/check.sh` | 17 artefacts compile, no `sorryAx`; audit control shows `sorryAx` as documented |
 | `lake build` | success, 18,268 jobs; one pre-existing module-system warning on `Analytic.lean` |
 | `for s in scripts/check-*.sh; do bash "$s"; done` | 19 of 19 pass |
 | `gh run watch 48888132230` (`receipt-scope`) | success, including the new `--verify` step |
