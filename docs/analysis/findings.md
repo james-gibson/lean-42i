@@ -45,6 +45,7 @@ Every file in `lean/` compiles under the pinned toolchain with no `sorryAx`.
 | `h-closure-vs-h-pos.lean` | `(P → Q) ↔ Q` when `P` is proved; `h_closure` at a point **is** `s.re = 1/2`; universal over zeros it is `H_pos`; universal over ℂ it is false |
 | `inversion-refuted.lean` | `H_pos` restricted to zeros **is** the closure schema (`H_pos_is_the_restricted_closure`); the unrestricted form is false at `s = 1`; identifying the two entails `¬ H_pos`, i.e. RH fails |
 | `qubit-comment.lean` | `42/42 = 1` and `42−42 = 0`; the identities differ; the identity pair maps to the sign pair by `ε ↦ 2ε−1`, injectively and never zero; the conjunction reading is **not** symmetric |
+| `phase-drift.lean` | Detection latency is `window / drift`; a smaller drift surfaces later; the phase check is not injective, so a node that keeps time and lies about content passes it |
 | `prediction.lean` | Verification by prediction is conformance to a model: contradictory models verify nothing (the pair catches itself), agreeing models are one check, and a wrong model verifies a wrong behaviour |
 | `trio.lean` | Separation of duties is unstatable without an owner field (`weak_promotion_accepts_any_signer`); with one, `no_self_promotion`; and `Committed` consults the receipt's presence, not its `verified` flag, so `weak_commits_what_strict_refuses` |
 | `sync-vs-orbit.lean` | Direction-sync does not imply the line: `(1/2)·s` shares the phase and has real part `1/4`. The two involutions `1−s` and conjugation coincide **iff** `s.re = 1/2`. A real point `1/4` still has a two-element orbit, so the orbit count and the involution agreement are the same only when `im ≠ 0` — which is why "nontrivial zeros" is load-bearing |
@@ -84,6 +85,7 @@ Analytic.h_pos_sign            → propext, sorryAx, Classical.choice, Quot.soun
 | `h_pos` and `h_closure` can be inverted | `inversion-refuted.lean`: they coincide only after restricting to the zeros; unrestricted, the identification entails `¬ H_pos`. The domain restriction is the content |
 | `1 && !0` and `0 && !1` are a symmetric pair | `qubit-comment.lean`: `true && !false` and `false && !true` have different truth values. The pair is symmetric only as *pairing*, not as conjunction |
 | "Two verifiers verify the third twice" | `prediction.lean`: only if their models differ somewhere. If they agree, `agreeing_models_are_one_check` — one check with two names |
+| "An angle check catches an intruder" | `phase-drift.lean`: it catches one who breaks the clock. `phase_check_is_not_injective` — a synchronized lie passes |
 | "Conformance is correctness" | `prediction.lean`: `a_wrong_model_verifies_a_wrong_behavior` |
 | "Zero wobble is perfect phase sync" | `sync-vs-orbit.lean`: same direction survives scaling, the line does not. The correct sync is *orbit* agreement, which is equivalent to the line — a characterisation, not a bridge |
 | 42i "almost forces a new axiom" at null and zero | the two boundary theorems depend on **no axioms**; the only non-standard axiom in the tree is `sorryAx` from `h_pos_sign` |
@@ -112,6 +114,9 @@ Analytic.h_pos_sign            → propext, sorryAx, Classical.choice, Quot.soun
 - The 5 s / 10 s wall clock and `mod (utc, 5s)`. Ticks in the corpus are `Nat`;
   UTC is an external clock with a leap-second policy. `mod (utc, 5)` has five
   residues, the register has four phases, and no map connects them.
+- "Four ticks give a moment to disagree." Four is also `lcm(4,2)`, which is
+  proved; the *design* reason is a detection budget. Both hold — the second is a
+  latency parameter, not a sync count.
 - "The second tick monitors correctness." The shift is a **lead**, not a lag: the
   pair publishes its prediction before node three acts, which is what makes the
   check evidence rather than a story told afterwards. It is still conformance to
@@ -152,7 +157,7 @@ Run at the base commit, `2026-12-11`:
 
 | Command | Result |
 | --- | --- |
-| `bash docs/analysis/check.sh` | 21 artefacts compile, no `sorryAx`; audit control shows `sorryAx` as documented |
+| `bash docs/analysis/check.sh` | 22 artefacts compile, no `sorryAx`; audit control shows `sorryAx` as documented |
 | `lake build` | success, 18,268 jobs; one pre-existing module-system warning on `Analytic.lean` |
 | `for s in scripts/check-*.sh; do bash "$s"; done` | 19 of 19 pass |
 | `gh run watch 48888132230` (`receipt-scope`) | success, including the new `--verify` step |
