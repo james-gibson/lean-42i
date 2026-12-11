@@ -45,7 +45,7 @@ Every file in `lean/` compiles under the pinned toolchain with no `sorryAx`.
 | `h-closure-vs-h-pos.lean` | `(P → Q) ↔ Q` when `P` is proved; `h_closure` at a point **is** `s.re = 1/2`; universal over zeros it is `H_pos`; universal over ℂ it is false |
 | `inversion-refuted.lean` | `H_pos` restricted to zeros **is** the closure schema (`H_pos_is_the_restricted_closure`); the unrestricted form is false at `s = 1`; identifying the two entails `¬ H_pos`, i.e. RH fails |
 | `qubit-comment.lean` | `42/42 = 1` and `42−42 = 0`; the identities differ; the identity pair maps to the sign pair by `ε ↦ 2ε−1`, injectively and never zero; the conjunction reading is **not** symmetric |
-| `sync-vs-orbit.lean` | Direction-sync does not imply the line: `(1/2)·s` shares the phase and has real part `1/4`. The two involutions `1−s` and conjugation coincide **iff** `s.re = 1/2`, so orbit collapse is the line |
+| `sync-vs-orbit.lean` | Direction-sync does not imply the line: `(1/2)·s` shares the phase and has real part `1/4`. The two involutions `1−s` and conjugation coincide **iff** `s.re = 1/2`. A real point `1/4` still has a two-element orbit, so the orbit count and the involution agreement are the same only when `im ≠ 0` — which is why "nontrivial zeros" is load-bearing |
 
 `evidence/axiom-audit.lean` is the positive control: it must still print
 `sorryAx`, because the tree's only `sorry` has not closed. `check.sh` fails if it

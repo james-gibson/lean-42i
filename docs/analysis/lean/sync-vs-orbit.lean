@@ -53,6 +53,18 @@ theorem involutions_agree_iff (s : ℂ) : 1 - s = mirror s ↔ s.re = 1 / 2 := b
     · simp only [Complex.sub_im, Complex.one_im, mirror]
       ring
 
+/-- A real point off the line still has a two-element orbit: conjugation is
+    trivial there, so the four orbit points collapse to `{s, 1 - s}` without
+    `s.re = 1/2`. This is why "on nontrivial zeros" is load-bearing. -/
+theorem real_point_two_orbit_off_the_line :
+    mirror (1 / 4 : ℂ) = (1 / 4 : ℂ) ∧
+      1 - (1 / 4 : ℂ) = (3 / 4 : ℂ) ∧
+      ((1 / 4 : ℂ).re ≠ 1 / 2) := by
+  refine ⟨?_, ?_, ?_⟩
+  · apply Complex.ext <;> simp [mirror]
+  · norm_num
+  · norm_num
+
 /-- So orbit collapse and the line are the same condition. This is the correct
     form of "phase sync": it is equivalent to the target, not a step toward it. -/
 theorem orbit_collapse_is_the_line (s : ℂ) :
