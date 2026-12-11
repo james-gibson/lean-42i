@@ -3,6 +3,7 @@ import FortyTwoI.TruthStatus
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 
 /-!
@@ -136,5 +137,35 @@ theorem tick_rotation_layer : TickRotationLayer where
   toRegister_complement := toRegister_complement
   image_line_rotate := image_line_rotate
   vector_line_rotate := vector_line_rotate
+
+/-! ## Euler's half turn — post-`0.18.0`, not in that receipt
+
+`neg` is multiplication by `e^{iπ}`. The transport lives here because `plane` and
+`neg` are this module's objects.
+
+Attribution: `Complex.exp_pi_mul_I : Complex.exp (↑Real.pi * Complex.I) = -1`,
+Mathlib at the `fc4f59e…` revision pinned in `lakefile.toml`. These three theorems
+add no axiom beyond the standard three; `CheckTickRotation` prints them. They are
+not covered by the `0.18.0` receipt, and they discharge no analytic bridge.
+-/
+
+/-- The half turn is multiplication by `-1`: Euler's identity on a plane coordinate. -/
+theorem plane_neg_is_euler (r : Register) :
+    plane (neg r) = Complex.exp ((Real.pi : ℂ) * Complex.I) * plane r := by
+  rw [Complex.exp_pi_mul_I, plane_neg]
+  ring
+
+/-- Two half turns are `e^{2πi} = 1`. -/
+theorem euler_squared :
+    Complex.exp ((Real.pi : ℂ) * Complex.I) ^ 2 = 1 := by
+  rw [Complex.exp_pi_mul_I]
+  ring
+
+/-- `euler_squared` on the plane: 2π closure is a statement about coordinates,
+    not about a two-element label. -/
+theorem plane_closure_two_half_turns (r : Register) :
+    plane (neg (neg r)) = plane r := by
+  rw [plane_neg, plane_neg]
+  exact neg_neg (plane r)
 
 end FortyTwoI.TickRotation
