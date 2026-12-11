@@ -44,6 +44,7 @@ Every file in `lean/` compiles under the pinned toolchain with no `sorryAx`.
 | `pair-window.lean` | Safety is `window < spacing`; capacity is `burst ≤ period`; the structure has **no** field relating the two |
 | `h-closure-vs-h-pos.lean` | `(P → Q) ↔ Q` when `P` is proved; `h_closure` at a point **is** `s.re = 1/2`; universal over zeros it is `H_pos`; universal over ℂ it is false |
 | `inversion-refuted.lean` | `H_pos` restricted to zeros **is** the closure schema (`H_pos_is_the_restricted_closure`); the unrestricted form is false at `s = 1`; identifying the two entails `¬ H_pos`, i.e. RH fails |
+| `qubit-comment.lean` | `42/42 = 1` and `42−42 = 0`; the identities differ; the identity pair maps to the sign pair by `ε ↦ 2ε−1`, injectively and never zero; the conjunction reading is **not** symmetric |
 
 `evidence/axiom-audit.lean` is the positive control: it must still print
 `sorryAx`, because the tree's only `sorry` has not closed. `check.sh` fails if it
@@ -78,6 +79,7 @@ Analytic.h_pos_sign            → propext, sorryAx, Classical.choice, Quot.soun
 | One zero on the line propagates to the set | `continuation-countermodel.lean`: `{1/4, 3/4, 1/2}` is closed and carries both |
 | `h_closure` is a bridge | `h-closure-vs-h-pos.lean`: its antecedent is proved, so it is the consequent |
 | `h_pos` and `h_closure` can be inverted | `inversion-refuted.lean`: they coincide only after restricting to the zeros; unrestricted, the identification entails `¬ H_pos`. The domain restriction is the content |
+| `1 && !0` and `0 && !1` are a symmetric pair | `qubit-comment.lean`: `true && !false` and `false && !true` have different truth values. The pair is symmetric only as *pairing*, not as conjunction |
 | 42i "almost forces a new axiom" at null and zero | the two boundary theorems depend on **no axioms**; the only non-standard axiom in the tree is `sorryAx` from `h_pos_sign` |
 | `0 > 1` is an order | it is a charge parity on the zero axis; off the axis it fails |
 | "The real zeros are at `42 + 0i = 0`" | `¬ NontrivialZero 0`; `NontrivialZero` carries `0 < s.re` |
@@ -136,7 +138,7 @@ Run at the base commit, `2026-12-11`:
 
 | Command | Result |
 | --- | --- |
-| `bash docs/analysis/check.sh` | 17 artefacts compile, no `sorryAx`; audit control shows `sorryAx` as documented |
+| `bash docs/analysis/check.sh` | 18 artefacts compile, no `sorryAx`; audit control shows `sorryAx` as documented |
 | `lake build` | success, 18,268 jobs; one pre-existing module-system warning on `Analytic.lean` |
 | `for s in scripts/check-*.sh; do bash "$s"; done` | 19 of 19 pass |
 | `gh run watch 48888132230` (`receipt-scope`) | success, including the new `--verify` step |
