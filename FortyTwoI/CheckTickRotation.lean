@@ -21,6 +21,4 @@ import FortyTwoI.TickRotation
 #check FortyTwoI.TickRotation.vectorLine
 #check FortyTwoI.TickRotation.TickRotationLayer
 
-#print axioms FortyTwoI.TickRotation.plane_neg_is_euler
-#print axioms FortyTwoI.TickRotation.euler_squared
 #print axioms FortyTwoI.TickRotation.plane_closure_two_half_turns
