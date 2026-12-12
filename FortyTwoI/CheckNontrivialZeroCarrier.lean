@@ -1,0 +1,11 @@
+import FortyTwoI.NontrivialZeroCarrier
+
+#print axioms FortyTwoI.NontrivialZeroCarrier.point_on_line
+#print axioms FortyTwoI.NontrivialZeroCarrier.point_wobble_zero
+#print axioms FortyTwoI.NontrivialZeroCarrier.reflect_point_on_line
+#print axioms FortyTwoI.NontrivialZeroCarrier.reflect_flips_gamma
+#print axioms FortyTwoI.NontrivialZeroCarrier.trivial_wobble_nonzero
+#print axioms FortyTwoI.NontrivialZeroCarrier.trivial_reflect_off_line
+#print axioms FortyTwoI.NontrivialZeroCarrier.nontrivial_zero_carrier_layer
+#check FortyTwoI.NontrivialZeroCarrier.NontrivialZeroCarrierLayer
+#check FortyTwoI.NontrivialZeroCarrier.Carrier

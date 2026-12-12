@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "id": "0.31.0",
-  "title": "Verified Thurston-geometries register — the 8 = 4 × 2 notation",
-  "summary": "A notation layer, not a proof of Geometrization. Defines the eight Thurston model geometries as an inductive Geometry, placed onto a register of Fin 4 (status) x Fin 2 (parity). Verified as pure finite combinatorics: status_slots = 4, parity_slots = 2, register_card = 8, geometry_card = 8, and geometry_card_eq_register; register_decomposes splits each geometry into its status and parity slot, and roundtrip shows the naming is consistent. The semantics (which slot is really S3/H3/etc., and Perelman's theorem that every closed 3-manifold decomposes into geometrizable pieces) are out of scope and not claimed. Claim-plane/status nomenclature; no ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
+  "id": "0.32.0",
+  "title": "Verified nontrivial-zero carrier — critical-line notation, trivial/nontrivial split",
+  "summary": "A notation layer for the referent behind the wobble/heat/surgery thread. A Carrier is a point on the critical line Re=1/2 with a signed imaginary part (the conjugate-pair sign); trivialZero n is the negative even integer -2(n+1), the Γ-cancelled zero. Verified: point_on_line and point_wobble_zero (a carrier sits on the line at wobble 0 — a tautology of the notation, NOT RH); reflect_point_on_line and reflect_flips_gamma (the functional-equation reflection keeps a line-point on the line and sends gamma to -gamma); trivial_wobble_nonzero (trivial zeros are off-line); trivial_reflect_off_line (reflecting -2n lands at Re=1+2n, not on the line, so trivial zeros do not invert with the nontrivial ones). No zeta is imported; RH is assumed, not proved. The repo-wide h_pos_sign sorry remains.",
   "status": "verified",
-  "check": "FortyTwoI/CheckThurstonGeometries.lean",
-  "checkScript": "scripts/check-thurston-geometries.sh",
+  "check": "FortyTwoI/CheckNontrivialZeroCarrier.lean",
+  "checkScript": "scripts/check-nontrivial-zero-carrier.sh",
   "evidence": "check.out",
   "scope": "import-closure",
-  "theorem": "FortyTwoI.ThurstonGeometries.thurston_geometries_layer",
-  "statement": "theorem thurston_geometries_layer :\n    FortyTwoI.ThurstonGeometries.ThurstonGeometriesLayer",
+  "theorem": "FortyTwoI.NontrivialZeroCarrier.nontrivial_zero_carrier_layer",
+  "statement": "theorem nontrivial_zero_carrier_layer :\n    FortyTwoI.NontrivialZeroCarrier.NontrivialZeroCarrierLayer",
   "hypotheses": [],
   "target": null
 }
