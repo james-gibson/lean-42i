@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "0.36.0",
+  "title": "Verified reduction — RH iff H_bridge",
+  "summary": "Pins the complete reduction: H_bridge (the named bridge hypothesis) is equivalent to RhStatement (every non-trivial zeta zero has real part 1/2). bridge_implies_rh uses the already-proved functional-equation symmetry plus the bridge to yield RH; rh_implies_bridge is the trivial converse (on-line zeros have zero signed departure, so the one-sided sign holds). Hence H_bridge <-> RhStatement: the 42i machinery (functional equation, charge involution, twin pairing, fold) reduces RH to a single named hinge. The reduction is complete; the proof of H_bridge (equivalently of RH) remains open. No target is claimed; the repository carries no sorry.",
+  "status": "verified",
+  "check": "FortyTwoI/CheckReduction.lean",
+  "checkScript": "scripts/check-reduction.sh",
+  "evidence": "check.out",
+  "scope": "import-closure",
+  "theorem": "FortyTwoI.Reduction.reduction_layer",
+  "statement": "theorem reduction_layer :\n    FortyTwoI.Reduction.ReductionLayer",
+  "hypotheses": [],
+  "target": null
+}
