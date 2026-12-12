@@ -96,6 +96,24 @@ function parseAxioms(evidence) {
   return independent ? [] : ['UNPARSED']
 }
 
+// Targeted parse for a named theorem (main's approach). Falls back to the union
+// when the evidence file does not name it, which is the case for component checks.
+function parseAxiomsFor(evidence, name) {
+  if (!existsSync(abs(evidence))) return null
+  const check = text(evidence)
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const re = new RegExp(
+    `'${escaped}' (depends on axioms: \\[([^\\]]*)\\]|does not depend on any axioms)`,
+  )
+  const match = check.match(re)
+  if (!match) return parseAxioms(evidence)
+  if (match[1] === 'does not depend on any axioms') return []
+  return match[2].split(',').map((a) => a.trim()).filter(Boolean)
+}
+
+const sorryCountIn = (file) =>
+  (stripComments(readFileSync(abs(file), 'utf8')).match(/\bsorry\b/g) ?? []).length
+
 function gitCommit() {
   return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 }
@@ -119,7 +137,7 @@ function mathlibRev() {
  * only scope that can support `verified`: it is the files the checked entry
  * actually pulls in. `whole-tree` is kept for diagnosing old receipts.
  */
-function measure({ check, evidence, scope }) {
+function measure({ check, evidence, scope, theorem }) {
   const files =
     scope === 'whole-tree' ? allLean.map(rel) : importClosure(check)
   return {
@@ -127,7 +145,7 @@ function measure({ check, evidence, scope }) {
     files,
     sorry_count: countSorries(files.map(abs)),
     repo_sorry_count: countSorries(allLean),
-    axioms: parseAxioms(evidence),
+    axioms: theorem ? parseAxiomsFor(evidence, theorem) : parseAxioms(evidence),
   }
 }
 
@@ -145,7 +163,12 @@ function generate() {
   if (!existsSync(abs(check))) die(`${check} does not exist`)
   const statement = manifest?.statement ?? text('statement.txt')
 
-  const m = measure({ check, evidence, scope })
+  const theoremName =
+    manifest?.theorem ??
+    (analytic
+      ? 'FortyTwoI.Analytic.riemann_invariance_42i'
+      : 'FortyTwoI.riemann_invariance_42i')
+  const m = measure({ check, evidence, scope, theorem: theoremName })
   if (!m.axioms) die(`${evidence} is missing; run the check first`)
 
   const status =
@@ -191,7 +214,7 @@ function generate() {
       mathlib: mathlibRev(),
     },
     theorem: {
-      name: manifest?.theorem ?? (analytic ? 'FortyTwoI.Analytic.riemann_invariance_42i' : 'FortyTwoI.riemann_invariance_42i'),
+      name: theoremName,
       statement,
       statement_sha256: statementHash(statement),
     },
@@ -213,7 +236,7 @@ function generate() {
     },
     hypotheses:
       manifest?.hypotheses ??
-      (analytic ? (m.sorry_count === 0 ? [] : ['H_pos_sign']) : ['H_pos', 'H_cal']),
+      (analytic ? (m.sorry_count === 0 ? [] : ['H_bridge']) : ['H_pos', 'H_cal']),
   }
 
   const out = flag('--out') ?? 'receipt.json'
@@ -221,6 +244,82 @@ function generate() {
   console.log(
     `receipt: wrote ${out} (${m.sorry_count} sorry in ${m.scope}, ${m.repo_sorry_count} in tree, ${m.axioms.length} axiom(s))`,
   )
+  // The interface receipt: the recordable conditional version of the abstract
+  // skeleton, emitted beside the analytic receipt when its statement is present.
+  const interfaceStatementFile = 'statement-interface.txt'
+  if (existsSync(abs(interfaceStatementFile))) {
+    const interfaceStatement = text(interfaceStatementFile).trim()
+    const normalizedInterface = interfaceStatement.replace(/\s+/g, ' ').trim()
+    const basicSource = text('FortyTwoI/Basic.lean').replace(/\s+/g, ' ').trim()
+    if (!basicSource.includes(normalizedInterface)) {
+      die(`${interfaceStatementFile} does not appear in FortyTwoI/Basic.lean`)
+    }
+    const im = measure({
+      check: 'FortyTwoI/Basic.lean',
+      evidence,
+      scope: 'import-closure',
+      theorem: 'FortyTwoI.riemann_invariance_42i',
+    })
+    if (im.sorry_count > 0) die(`interface receipt: ${im.sorry_count} sorry in Basic.lean`)
+    if (im.axioms.some((axiom) => !ALLOWED.includes(axiom))) {
+      die(`interface receipt: axioms [${im.axioms.join(', ')}] are not all allowed`)
+    }
+    const hasMathlib =
+      existsSync(abs('lakefile.toml')) && text('lakefile.toml').includes('name = "mathlib"')
+    const interfaceSpecPath = manifest?.spec?.path ?? 'specs/2026-12-05-15aab2a4.md'
+    const interfaceReceipt = {
+      schema: 1,
+      id: hasMathlib ? '0.2.0' : '0.1.0',
+      date: new Date().toISOString().slice(0, 10),
+      title: hasMathlib
+        ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
+        : 'Skeleton — the conditional interface (abstract carriers)',
+      status: 'conditional',
+      summary: hasMathlib
+        ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
+        : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
+      spec: {
+        path: interfaceSpecPath,
+        sha256: sha256(readFileSync(abs(interfaceSpecPath))),
+      },
+      proof: {
+        repo: process.env.GITHUB_REPOSITORY
+          ? `https://github.com/${process.env.GITHUB_REPOSITORY}`
+          : 'https://github.com/james-gibson/lean-42i',
+        commit: gitCommit(),
+        path: 'FortyTwoI/Basic.lean',
+        toolchain: text('lean-toolchain').trim(),
+        mathlib: mathlibRev(),
+      },
+      theorem: {
+        name: 'FortyTwoI.riemann_invariance_42i',
+        statement: interfaceStatement,
+        statement_sha256: statementHash(interfaceStatement),
+      },
+      checks: {
+        build: 'pass',
+        sorry_scope: im.scope,
+        sorry_files: im.files,
+        sorry_count: im.sorry_count,
+        repo_sorry_count: im.repo_sorry_count,
+        axioms: im.axioms,
+        allowed_axioms: ALLOWED,
+        run_url: process.env.RUN_URL ?? 'https://github.com/james-gibson/lean-42i/actions',
+        built_at: new Date().toISOString(),
+        command,
+      },
+      hypotheses: ['H_pos', 'H_cal'],
+    }
+    writeFileSync(
+      abs('receipt-interface.json'),
+      `${JSON.stringify(interfaceReceipt, null, 2)}\n`,
+      'utf8',
+    )
+    console.log(
+      `receipt: wrote receipt-interface.json (${im.sorry_count} sorry, status conditional)`,
+    )
+  }
+
   return receipt
 }
 
@@ -235,7 +334,7 @@ function verify(path) {
 
   const scope = receipt.checks?.sorry_scope ?? 'whole-tree'
   const check = receipt.proof?.path ?? 'FortyTwoI/Check.lean'
-  const m = measure({ check, evidence: 'check.out', scope })
+  const m = measure({ check, evidence: 'check.out', scope, theorem: receipt.theorem?.name })
 
   compare('proof.commit', gitCommit(), receipt.proof?.commit)
   compare('proof.path', check, receipt.proof?.path)

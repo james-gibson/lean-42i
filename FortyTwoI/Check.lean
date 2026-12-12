@@ -1,6 +1,7 @@
+import FortyTwoI.Basic
 import FortyTwoI.Analytic
 
-open FortyTwoI.Analytic
-
-#check riemann_invariance_42i
-#print axioms riemann_invariance_42i
+#check FortyTwoI.Analytic.riemann_invariance_42i
+#print axioms FortyTwoI.Analytic.riemann_invariance_42i
+#print axioms FortyTwoI.multiset_does_not_determine_coherence
+#print axioms FortyTwoI.riemann_invariance_42i

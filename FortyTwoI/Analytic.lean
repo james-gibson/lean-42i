@@ -9,10 +9,11 @@ The abstract carrier is replaced here with `riemannZeta` and the critical strip.
 axis, `|Re(s) - 1/2|`.
 
 It is **not** the 42i folded-charge calculation. `H_pos` says the wobble is zero at every
-non-trivial zero; that is the open lemma. The target theorem is proved *from* `H_pos`, which
-splits into `h_pos_sign` and `h_zero_symmetry`. The latter is proved; `h_pos_sign` is the only
-remaining `sorry`. The 42i derivation — why the folded charges force the wobble to zero — is
-the missing bridge.
+non-trivial zero; that is the open lemma. The target theorem is proved *from* `H_pos`, so
+the only `sorry` is `h_bridge` (the missing 42i derivation). The bridge — why the folded
+charges force the wobble to zero — is named here as `H_bridge`, and its sufficiency is
+proved: `h_pos_sign_of_bridge`. The zero symmetry `h_zero_symmetry` is proved from the
+completed functional equation.
 -/
 
 namespace FortyTwoI.Analytic
@@ -24,11 +25,24 @@ def NontrivialZero (s : ℂ) : Prop :=
 /-- The analytic shadow of the 42i departure: the distance from the nominal axis. -/
 noncomputable def Wobble (s : ℂ) : ℝ := |s.re - 1 / 2|
 
+/-- The **signed** departure: positive off to the right, negative off to the left. -/
+noncomputable def Departure (s : ℂ) : ℝ := s.re - 1 / 2
+
 /-- `H_pos`: the wobble is zero at every non-trivial zero. -/
 def H_pos : Prop := ∀ s : ℂ, NontrivialZero s → Wobble s = 0
 
 /-- The one-sided half: no non-trivial zero has real part below `1/2`. -/
 def H_pos_sign : Prop := ∀ s : ℂ, NontrivialZero s → 1 / 2 ≤ s.re
+
+/--
+The 42i bridge: folded-charge agreement at every zero forces the one-sided sign
+(`0 ≤ Departure s`, i.e. `1/2 ≤ Re(s)`). The derivation may use only the four
+primitives from `FortyTwoI.Basic` — the `LocalZeroAnchor`, the `OrdinalCoherence`,
+the `PlaneChargeInvolution` and the `DeduplicatedQuorum` — and nothing circular.
+This is the missing formalization; `h_pos_sign` follows from it by arithmetic
+(`h_pos_sign_of_bridge`).
+-/
+def H_bridge : Prop := ∀ s : ℂ, NontrivialZero s → 0 ≤ Departure s
 
 /-- The zero set is symmetric under `s ↦ 1 - s` (the functional equation). -/
 def H_zero_symmetry : Prop := ∀ s : ℂ, NontrivialZero s → NontrivialZero (1 - s)
@@ -36,9 +50,22 @@ def H_zero_symmetry : Prop := ∀ s : ℂ, NontrivialZero s → NontrivialZero (
 /-- `H_cal`: the weight calibration. A placeholder in this file. -/
 def H_cal : Prop := True
 
-/-- The one-sided sign. This is the hard analytic half. -/
-theorem h_pos_sign : H_pos_sign := by
+/-- The bridge discharges the one-sided sign by arithmetic alone. -/
+theorem h_pos_sign_of_bridge (hb : H_bridge) : H_pos_sign := by
+  intro s hz
+  have hd : 0 ≤ Departure s := hb s hz
+  unfold Departure at hd
+  linarith
+
+/-- The 42i bridge: folded-charge agreement forces the one-sided sign. This is the
+    missing formalization, stated so the remaining work sits exactly here. -/
+theorem h_bridge : H_bridge := by
   sorry
+
+/-- The one-sided sign: the hard analytic half. It follows from the 42i bridge
+    `H_bridge` via `h_pos_sign_of_bridge`; the `sorry` sits on `h_bridge`, the
+    missing derivation. -/
+theorem h_pos_sign : H_pos_sign := h_pos_sign_of_bridge h_bridge
 
 /-- The functional-equation symmetry of the zero set. -/
 theorem h_zero_symmetry : H_zero_symmetry := by
@@ -115,6 +142,37 @@ theorem wobble_one_sub (s : ℂ) : Wobble (1 - s) = Wobble s := by
   have h' : 1 - s.re - 1 / 2 = -(s.re - 1 / 2) := by ring
   rw [h', abs_neg]
 
+/-- The signed departure is odd under `s ↦ 1 - s`: the twin carries the opposite
+    departure. This is the charge involution `q_a + q_b = 0` in signed form. -/
+theorem departure_one_sub (s : ℂ) : Departure (1 - s) = -Departure s := by
+  unfold Departure
+  have h : (1 - s).re = 1 - s.re := by simp
+  rw [h]
+  ring
+
+/-- Zero signed departure is zero wobble, and conversely. -/
+theorem departure_eq_zero_iff (s : ℂ) : Departure s = 0 ↔ Wobble s = 0 := by
+  unfold Departure Wobble
+  constructor
+  · intro h
+    rw [abs_eq_zero]
+    exact h
+  · intro h
+    exact abs_eq_zero.mp h
+
+/--
+The twin exclusion. Under the zero-set symmetry, a zero off to the right forces its
+functional-equation twin `1 - s` to be a zero off to the left: the pair of twin
+departures `±δ·42i` that the positivity lock (`H_bridge`) excludes. A zero can be
+off-axis only if its twin is too, on the opposite side.
+-/
+theorem twin_departure_neg (hsym : H_zero_symmetry) (s : ℂ) (hz : NontrivialZero s)
+    (hd : 0 < Departure s) :
+    ∃ t : ℂ, NontrivialZero t ∧ Departure t < 0 := by
+  refine ⟨1 - s, hsym s hz, ?_⟩
+  rw [departure_one_sub]
+  linarith
+
 /-- The wobble of a point with real part `x` and any height is `|x - 1/2|`. -/
 theorem wobble_ofReal_add_I (x t : ℝ) : Wobble ((x : ℂ) + (t : ℂ) * Complex.I) = |x - 1 / 2| := by
   simp [Wobble]
@@ -128,6 +186,43 @@ theorem wobble_on_line (t : ℝ) : Wobble ((1 / 2 : ℝ) + (t : ℂ) * Complex.I
 theorem wobble_fault (t : ℝ) : Wobble ((3 / 4 : ℝ) + (t : ℂ) * Complex.I) = 1 / 4 := by
   rw [wobble_ofReal_add_I]
   norm_num
+
+/-- The brief's fault injection `0.75 + 14.134725i`: signed departure `1/4`, off-axis
+    to the right. The harness reads this as the fault it is, without evaluating ζ. -/
+theorem fault_departure :
+    Departure ((0.75 : ℝ) + (14.134725 : ℝ) * Complex.I) = 1 / 4 := by
+  unfold Departure
+  simp
+  norm_num
+
+/-- The trivial zeros `-2, -4, -6, …` lie outside the critical strip: a point with
+    negative real part is never a non-trivial zero, whatever ζ does there. -/
+theorem not_nontrivial_zero_of_neg_re {x : ℝ} (hx : x < 0) : ¬ NontrivialZero (x : ℂ) := by
+  intro h
+  have hre : 0 < (x : ℂ).re := h.2.2.1
+  simp at hre
+  linarith
+
+/-- The pole `s = 1` is excluded by the definition of a non-trivial zero. -/
+theorem not_nontrivial_zero_one : ¬ NontrivialZero (1 : ℂ) := by
+  intro h
+  exact h.2.1 rfl
+
+/-- The small-prime fixture: distinct primes carry distinct phases. `θ_p = -t·ln p`,
+    and `ln` is injective on the positive reals, so at any non-zero height the phase
+    of `2` never coincides with the phase of `3` — the ordinal chain's phases cannot
+    collapse at distinct primes. -/
+theorem phase_distinct_primes {t : ℝ} (ht : t ≠ 0) :
+    -(t * Real.log 2) ≠ -(t * Real.log 3) := by
+  intro h
+  have hlog : Real.log 2 = Real.log 3 := by
+    have hmul : t * Real.log 2 = t * Real.log 3 := by linarith
+    exact mul_left_cancel₀ ht hmul
+  have h23 : (2 : ℝ) = 3 := by
+    have e := congrArg Real.exp hlog
+    rw [Real.exp_log (by norm_num : 0 < (2 : ℝ)), Real.exp_log (by norm_num : 0 < (3 : ℝ))] at e
+    exact e
+  norm_num at h23
 
 /-- `H_pos` implies the wobble limit is zero along any sequence of zeros. -/
 theorem h_pos_limit (h : H_pos) {u : ℕ → ℂ} (hu : ∀ n, NontrivialZero (u n)) :

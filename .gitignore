@@ -3,3 +3,4 @@ check.out
 receipt.json
 .DS_Store
 node_modules/
+receipt-interface.json
