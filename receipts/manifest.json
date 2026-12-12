@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "id": "0.34.0",
-  "title": "Verified Hodge-cycle notation — triangle clusters, folding through the zeroth",
-  "summary": "Builds the cycle notation out of triangle node clusters (simplices), not algebraic-geometry Chow groups. A triangle cluster is three nodes with an oriented circulation 0→1→2→0; edgeSign gives each node a ± orientation sign per edge. Verified: triangle_boundary_zero (every node nets zero sign, i.e. the boundary of the boundary is zero, so the triangle is a closed cycle); triangle_total_zero (folding the cluster through the zeroth gives total signed measure zero); triangle_parity_pair (the ± signs are AdmissiblePair 1 (-1)); lone_zero_no_orientation. This is the combinatorial/homological shadow of an algebraic cycle, not the Hodge conjecture: the (p,p)/algebraic correspondence is declared, not discharged; 'every Hodge class is algebraic' remains open (known at codim 1, Lefschetz (1,1)). No ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
+  "id": "0.35.0",
+  "title": "Verified sub-Riemannian / Carnot grading notation",
+  "summary": "The sub-Riemannian reading as notation: horizontal tangents only, higher directions via brackets (the Carnot ladder; Heisenberg = Nil, 0.31). 42i's form is dimension-agnostic (Grade = Nat); traversing a line is wobble-free (OnNominalPlane s iff Wobble s = 0); a tangent's prismatic inverse is its opposite charge AdmissiblePair q (-q); exposure reads as a bitmask (Fintype.card (Fin d -> Bool) = 2^d); the bracket is the fold's ±, netting zero across the triangle cluster (0.34). Supplied, not proved: Chow-Rashevskii and sub-Riemannian distance metric are geometric analysis. No connectivity/Hodge/ζ-RH claim, no target. The repo-wide h_pos_sign sorry remains.",
   "status": "verified",
-  "check": "FortyTwoI/CheckHodgeCycle.lean",
-  "checkScript": "scripts/check-hodge-cycle.sh",
+  "check": "FortyTwoI/CheckSubRiemannian.lean",
+  "checkScript": "scripts/check-subriemannian.sh",
   "evidence": "check.out",
   "scope": "import-closure",
-  "theorem": "FortyTwoI.HodgeCycle.hodge_cycle_layer",
-  "statement": "theorem hodge_cycle_layer :\n    FortyTwoI.HodgeCycle.HodgeCycleLayer",
+  "theorem": "FortyTwoI.SubRiemannian.sub_riemannian_layer",
+  "statement": "theorem sub_riemannian_layer :\n    FortyTwoI.SubRiemannian.SubRiemannianLayer",
   "hypotheses": [],
   "target": null
 }
