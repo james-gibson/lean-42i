@@ -1,0 +1,9 @@
+import FortyTwoI.ZeroWobbleCounterexample
+
+#print axioms FortyTwoI.Counterexample.charge_sub_dual
+#print axioms FortyTwoI.Counterexample.carrier_notZero_half
+#print axioms FortyTwoI.Counterexample.carrier_not_exclusion
+#print axioms FortyTwoI.Counterexample.zero_wobble_exclusion_not_universal
+#print axioms FortyTwoI.Counterexample.counterexample_layer
+#check FortyTwoI.Counterexample.ZeroWobbleExclusion
+#check FortyTwoI.Counterexample.CounterexampleLayer
