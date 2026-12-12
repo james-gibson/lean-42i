@@ -1,4 +1,5 @@
 import FortyTwoI.CarrierBridge
+import FortyTwoI.TickRotation
 import Mathlib
 
 /-!
@@ -248,5 +249,29 @@ theorem riemann_invariance_42i_grounded
     (s : ℂ) (hs : NontrivialZero s) :
     FortyTwoI.Plane.OnNominalPlane s :=
   FortyTwoI.CarrierBridge.groundedCarrierZero_on_nominal_plane c ((h_bridge s).mp hs)
+
+/-! ## The half turn is Euler's — post-`0.9.0`, not in that receipt
+
+`plane (neg r) = e^{iπ} · plane r`. Stated here rather than in `TickRotation` so
+that the claim-plane module stays free of analysis.
+
+Attribution: `Complex.exp_pi_mul_I : Complex.exp (↑Real.pi * Complex.I) = -1`,
+Mathlib at the `fc4f59e…` revision pinned in `lakefile.toml`. These add no axiom
+beyond the standard three; `Check42i` prints them. No analytic bridge is
+discharged: this is the identity of the turn, not a statement about zeros.
+-/
+
+/-- The half turn is multiplication by `-1`: Euler's identity on a plane coordinate. -/
+theorem plane_neg_is_euler (r : FortyTwoI.Rotation.Register) :
+    FortyTwoI.Rotation.plane (FortyTwoI.TickRotation.neg r) =
+      Complex.exp ((Real.pi : ℂ) * Complex.I) * FortyTwoI.Rotation.plane r := by
+  rw [Complex.exp_pi_mul_I, FortyTwoI.TickRotation.plane_neg]
+  ring
+
+/-- Two half turns are `e^{2πi} = 1`. -/
+theorem euler_squared :
+    Complex.exp ((Real.pi : ℂ) * Complex.I) ^ 2 = 1 := by
+  rw [Complex.exp_pi_mul_I]
+  ring
 
 end FortyTwoI.Analytic

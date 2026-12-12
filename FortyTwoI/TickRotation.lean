@@ -137,4 +137,20 @@ theorem tick_rotation_layer : TickRotationLayer where
   image_line_rotate := image_line_rotate
   vector_line_rotate := vector_line_rotate
 
+/-! ## 2π closure on the plane — post-`0.18.0`, not in that receipt
+
+`plane (neg (neg r)) = plane r`: the half turn returned twice is the identity on
+the coordinate, not merely on the two-element register.
+
+No analysis import here. The Euler attribution (`neg` is multiplication by
+`e^{iπ}`) is stated in `Analytic`, which already imports analysis, so this module
+stays algebraic.
+-/
+
+/-- 2π closure is a statement about coordinates, not about a two-element label. -/
+theorem plane_closure_two_half_turns (r : Register) :
+    plane (neg (neg r)) = plane r := by
+  rw [plane_neg, plane_neg]
+  exact neg_neg (plane r)
+
 end FortyTwoI.TickRotation

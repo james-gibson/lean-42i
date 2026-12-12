@@ -1,0 +1,62 @@
+-- 1. Pure Absence (`Empty`) vs. Instantiated Anchor (`Option Empty`)
+abbrev Null := Option Empty
+def nullExists : Null := none
+
+-- 2. Phase Orientation (0 vs π flip around 1/2 + 0i)
+inductive Phase where
+  | forward  -- [null, null exists, 0 > 1] (Proactive / Potential-driven)
+  | reversed -- [null exists, null, 0 < 1] (Reactive / Unit-driven)
+  deriving Repr, DecidableEq
+
+-- 3. Lightweight Exact Coordinate (Re, Im) using Rat or Float/Mathlib ℂ
+-- Using `Rat` keeps `1/2 + 0i` exact and decidable with zero `sorry`
+structure CriticalPoint where
+  re : Rat
+  im : Rat
+  deriving Repr, DecidableEq
+
+def criticalOrigin : CriticalPoint := { re := 1 / 2, im := 0 }
+
+-- Wobble relative to the operational zero (1/2 + 0i)
+def wobble (z : CriticalPoint) : Rat :=
+  |z.re - criticalOrigin.re|
+
+-- 4. Stateful Operational Anchor centered at (1/2 + 0i)
+structure OperationalAnchor where
+  anchor : Null
+  coord  : CriticalPoint
+  phase  : Phase
+  tick   : Nat
+  deriving Repr
+
+def initAnchor : OperationalAnchor :=
+  { anchor := nullExists
+  , coord  := criticalOrigin
+  , phase  := .forward
+  , tick   := 0 }
+
+-- 5. π-Rotation centered at (1/2 + 0i): z ↦ 2*(1/2 + 0i) - z = (1 - re, -im)
+def rotatePiPoint (z : CriticalPoint) : CriticalPoint :=
+  { re := 1 - z.re, im := -z.im }
+
+def rotatePi (s : OperationalAnchor) : OperationalAnchor :=
+  { anchor := s.anchor
+  , coord  := rotatePiPoint s.coord
+  , phase  := match s.phase with
+      | .forward  => .reversed
+      | .reversed => .forward
+  , tick   := s.tick + 1 }
+
+-- 6. Verified Invariants (Zero `sorry`)
+theorem origin_fixed_under_pi :
+    rotatePiPoint criticalOrigin = criticalOrigin := by
+  decide
+
+theorem init_zero_wobble :
+    wobble initAnchor.coord = 0 := by
+  decide
+
+theorem anchor_remains_at_critical_origin (s : OperationalAnchor)
+    (h : s.coord = criticalOrigin) :
+    (rotatePi s).coord = criticalOrigin ∧ wobble (rotatePi s).coord = 0 := by
+  simp [rotatePi, h, origin_fixed_under_pi, wobble, criticalOrigin]

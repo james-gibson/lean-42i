@@ -78,3 +78,6 @@ theorem riemann_invariance_42i_of_h_pos_sign_and_h_zero_symmetry
 #print axioms riemann_invariance_42i_of_h_pos_sign_and_h_zero_symmetry
 
 end Check42i
+
+#print axioms FortyTwoI.Analytic.plane_neg_is_euler
+#print axioms FortyTwoI.Analytic.euler_squared
