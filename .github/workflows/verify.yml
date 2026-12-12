@@ -6,7 +6,7 @@ name: verify
 # index that the ledger pins. Add a new version branch here when a version lands.
 on:
   push:
-    branches: [main, mathlib-smoke, analytic, anchor, bridge, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0, 42i-conditional-quadrature-0.7.0, 42i-conditional-prepayment-0.8.0, 42i-conditional-parabolic-vertex-0.9.0, 42i-verified-complementarity-0.10.0, 42i-verified-truth-value-0.11.0, 42i-verified-null-order-0.12.0, 42i-verified-coordinate-window-0.13.0, 42i-verified-limit-selection-0.14.0, 42i-verified-rotation-0.15.0, 42i-verified-truth-status-0.16.0, 42i-verified-negative-zero-0.17.0, 42i-verified-tick-rotation-0.18.0, 42i-verified-status-group-0.19.0, 42i-verified-nominal-line-0.20.0, 42i-verified-inversion-posture-0.21.0, 42i-verified-zero-split-0.22.0, 42i-conditional-bridge-input-0.23.0, 42i-verified-fold-through-0.24.0, 42i-verified-zero-wobble-counterexample-0.25.0, 42i-verified-lift-0.26.0, 42i-verified-euler-periodicity-0.27.0, 42i-verified-mass-density-0.28.0, 42i-verified-delta-mass-0.29.0, 42i-verified-whitehead-link-0.30.0, 42i-verified-thurston-geometries-0.31.0, 42i-verified-nontrivial-zero-carrier-0.32.0]
+    branches: [main, mathlib-smoke, analytic, anchor, bridge, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0, 42i-conditional-quadrature-0.7.0, 42i-conditional-prepayment-0.8.0, 42i-conditional-parabolic-vertex-0.9.0, 42i-verified-complementarity-0.10.0, 42i-verified-truth-value-0.11.0, 42i-verified-null-order-0.12.0, 42i-verified-coordinate-window-0.13.0, 42i-verified-limit-selection-0.14.0, 42i-verified-rotation-0.15.0, 42i-verified-truth-status-0.16.0, 42i-verified-negative-zero-0.17.0, 42i-verified-tick-rotation-0.18.0, 42i-verified-status-group-0.19.0, 42i-verified-nominal-line-0.20.0, 42i-verified-inversion-posture-0.21.0, 42i-verified-zero-split-0.22.0, 42i-conditional-bridge-input-0.23.0, 42i-verified-fold-through-0.24.0, 42i-verified-zero-wobble-counterexample-0.25.0, 42i-verified-lift-0.26.0, 42i-verified-euler-periodicity-0.27.0, 42i-verified-mass-density-0.28.0, 42i-verified-delta-mass-0.29.0, 42i-verified-whitehead-link-0.30.0, 42i-verified-thurston-geometries-0.31.0, 42i-verified-nontrivial-zero-carrier-0.32.0, 42i-verified-alarm-latch-0.33.0]
   workflow_dispatch:
 
 permissions:
@@ -118,6 +118,9 @@ jobs:
 
       - name: Check verified nontrivial-zero-carrier tests
         run: bash scripts/check-nontrivial-zero-carrier.sh
+
+      - name: Check verified alarm-latch tests
+        run: bash scripts/check-alarm-latch.sh
 
       - name: Check axioms
         run: |
