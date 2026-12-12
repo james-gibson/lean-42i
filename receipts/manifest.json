@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "id": "0.30.0",
-  "title": "Verified Whitehead-link carrier — the signed-zero (odd-parity) link",
-  "summary": "Defines a two-component carrier and its linkingCharge (product of two oriented magnitudes). The trivial unlink is <posZero, posZero> (even parity, status verifiedTrue); the Whitehead link model is <negZero, posZero> (odd parity, status verifiedFalse). Both have linking number 0 (charge magnitude vanishes) yet are distinct: whitehead_ne_unlink uses only that the signed-zero status survives the vanishing charge (negZero != posZero). Each component is individually unknotted (magnitude 0). This is a supplied correspondence: actual link nontriviality and the linking number are topological invariants that no 42i arithmetic reaches; the topological facts that motivate the model (unknotted solid torus has a solid-torus complement; Whitehead's contractible-but-not-R3 manifold) are prose only. Claim-plane/status nomenclature; no ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
+  "id": "0.31.0",
+  "title": "Verified Thurston-geometries register — the 8 = 4 × 2 notation",
+  "summary": "A notation layer, not a proof of Geometrization. Defines the eight Thurston model geometries as an inductive Geometry, placed onto a register of Fin 4 (status) x Fin 2 (parity). Verified as pure finite combinatorics: status_slots = 4, parity_slots = 2, register_card = 8, geometry_card = 8, and geometry_card_eq_register; register_decomposes splits each geometry into its status and parity slot, and roundtrip shows the naming is consistent. The semantics (which slot is really S3/H3/etc., and Perelman's theorem that every closed 3-manifold decomposes into geometrizable pieces) are out of scope and not claimed. Claim-plane/status nomenclature; no ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
   "status": "verified",
-  "check": "FortyTwoI/CheckWhiteheadLink.lean",
-  "checkScript": "scripts/check-whitehead-link.sh",
+  "check": "FortyTwoI/CheckThurstonGeometries.lean",
+  "checkScript": "scripts/check-thurston-geometries.sh",
   "evidence": "check.out",
   "scope": "import-closure",
-  "theorem": "FortyTwoI.WhiteheadLink.whitehead_link_layer",
-  "statement": "theorem whitehead_link_layer :\n    FortyTwoI.WhiteheadLink.WhiteheadLinkLayer",
+  "theorem": "FortyTwoI.ThurstonGeometries.thurston_geometries_layer",
+  "statement": "theorem thurston_geometries_layer :\n    FortyTwoI.ThurstonGeometries.ThurstonGeometriesLayer",
   "hypotheses": [],
   "target": null
 }

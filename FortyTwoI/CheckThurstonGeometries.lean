@@ -1,0 +1,13 @@
+import FortyTwoI.ThurstonGeometries
+
+#print axioms FortyTwoI.ThurstonGeometries.register_decomposes
+#print axioms FortyTwoI.ThurstonGeometries.roundtrip
+#print axioms FortyTwoI.ThurstonGeometries.status_slots
+#print axioms FortyTwoI.ThurstonGeometries.parity_slots
+#print axioms FortyTwoI.ThurstonGeometries.register_card_prod
+#print axioms FortyTwoI.ThurstonGeometries.register_card
+#print axioms FortyTwoI.ThurstonGeometries.geometry_card
+#print axioms FortyTwoI.ThurstonGeometries.geometry_card_eq_register
+#print axioms FortyTwoI.ThurstonGeometries.thurston_geometries_layer
+#check FortyTwoI.ThurstonGeometries.ThurstonGeometriesLayer
+#check FortyTwoI.ThurstonGeometries.Geometry
