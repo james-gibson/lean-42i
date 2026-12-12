@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "id": "0.27.0",
-  "title": "Verified Euler periodicity — u(x,t) = u(x + e_j, t) as Euler's identity",
-  "summary": "Defines eulerPhase s = exp(2π i s) and the fundamental spatial mode eulerMode j a (x,t) = a t * eulerPhase (x j). Euler's identity exp(π i) + 1 = 0 gives eulerPhase (1/2) = -1 and eulerPhase (1/4) = i, and eulerPhase 1 = 1. A half-step (1/2) e_j inverts the mode (eulerMode (x + (1/2)e_j) = - eulerMode x, so their sum is 0). Two half-steps are one unit step ((1/2)e_j + (1/2)e_j = e_j), and the full unit shift is periodic: eulerMode x = eulerMode (x + e_j), i.e. u(x,t) = u(x + e_j, t). The periodicity is rewritten in Euler form as eulerMode (x + e_j) + exp(π i) * eulerMode x = 0. This is a spatial-periodicity / Fourier statement, not a ζ/RH claim. No target is claimed; the repo-wide h_pos_sign sorry remains.",
+  "id": "0.28.0",
+  "title": "Verified mass — the density functor over a finite partition",
+  "summary": "Defines DensityField n = Fin n -> OrientedMagnitude (so a cell can be negZero: zero mass with a sign, notated rather than erased) and mass = sum of magnitude * volume, the density functor. Theorems: mass_nonneg (nonnegative volumes give nonnegative mass); mass_single_cell and mass_two_cells (whole = sum of parts over a one-/two-cell partition); two_halves_make_whole (two half-density cells sum to 1, i.e. 2*(1/2)=1); neg_zero_cell_mass_zero and neg_zero_ne_pos_zero_field (a negZero cell has zero mass yet is a distinct field from the all-posZero field). This is the absolutely-continuous part of mass only; the singular (delta) part is separate (0.29.0). Claim-plane/status nomenclature; no ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
   "status": "verified",
-  "check": "FortyTwoI/CheckEulerPeriodicity.lean",
-  "checkScript": "scripts/check-euler-periodicity.sh",
+  "check": "FortyTwoI/CheckMassDensity.lean",
+  "checkScript": "scripts/check-mass-density.sh",
   "evidence": "check.out",
   "scope": "import-closure",
-  "theorem": "FortyTwoI.EulerPeriodicity.euler_periodicity_layer",
-  "statement": "theorem euler_periodicity_layer :\n    FortyTwoI.EulerPeriodicity.EulerPeriodicityLayer",
+  "theorem": "FortyTwoI.MassDensity.mass_density_layer",
+  "statement": "theorem mass_density_layer :\n    FortyTwoI.MassDensity.MassDensityLayer",
   "hypotheses": [],
   "target": null
 }
