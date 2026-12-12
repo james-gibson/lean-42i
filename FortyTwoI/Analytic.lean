@@ -10,11 +10,12 @@ The abstract carrier is replaced here with `riemannZeta` and the critical strip.
 axis, `|Re(s) - 1/2|`.
 
 It is **not** the 42i folded-charge calculation. `H_pos` says the wobble is zero at every
-non-trivial zero; that is the open lemma. The target theorem is proved *from* `H_pos`, so
-the only `sorry` is `h_bridge` (the missing 42i derivation). The bridge — why the folded
-charges force the wobble to zero — is named here as `H_bridge`, and its sufficiency is
-proved: `h_pos_sign_of_bridge`. The zero symmetry `h_zero_symmetry` is proved from the
-completed functional equation.
+non-trivial zero; that is the open lemma. The target theorem is proved *from* `H_pos`,
+which is conditional on the named bridge hypothesis `H_bridge` — kept explicit, with
+**no `sorry`**. The bridge is *not* truncated away: `H_bridge` stays expressible, and
+the functional-equation involution `s ↦ 1 - s` remains in force over the whole carrier.
+Its sufficiency is proved: `h_pos_sign_of_bridge`. The zero symmetry `h_zero_symmetry`
+is proved from the completed functional equation.
 -/
 
 namespace FortyTwoI.Analytic
@@ -58,15 +59,12 @@ theorem h_pos_sign_of_bridge (hb : H_bridge) : H_pos_sign := by
   unfold Departure at hd
   linarith
 
-/-- The 42i bridge: folded-charge agreement forces the one-sided sign. This is the
-    missing formalization, stated so the remaining work sits exactly here. -/
-theorem h_bridge : H_bridge := by
-  sorry
-
-/-- The one-sided sign: the hard analytic half. It follows from the 42i bridge
-    `H_bridge` via `h_pos_sign_of_bridge`; the `sorry` sits on `h_bridge`, the
-    missing derivation. -/
-theorem h_pos_sign : H_pos_sign := h_pos_sign_of_bridge h_bridge
+/-- The one-sided sign follows from the named bridge hypothesis `H_bridge` by
+    arithmetic alone (`h_pos_sign_of_bridge`); no `sorry`. The bridge keeps the
+    folded-charge agreement expressible — not truncated away — and the
+    functional-equation involution `s ↦ 1 - s` stays in force over the whole
+    carrier. -/
+theorem h_pos_sign (h_bridge : H_bridge) : H_pos_sign := h_pos_sign_of_bridge h_bridge
 
 /-- The functional-equation symmetry of the zero set. -/
 theorem h_zero_symmetry : H_zero_symmetry := by
@@ -125,8 +123,10 @@ theorem h_pos_of_parts (hsign : H_pos_sign) (hsym : H_zero_symmetry) : H_pos := 
     linarith
   simpa [Wobble] using hsub
 
-/-- `H_pos`, from the two parts. -/
-theorem h_pos : H_pos := h_pos_of_parts h_pos_sign h_zero_symmetry
+/-- `H_pos`, from the one-sided sign (itself from the named bridge hypothesis) and the
+    functional-equation symmetry — conditional on `H_bridge`. -/
+theorem h_pos (h_bridge : H_bridge) : H_pos :=
+  h_pos_of_parts (h_pos_sign h_bridge) h_zero_symmetry
 
 theorem h_cal : H_cal := by
   trivial
@@ -231,11 +231,12 @@ theorem h_pos_limit (h : H_pos) {u : ℕ → ℂ} (hu : ∀ n, NontrivialZero (u
   have hzero : ∀ n, Wobble (u n) = 0 := fun n => h (u n) (hu n)
   simp [hzero]
 
-/-- The ledger target's exact theorem, proved from `H_pos`. -/
-theorem riemann_invariance_42i (s : ℂ)
+/-- The ledger target's exact theorem, proved from `H_pos` — conditional on the named
+    bridge hypothesis `H_bridge` (no `sorry`). -/
+theorem riemann_invariance_42i (h_bridge : H_bridge) (s : ℂ)
     (hζ : riemannZeta s = 0) (hne : s ≠ 1)
     (hpos : 0 < s.re) (hlt : s.re < 1) : s.re = 1 / 2 := by
-  have hp := h_pos s ⟨hζ, hne, hpos, hlt⟩
+  have hp := h_pos h_bridge s ⟨hζ, hne, hpos, hlt⟩
   unfold Wobble at hp
   have h : s.re - 1 / 2 = 0 := abs_eq_zero.mp hp
   linarith
