@@ -1,0 +1,19 @@
+import FortyTwoI.CoordinateWindow
+
+#print axioms FortyTwoI.CoordinateWindow.center_eq_half
+#print axioms FortyTwoI.CoordinateWindow.center_mul_upper
+#print axioms FortyTwoI.CoordinateWindow.lower_half_eq_center
+#print axioms FortyTwoI.CoordinateWindow.upper_half_eq_lower
+#print axioms FortyTwoI.CoordinateWindow.lineReflect_re_fixed_iff
+#print axioms FortyTwoI.CoordinateWindow.lower_reflect_center
+#print axioms FortyTwoI.CoordinateWindow.upper_reflect_center
+#print axioms FortyTwoI.CoordinateWindow.normalize_upper_reflect
+#print axioms FortyTwoI.CoordinateWindow.normalize_upper_center
+#print axioms FortyTwoI.CoordinateWindow.classify_zero
+#print axioms FortyTwoI.CoordinateWindow.classify_one
+#print axioms FortyTwoI.CoordinateWindow.classify_ge_two
+#print axioms FortyTwoI.CoordinateWindow.coordinate_window_layer
+#check FortyTwoI.CoordinateWindow.lineReflect
+#check FortyTwoI.CoordinateWindow.normalizeByUpper
+#check FortyTwoI.CoordinateWindow.CoordinateWindowLayer
+#check FortyTwoI.CoordinateWindow.WindowRegime

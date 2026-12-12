@@ -1,3 +1,4 @@
+import FortyTwoI.CarrierBridge
 import Mathlib
 
 /-!
@@ -9,9 +10,10 @@ axis, `|Re(s) - 1/2|`.
 
 It is **not** the 42i folded-charge calculation. `H_pos` says the wobble is zero at every
 non-trivial zero; that is the open lemma. The target theorem is proved *from* `H_pos`, so
-the only `sorry`s are in `h_bridge` (the missing 42i derivation) and `h_zero_symmetry`
-(the functional equation). The bridge — why the folded charges force the wobble to zero —
-is named here as `H_bridge`, and its sufficiency is proved: `h_pos_sign_of_bridge`.
+the only `sorry` is `h_bridge` (the missing 42i derivation). The bridge — why the folded
+charges force the wobble to zero — is named here as `H_bridge`, and its sufficiency is
+proved: `h_pos_sign_of_bridge`. The zero symmetry `h_zero_symmetry` is proved from the
+completed functional equation.
 -/
 
 namespace FortyTwoI.Analytic
@@ -67,7 +69,45 @@ theorem h_pos_sign : H_pos_sign := h_pos_sign_of_bridge h_bridge
 
 /-- The functional-equation symmetry of the zero set. -/
 theorem h_zero_symmetry : H_zero_symmetry := by
-  sorry
+  intro s hs
+  rcases hs with ⟨hζ, hne, hpos, hlt⟩
+  have hs0 : s ≠ 0 := by
+    intro hs0
+    simp [hs0] at hpos
+  have hs1 : 1 - s ≠ 0 := by
+    intro h1s0
+    apply hne
+    calc
+      s = 1 - (1 - s) := by ring
+      _ = 1 - 0 := by rw [h1s0]
+      _ = 1 := by simp
+  have hnot1 : 1 - s ≠ 1 := by
+    intro h1s1
+    apply hs0
+    calc
+      s = 1 - (1 - s) := by ring
+      _ = 1 - 1 := by rw [h1s1]
+      _ = 0 := by simp
+  have hre1 : 0 < (1 - s).re := by
+    have hre : (1 - s).re = 1 - s.re := by simp
+    rw [hre]
+    linarith
+  have hre2 : (1 - s).re < 1 := by
+    have hre : (1 - s).re = 1 - s.re := by simp
+    rw [hre]
+    linarith
+  refine ⟨?_, hnot1, hre1, hre2⟩
+  have hζ' : riemannZeta s = 0 := hζ
+  rw [riemannZeta_def_of_ne_zero hs0] at hζ'
+  have hGs : Complex.Gammaℝ s ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos hpos
+  have hCs : completedRiemannZeta s = 0 := by
+    by_contra hCs
+    have hnezero : completedRiemannZeta s / Complex.Gammaℝ s ≠ 0 := div_ne_zero hCs hGs
+    exact hnezero hζ'
+  have hC1s : completedRiemannZeta (1 - s) = 0 := by
+    rw [completedRiemannZeta_one_sub]
+    exact hCs
+  rw [riemannZeta_def_of_ne_zero hs1, hC1s, zero_div]
 
 /-- One-sided sign plus the zero-set symmetry give the full zero departure. -/
 theorem h_pos_of_parts (hsign : H_pos_sign) (hsym : H_zero_symmetry) : H_pos := by
@@ -198,5 +238,15 @@ theorem riemann_invariance_42i (s : ℂ)
   unfold Wobble at hp
   have h : s.re - 1 / 2 = 0 := abs_eq_zero.mp hp
   linarith
+
+/-- Conditional `GroundedCarrier` route. Kept separate from matching ledger
+    `riemann_invariance_42i`; no `sorry`, no verified target. -/
+theorem riemann_invariance_42i_grounded
+    (c : FortyTwoI.CarrierBridge.GroundedCarrier)
+    (h_bridge : ∀ s : ℂ,
+      NontrivialZero s ↔ FortyTwoI.CarrierBridge.CarrierZero c.toFoldedCarrier s)
+    (s : ℂ) (hs : NontrivialZero s) :
+    FortyTwoI.Plane.OnNominalPlane s :=
+  FortyTwoI.CarrierBridge.groundedCarrierZero_on_nominal_plane c ((h_bridge s).mp hs)
 
 end FortyTwoI.Analytic

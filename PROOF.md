@@ -62,10 +62,11 @@ theorem h_pos : H_pos := h_pos_of_parts h_pos_sign h_zero_symmetry
 ```
 
 The assemblies are proved: `h_pos_sign_of_bridge` (the bridge discharges the sign by
-arithmetic) and `h_pos_of_parts` (sign plus symmetry give the full departure). The two
-remaining `sorry`s are `h_bridge` and `h_zero_symmetry`. The bridge is the hard analytic
-half — the missing 42i derivation; the zero symmetry is the functional equation, and
-mathlib has `completedRiemannZeta_one_sub` / `riemannZeta_one_sub`.
+arithmetic) and `h_pos_of_parts` (sign plus symmetry give the full departure).
+`h_zero_symmetry` follows from mathlib's `completedRiemannZeta_one_sub`, with
+`riemannZeta_def_of_ne_zero` transferring the zero; the `Gammaℝ` factor is nonzero inside
+the critical strip. The one remaining `sorry` is `h_bridge` — the missing 42i derivation,
+the hard analytic half.
 
 The line and fault calculations (`wobble_on_line`, `wobble_fault`), the metric involution
 (`wobble_one_sub`), the signed involution (`departure_one_sub`, odd under `s ↦ 1 - s`), the
@@ -124,20 +125,22 @@ Both one-way tests are proved, `sorry`-free:
    `PlaneChargeInvolution` and the `DeduplicatedQuorum` — and nothing circular. This is
    the missing formalization, not a numeric step; `h_pos_sign_of_bridge` already turns
    it into the sign.
-2. **`H_zero_symmetry`.** The zero set is symmetric under `s ↦ 1 - s`. This is the functional
-   equation; mathlib has the completed and uncompleted forms. It is tractable, not the hard half.
-3. **`H_cal`.** The weight table is hand-chosen; the calibration is open. The skeleton does not
-   pretend otherwise.
-4. **The target match.** The analytic theorem's statement hashes to the target's formal statement.
-   A `sorry`-free `h_bridge` and `h_zero_symmetry` with no non-standard axioms is what marks the
-   target **verified**.
+2. **`H_zero_symmetry`.** The zero set is symmetric under `s ↦ 1 - s`. Proved from the
+   completed functional equation `Λ(1 - s) = Λ s`; no `sorry` remains. Mathlib has the
+   completed and uncompleted forms.
+3. **`H_cal`.** The weight table is hand-chosen; the calibration is open. The skeleton does
+   not pretend otherwise.
+4. **The target match.** The analytic theorem's statement hashes to the target's formal
+   statement. `h_zero_symmetry` already has no `sorry` and no non-standard axioms. A
+   `sorry`-free `h_bridge`, with no non-standard axioms, is what can mark the target
+   **verified**.
 5. **The 42i bridge map.** Define the map from a zero to the folded charge readings
-   (`LocalZeroAnchor` per ordinal, `OrdinalCoherence` along the chain) and prove that agreement
-   discharges `H_bridge`. `h_pos_sign_of_bridge` and `h_pos_of_parts` do the rest.
+   (`LocalZeroAnchor` per ordinal, `OrdinalCoherence` along the chain) and prove that
+   agreement discharges `H_bridge`. `h_pos_sign_of_bridge` and `h_pos_of_parts` do the rest.
 
 ## What the receipt means
 
-The analytic receipt is a **draft**: it targets the exact theorem but reports `sorry_count: 2` and
+The analytic receipt is a **draft**: it targets the exact theorem but reports `sorry_count: 1` and
 `axioms: [sorryAx]`. The ledger refuses it. The recordable receipt is the abstract conditional
 interface (`Basic.lean`, no `sorry`, no non-standard axioms); it is conditional, not the target.
 
@@ -146,10 +149,10 @@ target's statement hash can mark it proved.
 
 ## Next increments
 
-1. Prove `h_bridge` (the 42i derivation) and `h_zero_symmetry`; `h_pos_sign_of_bridge`
-   and `h_pos_of_parts` already assemble them. The line/fault calculations, the twin
-   exclusion, the boundary fixtures, the small-prime phase distinctness and the limit
-   test are proved.
+1. Prove `h_bridge` (the 42i derivation); `h_zero_symmetry`, `h_pos_sign_of_bridge` and
+   `h_pos_of_parts` already assemble the rest. The line/fault calculations, the twin
+   exclusion, the boundary fixtures, the small-prime phase distinctness and the limit test
+   are proved.
 2. Re-run CI; the receipt becomes a target-matching candidate with `sorry 0`.
 3. Publish the interface receipt (`receipt-interface.json`, sorry 0) to the ledger as a
    conditional version; the analytic draft stays refused until `sorry 0`.

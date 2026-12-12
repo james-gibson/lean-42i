@@ -4,200 +4,368 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 /**
- * Turn a successful CI build into a candidate receipt for the 42i ledger.
+ * Generate, or verify, a 42i receipt.
  *
- * The receipt is evidence, not a proof: it records the pins, the build result, the
- * `sorry` count, the axioms printed by `#print axioms`, and the run that produced it.
- * The ledger's `add-version` validates it; a skeleton with an open hypothesis stays
- * conditional and never marks the RH target proved.
+ * Scope is explicit. `sorry_count` covers the import closure of the checked
+ * Lean file, never the whole tree; `repo_sorry_count` reports the rest, so a
+ * known `sorry` elsewhere is recorded rather than hidden. `--verify` recomputes
+ * every value from the checkout and refuses a receipt that disagrees, so a
+ * hand-entered number cannot enter the ledger.
+ *
+ * Usage:
+ *   node scripts/receipt.mjs                                  # legacy analytic target
+ *   node scripts/receipt.mjs --manifest receipts/manifest.json # a component version
+ *   node scripts/receipt.mjs --verify receipt.json             # recompute and compare
+ *
+ * Flags: --manifest --check --evidence --out --verify
  */
 
 const root = process.cwd()
+const argv = process.argv.slice(2)
+const flag = (name) => {
+  const i = argv.indexOf(name)
+  return i === -1 ? null : (argv[i + 1] ?? null)
+}
+
+const ALLOWED = ['propext', 'Classical.choice', 'Quot.sound']
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const statementHash = (value) =>
   sha256(Buffer.from(`${String(value).replace(/\r\n/g, '\n').trim()}\n`))
-const read = (path) => readFileSync(resolve(root, path))
-const text = (path) => read(path).toString('utf8')
+const abs = (path) => resolve(root, path)
+const text = (path) => readFileSync(abs(path), 'utf8')
+
+function die(message) {
+  console.error(`receipt: ${message}`)
+  process.exit(1)
+}
 
 function walk(dir) {
   const out = []
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name)
     if (entry.isDirectory()) out.push(...walk(full))
-    else out.push(full)
+    else if (entry.name.endsWith('.lean')) out.push(full)
   }
   return out
 }
 
-const leanFiles = walk(join(root, 'FortyTwoI')).filter((file) => file.endsWith('.lean'))
 const stripComments = (source) =>
   source.replace(/\/-[\s\S]*?-\//g, ' ').replace(/--[^\n]*/g, ' ')
-const sorryCount = leanFiles.reduce((total, file) => {
-  const matches = stripComments(text(file)).match(/\bsorry\b/g)
-  return total + (matches?.length ?? 0)
-}, 0)
 
-const statement = text('statement.txt').trim()
-const analytic = existsSync(join(root, 'FortyTwoI/Analytic.lean'))
-const proofPath = analytic ? 'FortyTwoI/Analytic.lean' : 'FortyTwoI/Basic.lean'
-const normalizedStatement = statement.replace(/\s+/g, ' ').trim()
-const normalizedSource = text(proofPath).replace(/\s+/g, ' ').trim()
-if (!normalizedSource.includes(normalizedStatement)) {
-  console.error(`receipt: statement.txt does not appear in ${proofPath}`)
-  process.exit(1)
+const countSorries = (files) =>
+  files.reduce(
+    (total, file) =>
+      total + (stripComments(readFileSync(file, 'utf8')).match(/\bsorry\b/g)?.length ?? 0),
+    0,
+  )
+
+const rel = (file) => file.slice(root.length + 1)
+const allLean = walk(join(root, 'FortyTwoI'))
+const modulePath = (spec) => `${spec.replace(/\./g, '/')}.lean`
+
+function importsOf(file) {
+  const source = readFileSync(file, 'utf8')
+  return [...source.matchAll(/^\s*import\s+(FortyTwoI[\w.]*)\s*$/gm)].map((m) => m[1])
 }
 
-const check = text('check.out')
-const parseAxioms = (name) => {
+/** Files a checked entry actually depends on, transitively. */
+function importClosure(entry) {
+  const seen = new Set()
+  const todo = [entry]
+  while (todo.length) {
+    const file = todo.pop()
+    if (seen.has(file) || !existsSync(abs(file))) continue
+    seen.add(file)
+    for (const spec of importsOf(abs(file))) todo.push(modulePath(spec))
+  }
+  return [...seen].sort()
+}
+
+function parseAxioms(evidence) {
+  if (!existsSync(abs(evidence))) return null
+  const check = text(evidence)
+  // Union over every theorem the check prints. First-match parsing under-reports
+  // a multi-theorem check file, which is most of them.
+  const sets = [...check.matchAll(/depends on axioms:\s*\[([^\]]*)\]/g)].map((m) =>
+    m[1].split(',').map((a) => a.trim()).filter(Boolean),
+  )
+  const independent = /does not depend on any axioms/.test(check)
+  const union = []
+  for (const set of sets) for (const axiom of set) if (!union.includes(axiom)) union.push(axiom)
+  if (union.length) return union
+  return independent ? [] : ['UNPARSED']
+}
+
+// Targeted parse for a named theorem (main's approach). Falls back to the union
+// when the evidence file does not name it, which is the case for component checks.
+function parseAxiomsFor(evidence, name) {
+  if (!existsSync(abs(evidence))) return null
+  const check = text(evidence)
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const re = new RegExp(
     `'${escaped}' (depends on axioms: \\[([^\\]]*)\\]|does not depend on any axioms)`,
   )
   const match = check.match(re)
-  if (!match) return ['UNPARSED']
+  if (!match) return parseAxioms(evidence)
   if (match[1] === 'does not depend on any axioms') return []
-  return match[2].split(',').map((axiom) => axiom.trim()).filter(Boolean)
-}
-const sorryCountIn = (file) => (stripComments(text(file)).match(/\bsorry\b/g) ?? []).length
-const axioms = parseAxioms(
-  analytic ? 'FortyTwoI.Analytic.riemann_invariance_42i' : 'FortyTwoI.riemann_invariance_42i',
-)
-
-const specPath = 'specs/2026-12-05-15aab2a4.md'
-const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-const repo = process.env.GITHUB_REPOSITORY
-  ? `https://github.com/${process.env.GITHUB_REPOSITORY}`
-  : 'https://github.com/james-gibson/lean-42i'
-const runUrl =
-  process.env.RUN_URL || 'https://github.com/james-gibson/lean-42i/actions'
-
-const hasMathlib = text('lakefile.toml').includes('name = "mathlib"')
-let mathlib = null
-if (hasMathlib) {
-  if (!existsSync(join(root, 'lake-manifest.json'))) {
-    console.error('receipt: mathlib is required but lake-manifest.json is missing')
-    process.exit(1)
-  }
-  const manifest = JSON.parse(text('lake-manifest.json'))
-  const pkg = (manifest.packages ?? []).find((entry) => entry.name === 'mathlib')
-  mathlib = pkg?.rev ?? pkg?.commit ?? null
-  if (!mathlib) {
-    console.error('receipt: lake-manifest.json has no resolved mathlib commit')
-    process.exit(1)
-  }
+  return match[2].split(',').map((a) => a.trim()).filter(Boolean)
 }
 
-const command = hasMathlib
-  ? 'lake update && lake exe cache get && lake build && lake env lean FortyTwoI/Check.lean'
-  : 'lake build && lake env lean FortyTwoI/Check.lean'
+const sorryCountIn = (file) =>
+  (stripComments(readFileSync(abs(file), 'utf8')).match(/\bsorry\b/g) ?? []).length
 
-const receipt = {
-  schema: 1,
-  id: analytic ? '0.3.0' : hasMathlib ? '0.2.0' : '0.1.0',
-  date: new Date().toISOString().slice(0, 10),
-  title: analytic
-    ? 'Analytic target — the exact statement (sorry for H_pos)'
-    : hasMathlib
-      ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
-      : 'Skeleton — the conditional interface (abstract carriers)',
-  status: analytic ? (sorryCount === 0 ? 'verified' : 'draft') : 'conditional',
-  summary: analytic
-    ? 'States the ledger target on mathlib’s riemannZeta. The proof is a sorry for H_pos; the ledger refuses a sorry receipt.'
-    : hasMathlib
-      ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
-      : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
-  spec: {
-    path: specPath,
-    sha256: sha256(read(specPath)),
-  },
-  proof: {
-    repo,
-    commit,
-    path: proofPath,
-    toolchain: text('lean-toolchain').trim(),
-    mathlib,
-  },
-  theorem: {
-    name: analytic
+function gitCommit() {
+  return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+}
+
+function mathlibRev() {
+  if (existsSync(abs('lake-manifest.json'))) {
+    const manifest = JSON.parse(text('lake-manifest.json'))
+    const pkg = (manifest.packages ?? []).find((entry) => entry.name === 'mathlib')
+    const rev = pkg?.rev ?? pkg?.commit ?? null
+    if (rev) return rev
+  }
+  // The manifest is generated by `lake update` and is not committed, so a fresh
+  // checkout verifies against the pin declared in the lakefile.
+  const lakefile = text('lakefile.toml')
+  const block = lakefile.split('[[require]]').find((part) => part.includes('name = "mathlib"'))
+  return block?.match(/rev\s*=\s*"([^"]+)"/)?.[1] ?? block?.match(/commit\s*=\s*"([^"]+)"/)?.[1] ?? null
+}
+
+/**
+ * One measurement, under a named scope. `import-closure` is the default and the
+ * only scope that can support `verified`: it is the files the checked entry
+ * actually pulls in. `whole-tree` is kept for diagnosing old receipts.
+ */
+function measure({ check, evidence, scope, theorem }) {
+  const files =
+    scope === 'whole-tree' ? allLean.map(rel) : importClosure(check)
+  return {
+    scope,
+    files,
+    sorry_count: countSorries(files.map(abs)),
+    repo_sorry_count: countSorries(allLean),
+    axioms: theorem ? parseAxiomsFor(evidence, theorem) : parseAxioms(evidence),
+  }
+}
+
+function generate() {
+  const manifestPath =
+    flag('--manifest') ??
+    (existsSync(abs('receipts/manifest.json')) ? 'receipts/manifest.json' : null)
+  const manifest = manifestPath ? JSON.parse(text(manifestPath)) : null
+
+  const check = flag('--check') ?? manifest?.check ?? 'FortyTwoI/Check.lean'
+  const evidence = flag('--evidence') ?? manifest?.evidence ?? 'check.out'
+  const scope = manifest?.scope ?? 'import-closure'
+  const analytic = existsSync(abs('FortyTwoI/Analytic.lean'))
+
+  if (!existsSync(abs(check))) die(`${check} does not exist`)
+  const statement = manifest?.statement ?? text('statement.txt')
+
+  const theoremName =
+    manifest?.theorem ??
+    (analytic
       ? 'FortyTwoI.Analytic.riemann_invariance_42i'
-      : 'FortyTwoI.riemann_invariance_42i',
-    statement,
-    statement_sha256: statementHash(statement),
-  },
-  ...(analytic ? { target: 'riemann-invariance-42i' } : {}),
-  checks: {
-    build: 'pass',
-    sorry_count: sorryCount,
-    axioms,
-    allowed_axioms: ['propext', 'Classical.choice', 'Quot.sound'],
-    run_url: runUrl,
-    built_at: new Date().toISOString(),
-    command,
-  },
-  hypotheses: analytic ? (sorryCount === 0 ? [] : ['H_bridge', 'H_zero_symmetry']) : ['H_pos', 'H_cal'],
-}
+      : 'FortyTwoI.riemann_invariance_42i')
+  const m = measure({ check, evidence, scope, theorem: theoremName })
+  if (!m.axioms) die(`${evidence} is missing; run the check first`)
 
-writeFileSync(join(root, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`, 'utf8')
-console.log(`receipt: wrote receipt.json (${sorryCount} sorry, ${axioms.length} axiom(s))`)
-console.log(`  statement ${receipt.theorem.statement_sha256}`)
+  const status =
+    manifest?.status ?? (analytic ? (m.sorry_count === 0 ? 'verified' : 'draft') : 'conditional')
 
-// The interface receipt: the recordable conditional version of the abstract skeleton.
-// It is emitted alongside the analytic receipt. The ledger accepts it (sorry 0, no
-// sorryAx, standard axioms only); the analytic receipt stays a refused draft.
-const interfaceStatementFile = 'statement-interface.txt'
-if (existsSync(join(root, interfaceStatementFile))) {
-  const interfaceStatement = text(interfaceStatementFile).trim()
-  const normalizedInterface = interfaceStatement.replace(/\s+/g, ' ').trim()
-  const basicSource = text('FortyTwoI/Basic.lean').replace(/\s+/g, ' ').trim()
-  if (!basicSource.includes(normalizedInterface)) {
-    console.error('receipt: statement-interface.txt does not appear in FortyTwoI/Basic.lean')
-    process.exit(1)
+  if (status === 'verified' && m.sorry_count > 0) {
+    die(`refusing verified: ${m.sorry_count} sorry in the closure of ${check}`)
   }
-  const interfaceId = hasMathlib ? '0.2.0' : '0.1.0'
-  const interfaceReceipt = {
+  if (status === 'verified' && m.axioms.some((axiom) => !ALLOWED.includes(axiom))) {
+    die(`refusing verified: axioms [${m.axioms.join(', ')}] are not all allowed`)
+  }
+
+  const command = manifest?.checkScript
+    ? `lake update && lake exe cache get && lake build && bash ${manifest.checkScript}`
+    : `lake update && lake exe cache get && lake build && lake env lean ${check}`
+
+  const receipt = {
     schema: 1,
-    id: interfaceId,
+    id: manifest?.id ?? (analytic ? '0.3.0' : '0.1.0'),
     date: new Date().toISOString().slice(0, 10),
-    title: hasMathlib
-      ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
-      : 'Skeleton — the conditional interface (abstract carriers)',
-    status: 'conditional',
-    summary: hasMathlib
-      ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
-      : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
+    title:
+      manifest?.title ??
+      (analytic ? 'Analytic target — the exact statement' : 'Skeleton — the conditional interface'),
+    status,
+    summary:
+      manifest?.summary ??
+      (analytic
+        ? m.sorry_count === 0
+          ? 'Proves the ledger target on mathlib’s riemannZeta; no sorry remains.'
+          : 'States the ledger target on mathlib’s riemannZeta. The proof is incomplete while sorry remains; the ledger refuses a sorry receipt.'
+        : 'Machine-checks the conditional interface on abstract carriers.'),
     spec: {
-      path: specPath,
-      sha256: sha256(read(specPath)),
+      path: manifest?.spec?.path ?? 'specs/2026-12-05-15aab2a4.md',
+      sha256: sha256(readFileSync(abs(manifest?.spec?.path ?? 'specs/2026-12-05-15aab2a4.md'))),
     },
     proof: {
-      repo,
-      commit,
-      path: 'FortyTwoI/Basic.lean',
+      repo: process.env.GITHUB_REPOSITORY
+        ? `https://github.com/${process.env.GITHUB_REPOSITORY}`
+        : 'https://github.com/james-gibson/lean-42i',
+      commit: gitCommit(),
+      path: check,
       toolchain: text('lean-toolchain').trim(),
-      mathlib,
+      mathlib: mathlibRev(),
     },
     theorem: {
-      name: 'FortyTwoI.riemann_invariance_42i',
-      statement: interfaceStatement,
-      statement_sha256: statementHash(interfaceStatement),
+      name: theoremName,
+      statement,
+      statement_sha256: statementHash(statement),
     },
+    ...(manifest?.target ?? (analytic ? 'riemann-invariance-42i' : null)
+      ? { target: manifest?.target ?? 'riemann-invariance-42i' }
+      : {}),
     checks: {
       build: 'pass',
-      sorry_count: sorryCountIn('FortyTwoI/Basic.lean'),
-      axioms: parseAxioms('FortyTwoI.riemann_invariance_42i'),
-      allowed_axioms: ['propext', 'Classical.choice', 'Quot.sound'],
-      run_url: runUrl,
+      sorry_scope: m.scope,
+      sorry_files: m.files,
+      sorry_count: m.sorry_count,
+      repo_sorry_count: m.repo_sorry_count,
+      axioms: m.axioms,
+      allowed_axioms: ALLOWED,
+      run_url:
+        process.env.RUN_URL ?? 'https://github.com/james-gibson/lean-42i/actions',
       built_at: new Date().toISOString(),
       command,
     },
-    hypotheses: ['H_pos', 'H_cal'],
+    hypotheses:
+      manifest?.hypotheses ??
+      (analytic ? (m.sorry_count === 0 ? [] : ['H_bridge']) : ['H_pos', 'H_cal']),
   }
-  writeFileSync(
-    join(root, 'receipt-interface.json'),
-    `${JSON.stringify(interfaceReceipt, null, 2)}\n`,
-    'utf8',
-  )
+
+  const out = flag('--out') ?? 'receipt.json'
+  writeFileSync(abs(out), `${JSON.stringify(receipt, null, 2)}\n`, 'utf8')
   console.log(
-    `receipt: wrote receipt-interface.json (${interfaceReceipt.checks.sorry_count} sorry, status conditional)`,
+    `receipt: wrote ${out} (${m.sorry_count} sorry in ${m.scope}, ${m.repo_sorry_count} in tree, ${m.axioms.length} axiom(s))`,
   )
+  // The interface receipt: the recordable conditional version of the abstract
+  // skeleton, emitted beside the analytic receipt when its statement is present.
+  const interfaceStatementFile = 'statement-interface.txt'
+  if (existsSync(abs(interfaceStatementFile))) {
+    const interfaceStatement = text(interfaceStatementFile).trim()
+    const normalizedInterface = interfaceStatement.replace(/\s+/g, ' ').trim()
+    const basicSource = text('FortyTwoI/Basic.lean').replace(/\s+/g, ' ').trim()
+    if (!basicSource.includes(normalizedInterface)) {
+      die(`${interfaceStatementFile} does not appear in FortyTwoI/Basic.lean`)
+    }
+    const im = measure({
+      check: 'FortyTwoI/Basic.lean',
+      evidence,
+      scope: 'import-closure',
+      theorem: 'FortyTwoI.riemann_invariance_42i',
+    })
+    if (im.sorry_count > 0) die(`interface receipt: ${im.sorry_count} sorry in Basic.lean`)
+    if (im.axioms.some((axiom) => !ALLOWED.includes(axiom))) {
+      die(`interface receipt: axioms [${im.axioms.join(', ')}] are not all allowed`)
+    }
+    const hasMathlib =
+      existsSync(abs('lakefile.toml')) && text('lakefile.toml').includes('name = "mathlib"')
+    const interfaceSpecPath = manifest?.spec?.path ?? 'specs/2026-12-05-15aab2a4.md'
+    const interfaceReceipt = {
+      schema: 1,
+      id: hasMathlib ? '0.2.0' : '0.1.0',
+      date: new Date().toISOString().slice(0, 10),
+      title: hasMathlib
+        ? 'Skeleton with mathlib — the conditional interface (abstract carriers)'
+        : 'Skeleton — the conditional interface (abstract carriers)',
+      status: 'conditional',
+      summary: hasMathlib
+        ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
+        : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
+      spec: {
+        path: interfaceSpecPath,
+        sha256: sha256(readFileSync(abs(interfaceSpecPath))),
+      },
+      proof: {
+        repo: process.env.GITHUB_REPOSITORY
+          ? `https://github.com/${process.env.GITHUB_REPOSITORY}`
+          : 'https://github.com/james-gibson/lean-42i',
+        commit: gitCommit(),
+        path: 'FortyTwoI/Basic.lean',
+        toolchain: text('lean-toolchain').trim(),
+        mathlib: mathlibRev(),
+      },
+      theorem: {
+        name: 'FortyTwoI.riemann_invariance_42i',
+        statement: interfaceStatement,
+        statement_sha256: statementHash(interfaceStatement),
+      },
+      checks: {
+        build: 'pass',
+        sorry_scope: im.scope,
+        sorry_files: im.files,
+        sorry_count: im.sorry_count,
+        repo_sorry_count: im.repo_sorry_count,
+        axioms: im.axioms,
+        allowed_axioms: ALLOWED,
+        run_url: process.env.RUN_URL ?? 'https://github.com/james-gibson/lean-42i/actions',
+        built_at: new Date().toISOString(),
+        command,
+      },
+      hypotheses: ['H_pos', 'H_cal'],
+    }
+    writeFileSync(
+      abs('receipt-interface.json'),
+      `${JSON.stringify(interfaceReceipt, null, 2)}\n`,
+      'utf8',
+    )
+    console.log(
+      `receipt: wrote receipt-interface.json (${im.sorry_count} sorry, status conditional)`,
+    )
+  }
+
+  return receipt
 }
+
+function verify(path) {
+  const receipt = JSON.parse(readFileSync(abs(path), 'utf8'))
+  const errors = []
+  const compare = (label, actual, expected) => {
+    const a = JSON.stringify(actual)
+    const e = JSON.stringify(expected)
+    if (a !== e) errors.push(`${label}: receipt ${e} ≠ checkout ${a}`)
+  }
+
+  const scope = receipt.checks?.sorry_scope ?? 'whole-tree'
+  const check = receipt.proof?.path ?? 'FortyTwoI/Check.lean'
+  const m = measure({ check, evidence: 'check.out', scope, theorem: receipt.theorem?.name })
+
+  compare('proof.commit', gitCommit(), receipt.proof?.commit)
+  compare('proof.path', check, receipt.proof?.path)
+  compare('proof.toolchain', text('lean-toolchain').trim(), receipt.proof?.toolchain)
+  compare('proof.mathlib', mathlibRev(), receipt.proof?.mathlib)
+  compare('checks.sorry_scope', m.scope, receipt.checks?.sorry_scope)
+  compare('checks.sorry_count', m.sorry_count, receipt.checks?.sorry_count)
+  compare('checks.repo_sorry_count', m.repo_sorry_count, receipt.checks?.repo_sorry_count)
+  if (receipt.theorem?.statement) {
+    compare(
+      'theorem.statement_sha256',
+      statementHash(receipt.theorem.statement),
+      receipt.theorem.statement_sha256,
+    )
+  }
+  if (m.axioms) compare('checks.axioms', m.axioms, receipt.checks?.axioms)
+
+  if (!receipt.checks?.sorry_scope) {
+    errors.push(
+      'checks.sorry_scope: missing — the receipt does not say what the sorry count covers (see issue #8)',
+    )
+  }
+
+  if (errors.length) {
+    console.error(`receipt: ${path} does not verify against this checkout`)
+    for (const error of errors) console.error(`  ${error}`)
+    process.exit(1)
+  }
+  console.log(`receipt: ${path} verifies (${m.sorry_count} sorry in ${m.scope}, commit ${gitCommit().slice(0, 7)})`)
+}
+
+const verifyPath = flag('--verify')
+if (verifyPath) verify(verifyPath)
+else generate()

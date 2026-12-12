@@ -1,0 +1,13 @@
+import FortyTwoI.ParabolicVertex
+
+#print axioms FortyTwoI.ParabolicVertex.operationalZero_in_assumedTrue
+#print axioms FortyTwoI.ParabolicVertex.parabolic_extremum_of_stationary
+#print axioms FortyTwoI.ParabolicVertex.exact_half_of_paradoxical_vertex
+#print axioms FortyTwoI.ParabolicVertex.parabolic_vertex_invariance_conditional
+#check FortyTwoI.ParabolicVertex.SignOrdinality
+#check FortyTwoI.ParabolicVertex.TimeFlow
+#check FortyTwoI.ParabolicVertex.operationalZero
+#check FortyTwoI.ParabolicVertex.parabolicPotential
+#check FortyTwoI.ParabolicVertex.timeGradient
+#check FortyTwoI.ParabolicVertex.ParadoxicalStationary
+#check FortyTwoI.ParabolicVertex.ParabolicCarrier

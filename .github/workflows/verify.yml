@@ -1,8 +1,12 @@
 name: verify
 
+# Version branches are enumerated deliberately: each 42i conditional or verified
+# component gets its own branch, CI run, and receipt. The branch name is the
+# claim-plane version, not a feature-branch label, and the list is the version
+# index that the ledger pins. Add a new version branch here when a version lands.
 on:
   push:
-    branches: [main, mathlib-smoke, analytic, anchor, bridge]
+    branches: [main, mathlib-smoke, analytic, anchor, bridge, 42i-conditional-carrier, 42i-conditional-trust-zone-0.6.0, 42i-conditional-quadrature-0.7.0, 42i-conditional-prepayment-0.8.0, 42i-conditional-parabolic-vertex-0.9.0, 42i-verified-complementarity-0.10.0, 42i-verified-truth-value-0.11.0, 42i-verified-null-order-0.12.0, 42i-verified-coordinate-window-0.13.0, 42i-verified-limit-selection-0.14.0, 42i-verified-rotation-0.15.0, 42i-verified-truth-status-0.16.0, 42i-verified-negative-zero-0.17.0, 42i-verified-tick-rotation-0.18.0, 42i-verified-status-group-0.19.0, 42i-verified-nominal-line-0.20.0, 42i-verified-inversion-posture-0.21.0, 42i-verified-zero-split-0.22.0]
   workflow_dispatch:
 
 permissions:
@@ -28,10 +32,72 @@ jobs:
       - name: Build
         run: lake build
 
+      - name: Check verified 42i tests
+        run: bash scripts/check-42i.sh
+
+      - name: Check verified carrier tests
+        run: bash scripts/check-carrier.sh
+
+      - name: Check verified trust zone tests
+        run: bash scripts/check-trust-zone.sh
+
+      - name: Check verified quadrature tests
+        run: bash scripts/check-quadrature.sh
+
+      - name: Check verified prepayment tests
+        run: bash scripts/check-prepayment.sh
+
+      - name: Check verified parabolic vertex tests
+        run: bash scripts/check-parabolic-vertex.sh
+
+      - name: Check verified complementarity tests
+        run: bash scripts/check-complementarity.sh
+
+      - name: Check verified truth-value tests
+        run: bash scripts/check-truth-value.sh
+
+      - name: Check verified null-order tests
+        run: bash scripts/check-null-order.sh
+
+      - name: Check verified coordinate-window tests
+        run: bash scripts/check-coordinate-window.sh
+
+      - name: Check verified limit-selection tests
+        run: bash scripts/check-limit-selection.sh
+
+      - name: Check verified rotation tests
+        run: bash scripts/check-rotation.sh
+
+      - name: Check verified truth-status tests
+        run: bash scripts/check-truth-status.sh
+
+      - name: Check verified negative-zero tests
+        run: bash scripts/check-negative-zero.sh
+
+      - name: Check verified tick-rotation tests
+        run: bash scripts/check-tick-rotation.sh
+
+      - name: Check verified status-group tests
+        run: bash scripts/check-status-group.sh
+
+      - name: Check verified nominal-line tests
+        run: bash scripts/check-nominal-line.sh
+
+      - name: Check verified inversion-posture tests
+        run: bash scripts/check-inversion-posture.sh
+
+      - name: Check verified zero-split-posture tests
+        run: bash scripts/check-zero-split-posture.sh
+
       - name: Check axioms
         run: |
           set -o pipefail
-          lake env lean FortyTwoI/Check.lean | tee check.out
+          script="$(node -e "const m=require('./receipts/manifest.json');process.stdout.write(m.checkScript||'')" 2>/dev/null || true)"
+          if [ -n "$script" ]; then
+            bash "$script" | tee check.out
+          else
+            lake env lean FortyTwoI/Check.lean | tee check.out
+          fi
 
       - uses: actions/setup-node@v7
         with:
@@ -41,6 +107,9 @@ jobs:
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/receipt.mjs
+
+      - name: Verify the receipt against this checkout
+        run: node scripts/receipt.mjs --verify receipt.json
 
       - uses: actions/upload-artifact@v7
         with:
