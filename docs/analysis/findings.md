@@ -5,7 +5,8 @@ snippets (`Null := Option Empty`, `Phase`, `rotatePi`) and ended up auditing the
 receipt pipeline. They live outside `FortyTwoI/` on purpose: they are **not** part
 of the library, they are not a version, and `lake build` does not see them.
 
-Base: `FortyTwoI/` at `90e58d6`, `leanprover/lean4:v4.36.0`, Mathlib
+Base: `FortyTwoI/` at `90e58d6`; re-verified on `main` at `1c89286`.
+Toolchain `leanprover/lean4:v4.36.0`, Mathlib
 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 
 ## The rule
