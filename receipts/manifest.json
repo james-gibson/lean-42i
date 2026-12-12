@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "id": "0.25.0",
-  "title": "Verified zero-wobble counterexample — the universal exclusion is false",
-  "summary": "The proposed zero_wobble_exclusion cannot be a theorem for every GroundedCarrier. A carrier with charge = max(signedDeparture, 0) + 1 and dualCharge = max(-signedDeparture, 0) + 1 is calibrated, reflect-closed, non-negative, and has no carrier zeros, yet at s = 1/2 it is not CarrierZero while s.re = 1/2. Therefore CarrierZero c s ↔ s.re = 1/2 is false for that valid carrier and is not universal. The exclusion remains an assumption about a specific carrier, not an axiom or a theorem of the structure. No ζ/RH claim.",
+  "id": "0.26.0",
+  "title": "Verified 42i lift — positive nominal chart and negative dual chart",
+  "summary": "Defines lift a z = a + z. The positive lift sends 0 to 1/2, satisfies 2 * lift(1/2) 0 = 1, sends i to 1/2 + i with real part 1/2, and has preimage Re=1/2 equal to Re=0. The negative lift sends 0 to -1/2 and has preimage Re=1/2 equal to Re=1. Therefore a fact can invert under a negative lift unless the fact is translated with it. This is a coordinate statement, not a ζ/RH claim. No target is claimed; the repo-wide h_pos_sign sorry remains.",
   "status": "verified",
-  "check": "FortyTwoI/CheckZeroWobbleCounterexample.lean",
-  "checkScript": "scripts/check-zero-wobble-counterexample.sh",
+  "check": "FortyTwoI/CheckLift.lean",
+  "checkScript": "scripts/check-lift.sh",
   "evidence": "check.out",
   "scope": "import-closure",
-  "theorem": "FortyTwoI.Counterexample.counterexample_layer",
-  "statement": "theorem counterexample_layer :\n    FortyTwoI.Counterexample.CounterexampleLayer",
+  "theorem": "FortyTwoI.Lift.lift_layer",
+  "statement": "theorem lift_layer :\n    FortyTwoI.Lift.LiftLayer",
   "hypotheses": [],
   "target": null
 }
