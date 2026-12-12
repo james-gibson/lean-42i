@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "0.23.0",
+  "title": "Conditional bridge input — 42i through itself",
+  "summary": "Native 42i-through-itself composition: a GroundedCarrier proves CarrierZero c s → OnNominalPlane s; BridgeInput supplies h_bridge : NontrivialZero s ↔ CarrierZero c.toFoldedCarrier s; bridge_input_conditional composes them to s.re = 1/2. NontrivialZero is restated with the same definition as FortyTwoI.Analytic.NontrivialZero so the import closure does not include the analytic h_pos_sign sorry. h_bridge is supplied, not proved; no upstream proof is used. The default charge is forward time: qa = +1, qb = -1, qa + qb = 0.",
+  "status": "conditional",
+  "check": "FortyTwoI/CheckBridgeInput.lean",
+  "checkScript": "scripts/check-bridge-input.sh",
+  "evidence": "check.out",
+  "scope": "import-closure",
+  "theorem": "FortyTwoI.Bridge.bridge_input_conditional",
+  "statement": "theorem bridge_input_conditional\n    (input : FortyTwoI.Bridge.BridgeInput) (s : ℂ)\n    (hs : FortyTwoI.Bridge.NontrivialZero s) :\n    s.re = 1 / 2",
+  "hypotheses": [
+    "BridgeInput input (GroundedCarrier + supplied h_bridge)",
+    "NontrivialZero s"
+  ],
+  "target": null
+}
