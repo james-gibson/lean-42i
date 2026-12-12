@@ -1,18 +1,15 @@
 {
   "schema": 1,
-  "id": "0.23.0",
-  "title": "Conditional bridge input — 42i through itself",
-  "summary": "Native 42i-through-itself composition: a GroundedCarrier proves CarrierZero c s → OnNominalPlane s; BridgeInput supplies h_bridge : NontrivialZero s ↔ CarrierZero c.toFoldedCarrier s; bridge_input_conditional composes them to s.re = 1/2. NontrivialZero is restated with the same definition as FortyTwoI.Analytic.NontrivialZero so the import closure does not include the analytic h_pos_sign sorry. h_bridge is supplied, not proved; no upstream proof is used. The default charge is forward time: qa = +1, qb = -1, qa + qb = 0.",
-  "status": "conditional",
-  "check": "FortyTwoI/CheckBridgeInput.lean",
-  "checkScript": "scripts/check-bridge-input.sh",
+  "id": "0.24.0",
+  "title": "Verified fold comparison — 1-s preserves wobble, -s and single ticks do not",
+  "summary": "Compares the three through-and-back operations: T(s)=1-s is an involution that preserves wobble and ParadoxicalStationary; N(s)=-s is an involution but sends the vertex 1/2 to -1/2 with wobble 1 and is not stationary for the positive potential; the 90-degree tick R(s)=i s has R^4=id, restores wobble after four ticks, and sends 1/2 to i/2 with wobble 1/2 after one. Carrier zeros are reflect-closed. This is the fold comparison, not a ζ/RH bridge. No target is claimed; the repo-wide h_pos_sign sorry remains.",
+  "status": "verified",
+  "check": "FortyTwoI/CheckFoldThrough.lean",
+  "checkScript": "scripts/check-fold-through.sh",
   "evidence": "check.out",
   "scope": "import-closure",
-  "theorem": "FortyTwoI.Bridge.bridge_input_conditional",
-  "statement": "theorem bridge_input_conditional\n    (input : FortyTwoI.Bridge.BridgeInput) (s : ℂ)\n    (hs : FortyTwoI.Bridge.NontrivialZero s) :\n    s.re = 1 / 2",
-  "hypotheses": [
-    "BridgeInput input (GroundedCarrier + supplied h_bridge)",
-    "NontrivialZero s"
-  ],
+  "theorem": "FortyTwoI.Fold.fold_through_42i_layer",
+  "statement": "theorem fold_through_42i_layer :\n    FortyTwoI.Fold.FoldLayer",
+  "hypotheses": [],
   "target": null
 }
