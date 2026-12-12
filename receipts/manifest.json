@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "id": "0.28.0",
-  "title": "Verified mass — the density functor over a finite partition",
-  "summary": "Defines DensityField n = Fin n -> OrientedMagnitude (so a cell can be negZero: zero mass with a sign, notated rather than erased) and mass = sum of magnitude * volume, the density functor. Theorems: mass_nonneg (nonnegative volumes give nonnegative mass); mass_single_cell and mass_two_cells (whole = sum of parts over a one-/two-cell partition); two_halves_make_whole (two half-density cells sum to 1, i.e. 2*(1/2)=1); neg_zero_cell_mass_zero and neg_zero_ne_pos_zero_field (a negZero cell has zero mass yet is a distinct field from the all-posZero field). This is the absolutely-continuous part of mass only; the singular (delta) part is separate (0.29.0). Claim-plane/status nomenclature; no ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
+  "id": "0.29.0",
+  "title": "Verified singular carrier — the delta mass and the signed-zero complement",
+  "summary": "Defines SingularCarrier (point, pointMassive, density): mass concentrated at a single point with a supplied value pointMassive, and the signed zero negZero everywhere else. The 'infinite density at the point' is a prose convention (a real number cannot be infinite); the concentrated value is supplied, not derived. The canonical carrier is the delta at the nominal origin 1/2 with verifiedFalseHalf (magnitude 1/2, status verifiedFalse, toComplex = -1/2), and negZero off the point: off_point_zero_complex collapses to 0 while the signed-zero status is retained (the 'negative zero t' notation). Completes the mass decomposition with 0.28.0 (density functor = absolutely continuous; delta carrier = singular). Claim-plane/status nomenclature; no ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
   "status": "verified",
-  "check": "FortyTwoI/CheckMassDensity.lean",
-  "checkScript": "scripts/check-mass-density.sh",
+  "check": "FortyTwoI/CheckDeltaMass.lean",
+  "checkScript": "scripts/check-delta-mass.sh",
   "evidence": "check.out",
   "scope": "import-closure",
-  "theorem": "FortyTwoI.MassDensity.mass_density_layer",
-  "statement": "theorem mass_density_layer :\n    FortyTwoI.MassDensity.MassDensityLayer",
+  "theorem": "FortyTwoI.DeltaMass.delta_mass_layer",
+  "statement": "theorem delta_mass_layer :\n    FortyTwoI.DeltaMass.DeltaMassLayer",
   "hypotheses": [],
   "target": null
 }
