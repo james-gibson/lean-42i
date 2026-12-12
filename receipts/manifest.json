@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "id": "0.29.0",
-  "title": "Verified singular carrier — the delta mass and the signed-zero complement",
-  "summary": "Defines SingularCarrier (point, pointMassive, density): mass concentrated at a single point with a supplied value pointMassive, and the signed zero negZero everywhere else. The 'infinite density at the point' is a prose convention (a real number cannot be infinite); the concentrated value is supplied, not derived. The canonical carrier is the delta at the nominal origin 1/2 with verifiedFalseHalf (magnitude 1/2, status verifiedFalse, toComplex = -1/2), and negZero off the point: off_point_zero_complex collapses to 0 while the signed-zero status is retained (the 'negative zero t' notation). Completes the mass decomposition with 0.28.0 (density functor = absolutely continuous; delta carrier = singular). Claim-plane/status nomenclature; no ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
+  "id": "0.30.0",
+  "title": "Verified Whitehead-link carrier — the signed-zero (odd-parity) link",
+  "summary": "Defines a two-component carrier and its linkingCharge (product of two oriented magnitudes). The trivial unlink is <posZero, posZero> (even parity, status verifiedTrue); the Whitehead link model is <negZero, posZero> (odd parity, status verifiedFalse). Both have linking number 0 (charge magnitude vanishes) yet are distinct: whitehead_ne_unlink uses only that the signed-zero status survives the vanishing charge (negZero != posZero). Each component is individually unknotted (magnitude 0). This is a supplied correspondence: actual link nontriviality and the linking number are topological invariants that no 42i arithmetic reaches; the topological facts that motivate the model (unknotted solid torus has a solid-torus complement; Whitehead's contractible-but-not-R3 manifold) are prose only. Claim-plane/status nomenclature; no ζ/RH claim, no target. The repo-wide h_pos_sign sorry remains.",
   "status": "verified",
-  "check": "FortyTwoI/CheckDeltaMass.lean",
-  "checkScript": "scripts/check-delta-mass.sh",
+  "check": "FortyTwoI/CheckWhiteheadLink.lean",
+  "checkScript": "scripts/check-whitehead-link.sh",
   "evidence": "check.out",
   "scope": "import-closure",
-  "theorem": "FortyTwoI.DeltaMass.delta_mass_layer",
-  "statement": "theorem delta_mass_layer :\n    FortyTwoI.DeltaMass.DeltaMassLayer",
+  "theorem": "FortyTwoI.WhiteheadLink.whitehead_link_layer",
+  "statement": "theorem whitehead_link_layer :\n    FortyTwoI.WhiteheadLink.WhiteheadLinkLayer",
   "hypotheses": [],
   "target": null
 }
