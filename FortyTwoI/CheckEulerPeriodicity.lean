@@ -1,0 +1,15 @@
+import FortyTwoI.EulerPeriodicity
+
+#print axioms FortyTwoI.EulerPeriodicity.euler_identity
+#print axioms FortyTwoI.EulerPeriodicity.eulerPhase_quarter
+#print axioms FortyTwoI.EulerPeriodicity.eulerPhase_half
+#print axioms FortyTwoI.EulerPeriodicity.eulerPhase_half_add_one
+#print axioms FortyTwoI.EulerPeriodicity.eulerPhase_one
+#print axioms FortyTwoI.EulerPeriodicity.two_halfBasisVec
+#print axioms FortyTwoI.EulerPeriodicity.eulerPhase_add
+#print axioms FortyTwoI.EulerPeriodicity.eulerMode_half_shift
+#print axioms FortyTwoI.EulerPeriodicity.eulerMode_half_shift_sum_zero
+#print axioms FortyTwoI.EulerPeriodicity.eulerMode_unit_periodic
+#print axioms FortyTwoI.EulerPeriodicity.eulerMode_unit_shift_euler_zero
+#print axioms FortyTwoI.EulerPeriodicity.euler_periodicity_layer
+#check FortyTwoI.EulerPeriodicity.EulerPeriodicityLayer
