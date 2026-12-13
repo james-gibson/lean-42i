@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "0.39.0",
+  "title": "Verified trivial seeds — negative values are excluded by theorem",
+  "summary": "Composes 42i's real line and departure with Stoll–Loeffler–Tao's theorem that the zeros of ζ in the closed left half-plane Re s ≤ 0 are exactly the trivial ones. Proves: every trivial zero -2(n+1) lies on the real line (trivial_zero_on_real_line); every zero with Re ≤ 0 is trivial (zero_of_nonpos_re_is_trivial); no nontrivial zero has Re ≤ 0 (nontrivial_zero_has_pos_re) — so discovering a negative value would contradict the theorem, not merely disrupt it; a zero with departure ≤ -1/2 is a trivial seed (zero_of_departure_le_neg_half); and every trivial zero has negative departure (trivial_zero_departure_negative). For Dirichlet characters the parity is the character's sign at -1: even characters vanish at even negative integers, odd characters at odd negative integers (even_character_trivial_zero, odd_character_trivial_zero) — 42i's ± parity primitive. The integers-to-primes link (Bernoulli, von Staudt–Clausen, Kummer) is declared, not formalized: Mathlib does not carry von Staudt–Clausen. Attribution: Stoll, Loeffler, Tao. No target, no sorry.",
+  "status": "verified",
+  "check": "FortyTwoI/CheckTrivialSeeds.lean",
+  "checkScript": "scripts/check-trivial-seeds.sh",
+  "evidence": "check.out",
+  "scope": "import-closure",
+  "theorem": "FortyTwoI.TrivialSeeds.trivial_seeds_layer",
+  "statement": "theorem trivial_seeds_layer :\n    FortyTwoI.TrivialSeeds.TrivialSeedsLayer",
+  "hypotheses": [],
+  "target": null
+}
