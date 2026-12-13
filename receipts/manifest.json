@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "0.38.0",
+  "title": "Verified notation — the modified grand Riemann hypothesis (Sarnak)",
+  "summary": "Notates Sarnak's modified grand Riemann hypothesis (mGRH) — nontrivial zeros of all automorphic L-functions lie on the critical line Re(s)=1/2 or the real line Im(s)=0 — in 42i's own primitives: CriticalLine s := Wobble s = 0, RealLine s := s.im = 0, and the disjunction (truth-value, 0.11.0). Proves three faithful identifications, not the conjecture: both lines are invariant under the functional-equation fold s ↦ 1 − s (critical_line_invariant via wobble_one_sub; real_line_invariant), and they meet exactly at the seed 0_42 = 1/2 (critical_and_real_is_seed). By 0.37.0 the critical line is the unique null phase where the fold is isometric — so the mGRH reads 'zeros on the unique null line or the fold's other invariant line'. ModifiedGrandRiemann is stated over an abstract zero-predicate (declared correspondence; automorphic L-functions are outside Mathlib). Attribution: P. Sarnak; 42i only notates, never asserts. Dirichlet L-functions L(s,χ) are the self-dual abelian case, where the real-line disjunct collapses. No target, no sorry.",
+  "status": "verified",
+  "check": "FortyTwoI/CheckModifiedGRH.lean",
+  "checkScript": "scripts/check-modified-grh.sh",
+  "evidence": "check.out",
+  "scope": "import-closure",
+  "theorem": "FortyTwoI.ModifiedGRH.modified_grh_layer",
+  "statement": "theorem modified_grh_layer :\n    FortyTwoI.ModifiedGRH.ModifiedGRHLayer",
+  "hypotheses": [],
+  "target": null
+}
