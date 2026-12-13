@@ -184,6 +184,11 @@ function generate() {
   const command = manifest?.checkScript
     ? `lake update && lake exe cache get && lake build && bash ${manifest.checkScript}`
     : `lake update && lake exe cache get && lake build && lake env lean ${check}`
+  const targetId = manifest
+    ? manifest.target ?? null
+    : analytic
+      ? 'riemann-invariance-42i'
+      : null
 
   const receipt = {
     schema: 1,
@@ -218,9 +223,7 @@ function generate() {
       statement,
       statement_sha256: statementHash(statement),
     },
-    ...(manifest?.target ?? (analytic ? 'riemann-invariance-42i' : null)
-      ? { target: manifest?.target ?? 'riemann-invariance-42i' }
-      : {}),
+    ...(targetId ? { target: targetId } : {}),
     checks: {
       build: 'pass',
       sorry_scope: m.scope,
