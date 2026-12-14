@@ -1,0 +1,93 @@
+name: witness
+
+# Builds the upstream proof at the pinned commit and typechecks our interface
+# lemma inside it.
+#
+# Pinned to upstream main (the readable edition: 819 modules, Lean v4.37.0-rc1).
+# Upstream publishes a project cache; `lake exe cache get` restores Mathlib, Tau
+# Ceti and the project's own oleans (including Main.olean), so only Witness.lean
+# is elaborated here. (The submission mirror 40e56bab is 175,187 modules, Lean
+# v4.33.1, with no published cache and ~70 GB of oleans — not buildable here.)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "witness/Witness.lean"
+      - ".github/workflows/witness.yml"
+
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UPSTREAM_SHA: 7a1b34bf167b544e7b6b1ad81679a540e8f8ecc4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/riemann-hypothesis
+          ref: ${{ env.UPSTREAM_SHA }}
+          path: up
+
+      - name: elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: toolchain
+        run: |
+          cd up
+          cat lean-toolchain
+          lake --version
+
+      - name: free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache \
+                      /usr/local/share/chromium /usr/local/lib/node_modules 2>/dev/null || true
+          sudo docker image prune -af 2>/dev/null || true
+          df -h /
+
+      - name: restore upstream public cache
+        run: |
+          cd up
+          lake exe cache get
+          df -h /
+          du -sh .lake .lake/build .lake/packages 2>/dev/null || true
+
+      - name: add the witness module
+        run: cp witness/Witness.lean up/Witness.lean
+
+      - name: typecheck the witness and print its axioms
+        run: |
+          set -o pipefail
+          cd up
+          lake env lean Witness.lean 2>&1 | tee ../axioms.log
+
+      - name: check the axioms
+        run: |
+          grep -F "'witness' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.log
+
+      - name: receipt
+        run: |
+          {
+            echo "upstream_sha=$UPSTREAM_SHA"
+            echo "lean_toolchain=$(cat up/lean-toolchain)"
+            echo "mathlib_rev=$(python3 -c "import json;d=json.load(open('up/lake-manifest.json'));print([p['rev'] for p in d['packages'] if p['name']=='mathlib'][0])")"
+            echo "witness_sha256=$(sha256sum witness/Witness.lean | cut -d' ' -f1)"
+            echo "axioms=propext,Classical.choice,Quot.sound"
+          } > receipt.txt
+          cat receipt.txt
+
+      - name: check the receipt
+        run: node scripts/check-witness-receipt.mjs receipt.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: witness-receipt
+          path: |
+            receipt.txt
+            axioms.log
