@@ -8,3 +8,13 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.twin_flips_departure
 #print axioms FortyTwoI.Lab.PhasorAction.violation_doubled
 #print axioms FortyTwoI.Lab.PhasorAction.bridge_sharpens
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_period_two
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_fixes_only_the_null
+#print axioms FortyTwoI.Lab.PhasorAction.orbit_member_false
+#print axioms FortyTwoI.Lab.PhasorAction.straddle
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_keeps_address
+#print axioms FortyTwoI.Lab.PhasorAction.violation_quantizes
+#print axioms FortyTwoI.Lab.PhasorAction.false_fact_refutes_bridge
+#print axioms FortyTwoI.Lab.PhasorAction.false_fact_refutes_rh
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_escape

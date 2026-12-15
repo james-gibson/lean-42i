@@ -177,4 +177,154 @@ theorem bridge_sharpens (hb : H_bridge) (s : ℂ) (hz : NontrivialZero s) :
   unfold Departure at h0
   linarith
 
+/-! ## The tumble of a false fact — holding `re != 1/2` against RH and the -1
+
+The reader's postulate (skillz `docs/ocd/shadow/README.md`, "The tumble of a false fact"),
+verbatim: *"ah so postulate, if we start with a false fact (-1) that might be written as
+re != 1/2 and hold it against RH and TUMBLE, what happens"*. The -1 does double duty: it is
+the phasor of FALSY (true = +42i, false = -42i, `exp/law-of-zeros:truth_signed_zeros`) AND
+the only legal tumble of the contested level (`only_halfturn_survives`). A FALSE FACT is a
+non-trivial zero held at a place off the seam (`re != 1/2`); holding it against RH and the
+tumble yields: (1) it never settles — period two — and the ONLY un-tumbled fact is the seam
+POINT (`re = 1/2` AND `im = 0`): the fixed point of the -1 IS the null slot, so everything
+true or false oscillates forever; (2) it cannot be alone — `straddle`: the partner sits on
+the other side, and `violation_quantizes`: same Wobble — the wobble is the violation's
+ADDRESS, its side is its PLACE (`exp/address-ring:one_address_two_places`, content-side);
+(3) a lone right-side zero is `H_bridge`-consistent — its tumble partner is NOT
+(`false_fact_refutes_bridge`): **the bridge is safe only because the involution exists**;
+(4) no other tumble is legal — `quarter_escape`: quarter-rotating any point with
+|im| > 1/2 leaves the strip outright.
+-/
+
+/-- Tumble: the only legal rotation of the contested level — the -1 phasor about the seam. -/
+noncomputable def Tumble (s : ℂ) : ℂ := F (-1) s
+
+/-- The postulate made a type: a false fact is a non-trivial zero held at a place off the
+seam, `re != 1/2` — the -1 written as a position. -/
+def FalseFact (s : ℂ) : Prop := NontrivialZero s ∧ s.re ≠ 1 / 2
+
+/-- The tumble is the twin. -/
+theorem tumble_eq_twin (s : ℂ) : Tumble s = 1 - s := twin_is_phasor s
+
+/-- It never wanders: the tumble has period two. -/
+theorem tumble_period_two (s : ℂ) : Tumble (Tumble s) = s := by
+  rw [tumble_eq_twin, tumble_eq_twin]
+  ring
+
+/-- The ONLY un-tumbled fact is the null: `Tumble s = s` forces `s.re = 1/2` AND `s.im = 0`.
+A fact that does not tumble has zero wobble — the fixed point of the -1 IS the null slot
+(`exp/neg-zero-null`'s [null, true, false] at the content level); true and false are the
+two-cycle, and nothing else is fixed. -/
+theorem tumble_fixes_only_the_null (s : ℂ) (h : Tumble s = s) :
+    s.re = 1 / 2 ∧ s.im = 0 := by
+  rw [tumble_eq_twin] at h
+  have hr : (1 - s).re = 1 - s.re := by simp
+  have hi : (1 - s).im = -s.im := by simp
+  have hre : 1 - s.re = s.re := by rw [← hr, congrArg Complex.re h]
+  have hie : -s.im = s.im := by rw [← hi, congrArg Complex.im h]
+  exact ⟨by linarith, by linarith⟩
+
+/-- A false fact never settles: off the seam, the tumble moves it. -/
+theorem orbit_no_settle (ff : FalseFact s) : Tumble s ≠ s := by
+  intro h
+  exact ff.2 (tumble_fixes_only_the_null s h).1
+
+/-- The tumble of a false fact is a false fact: level-invariance worn as closure of the
+violation under its own tumble. -/
+theorem orbit_member_false (ff : FalseFact s) : FalseFact (Tumble s) := by
+  constructor
+  · rw [tumble_eq_twin]
+    exact h_zero_symmetry s ff.1
+  · rw [tumble_eq_twin]
+    have : (1 - s).re = 1 - s.re := by simp
+    rw [this]
+    intro hc
+    apply ff.2
+    linarith
+
+/-- It cannot be alone: the pair straddles the seam — one zero strictly left, its twin
+strictly right. `H_neg` (the other one-sided claim) and `H_bridge` are refuted TOGETHER:
+the false fact always includes a falsifier of each side. -/
+theorem straddle (ff : FalseFact s) :
+    (s.re > 1 / 2 ∧ (Tumble s).re < 1 / 2) ∨
+    (s.re < 1 / 2 ∧ (Tumble s).re > 1 / 2) := by
+  rcases lt_trichotomy s.re (1 / 2) with h | h | h
+  · right
+    refine ⟨h, ?_⟩
+    rw [tumble_eq_twin]
+    have : (1 - s).re = 1 - s.re := by simp
+    linarith
+  · exfalso
+    exact ff.2 h
+  · left
+    refine ⟨h, ?_⟩
+    rw [tumble_eq_twin]
+    have : (1 - s).re = 1 - s.re := by simp
+    linarith
+
+/-- The wobble is the address of the violation: the tumble keeps it exactly. The side
+flips, the magnitude does not — one address, two places (`one_address_two_places` at the
+content level). -/
+theorem tumble_keeps_address (s : ℂ) : Wobble (Tumble s) = Wobble s := by
+  rw [tumble_eq_twin]
+  unfold Wobble
+  have : (1 - s).re = 1 - s.re := by simp
+  rw [this]
+  rw [show (1 : ℝ) - s.re - 1 / 2 = -(s.re - 1 / 2) by ring, abs_neg]
+
+/-- What happens, packaged: a false fact quantizes the violation — there is a SECOND false
+fact, distinct, at the same nonzero wobble. RH is never false by one zero. -/
+theorem violation_quantizes (ff : FalseFact s) :
+    ∃ s', NontrivialZero s' ∧ s' ≠ s ∧ Wobble s' = Wobble s ∧ Wobble s ≠ 0 := by
+  refine ⟨Tumble s, orbit_member_false ff |>.1, ?_, tumble_keeps_address s, ?_⟩
+  · intro h
+    exact orbit_no_settle ff h
+  · unfold Wobble
+    refine abs_ne_zero.mpr ?_
+    intro hc
+    apply ff.2
+    linarith
+
+/-- Against the bridge: the false fact survives `H_bridge` sighting alone (it may sit on
+the legal side) and DIES to the tumble — the partner has `Departure ≤ 0` by the bridge and
+`≥ 0` by membership, forcing wobble 0, contradiction. The bridge's one-sided sight needs
+the involution to be safe: **the bridge is protected by the tumble, not by its own edge.** -/
+theorem false_fact_refutes_bridge (ff : FalseFact s) (hb : H_bridge) : False := by
+  have h1 : 0 ≤ Departure s := hb s ff.1
+  have h2 : 0 ≤ Departure (Tumble s) := hb (Tumble s) (orbit_member_false ff |>.1)
+  rw [tumble_eq_twin, twin_flips_departure] at h2
+  unfold Departure at h1 h2
+  have hseq : s.re = 1 / 2 := by linarith
+  exact ff.2 hseq
+
+/-- Against RH directly: the false fact refutes it in one step — and by `straddle`, refutes
+the other one-sided claim too. ¬RH is always witnessed by a pair, never by a point.
+(The inline ∀-statement is the uncommitted `RhStatement` of Partition.lean; nothing here
+depends on it.) -/
+theorem false_fact_refutes_rh (ff : FalseFact s) :
+    ¬ (∀ z : ℂ, NontrivialZero z → z.re = 1 / 2) :=
+  fun h => ff.2 (h s ff.1)
+
+/-- And the illegal tumbles stay illegal for facts: quarter-rotating any point with
+|im| > 1/2 lands outside the strip outright — the false-fact algebra has ONE generator,
+and its orbits are seam-centred rectangles (with conjugation, the full Klein four). -/
+theorem quarter_escape (s : ℂ) (h : s.im > 1 / 2 ∨ s.im < -(1 / 2)) :
+    ¬ inStrip (F Complex.I s) := by
+  have hre : (F Complex.I s).re = 1 / 2 - s.im := by
+    unfold F
+    simp [Complex.add_re, Complex.mul_re, Complex.sub_re, Complex.sub_im,
+      Complex.I_re, Complex.I_im]
+    ring
+  intro hst
+  unfold inStrip at hst
+  obtain ⟨hgt, hlt⟩ := hst
+  rw [hre] at hgt hlt
+  cases h with
+  | inl hi =>
+    have ha : |s.im| = s.im := abs_of_nonneg (by linarith)
+    linarith [ha]
+  | inr hi =>
+    have ha : |s.im| = -s.im := abs_of_neg (by linarith)
+    linarith [ha]
+
 end FortyTwoI.Lab.PhasorAction

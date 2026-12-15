@@ -38,3 +38,23 @@ group and the doubling of any violation are what "impacted" can mean without the
 and that is exactly what is proven. `h_zero_symmetry` and `riemannZeta_conj` do the analytic
 work; everything else here is phasor bookkeeping on top of them. No `sorry`; standard-trio
 axioms. Not a ledger version; nothing enters the receipts.
+
+## Second pass — the tumble of a false fact (the reader's postulate)
+
+*"ah so postulate, if we start with a false fact (-1) that might be written as re != 1/2
+and hold it against RH and TUMBLE, what happens"*. `FalseFact s := NontrivialZero s ∧ s.re ≠ 1/2`,
+`Tumble := F (-1)`. What happens, decided:
+
+- `tumble_period_two` + `orbit_no_settle` — the false fact never settles: period-2 oscillation,
+  off-seam points always move.
+- `tumble_fixes_only_the_null` — the ONLY un-tumbled fact is `re = 1/2 ∧ im = 0`: the fixed
+  point of the −1 IS the null slot. Everything true or false oscillates; stillness is nullity.
+- `straddle` + `violation_quantizes` — the false fact cannot be alone: one zero strictly left,
+  its twin strictly right, same Wobble (`tumble_keeps_address`), distinct point — the wobble is
+  the violation's ADDRESS, its side is its PLACE. ¬RH is never witnessed by one zero.
+- `false_fact_refutes_bridge` — the postulate's collision with the bridge: a lone right-side
+  zero is H_bridge-consistent, its tumble partner is not; H_bridge + the pair forces wobble 0.
+  The bridge is safe ONLY because the involution exists.
+- `false_fact_refutes_rh` — one-step refutation, but quantized by the pair.
+- `quarter_escape` — |im| > 1/2 quarter-tumbles out of the strip: the false-fact algebra has
+  exactly one generator, the −1; with conjugation its orbits are seam-centred rectangles.
