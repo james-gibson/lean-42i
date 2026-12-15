@@ -12,7 +12,11 @@ the upstream's own public caches, and elaborates this file there.
 What it witnesses, once it compiles:
 
 1. their `riemannHypothesis : RiemannHypothesis` (a proof that already exists), and
-2. our interface: Mathlib's `RiemannHypothesis` implies the strip-restricted form the ledger uses.
+2. our interface, both ways: Mathlib's `RiemannHypothesis` and the strip-restricted form the
+   ledger uses are the same statement (`strip_iff_mathlib`). The forward direction is
+   `strip_from_mathlib`; the reverse `mathlib_from_strip` closes with Mathlib's own anchors -
+   `riemannZeta_ne_zero_of_one_le_re` for `re ≥ 1` (the Euler product) and
+   `riemannZeta_eq_zero_iff_of_re_nonpos` for `re ≤ 0` (the trivial zeros).
 
 It does **not** witness our proof of anything. It witnesses that the reduction's hypothesis is
 inhabited in the upstream's own environment.
@@ -56,4 +60,21 @@ theorem strip_from_mathlib (h : RiemannHypothesis) : StripRH := by
 theorem witness : StripRH :=
   strip_from_mathlib riemannHypothesis
 
+/-- The reverse: the strip form and Mathlib's chart-free form are the same statement. No zeros
+with `re ≥ 1` (Euler product), and zeros with `re ≤ 0` are the trivial ones (functional
+equation), so anything left over is in the strip and the strip form decides it. -/
+theorem mathlib_from_strip (h : StripRH) : RiemannHypothesis := by
+  intro s hζ htriv hne
+  by_cases hle : s.re ≤ 0
+  · exact absurd ((riemannZeta_eq_zero_iff_of_re_nonpos hle).mp hζ) htriv
+  · have hpos : 0 < s.re := not_le.mp hle
+    by_cases hge : 1 ≤ s.re
+    · exact absurd hζ (riemannZeta_ne_zero_of_one_le_re hge)
+    · exact h s hζ hne hpos (not_le.mp hge)
+
+/-- The interface is an equivalence, not a one-way reduction. -/
+theorem strip_iff_mathlib : RiemannHypothesis ↔ StripRH :=
+  ⟨strip_from_mathlib, mathlib_from_strip⟩
+
 #print axioms witness
+#print axioms strip_iff_mathlib

@@ -16,8 +16,10 @@ declares. Nothing here needs private infrastructure: it is one `ubuntu-latest` j
 ## What it witnesses
 
 1. their `riemannHypothesis : RiemannHypothesis` — a proof that already exists;
-2. our interface — `strip_from_mathlib`: Mathlib's `RiemannHypothesis` implies the strip form the
-   ledger uses.
+2. our interface, both ways — `strip_iff_mathlib`: Mathlib's `RiemannHypothesis` and the strip
+   form the ledger uses are the same statement. Forward `strip_from_mathlib`; reverse
+   `mathlib_from_strip`, using Mathlib's anchors for `re ≥ 1` (Euler product) and `re ≤ 0`
+   (trivial zeros via the functional equation).
 
 Together: the reduction's hypothesis is inhabited **in the upstream's own environment**.
 
