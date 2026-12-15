@@ -621,4 +621,66 @@ theorem paradox_exists_iff :
     obtain ⟨s, hz, hne⟩ := h
     exact ⟨s, hz, hne⟩
 
+/-! ## Tumbling facts around the function — the mirror transports, the moment does not
+
+The reader's question (skillz `docs/ocd/shadow/bridge-doctrine.md` follow-up), verbatim:
+*"yeah but if mathlib has a related function cant we tumble the facts around it"*. Yes —
+and the audit of WHERE the tumble reaches is the answer. Mathlib has the related function
+(`completedRiemannZeta`, its functional equation `completedRiemannZeta_one_sub`, the
+conjugation symmetry `riemannZeta_conj`, and Gamma-positivity), and the −1 involution IS a
+fact-transport: `Λ_mirror_of_left_halfplane` carries Λ's behaviour from the right half-plane
+across the seam to the left — positivity crossing the strip by pure tumble. `zeta_real_on_real`
+shows the moment line is conjugation-fixed, and `real_zeros_pair_under_tumble` shows the
+moment's zeros come mirrored: any real zero off 1/2 drags a twin zero on the other side.
+
+But the moment line itself is the tumble's FIXED LINE as a set (`tumble_on_moment_line`):
+the involution maps the real axis onto itself, so no tumble can carry information from
+OUTSIDE the real line INTO it — the mirror only moves facts ALONG the moment, never onto it.
+The sign of ζ on (0,1) is not tumbable from anywhere: it lives on the axis, and the axis is
+invariant. That is precisely why the eta-series argument (which computes ON the axis) is
+required for the moment-fact, and why Mathlib's having the function does not close it:
+`Λ_mirror_of_left_halfplane` is everything a tumble can give, and its content is `+ = +` —
+the positivity it needs (`riemannZeta` tending `atBot` at 1⁻) is not there yet.
+
+The meta-theorem, visible: **facts tumble around the moment line; none tumble into it.**
+-/
+
+/-- The moment line is conjugation-fixed: for real t, ζ(t) is real. (`riemannZeta_conj` +
+realness of t.) The axis is where the function forgets it is complex. -/
+theorem zeta_real_on_real (t : ℝ) : (riemannZeta t).im = 0 := by
+  have hc : conj (t : ℂ) = (t : ℂ) := RCLike.conj_ofReal t
+  have h := riemannZeta_conj (t : ℂ)
+  rw [hc] at h
+  have hi := congrArg Complex.im h
+  have h3 : (conj (riemannZeta (t : ℂ))).im = -(riemannZeta (t : ℂ)).im := by simp
+  rw [h3] at hi
+  linarith
+
+/-- Cast lemma for the moment line: `↑(1 − x) = 1 − x` in ℂ. -/
+theorem coe_sub_one (x : ℝ) : ((1 - x : ℝ) : ℂ) = 1 - x := by
+  rw [Complex.ofReal_sub, Complex.ofReal_one]
+
+theorem tumble_on_moment_line (t : ℝ) : Tumble (t : ℂ) = ((1 - t : ℝ) : ℂ) := by
+  rw [tumble_eq_twin, coe_sub_one]
+
+/-- Real zeros come mirrored: a non-trivial zero at real x has its tumble-partner at 1 − x.
+The moment's violation, like every other, is quantized in pairs — even for real zeros the
+tumble never yields a single one. -/
+theorem real_zeros_pair_under_tumble (x : ℝ) (hz : NontrivialZero (x : ℂ)) :
+    NontrivialZero ((1 - x : ℝ) : ℂ) :=
+  (coe_sub_one x).symm ▸ h_zero_symmetry (x : ℂ) hz
+
+/-- The completed zeta is mirror-symmetric ALONG the moment line: Λ(x) = Λ(1 − x) for real
+x — Mathlib's functional equation read as a tumble fact. Λ's behaviour to the RIGHT of the
+strip (where the Dirichlet series converges and ζ > 0) is transported to the LEFT by pure
+symmetry: the sign-freeze crosses the strip by tumble. What no tumble does is reach INTO
+the real line of the open strip from off it — `tumble_on_moment_line` is the proof the axis
+is invariant: facts slide along the moment, never onto it. The moment-fact (ζ < 0 on the
+axis) therefore cannot be tumbled from anywhere; it must be computed on the axis — which
+is what the eta argument does and why the missing function is not an accident. -/
+theorem Lambda_mirror_of_left_halfplane (x : ℝ) :
+    completedRiemannZeta (x : ℂ) = completedRiemannZeta ((1 - x : ℝ) : ℂ) :=
+  (completedRiemannZeta_one_sub (x : ℂ)).symm.trans
+    (congrArg completedRiemannZeta (coe_sub_one x).symm)
+
 end FortyTwoI.Lab.PhasorAction

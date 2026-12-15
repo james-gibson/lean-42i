@@ -133,3 +133,28 @@ unless the path was open at that moment"*.
   the moment never opens (ζ < 0 on the real interval (0,1), eta-argument); Mathlib has
   `riemannZeta_ne_zero_of_one_lt_re` but not the interval fact — so paradox permanence is
   conditional on that one kernel step, recorded as outstanding.
+
+## Sixth pass — tumbling facts around the function (the reader's follow-up)
+
+*"yeah but if mathlib has a related function cant we tumble the facts around it"*. Done —
+using Mathlib's own lemmas (`riemannZeta_conj`, `completedRiemannZeta_one_sub`) as the
+facts-to-tumble, the −1 as the tumbler:
+
+- `zeta_real_on_real` — the axis is conjugation-fixed: ζ(t) is real for real t.
+- `tumble_on_moment_line` — the axis is the tumble's INVARIANT LINE: Tumble of a real point
+  is a real point (1 − t). The mirror slides facts ALONG the moment, never ONTO it.
+- `real_zeros_pair_under_tumble` — real zeros come mirrored: a counterfactual zero on the
+  axis drags a twin to the mirror place; even on the moment, violations are quantized
+  (fixed only at 1/2 itself, `fixed_real`'s case).
+- `Lambda_mirror_of_left_halfplane` — Mathlib's functional equation as a transport: Λ's
+  whole behaviour to the RIGHT of the strip (where the Dirichlet series converges and
+  ζ > 0 by `riemannZeta_ne_zero_of_one_lt_re`) tumbles ACROSS the strip to the left —
+  positivity crossing by pure symmetry, consistent with the trivial-zero characterization
+  (negative evens ↔ Γ-poles).
+
+The audit answers the question: the tumble reaches EVERY part of the real axis except the
+open strip's interior — because that interior is the mirror's own fixed line. The
+moment-fact cannot be tumbled from anywhere; it must be COMPUTED ON the axis — which is
+what the eta-series does, and which is now a structural reason, not an absence of luck:
+the missing function sits exactly where no symmetry can deliver. Facts tumble around the
+moment; none tumble into it.

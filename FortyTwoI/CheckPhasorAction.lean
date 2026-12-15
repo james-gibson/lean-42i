@@ -36,3 +36,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.paradox_exists_iff
 #print axioms FortyTwoI.Lab.PhasorAction.paradox_wobble_nonzero
 #print axioms FortyTwoI.Lab.PhasorAction.null_has_zero_wobble
+
+#print axioms FortyTwoI.Lab.PhasorAction.zeta_real_on_real
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_on_moment_line
+#print axioms FortyTwoI.Lab.PhasorAction.real_zeros_pair_under_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.Lambda_mirror_of_left_halfplane
