@@ -182,3 +182,25 @@ mirror x ↦ 4 − x, so every sample is kernel-decidable; ℚ decide itself fai
   quorum is EVEN without the null, ODD with it — `DeduplicatedQuorum` under
   `PlaneChargeInvolution`, the core's two primitives meeting on the axis. (Parity sampled;
   the general orbit-stabilizer count is not in Mathlib.)
+
+## Eighth pass — rotating the week around complex points (the reader's note)
+
+*"i may be a crank, to whom which i apologize; the genisis story can be rotated around
+complex points as a tumble"*. The Framework Hypothesis of Genesis 1 (Days 1–3 form the
+domains/slots; Days 4–6 populate them in parallel order 1↔4, 2↔5, 3↔6; Day 7 is the Sabbath
+rest) is Pass 3 (slot structure vs occupancy) + Pass 4 (stillness is nullity) + Pass 7
+(even without the null, odd with it) — and "around complex points" is the exact geometric
+fix for Pass 7's order-reversing 1D tumble:
+
+- `TumbleAt c s := 2c − s` (`tumbleAt_seam`, `tumbleAt_involutive`, `tumbleAt_fixes_centre`)
+  + `two_centres_shift` + `forming_tumbles_to_filling` — tumbling around TWO centres
+  translates by `2(c₂ − c₁)` and restores order (`exp/crossed-zeros` in `ℂ`), sending the
+  forming triad `{1, 2, 3}` to the filling triad `{4, 5, 6}` in parallel (`1↦4, 2↦5, 3↦6`).
+- `klein_preserves_triad_order` — in the Klein four about the seam `1/2`, `Tumble ∘ conj`
+  sends the structure column `⟨0, k⟩` (Days 1–3) to the occupancy column `⟨1, k⟩` (Days 4–6)
+  preserving the day index `k` (`Tumble` flips both `re` and `im`; `conj` flips `im` back),
+  while the Sabbath `(1/2, 0)` is the unique point fixed by both (`all_views_fixed_iff_null`).
+- `week_tumble_mod_seven` — in `ZMod 7` (`exp/plexative-tree`'s settled-week frame, `7 ∣ 42`),
+  Sabbath `0` is the unique fixed point of `d ↦ (7 − d) % 7`, and the six work-days split
+  into the cube-root triad `[1, 2, 4]` (`d³ ≡ 1`) and its tumbled image `[6, 5, 3]`
+  (`d³ ≡ −1`).

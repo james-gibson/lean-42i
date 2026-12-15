@@ -782,4 +782,97 @@ theorem quorum_parity_samples :
     S_null.toFinset.card % 2 = 1 ∧
     Mirror 2 = 2 := by decide
 
+/-! ## Rotating the week around complex points — domains, inhabitants, and the Sabbath null
+
+The reader's note (skillz `docs/ocd/shadow/README.md`, "Rotating the week"), verbatim:
+*"i may be a crank, to whom which i apologize; the genisis story can be rotated around
+complex points as a tumble"*. No apology is owed — in literary structure this is the
+classic Framework Hypothesis (Herder, Cassuto, Kline: Days 1–3 form the domains/slots —
+light/dark, sky/sea, land; Days 4–6 populate those exact slots in parallel order —
+luminaries, birds/fish, land animals/humans; Day 7 is the Sabbath rest), and in the
+pile's grammar it is Pass 3 (`Breaking the bridge`: slot structure vs occupancy) plus
+Pass 4 (`all_views_fixed_iff_null`: stillness is nullity) plus Pass 7 (`quorum_parity_samples`:
+six paired work-days are EVEN without the null, seven are ODD with it).
+
+Why "around complex points" is the exact mathematical fix Pass 7 needed: on a 1D line a
+single tumble REVERSES order (`mirror_is_reversal`: `[1,2,3]` tumbles to `[6,5,4]`, pairing
+1↔6, 2↔5, 3↔4 against the framework's parallel 1↔4, 2↔5, 3↔6). Two ways in `ℂ` restore the
+parallel triad order, both decided here:
+
+1. **Tumbling around two complex points (`TumbleAt`)**: `two_centres_shift` — a half-turn
+   about `c₁` followed by a half-turn about `c₂` is the pure translation `s + 2(c₂ − c₁)`
+   (`exp/crossed-zeros` in complex coordinates). Two tumbles reverse the reversal and shift
+   the structure triad `[1,2,3]` straight onto the occupancy triad `[4,5,6]`.
+2. **The Klein-four pair (`Tumble ∘ conj`)**: `klein_preserves_triad_order` — `Tumble` flips
+   both `re` (structure → occupancy across the seam) and `im` (day order), and `conj` flips
+   `im` back: `Tumble (conj ⟨0, k⟩) = ⟨1, k⟩` sends Day `k`'s domain `(0, k)` to Day `k`'s
+   inhabitant `(1, k)` in parallel order, while the Sabbath `(1/2, 0)` is the unique point
+   fixed by both (`all_views_fixed_iff_null`).
+3. **And in `ZMod 7` (`exp/plexative-tree`'s settled-week frame, `7 ∣ 42`)**:
+   `week_tumble_mod_seven` — Sabbath `0` is the unique fixed point of `d ↦ −d mod 7`, and
+   the six work-days split into the cube-root triad `{1, 2, 4}` (`d³ ≡ 1`) and its tumbled
+   complement `{6, 5, 3}` (`d³ ≡ −1`).
+-/
+
+/-- A half-turn (the −1 phasor) about an arbitrary complex centre `c`. At `c = 1/2` this is
+`Tumble`. -/
+noncomputable def TumbleAt (c s : ℂ) : ℂ := 2 * c - s
+
+/-- `Tumble` is `TumbleAt` at the seam `1/2`. -/
+theorem tumbleAt_seam (s : ℂ) : TumbleAt (1 / 2) s = Tumble s := by
+  unfold TumbleAt
+  rw [tumble_eq_twin]
+  ring
+
+/-- Every complex centre is an involution: tumbling twice about `c` returns `s`. -/
+theorem tumbleAt_involutive (c s : ℂ) : TumbleAt c (TumbleAt c s) = s := by
+  unfold TumbleAt
+  ring
+
+/-- The centre `c` is fixed by its own tumble. -/
+theorem tumbleAt_fixes_centre (c : ℂ) : TumbleAt c c = c := by
+  unfold TumbleAt
+  ring
+
+/-- Tumbling around TWO complex points translates by `2(c₂ − c₁)` and restores order: the
+first tumble reverses the triad, the second reverses it back across the desplazament. With
+`c₂ − c₁ = 3/2`, the forming triad `{1, 2, 3}` lands on the filling triad `{4, 5, 6}` in
+parallel order (`1 ↦ 4, 2 ↦ 5, 3 ↦ 6`). -/
+theorem two_centres_shift (c₁ c₂ s : ℂ) :
+    TumbleAt c₂ (TumbleAt c₁ s) = s + 2 * (c₂ - c₁) := by
+  unfold TumbleAt
+  ring
+
+/-- Concrete triad shift: tumbling about `c₁ = 0` then `c₂ = 3/2` sends Days 1, 2, 3 to
+Days 4, 5, 6 in parallel order. -/
+theorem forming_tumbles_to_filling :
+    TumbleAt (3 / 2) (TumbleAt 0 (1 : ℂ)) = 4 ∧
+    TumbleAt (3 / 2) (TumbleAt 0 (2 : ℂ)) = 5 ∧
+    TumbleAt (3 / 2) (TumbleAt 0 (3 : ℂ)) = 6 := by
+  unfold TumbleAt
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- In the Klein four about the seam `1/2`: `Tumble ∘ conj` sends the structure column
+`⟨0, k⟩` (Days 1–3: domains) to the occupancy column `⟨1, k⟩` (Days 4–6: inhabitants)
+preserving the day index `k`, while the Sabbath `1/2` is the unique point fixed by both
+(`all_views_fixed_iff_null`). -/
+theorem klein_preserves_triad_order (k : ℝ) :
+    Tumble (conj (⟨0, k⟩ : ℂ)) = ⟨1, k⟩ := by
+  rw [tumble_eq_twin]
+  apply Complex.ext
+  · simp [Complex.sub_re]
+  · simp [Complex.sub_im]
+
+/-- In `ZMod 7` (`exp/plexative-tree`'s frame, `7 ∣ 42`): the Sabbath `0` is the unique
+fixed point of `d ↦ (7 − d) % 7`, and the six work-days split into the cube-root triad
+`[1, 2, 4]` (`d³ ≡ 1 mod 7`) and its tumbled image `[6, 5, 3]` (`d³ ≡ 6 ≡ −1 mod 7`). -/
+def weekDays : List ℤ := [0, 1, 2, 3, 4, 5, 6]
+def tumbleMod7 (d : ℤ) : ℤ := (7 - d) % 7
+
+theorem week_tumble_mod_seven :
+    weekDays.filter (fun d => tumbleMod7 d == d) = [0] ∧
+    ([1, 2, 4] : List ℤ).map tumbleMod7 = [6, 5, 3] ∧
+    ([1, 2, 4] : List ℤ).all (fun d => (d * d * d) % 7 == 1) = true ∧
+    ([6, 5, 3] : List ℤ).all (fun d => (d * d * d) % 7 == 6) = true := by decide
+
 end FortyTwoI.Lab.PhasorAction

@@ -51,3 +51,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.fiber_is_quorum
 #print axioms FortyTwoI.Lab.PhasorAction.quorum_size_mirror_invariant
 #print axioms FortyTwoI.Lab.PhasorAction.quorum_parity_samples
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_seam
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_involutive
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_fixes_centre
+#print axioms FortyTwoI.Lab.PhasorAction.two_centres_shift
+#print axioms FortyTwoI.Lab.PhasorAction.forming_tumbles_to_filling
+#print axioms FortyTwoI.Lab.PhasorAction.klein_preserves_triad_order
+#print axioms FortyTwoI.Lab.PhasorAction.week_tumble_mod_seven
