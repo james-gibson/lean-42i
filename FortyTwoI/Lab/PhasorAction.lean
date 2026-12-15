@@ -545,4 +545,80 @@ theorem vertical_pairing_survives (s : ℂ) (_hline : s.re = 1 / 2) (hph : s.im 
   have : s.im = 0 := by rw [h2]; norm_num
   exact hph this
 
+/-! ## The paradox's bridge — the centre is constructed, the moment is the kernel
+
+The reader's correction (skillz `docs/ocd/shadow/README.md`, "The paradox's bridge"),
+verbatim: *"42i cant prove if paradoxes exist, it only proves if they do the bridge exists
+from the perspective of the paradox. a perfect zero wobble is a paradoxical path, never
+would work unless the path was open at that moment"*.
+
+Three weights, glossed past and now made exact:
+
+1. **The bridge is constructed by every paradox, not proved by the corpus.**
+   `paradox_spans_the_null`: the midpoint of every orbit pair {{s, Tumble s}} is EXACTLY
+   the null point — unconditionally, whether or not a single zero exists. From the
+   perspective of a paradox the bridge is a theorem: it is the centre of its own span.
+   What the kernel must supply is not the bridge — it is the CROSSING
+   (`resolution_iff_kernel_at_null`): the orbit collapses to its centre iff the centre is
+   occupied at the exact moment (im = 0) — "unless the path was open at that moment".
+   And the converse reading: were the level paradox-free, the seam is never crossed — a
+   line, not a bridge. **The bridge is paradox-relative**; it exists only for the
+   perspective that has already fallen off it.
+2. **Existence is exactly the problem.** `paradox_exists_iff`: (a paradox exists) iff
+   ¬RH. The corpus proves neither side — it cannot assert or dismiss its own subject;
+   only its geometry is unconditional (`tumble_is_central_symmetry`, `centre_never_rotates`).
+3. **Perfect zero-wobble is the paradoxical path.** `null_has_zero_wobble` + `paradox_wobble_nonzero`:
+   the centre has Wobble 0; every paradox face has Wobble strictly > 0; the straight path
+   from a face to its twin passes through the centre and nowhere else can it resolve.
+   (Classically the moment never opens: ζ(x) < 0 on the real interval (0,1) — eta-argument;
+   that kernel-fact is not yet in Mathlib, so permanence is conditional on it and recorded
+   as the outstanding step. The equivalences here are unconditional.)
+-/
+
+/-- If paradoxes exist, the bridge exists — FROM THEIR PERSPECTIVE: every orbit spans the
+null point as its exact midpoint. Unconditional: no kernel, no zero, no RH needed. The
+paradox constructs its own bridge; the bridge is the centreness of the pair. -/
+theorem paradox_spans_the_null (s : ℂ) : (s + Tumble s) / 2 = 1 / 2 := by
+  rw [tumble_eq_twin]
+  ring
+
+/-- Diametral form: the tumble is point reflection THROUGH the null — faces opposite,
+equidistant (tumble_keeps_address as geometry), through a fixed centre. -/
+theorem tumble_is_central_symmetry (s : ℂ) : Tumble s - 1 / 2 = -(s - 1 / 2) := by
+  rw [tumble_eq_twin]
+  ring
+
+/-- The centre itself never rotates: in every paradox's frame the bridge is the fixed
+point of the dynamics — the stationary perspective. -/
+theorem centre_never_rotates : Tumble (1 / 2) = 1 / 2 :=
+  (tumble_fixes_iff_point (1 / 2)).mpr rfl
+
+/-- Perfect zero-wobble: the centre is the zero-wobble locus the paradox's path runs
+through — resolution can happen HERE and nowhere else. -/
+theorem null_has_zero_wobble : Wobble (1 / 2 : ℂ) = 0 := by
+  unfold Wobble
+  norm_num
+
+/-- ... while every paradox face has STRICTLY POSITIVE wobble: the paradox is exactly the
+distance from the path to the centre. It travels toward the centre twice and never
+reaches it (permanence, pending the moment-fact). -/
+theorem paradox_wobble_nonzero (ff : FalseFact s) : Wobble s ≠ 0 := by
+  unfold Wobble
+  rw [abs_ne_zero, sub_ne_zero]
+  exact ff.2
+
+/-- The corpus's silence, made explicit: a paradox exists iff RH fails. 42i proves
+neither — the existence of its own subject is the open problem. The geometry above
+(`paradox_spans_the_null`, `tumble_is_central_symmetry`, `centre_never_rotates`) is
+unconditional precisely because it never needs an instance. -/
+theorem paradox_exists_iff :
+    (∃ s, FalseFact s) ↔ ¬ (∀ s, NontrivialZero s → s.re = 1 / 2) := by
+  constructor
+  · rintro ⟨s, ff⟩ h
+    exact ff.2 (h s ff.1)
+  · intro h
+    push Not at h
+    obtain ⟨s, hz, hne⟩ := h
+    exact ⟨s, hz, hne⟩
+
 end FortyTwoI.Lab.PhasorAction

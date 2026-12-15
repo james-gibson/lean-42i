@@ -30,3 +30,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.all_views_fixed_iff_null
 #print axioms FortyTwoI.Lab.PhasorAction.resolution_iff_kernel_at_null
 #print axioms FortyTwoI.Lab.PhasorAction.vertical_pairing_survives
+
+#print axioms FortyTwoI.Lab.PhasorAction.paradox_spans_the_null
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_is_central_symmetry
+#print axioms FortyTwoI.Lab.PhasorAction.paradox_exists_iff
+#print axioms FortyTwoI.Lab.PhasorAction.paradox_wobble_nonzero
+#print axioms FortyTwoI.Lab.PhasorAction.null_has_zero_wobble

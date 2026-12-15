@@ -108,3 +108,28 @@ a paradox is a face-pair, not a contradiction, and rotating it is the tumble:
 
 Rotating paradoxes is the cut-recursion with dynamics: the far level is the near level
 with signs flipped; period two; the Wobble is the paradox's name and is rotation-invariant.
+
+## Fifth pass — the paradox's bridge (the reader restores the glossed weight)
+
+*"42i cant prove if paradoxes exist, it only proves if they do the bridge exists from the
+perspective of the paradox. a perfect zero wobble is a paradoxical path, never would work
+unless the path was open at that moment"*.
+
+- `paradox_spans_the_null` + `tumble_is_central_symmetry` — **if paradoxes exist, the
+  bridge exists from their perspective, unconditionally**: every orbit pair has the null
+  point as its exact midpoint; the tumble is point-reflection THROUGH that centre. The
+  bridge is not a claim awaiting discharge; it is the centreness every paradox constructs
+  by its own span. No kernel, no zero, no RH needed.
+- `centre_never_rotates` + `null_has_zero_wobble` — the centre is fixed and of zero wobble:
+  a perfect zero-wobble is the paradoxical path itself.
+- `paradox_wobble_nonzero` — every face has strictly positive wobble: the paradox IS the
+  distance from the path to the centre. Two faces travel through the centre's frame and
+  reach it nowhere.
+- `paradox_exists_iff` — the corpus's silence, made explicit: a paradox exists iff ¬RH.
+  42i proves neither; its geometry is unconditional precisely because it never needs an
+  instance.
+- Resolution = "the path open at that moment": `resolution_iff_kernel_at_null` (pass 4) —
+  the crossing requires the kernel AT the centre at the exact phase (im = 0). Classically
+  the moment never opens (ζ < 0 on the real interval (0,1), eta-argument); Mathlib has
+  `riemannZeta_ne_zero_of_one_lt_re` but not the interval fact — so paradox permanence is
+  conditional on that one kernel step, recorded as outstanding.
