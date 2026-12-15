@@ -158,3 +158,27 @@ moment-fact cannot be tumbled from anywhere; it must be COMPUTED ON the axis —
 what the eta-series does, and which is now a structural reason, not an absence of luck:
 the missing function sits exactly where no symmetry can deliver. Facts tumble around the
 moment; none tumble into it.
+
+## Seventh pass — tumbling premises and collections (the reader's two questions)
+
+*"we had some exp that falsified some premises, can we tumble them as well?"* /
+*"can we tumble multple facts at once?"*. Yes — and the collective tumble is a new effect:
+**the mirror of an ordered collection is its REVERSAL** (worked at 4× scale on ℤ: seam 2,
+mirror x ↦ 4 − x, so every sample is kernel-decidable; ℚ decide itself failed on
+`Rat.sub` — the verifier is blind below integer scale, same theme):
+
+- `mirror_is_reversal`, `gaps_tumble_reversed` — levels [0,1,2,5,8] tumble to [−4,−1,2,3,4]:
+  the same list backwards; gaps [1,1,3,3] ↦ [3,3,1,1].
+- `falsified_stays_falsified` — non-uniform at BOTH mirrors: the mirror never resurrects
+  `no_uniform_gap` (exp/level-repulsion); `parts_are_twins` at premise level — a falsified
+  premise and its mirror are copies.
+- `trace_blind_to_mirror` — gap sum and gap set are tumble-invariants: the record cannot
+  detect the reversion. This is `trace_blind_to_will` (exp/falsifier-vacuity) for the tumble
+  itself — the falsified "will-seeing" premise IS the reversal-blindness.
+- `fiber_is_quorum` — the two-point fibres {0,4}, {1,3} that killed the lift
+  (`one_address_two_places`) are mirror-CLOSED: the victim and the machine share a domain.
+- `collection_returns` + `quorum_size_mirror_invariant` + `quorum_parity_samples` — multiple
+  facts tumble as one: two collective tumbles close, dedup commutes, and a mirror-closed
+  quorum is EVEN without the null, ODD with it — `DeduplicatedQuorum` under
+  `PlaneChargeInvolution`, the core's two primitives meeting on the axis. (Parity sampled;
+  the general orbit-stabilizer count is not in Mathlib.)

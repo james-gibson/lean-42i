@@ -41,3 +41,13 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.tumble_on_moment_line
 #print axioms FortyTwoI.Lab.PhasorAction.real_zeros_pair_under_tumble
 #print axioms FortyTwoI.Lab.PhasorAction.Lambda_mirror_of_left_halfplane
+
+#print axioms FortyTwoI.Lab.PhasorAction.mirror_is_involutive
+#print axioms FortyTwoI.Lab.PhasorAction.collection_returns
+#print axioms FortyTwoI.Lab.PhasorAction.mirror_is_reversal
+#print axioms FortyTwoI.Lab.PhasorAction.gaps_tumble_reversed
+#print axioms FortyTwoI.Lab.PhasorAction.falsified_stays_falsified
+#print axioms FortyTwoI.Lab.PhasorAction.trace_blind_to_mirror
+#print axioms FortyTwoI.Lab.PhasorAction.fiber_is_quorum
+#print axioms FortyTwoI.Lab.PhasorAction.quorum_size_mirror_invariant
+#print axioms FortyTwoI.Lab.PhasorAction.quorum_parity_samples

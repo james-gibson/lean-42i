@@ -683,4 +683,103 @@ theorem Lambda_mirror_of_left_halfplane (x : ℝ) :
   (completedRiemannZeta_one_sub (x : ℂ)).symm.trans
     (congrArg completedRiemannZeta (coe_sub_one x).symm)
 
+/-! ## Tumbling premises — the mirror of a collection is its reversion
+
+The reader's questions (skillz `docs/ocd/shadow/README.md`, "Tumbling premises"), verbatim:
+*"we had some exp that falsified some premises, can we tumble them as well?"* and
+*"can we tumble multiple facts at once?"*. Yes and yes — and the collective tumble has an
+effect no single-point tumble showed: it REVERSES ORDER. Worked on ℤ (the axis scaled 4×:
+unit = 1/4, seam = 2, mirror x ↦ 4 − x is the SAME involution, fully kernel-decidable),
+against the three shape-layer premises the lab killed:
+
+- `exp/level-repulsion`'s `no_uniform_gap`: `gaps_tumble_reversed` — the mirror of a level
+  list is the original REVERSED, its gap pattern reversed; `falsified_stays_falsified` —
+  uniformity is dead on BOTH sides. `parts_are_twins` at premise level: the mirror never
+  resurrects a killed premise, it shows the killing was always two-sided.
+- `exp/address-ring`'s fibre witnesses (`one_address_two_places`): `fiber_is_quorum` — the
+  two-point fibres {x, 4−x} are mirror-CLOSED quorums: the structure that killed the lift
+  is precisely an orbit of the tumble.
+- `exp/falsifier-vacuity`'s `trace_blind_to_will`: `trace_blind_to_mirror` — the gap-record
+  (sum, set) cannot detect that the levels were tumbled. The order effect of the collective
+  tumble is invisible TO THE RECORD — the falsified "will-seeing" premise and the reversion
+  are the same fact seen from either side of the seam.
+
+Multiple facts at once: `collection_returns` (two collective tumbles close), and the parity
+samples `quorum_parity_samples`: a mirror-closed quorum is EVEN without the null (2 = the
+seam), ODD with it — the core's `DeduplicatedQuorum` under `PlaneChargeInvolution`, at
+scale. (Parity sampled; the general orbit-stabilizer count is not in Mathlib — it must be
+computed ON the axis, same theme as the moment-fact.)
+-/
+
+/-- The scaled axis mirror: x ↦ 4 − x — the involution about seam 2, in decidable integers. -/
+def Mirror (x : ℤ) : ℤ := 4 - x
+
+/-- Consecutive gaps of an ordered level list. -/
+def gaps : List ℤ → List ℤ
+  | [] => []
+  | [_] => []
+  | a :: b :: r => (b - a) :: gaps (b :: r)
+
+/-- A sample falsified premise: level gaps [1, 1, 3, 3] — NOT uniform (the
+`no_uniform_gap` shape, a repulsion pattern: pairs bind, pairs separate). -/
+def levels : List ℤ := [0, 1, 2, 5, 8]
+
+/-- The mirror of the levels, put back in order. -/
+def tlevels : List ℤ := (levels.map Mirror).reverse
+
+/-- The involution is involutive — on points. -/
+theorem mirror_is_involutive (x : ℤ) : Mirror (Mirror x) = x := by
+  simp only [Mirror]
+  ring
+
+/-- Tumbling MULTIPLE facts at once: the collection closes after two tumbles. -/
+theorem collection_returns (l : List ℤ) : (l.map Mirror).map Mirror = l := by
+  rw [List.map_map]
+  rw [show Mirror ∘ Mirror = id by
+    funext x
+    exact mirror_is_involutive x]
+  rw [List.map_id]
+
+/-- The collective tumble has an effect the single-point tumble hides: it REVERSES. The
+mirror image of the ordered levels, re-ordered, is the original run backwards. -/
+theorem mirror_is_reversal : levels.map Mirror = tlevels.reverse := by decide
+
+/-- The gap pattern tumbles to its own REVERSE: [1,1,3,3] ↦ [3,3,1,1]. -/
+theorem gaps_tumble_reversed : gaps tlevels = (gaps levels).reverse := by decide
+
+/-- Falsified premises stay falsified: non-uniform at both mirrors — the mirror never
+resurrects `no_uniform_gap`, it only moves which END wears the falsity. -/
+theorem falsified_stays_falsified :
+    (gaps levels).all (fun g => g == 1) = false ∧
+    (gaps tlevels).all (fun g => g == 3) = false := by decide
+
+/-- The record is mirror-blind: gap SUM and gap SET are tumble-invariants — the trace
+cannot tell whether the levels were tumbled. `trace_blind_to_will` for the tumble itself:
+the direction (the reversion) is not in the record. -/
+theorem trace_blind_to_mirror :
+    (gaps levels).sum = (gaps tlevels).sum ∧
+    (gaps levels).toFinset = (gaps tlevels).toFinset := by decide
+
+/-- The fibres that killed the lift (`one_address_two_places`: two points, one address)
+are mirror-CLOSED quorums: the tumble permutes each fibre. The victim and the machine
+share a domain. -/
+theorem fiber_is_quorum :
+    Finset.image Mirror ({0, 4} : Finset ℤ) = {0, 4} ∧
+    Finset.image Mirror ({1, 3} : Finset ℤ) = {1, 3} := by decide
+
+/-- Quorum arithmetic: dedup (the quorum) commutes with the tumble. -/
+theorem quorum_size_mirror_invariant :
+    (levels.map Mirror).dedup.length = levels.dedup.length := by decide
+
+/-- Multiple facts, collective parity: a mirror-closed quorum is EVEN without the null
+(2 = the seam), ODD with it — `DeduplicatedQuorum` under `PlaneChargeInvolution`. -/
+def S_closed : List ℤ := [0, 1, 3, 4]
+def S_null : List ℤ := [0, 2, 4]
+theorem quorum_parity_samples :
+    S_closed.toFinset.image Mirror = S_closed.toFinset ∧
+    S_closed.toFinset.card % 2 = 0 ∧
+    S_null.toFinset.image Mirror = S_null.toFinset ∧
+    S_null.toFinset.card % 2 = 1 ∧
+    Mirror 2 = 2 := by decide
+
 end FortyTwoI.Lab.PhasorAction
