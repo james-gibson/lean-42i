@@ -295,12 +295,67 @@ theorem tumble_fixes_wobble (s : ℂ) :
     Wobble (FortyTwoI.Lab.PhasorAction.Tumble s) = Wobble s :=
   FortyTwoI.Lab.PhasorAction.tumble_keeps_address s
 
+
+/-! ## The tick clock: 2π is 5 seconds
+
+One turn is 5 seconds, so one quarter tick is 5/4 s, the half turn (the twin) is at 2.5 s, and
+the wrap at 5 s is the identity. The register rotation in `TickRotation` is the discrete version
+(`rotate⁴ = id`, `neg = rotate²`); here the same clock is read as time, so the phase at tick `k`
+is `i^k`. Only the half tick acts as the twin, which is also the only unit rotation the critical
+strip admits (`only_halfturn_survives`).
+-/
+
+/-- A full turn, in seconds. -/
+def secondsPerTurn : ℝ := 5
+
+/-- One quarter tick, in seconds. -/
+def tickSeconds : ℝ := 5 / 4
+
+/-- The tick phase after `k` quarter ticks: `i^k`. -/
+def tickPhase (k : ℕ) : ℂ := Complex.I ^ k
+
+theorem four_ticks_are_a_turn : 4 * tickSeconds = secondsPerTurn := by
+  unfold tickSeconds secondsPerTurn
+  norm_num
+
+theorem half_turn_is_two_point_five : 2 * tickSeconds = 5 / 2 := by
+  unfold tickSeconds
+  norm_num
+
+theorem tickPhase_two : tickPhase 2 = -1 := by
+  unfold tickPhase
+  rw [pow_two, Complex.I_mul_I]
+
+theorem tickPhase_four : tickPhase 4 = 1 := by
+  unfold tickPhase
+  rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, pow_two, Complex.I_mul_I]
+  norm_num
+
+/-- At 2.5 s the tick is the twin: the straight-angle phasor. -/
+theorem half_tick_is_twin (s : ℂ) :
+    FortyTwoI.Lab.PhasorAction.F (tickPhase 2) s = 1 - s := by
+  rw [tickPhase_two]
+  exact FortyTwoI.Lab.PhasorAction.twin_is_phasor s
+
+/-- At 5 s the tick is the identity: the clock wraps. -/
+theorem full_tick_is_id (s : ℂ) :
+    FortyTwoI.Lab.PhasorAction.F (tickPhase 4) s = s := by
+  rw [tickPhase_four]
+  unfold FortyTwoI.Lab.PhasorAction.F
+  ring
+
 #print axioms FortyTwoI.Integration.mGRH_zeta
 #print axioms FortyTwoI.Integration.mGRH_zeta_off_seam_is_real
 #print axioms FortyTwoI.Integration.rh_from_mGRH_and_perspective
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
+#print axioms FortyTwoI.Integration.four_ticks_are_a_turn
+#print axioms FortyTwoI.Integration.half_turn_is_two_point_five
+#print axioms FortyTwoI.Integration.tickPhase_two
+#print axioms FortyTwoI.Integration.tickPhase_four
+#print axioms FortyTwoI.Integration.half_tick_is_twin
+#print axioms FortyTwoI.Integration.full_tick_is_id
 #print axioms FortyTwoI.Integration.tumble_fixes_departure_iff
 #print axioms FortyTwoI.Integration.tumble_moves_departure_of_ne_zero
 #print axioms FortyTwoI.Integration.tumble_fixes_wobble
