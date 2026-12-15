@@ -1,0 +1,11 @@
+import FortyTwoI.TrivialSeeds
+
+#print axioms FortyTwoI.TrivialSeeds.trivial_zero_on_real_line
+#print axioms FortyTwoI.TrivialSeeds.zero_of_nonpos_re_is_trivial
+#print axioms FortyTwoI.TrivialSeeds.nontrivial_zero_has_pos_re
+#print axioms FortyTwoI.TrivialSeeds.zero_of_departure_le_neg_half
+#print axioms FortyTwoI.TrivialSeeds.trivial_zero_departure_negative
+#print axioms FortyTwoI.TrivialSeeds.even_character_trivial_zero
+#print axioms FortyTwoI.TrivialSeeds.odd_character_trivial_zero
+#print axioms FortyTwoI.TrivialSeeds.trivial_seeds_layer
+#check FortyTwoI.TrivialSeeds.TrivialSeedsLayer

@@ -1,0 +1,69 @@
+import FortyTwoI.Lab.PhasorAction
+
+#print axioms FortyTwoI.Lab.PhasorAction.twin_is_phasor
+#print axioms FortyTwoI.Lab.PhasorAction.level_invariant_under_halfturn
+#print axioms FortyTwoI.Lab.PhasorAction.level_invariant_under_conj
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_shatters_the_strip
+#print axioms FortyTwoI.Lab.PhasorAction.only_halfturn_survives
+#print axioms FortyTwoI.Lab.PhasorAction.twin_flips_departure
+#print axioms FortyTwoI.Lab.PhasorAction.violation_doubled
+#print axioms FortyTwoI.Lab.PhasorAction.bridge_sharpens
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_period_two
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_fixes_only_the_null
+#print axioms FortyTwoI.Lab.PhasorAction.orbit_member_false
+#print axioms FortyTwoI.Lab.PhasorAction.straddle
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_keeps_address
+#print axioms FortyTwoI.Lab.PhasorAction.violation_quantizes
+#print axioms FortyTwoI.Lab.PhasorAction.false_fact_refutes_bridge
+#print axioms FortyTwoI.Lab.PhasorAction.false_fact_refutes_rh
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_escape
+
+#print axioms FortyTwoI.Lab.PhasorAction.strip_is_ball
+#print axioms FortyTwoI.Lab.PhasorAction.nontrivial_decomposes
+#print axioms FortyTwoI.Lab.PhasorAction.parts_are_twins
+#print axioms FortyTwoI.Lab.PhasorAction.bridge_via_occupancy
+#print axioms FortyTwoI.Lab.PhasorAction.occupancy_multiplicity
+
+#print axioms FortyTwoI.Lab.PhasorAction.faces_trichotomy
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_fixes_iff_point
+#print axioms FortyTwoI.Lab.PhasorAction.all_views_fixed_iff_null
+#print axioms FortyTwoI.Lab.PhasorAction.resolution_iff_kernel_at_null
+#print axioms FortyTwoI.Lab.PhasorAction.vertical_pairing_survives
+
+#print axioms FortyTwoI.Lab.PhasorAction.paradox_spans_the_null
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_is_central_symmetry
+#print axioms FortyTwoI.Lab.PhasorAction.paradox_exists_iff
+#print axioms FortyTwoI.Lab.PhasorAction.paradox_wobble_nonzero
+#print axioms FortyTwoI.Lab.PhasorAction.null_has_zero_wobble
+
+#print axioms FortyTwoI.Lab.PhasorAction.zeta_real_on_real
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_on_moment_line
+#print axioms FortyTwoI.Lab.PhasorAction.real_zeros_pair_under_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.Lambda_mirror_of_left_halfplane
+
+#print axioms FortyTwoI.Lab.PhasorAction.mirror_is_involutive
+#print axioms FortyTwoI.Lab.PhasorAction.collection_returns
+#print axioms FortyTwoI.Lab.PhasorAction.mirror_is_reversal
+#print axioms FortyTwoI.Lab.PhasorAction.gaps_tumble_reversed
+#print axioms FortyTwoI.Lab.PhasorAction.falsified_stays_falsified
+#print axioms FortyTwoI.Lab.PhasorAction.trace_blind_to_mirror
+#print axioms FortyTwoI.Lab.PhasorAction.fiber_is_quorum
+#print axioms FortyTwoI.Lab.PhasorAction.quorum_size_mirror_invariant
+#print axioms FortyTwoI.Lab.PhasorAction.quorum_parity_samples
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_seam
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_involutive
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_fixes_centre
+#print axioms FortyTwoI.Lab.PhasorAction.two_centres_shift
+#print axioms FortyTwoI.Lab.PhasorAction.forming_tumbles_to_filling
+#print axioms FortyTwoI.Lab.PhasorAction.klein_preserves_triad_order
+#print axioms FortyTwoI.Lab.PhasorAction.week_tumble_mod_seven
+
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_involutive
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_re_im
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_flips_departure
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_fixes_iff_on_seam
+#print axioms FortyTwoI.Lab.PhasorAction.grh_tumble_transports_zero
+#print axioms FortyTwoI.Lab.PhasorAction.grh_quadratic_tumble_self
+#print axioms FortyTwoI.Lab.PhasorAction.chi7_is_odd_character
