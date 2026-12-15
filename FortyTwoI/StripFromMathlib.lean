@@ -46,11 +46,12 @@ theorem strip_from_mathlib (h : RiemannHypothesis) : StripRH := by
 trivial ones, so anything left over is in the strip and the strip form decides it. -/
 theorem mathlib_from_strip (h : StripRH) : RiemannHypothesis := by
   intro s hζ htriv hne
-  rcases le_or_lt s.re 0 with hle | hpos
+  by_cases hle : s.re ≤ 0
   · exact absurd ((riemannZeta_eq_zero_iff_of_re_nonpos hle).mp hζ) htriv
-  rcases le_or_lt 1 s.re with hge | hlt
-  · exact absurd hζ (riemannZeta_ne_zero_of_one_le_re hge)
-  · exact h s hζ hne hpos hlt
+  · have hpos : 0 < s.re := not_le.mp hle
+    by_cases hge : 1 ≤ s.re
+    · exact absurd hζ (riemannZeta_ne_zero_of_one_le_re hge)
+    · exact h s hζ hne hpos (not_le.mp hge)
 
 /-- The interface is an equivalence, not a one-way reduction. -/
 theorem strip_iff_mathlib : RiemannHypothesis ↔ StripRH :=
