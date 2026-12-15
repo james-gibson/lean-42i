@@ -273,12 +273,37 @@ theorem tumble_maintains_phase (s : ℂ) (hz : NontrivialZero s) (h0 : Departure
     NontrivialZero (1 - s) ∧ Departure (1 - s) = 0 :=
   ⟨h_zero_symmetry s hz, (departure_zero_twin s).2 h0⟩
 
+
+/-- The flip fixes the phase only at zero: `Departure` is odd, so `0` is its only fixed value. -/
+theorem tumble_fixes_departure_iff (s : ℂ) :
+    Departure (FortyTwoI.Lab.PhasorAction.Tumble s) = Departure s ↔ Departure s = 0 := by
+  rw [FortyTwoI.Lab.PhasorAction.tumble_eq_twin, departure_one_sub]
+  constructor
+  · intro h
+    linarith
+  · intro h
+    rw [h, neg_zero]
+
+/-- Away from zero the flip is observable: it moves the phase. -/
+theorem tumble_moves_departure_of_ne_zero (s : ℂ) (h : Departure s ≠ 0) :
+    Departure (FortyTwoI.Lab.PhasorAction.Tumble s) ≠ Departure s := by
+  rw [tumble_fixes_departure_iff]
+  exact h
+
+/-- The magnitude is invariant everywhere, so zero is the only place the flip is unobservable. -/
+theorem tumble_fixes_wobble (s : ℂ) :
+    Wobble (FortyTwoI.Lab.PhasorAction.Tumble s) = Wobble s :=
+  FortyTwoI.Lab.PhasorAction.tumble_keeps_address s
+
 #print axioms FortyTwoI.Integration.mGRH_zeta
 #print axioms FortyTwoI.Integration.mGRH_zeta_off_seam_is_real
 #print axioms FortyTwoI.Integration.rh_from_mGRH_and_perspective
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
+#print axioms FortyTwoI.Integration.tumble_fixes_departure_iff
+#print axioms FortyTwoI.Integration.tumble_moves_departure_of_ne_zero
+#print axioms FortyTwoI.Integration.tumble_fixes_wobble
 #print axioms FortyTwoI.Integration.departure_zero_twin
 #print axioms FortyTwoI.Integration.departure_zero_klein
 #print axioms FortyTwoI.Integration.departure_zero_iff_klein_fixed
