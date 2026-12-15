@@ -23,13 +23,14 @@ if [ -n "$extra" ]; then
   exit 1
 fi
 
-# All four must appear: the union of the versions is only meaningful if every
-# cross-version result actually elaborated.
-for th in mGRH_zeta mGRH_zeta_off_seam_is_real rh_from_mGRH_and_perspective mGRH_needs_a_perspective rh_chartfree_implies_untumbled untumbled_iff_seam; do
-  if ! grep -qF "Integration.$th' depends on axioms" "$tmp"; then
+# Each listed result must appear: the union of the versions is only meaningful if every
+# cross-version result actually elaborated. A result with no axioms prints
+# "does not depend on any axioms" - that is a pass, not a missing line.
+for th in mGRH_zeta mGRH_zeta_off_seam_is_real rh_from_mGRH_and_perspective mGRH_needs_a_perspective rh_chartfree_implies_untumbled untumbled_iff_seam trace_twin trace_conj trace_klein level_invariant_under_kleinTumble h_bridge_iff_h_pos h_pos_iff_seam h_bridge_iff_untumbled bridge_zeroes_every_rotation; do
+  if ! grep -qE "Integration\.$th' (depends on axioms|does not depend on any axioms)" "$tmp"; then
     echo "check-integration: $th missing from the axioms output" >&2
     exit 1
   fi
 done
 
-echo "check-integration: 0.38.0 + 0.39.0 + phasor coexist; 6 cross-version results (incl. chart-free RH -> un-tumbled), axioms within the trio"
+echo "check-integration: 0.38.0 + 0.39.0 + phasor coexist; 14 cross-version results (incl. chart-free RH -> un-tumbled, H_bridge <-> H_pos <-> seam <-> un-tumbled), axioms within the trio"

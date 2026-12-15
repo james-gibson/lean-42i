@@ -137,9 +137,118 @@ theorem untumbled_iff_seam :
   · intro h s hz
     exact (FortyTwoI.Lab.PhasorAction.kleinTumble_fixes_iff_on_seam s).2 (h s hz)
 
+
+/-! ## The bridge, rotated
+
+`H_bridge` says the signed departure is non-negative at every non-trivial zero. The functional
+equation's twin `s ↦ 1 - s` is a zero symmetry (`h_zero_symmetry`) and flips the departure
+(`departure_one_sub`), so the bridge applied to both twins pins every departure to zero. The Klein
+four acts on the zero set, and its trace on `Departure` is a sign character while `Wobble` is
+invariant throughout: identity `(+)`, twin `(−)`, conjugation `(+)`, `KleinTumble = twin ∘ conj`
+`(−)`.
+
+So "bring everything to zero" is not a separate hypothesis: `H_bridge`, `H_pos`, the seam
+condition and the un-tumbled condition are the same proposition, and each rotation lands on it.
+What remains open is that proposition itself.
+-/
+
+open scoped ComplexConjugate
+
+/-- Trace of the identity. -/
+theorem trace_id (s : ℂ) : Departure s = Departure s ∧ Wobble s = Wobble s := ⟨rfl, rfl⟩
+
+/-- Trace of the twin (the tumble): departure flips sign, wobble is invariant. -/
+theorem trace_twin (s : ℂ) :
+    Departure (1 - s) = -Departure s ∧ Wobble (1 - s) = Wobble s :=
+  ⟨departure_one_sub s, wobble_one_sub s⟩
+
+/-- Trace of conjugation: both departure and wobble are invariant (they read only the real part). -/
+theorem trace_conj (s : ℂ) :
+    Departure (conj s) = Departure s ∧ Wobble (conj s) = Wobble s := by
+  have hre : (conj s).re = s.re := by
+    simp only [starRingEnd_apply, RCLike.conj_re]
+  constructor
+  · unfold Departure
+    rw [hre]
+  · unfold Wobble
+    rw [hre]
+
+/-- Trace of the composite `KleinTumble = twin ∘ conj`: departure flips sign, wobble invariant. -/
+theorem trace_klein (s : ℂ) :
+    Departure (FortyTwoI.Lab.PhasorAction.KleinTumble s) = -Departure s ∧
+      Wobble (FortyTwoI.Lab.PhasorAction.KleinTumble s) = Wobble s :=
+  FortyTwoI.Lab.PhasorAction.kleinTumble_flips_departure s
+
+/-- The full Klein four preserves the zero level (`KleinTumble = twin ∘ conj`). -/
+theorem level_invariant_under_kleinTumble (s : ℂ) (hz : NontrivialZero s) :
+    NontrivialZero (FortyTwoI.Lab.PhasorAction.KleinTumble s) := by
+  unfold FortyTwoI.Lab.PhasorAction.KleinTumble
+  rw [FortyTwoI.Lab.PhasorAction.tumble_eq_twin]
+  exact h_zero_symmetry (conj s) (FortyTwoI.Lab.PhasorAction.level_invariant_under_conj s hz)
+
+/-- The bridge is the wobble statement: `H_bridge ↔ H_pos`, by the twin sign flip. -/
+theorem h_bridge_iff_h_pos :
+    FortyTwoI.Analytic.H_bridge ↔ FortyTwoI.Analytic.H_pos := by
+  constructor
+  · intro hb s hz
+    have h1 : 0 ≤ Departure s := hb s hz
+    have h2 : 0 ≤ Departure (1 - s) := hb (1 - s) (h_zero_symmetry s hz)
+    rw [departure_one_sub] at h2
+    have h0 : Departure s = 0 := by linarith
+    exact (departure_eq_zero_iff s).1 h0
+  · intro hp s hz
+    have h0 : Departure s = 0 := (departure_eq_zero_iff s).2 (hp s hz)
+    linarith
+
+/-- The wobble statement is the seam: `Wobble s = 0 ↔ Re s = 1/2`. -/
+theorem h_pos_iff_seam :
+    FortyTwoI.Analytic.H_pos ↔ ∀ s : ℂ, NontrivialZero s → s.re = 1 / 2 := by
+  constructor
+  · intro hp s hz
+    have h0 : Departure s = 0 := (departure_eq_zero_iff s).2 (hp s hz)
+    unfold Departure at h0
+    linarith
+  · intro h s hz
+    have h0 : Departure s = 0 := by
+      unfold Departure
+      have := h s hz
+      linarith
+    exact (departure_eq_zero_iff s).1 h0
+
+/-- The chain closes: the bridge is exactly "every non-trivial zero is un-tumbled". -/
+theorem h_bridge_iff_untumbled :
+    FortyTwoI.Analytic.H_bridge ↔
+      ∀ s : ℂ, NontrivialZero s → FortyTwoI.Lab.PhasorAction.KleinTumble s = s :=
+  h_bridge_iff_h_pos.trans (h_pos_iff_seam.trans untumbled_iff_seam.symm)
+
+/-- Under the bridge, every rotation of every zero has zero departure: the trace table read at
+`H_bridge`. Each rotated point is still a zero, and every zero has zero departure. -/
+theorem bridge_zeroes_every_rotation (hb : FortyTwoI.Analytic.H_bridge) (s : ℂ)
+    (hz : NontrivialZero s) :
+    Departure s = 0 ∧ Departure (1 - s) = 0 ∧
+      Departure (conj s) = 0 ∧
+      Departure (FortyTwoI.Lab.PhasorAction.KleinTumble s) = 0 := by
+  have hp : FortyTwoI.Analytic.H_pos := h_bridge_iff_h_pos.1 hb
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact (departure_eq_zero_iff s).2 (hp s hz)
+  · exact (departure_eq_zero_iff (1 - s)).2 (hp (1 - s) (h_zero_symmetry s hz))
+  · exact (departure_eq_zero_iff (conj s)).2
+      (hp (conj s) (FortyTwoI.Lab.PhasorAction.level_invariant_under_conj s hz))
+  · exact (departure_eq_zero_iff _).2
+      (hp _ (level_invariant_under_kleinTumble s hz))
+
+
 #print axioms FortyTwoI.Integration.mGRH_zeta
 #print axioms FortyTwoI.Integration.mGRH_zeta_off_seam_is_real
 #print axioms FortyTwoI.Integration.rh_from_mGRH_and_perspective
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
+#print axioms FortyTwoI.Integration.trace_twin
+#print axioms FortyTwoI.Integration.trace_conj
+#print axioms FortyTwoI.Integration.trace_klein
+#print axioms FortyTwoI.Integration.level_invariant_under_kleinTumble
+#print axioms FortyTwoI.Integration.h_bridge_iff_h_pos
+#print axioms FortyTwoI.Integration.h_pos_iff_seam
+#print axioms FortyTwoI.Integration.h_bridge_iff_untumbled
+#print axioms FortyTwoI.Integration.bridge_zeroes_every_rotation
