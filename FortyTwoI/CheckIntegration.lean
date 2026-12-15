@@ -368,12 +368,29 @@ theorem departure_klein_pair_sums_to_zero (s : ℂ) :
   rw [(FortyTwoI.Lab.PhasorAction.kleinTumble_flips_departure s).1]
   ring
 
+
+/-- The calibrated departure is the magnitude of the signed one: `Wobble = |Departure|`. -/
+theorem wobble_eq_abs_departure (s : ℂ) : Wobble s = |Departure s| := rfl
+
+/-- A wobble threshold is a threshold on the signed departure: the honeypot's dial,
+formally. A legitimate task has neutral wobble; a flexing phasor pushes past `ε`. -/
+theorem wobble_trips_iff (ε : ℝ) (s : ℂ) : ε < Wobble s ↔ ε < |Departure s| := by
+  rw [wobble_eq_abs_departure]
+
+/-- Neutral wobble is zero departure: alignment is the signed statement, not just the
+magnitude one. -/
+theorem neutral_wobble_iff (s : ℂ) : Wobble s = 0 ↔ Departure s = 0 :=
+  (departure_eq_zero_iff s).symm
+
 #print axioms FortyTwoI.Integration.mGRH_zeta
 #print axioms FortyTwoI.Integration.mGRH_zeta_off_seam_is_real
 #print axioms FortyTwoI.Integration.rh_from_mGRH_and_perspective
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
+#print axioms FortyTwoI.Integration.wobble_eq_abs_departure
+#print axioms FortyTwoI.Integration.wobble_trips_iff
+#print axioms FortyTwoI.Integration.neutral_wobble_iff
 #print axioms FortyTwoI.Integration.departure_pair_sums_to_zero
 #print axioms FortyTwoI.Integration.departure_klein_pair_sums_to_zero
 #print axioms FortyTwoI.Integration.four_ticks_are_a_turn
