@@ -238,12 +238,51 @@ theorem bridge_zeroes_every_rotation (hb : FortyTwoI.Analytic.H_bridge) (s : ℂ
       (hp _ (level_invariant_under_kleinTumble s hz))
 
 
+
+/-- The zero-departure locus is a fixed set of the twin: the departure flips sign, so zero is
+its only fixed value. The "constant" `Departure s = 0` read as a zero. -/
+theorem departure_zero_twin (s : ℂ) : Departure (1 - s) = 0 ↔ Departure s = 0 := by
+  rw [departure_one_sub]
+  constructor
+  · intro h
+    exact neg_eq_zero.mp h
+  · intro h
+    rw [h, neg_zero]
+
+/-- The same for the full Klein tumble: the phase is maintained under the whole Klein four. -/
+theorem departure_zero_klein (s : ℂ) :
+    Departure (FortyTwoI.Lab.PhasorAction.KleinTumble s) = 0 ↔ Departure s = 0 := by
+  rw [(FortyTwoI.Lab.PhasorAction.kleinTumble_flips_departure s).1]
+  constructor
+  · intro h
+    exact neg_eq_zero.mp h
+  · intro h
+    rw [h, neg_zero]
+
+/-- The zero-departure anchor is exactly the `KleinTumble` fixed locus: the phase is maintained
+precisely where the tumble is the identity. -/
+theorem departure_zero_iff_klein_fixed (s : ℂ) :
+    Departure s = 0 ↔ FortyTwoI.Lab.PhasorAction.KleinTumble s = s := by
+  rw [FortyTwoI.Lab.PhasorAction.kleinTumble_fixes_iff_on_seam]
+  unfold Departure
+  constructor <;> intro h <;> linarith
+
+/-- Tumbling a zero-departure non-trivial zero keeps it a zero with zero departure: the phase
+is maintained, not merely bounded. -/
+theorem tumble_maintains_phase (s : ℂ) (hz : NontrivialZero s) (h0 : Departure s = 0) :
+    NontrivialZero (1 - s) ∧ Departure (1 - s) = 0 :=
+  ⟨h_zero_symmetry s hz, (departure_zero_twin s).2 h0⟩
+
 #print axioms FortyTwoI.Integration.mGRH_zeta
 #print axioms FortyTwoI.Integration.mGRH_zeta_off_seam_is_real
 #print axioms FortyTwoI.Integration.rh_from_mGRH_and_perspective
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
+#print axioms FortyTwoI.Integration.departure_zero_twin
+#print axioms FortyTwoI.Integration.departure_zero_klein
+#print axioms FortyTwoI.Integration.departure_zero_iff_klein_fixed
+#print axioms FortyTwoI.Integration.tumble_maintains_phase
 #print axioms FortyTwoI.StripFromMathlib.mathlib_from_strip
 #print axioms FortyTwoI.StripFromMathlib.strip_iff_mathlib
 #print axioms FortyTwoI.Integration.trace_twin
