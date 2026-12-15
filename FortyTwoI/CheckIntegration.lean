@@ -41,9 +41,38 @@ here because it cannot close from these pieces — from the strip form you must 
 the window, needing Euler-product nonvanishing (`re > 1`) and the functional equation (`re < 0`),
 i.e. a choice of chart. Asserting it with an unfinished proof would be a `sorry` in a lab coat.
 
-Checked against the local mathlib at `fc4f59e5`: the zeta arsenal is thirteen lemmas
-(`riemannZeta_conj`, `_one_sub`, `_eulerProduct`, `_neg_nat_eq_bernoulli`, `_zero`, …) and none
-excludes a real zero in the open strip. The gap is real, not un-searched.
+## What actually broke — and why it is the result, not a bug report
+
+The first version of this file stated `rh_from_mGRH_and_perspective` with a bare `H_pos`. It failed
+to elaborate:
+
+```
+error: type expected, got
+  (H_pos : (Carrier : Type) → (Carrier → Prop) → (Carrier → ℤ) → Prop)
+```
+
+There are two `H_pos` in the corpus. `FortyTwoI/Basic.lean` declares the **perspective-free** one in
+the root namespace — `H_pos Carrier IsZero departure := ∀ z, IsZero z → departure z = 0`, a schema
+abstract over the carrier, the zero-predicate and the departure map. `FortyTwoI/Analytic.lean`
+declares the **ζ instance** — `H_pos := ∀ s, NontrivialZero s → Wobble s = 0`. Both branches build
+alone, because each file resolves what it wants. Put them in one build and the name inside a nested
+`namespace FortyTwoI.Integration` resolves *outward* to the generic one, which beats `open` — so the
+analytic claim silently asks for a proposition of type `(Carrier : Type) → ...`.
+
+That is the consensus showing up in the module graph rather than the mathematics. The abstraction is
+not the instance, and the language will not convert one into the other: it just takes the abstract
+name and hands you a statement that cannot be your theorem until you say which carrier, which
+zero-predicate and which departure you mean. Naming the perspective is not a comment on the formalism,
+it is what the formalism requires. Same shape as `ModifiedGrandRiemann` needing an `IsZero` before it
+says anything about ζ.
+
+Scope, checked: no published record is misread today. `Check42i.lean` uses bare `H_pos` at file
+scope with `open FortyTwoI.Analytic` (no enclosing `FortyTwoI.*` namespace), so it resolves to the
+analytic one; `Quadrature.lean` mentions `H_pos` only in a comment; `Analytic.lean` and `Basic.lean`
+define their own. The hazard is narrow but real: any *nested* `namespace FortyTwoI.X` that opens
+`Analytic` and writes bare `H_pos` will get the generic one, silently, because outward lookup beats
+`open`. That is invisible per-branch and appears only in a union. The fix below is to qualify; the
+finding is that qualification was needed at all.
 -/
 
 namespace FortyTwoI.Integration
@@ -66,7 +95,7 @@ theorem mGRH_zeta_off_seam_is_real (h : ModifiedGrandRiemann NontrivialZero) (s 
 /-- Given the extra datum, the shape yields the whole critical line (`H_pos`). -/
 theorem rh_from_mGRH_and_perspective
     (hno : ∀ s : ℂ, NontrivialZero s → s.im ≠ 0)
-    (h : ModifiedGrandRiemann NontrivialZero) : H_pos := by
+    (h : ModifiedGrandRiemann NontrivialZero) : FortyTwoI.Analytic.H_pos := by
   intro s hz
   cases h s hz with
   | inl hc => exact hc
