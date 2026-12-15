@@ -58,3 +58,28 @@ and hold it against RH and TUMBLE, what happens"*. `FalseFact s := NontrivialZer
 - `false_fact_refutes_rh` — one-step refutation, but quantized by the pair.
 - `quarter_escape` — |im| > 1/2 quarter-tumbles out of the strip: the false-fact algebra has
   exactly one generator, the −1; with conjugation its orbits are seam-centred rectangles.
+
+## Third pass — breaking the bridge into parts (the reader's question)
+
+*"if we broke the bridge down into parts does it change our hypothesis"*. Decomposed four
+ways, decided:
+
+- `strip_is_ball` — the critical strip IS the ball of radius 1/2 in the wobble
+  (0 < re < 1 ↔ Wobble < 1/2): half the bridge's domain was never positional — it is an
+  address condition. The 1/2 law again, at the content level.
+- `nontrivial_decomposes` — the domain fully decomposes: kernel equation (riemannZeta s = 0)
+  ∧ excluded point ∧ address ball. Only the kernel resisted.
+- `parts_are_twins` — H_bridge ↔ the mirror claim (no zero with D > 0): the two one-sided
+  parts are the SAME claim in twin coordinates. The decomposition COLLAPSES: no smaller
+  sub-problem; the bridge breaks into copies of itself — an atom that shows one crack.
+- `Occupancy` + `bridge_via_occupancy` — RH ⇔ support(Occupancy) = {0}, where Occupancy is a
+  proposition on ADDRESS space (which wobbles are inhabited). The whole bridge reduces to a
+  support claim about one function the corpus can define but not evaluate.
+- `occupancy_multiplicity` — every d > 0 is occupied at least twice (witness + twin, same
+  wobble, distinct points): one_address_two_places as a COUNTING law; the null is the only
+  single-occupiable address.
+
+Answer: the hypothesis changes FORM, not verdict. The shadow cut was stated between shape
+and content; the decomposition shows it recurs INSIDE the content — slot structure (all
+provable here) vs occupancy (one sealed equation). The cut is recursive; the probe's split
+(norm = address, vanishing = position) was the same fracture at a different scale.

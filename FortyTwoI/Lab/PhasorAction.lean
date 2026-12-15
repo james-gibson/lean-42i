@@ -327,4 +327,108 @@ theorem quarter_escape (s : ℂ) (h : s.im > 1 / 2 ∨ s.im < -(1 / 2)) :
     have ha : |s.im| = -s.im := abs_of_neg (by linarith)
     linarith [ha]
 
+/-! ## Breaking the bridge — the parts, and what resists
+
+The reader's question (skillz `docs/ocd/shadow/README.md`, "Breaking the bridge"), verbatim:
+*"if we broke the bridge down into parts does it change our hypothesis"*. Decomposing
+`H_bridge = ∀ zeros, 0 ≤ Departure` four ways: the domain splits (`nontrivial_decomposes`)
+into the kernel equation `riemannZeta s = 0`, an excluded point, and an ADDRESS ball — the
+strip IS the ball of radius 1/2 about the seam (`strip_is_ball`: 0 < re < 1 ↔ Wobble < 1/2,
+the 1/2 law at the content level); the sign splits into three slots (D > 0 / D = 0 / D < 0 —
+true / null / false, `straddle`'s trichotomy); and then the decomposition COLLAPSES: the two
+one-sided claims are the same claim in twin coordinates (`parts_are_twins` — forbidding the
+false slot forbids the true slot). No smaller sub-problem emerges; the bridge breaks into
+COPIES of itself. What survives decomposition is a function on address space —
+`Occupancy d`: some zero with `Wobble = d` — of which RH is exactly the support statement
+(`bridge_via_occupancy`: ∀ d > 0 unoccupied ⇔ all zeros on the seam), occupied at least
+twice wherever nonzero (`occupancy_multiplicity`: one address, two places, now a counting
+law). So the hypothesis changes FORM, not verdict: the shadow cut was stated between shape
+and content; decomposition shows it runs INSIDE the content too — between slot structure
+(all provable here) and occupancy (one sealed equation). The cut recurs at every level: the
+carrier probe split identically (norm = address, vanishing = position).
+-/
+
+/-- The strip is an address ball: `0 < re < 1` exactly when the wobble is under the
+half-period 1/2. Half the bridge's domain is already pure address. -/
+theorem strip_is_ball (s : ℂ) : inStrip s ↔ Wobble s < 1 / 2 := by
+  unfold inStrip Wobble
+  rw [abs_lt]
+  constructor <;> intro h <;> obtain ⟨h1, h2⟩ := h <;> refine ⟨?_, ?_⟩ <;> linarith
+
+/-- The domain, fully decomposed: kernel equation ∧ excluded point ∧ address ball. The
+positional half of "non-trivial zero" was never positional — it is a ball in the wobble. -/
+theorem nontrivial_decomposes (s : ℂ) :
+    NontrivialZero s ↔ riemannZeta s = 0 ∧ s ≠ 1 ∧ Wobble s < 1 / 2 := by
+  constructor
+  · rintro ⟨hζ, hne, hpos, hlt⟩
+    exact ⟨hζ, hne, by rw [← strip_is_ball]; exact ⟨hpos, hlt⟩⟩
+  · rintro ⟨hζ, hne, hw⟩
+    obtain ⟨hpos, hlt⟩ := (strip_is_ball s).mpr hw
+    exact ⟨hζ, hne, hpos, hlt⟩
+
+/-- The two one-sided halves are twins: no zero in the false slot ⇔ no zero in the true
+slot. Forbidding one symmetric slot forbids both — **the bridge does not decompose into
+independent parts; it decomposes into copies of itself.** An atom that breaks in two places
+showing the same crack. -/
+theorem parts_are_twins :
+    H_bridge ↔ (∀ s : ℂ, NontrivialZero s → Departure s ≤ 0) := by
+  constructor
+  · intro hb s hz
+    have hp : 0 ≤ Departure (Tumble s) := hb (Tumble s) (by
+      rw [tumble_eq_twin]
+      exact h_zero_symmetry s hz)
+    rw [tumble_eq_twin] at hp
+    rw [twin_flips_departure] at hp
+    linarith
+  · intro hn s hz
+    have hp : Departure (Tumble s) ≤ 0 := hn (Tumble s) (by
+      rw [tumble_eq_twin]
+      exact h_zero_symmetry s hz)
+    rw [tumble_eq_twin] at hp
+    rw [twin_flips_departure] at hp
+    linarith
+
+/-- Occupancy: which WOBBLES the zero set inhabits — a proposition on address space. The
+definition needs no position fact; it is the bridge's shadow. -/
+def Occupancy (d : ℝ) : Prop := ∃ s, NontrivialZero s ∧ Wobble s = d
+
+/-- RH ⇔ support(Occupancy) = {0}. The whole contested level, the pair structure, the ball
+geometry: all of it now speaks about ONE function on the address line — and the one thing
+the corpus cannot compute about it is which arguments it inhabits. -/
+theorem bridge_via_occupancy :
+    (∀ d : ℝ, d > 0 → ¬ Occupancy d) ↔ ∀ s, NontrivialZero s → s.re = 1 / 2 := by
+  constructor
+  · intro h s hz
+    by_cases hw : Wobble s > 0
+    · exact absurd (⟨s, hz, rfl⟩ : Occupancy (Wobble s)) (h (Wobble s) hw)
+    · have hW : Wobble s = 0 := by
+        have hge : 0 ≤ Wobble s := by unfold Wobble; exact abs_nonneg _
+        linarith
+      unfold Wobble at hW
+      rw [abs_eq_zero] at hW
+      linarith
+  · intro h d hd ⟨s, hz, hw⟩
+    have hW : Wobble s = 0 := by
+      unfold Wobble
+      rw [h s hz]
+      norm_num
+    rw [hW] at hw
+    linarith
+
+/-- Strictly-occupied wobbles are occupied AT LEAST TWICE: every witness at d > 0 comes with
+a distinct twin at the same d. The null is the only single-occupiable address —
+`one_address_two_places` as a counting law on the violation profile. -/
+theorem occupancy_multiplicity (d : ℝ) (hd : d > 0) (ho : Occupancy d) :
+    ∃ s s', NontrivialZero s ∧ NontrivialZero s' ∧ s ≠ s' ∧
+      Wobble s = d ∧ Wobble s' = d := by
+  obtain ⟨s, hz, hw⟩ := ho
+  have hwpos : 0 < Wobble s := by rw [hw]; exact hd
+  have ff : FalseFact s := ⟨hz, by
+    intro hc
+    unfold Wobble at hwpos
+    rw [hc, sub_self, abs_zero] at hwpos
+    linarith⟩
+  exact ⟨s, Tumble s, hz, (orbit_member_false ff).1, (orbit_no_settle ff).symm, hw,
+    by rw [tumble_keeps_address, hw]⟩
+
 end FortyTwoI.Lab.PhasorAction

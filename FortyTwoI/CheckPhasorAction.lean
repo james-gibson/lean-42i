@@ -18,3 +18,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.false_fact_refutes_bridge
 #print axioms FortyTwoI.Lab.PhasorAction.false_fact_refutes_rh
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_escape
+
+#print axioms FortyTwoI.Lab.PhasorAction.strip_is_ball
+#print axioms FortyTwoI.Lab.PhasorAction.nontrivial_decomposes
+#print axioms FortyTwoI.Lab.PhasorAction.parts_are_twins
+#print axioms FortyTwoI.Lab.PhasorAction.bridge_via_occupancy
+#print axioms FortyTwoI.Lab.PhasorAction.occupancy_multiplicity
