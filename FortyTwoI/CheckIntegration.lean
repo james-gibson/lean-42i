@@ -382,12 +382,29 @@ magnitude one. -/
 theorem neutral_wobble_iff (s : ℂ) : Wobble s = 0 ↔ Departure s = 0 :=
   (departure_eq_zero_iff s).symm
 
+
+/-- The zero phasor is the constant map at the anchor: multiplying by zero leaves the frame where
+it started. This is the precise sense in which `0 = 42` is "forced" - the anchor absorbs the
+subject, and no relative measurement survives. -/
+theorem zero_phasor_is_constant (s t : ℂ) :
+    FortyTwoI.Lab.PhasorAction.F 0 s = FortyTwoI.Lab.PhasorAction.F 0 t := by
+  unfold FortyTwoI.Lab.PhasorAction.F
+  ring
+
+/-- The zero phasor lands on the anchor itself (`1/2` here, `42` on the trust plane). -/
+theorem zero_phasor_eq_anchor (s : ℂ) :
+    FortyTwoI.Lab.PhasorAction.F 0 s = 1 / 2 := by
+  unfold FortyTwoI.Lab.PhasorAction.F
+  ring
+
 #print axioms FortyTwoI.Integration.mGRH_zeta
 #print axioms FortyTwoI.Integration.mGRH_zeta_off_seam_is_real
 #print axioms FortyTwoI.Integration.rh_from_mGRH_and_perspective
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
+#print axioms FortyTwoI.Integration.zero_phasor_is_constant
+#print axioms FortyTwoI.Integration.zero_phasor_eq_anchor
 #print axioms FortyTwoI.Integration.wobble_eq_abs_departure
 #print axioms FortyTwoI.Integration.wobble_trips_iff
 #print axioms FortyTwoI.Integration.neutral_wobble_iff
