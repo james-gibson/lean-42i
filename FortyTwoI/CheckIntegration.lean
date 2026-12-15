@@ -287,8 +287,8 @@ theorem tumble_fixes_departure_iff (s : ℂ) :
 /-- Away from zero the flip is observable: it moves the phase. -/
 theorem tumble_moves_departure_of_ne_zero (s : ℂ) (h : Departure s ≠ 0) :
     Departure (FortyTwoI.Lab.PhasorAction.Tumble s) ≠ Departure s := by
-  rw [tumble_fixes_departure_iff]
-  exact h
+  intro hs
+  exact h ((tumble_fixes_departure_iff s).1 hs)
 
 /-- The magnitude is invariant everywhere, so zero is the only place the flip is unobservable. -/
 theorem tumble_fixes_wobble (s : ℂ) :
