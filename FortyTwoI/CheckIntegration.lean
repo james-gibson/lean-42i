@@ -354,12 +354,28 @@ theorem full_tick_is_id (s : ℂ) :
   unfold FortyTwoI.Lab.PhasorAction.F
   ring
 
+
+/-- The twin pair sums to zero departure: the plane charge involution `q_a + q_b = 0` in
+signed form (the invariance condition, not an assumption). -/
+theorem departure_pair_sums_to_zero (s : ℂ) :
+    Departure s + Departure (1 - s) = 0 := by
+  rw [departure_one_sub]
+  ring
+
+/-- The Klein pair sums to zero departure: the same invariance through `KleinTumble`. -/
+theorem departure_klein_pair_sums_to_zero (s : ℂ) :
+    Departure s + Departure (FortyTwoI.Lab.PhasorAction.KleinTumble s) = 0 := by
+  rw [(FortyTwoI.Lab.PhasorAction.kleinTumble_flips_departure s).1]
+  ring
+
 #print axioms FortyTwoI.Integration.mGRH_zeta
 #print axioms FortyTwoI.Integration.mGRH_zeta_off_seam_is_real
 #print axioms FortyTwoI.Integration.rh_from_mGRH_and_perspective
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
+#print axioms FortyTwoI.Integration.departure_pair_sums_to_zero
+#print axioms FortyTwoI.Integration.departure_klein_pair_sums_to_zero
 #print axioms FortyTwoI.Integration.four_ticks_are_a_turn
 #print axioms FortyTwoI.Integration.four_ticks_of_period
 #print axioms FortyTwoI.Integration.half_turn_of_period
