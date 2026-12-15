@@ -37,10 +37,11 @@ shrinks it to that size** — the single reason to run these versions together.
 ## What this file deliberately does not attempt
 
 `RiemannHypothesis → StripRH` is one line and it is the *easy* direction: Mathlib's statement
-carries no strip bounds, so it delivers ours for free. The reverse costs, and is **not** written
-here because it cannot close from these pieces — from the strip form you must return zeros outside
-the window, needing Euler-product nonvanishing (`re > 1`) and the functional equation (`re < 0`),
-i.e. a choice of chart. Asserting it with an unfinished proof would be a `sorry` in a lab coat.
+carries no strip bounds, so it delivers ours for free. The reverse is now written too
+(`FortyTwoI.StripFromMathlib.mathlib_from_strip`): Mathlib's own anchors close it, Euler-product
+nonvanishing for `re ≥ 1` and the trivial-zero classification for `re ≤ 0`. So the chart is not
+ours to choose. What remains genuinely open is the real line: a real zero inside `0 < re < 1`,
+which no anchor reaches.
 
 ## What actually broke — and why it is the result, not a bug report
 
@@ -165,8 +166,7 @@ theorem trace_twin (s : ℂ) :
 /-- Trace of conjugation: both departure and wobble are invariant (they read only the real part). -/
 theorem trace_conj (s : ℂ) :
     Departure (conj s) = Departure s ∧ Wobble (conj s) = Wobble s := by
-  have hre : (conj s).re = s.re := by
-    simp only [starRingEnd_apply, RCLike.conj_re]
+  have hre : (conj s).re = s.re := Complex.conj_re s
   constructor
   · unfold Departure
     rw [hre]
@@ -244,6 +244,8 @@ theorem bridge_zeroes_every_rotation (hb : FortyTwoI.Analytic.H_bridge) (s : ℂ
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
+#print axioms FortyTwoI.StripFromMathlib.mathlib_from_strip
+#print axioms FortyTwoI.StripFromMathlib.strip_iff_mathlib
 #print axioms FortyTwoI.Integration.trace_twin
 #print axioms FortyTwoI.Integration.trace_conj
 #print axioms FortyTwoI.Integration.trace_klein

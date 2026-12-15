@@ -26,11 +26,11 @@ fi
 # Each listed result must appear: the union of the versions is only meaningful if every
 # cross-version result actually elaborated. A result with no axioms prints
 # "does not depend on any axioms" - that is a pass, not a missing line.
-for th in mGRH_zeta mGRH_zeta_off_seam_is_real rh_from_mGRH_and_perspective mGRH_needs_a_perspective rh_chartfree_implies_untumbled untumbled_iff_seam trace_twin trace_conj trace_klein level_invariant_under_kleinTumble h_bridge_iff_h_pos h_pos_iff_seam h_bridge_iff_untumbled bridge_zeroes_every_rotation; do
-  if ! grep -qE "Integration\.$th' (depends on axioms|does not depend on any axioms)" "$tmp"; then
+for th in FortyTwoI.Integration.mGRH_zeta FortyTwoI.Integration.mGRH_zeta_off_seam_is_real FortyTwoI.Integration.rh_from_mGRH_and_perspective FortyTwoI.Integration.mGRH_needs_a_perspective FortyTwoI.Integration.rh_chartfree_implies_untumbled FortyTwoI.Integration.untumbled_iff_seam FortyTwoI.Integration.trace_twin FortyTwoI.Integration.trace_conj FortyTwoI.Integration.trace_klein FortyTwoI.Integration.level_invariant_under_kleinTumble FortyTwoI.Integration.h_bridge_iff_h_pos FortyTwoI.Integration.h_pos_iff_seam FortyTwoI.Integration.h_bridge_iff_untumbled FortyTwoI.Integration.bridge_zeroes_every_rotation FortyTwoI.StripFromMathlib.mathlib_from_strip FortyTwoI.StripFromMathlib.strip_iff_mathlib; do
+  if ! grep -qE "$th' (depends on axioms|does not depend on any axioms)" "$tmp"; then
     echo "check-integration: $th missing from the axioms output" >&2
     exit 1
   fi
 done
 
-echo "check-integration: 0.38.0 + 0.39.0 + phasor coexist; 14 cross-version results (incl. chart-free RH -> un-tumbled, H_bridge <-> H_pos <-> seam <-> un-tumbled), axioms within the trio"
+echo "check-integration: 0.38.0 + 0.39.0 + phasor coexist; 16 cross-version results (incl. chart-free RH <-> strip, H_bridge <-> H_pos <-> seam <-> un-tumbled), axioms within the trio"
