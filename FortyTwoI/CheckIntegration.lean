@@ -305,14 +305,22 @@ is `i^k`. Only the half tick acts as the twin, which is also the only unit rotat
 strip admits (`only_halfturn_survives`).
 -/
 
-/-- A full turn, in seconds. -/
+/-- A full turn, in seconds. A chosen unit, not a fact: only the ratio (4 ticks per turn)
+matters, so the same structure holds for 5 nanoseconds (`four_ticks_of_period`). -/
 def secondsPerTurn : ℝ := 5
 
 /-- One quarter tick, in seconds. -/
-def tickSeconds : ℝ := 5 / 4
+noncomputable def tickSeconds : ℝ := 5 / 4
 
 /-- The tick phase after `k` quarter ticks: `i^k`. -/
 def tickPhase (k : ℕ) : ℂ := Complex.I ^ k
+
+/-- The clock is scale-free: for any period `T`, four quarter ticks are one turn. The value
+`5` is the unit we chose, not a property of the tick. -/
+theorem four_ticks_of_period (T : ℝ) : 4 * (T / 4) = T := by linarith
+
+/-- The half turn is half the period, whatever the period is. -/
+theorem half_turn_of_period (T : ℝ) : 2 * (T / 4) = T / 2 := by linarith
 
 theorem four_ticks_are_a_turn : 4 * tickSeconds = secondsPerTurn := by
   unfold tickSeconds secondsPerTurn
@@ -327,8 +335,10 @@ theorem tickPhase_two : tickPhase 2 = -1 := by
   rw [pow_two, Complex.I_mul_I]
 
 theorem tickPhase_four : tickPhase 4 = 1 := by
+  have h2 : Complex.I ^ 2 = -1 := by
+    rw [pow_two, Complex.I_mul_I]
   unfold tickPhase
-  rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, pow_two, Complex.I_mul_I]
+  rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, h2]
   norm_num
 
 /-- At 2.5 s the tick is the twin: the straight-angle phasor. -/
@@ -351,6 +361,8 @@ theorem full_tick_is_id (s : ℂ) :
 #print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
 #print axioms FortyTwoI.Integration.untumbled_iff_seam
 #print axioms FortyTwoI.Integration.four_ticks_are_a_turn
+#print axioms FortyTwoI.Integration.four_ticks_of_period
+#print axioms FortyTwoI.Integration.half_turn_of_period
 #print axioms FortyTwoI.Integration.half_turn_is_two_point_five
 #print axioms FortyTwoI.Integration.tickPhase_two
 #print axioms FortyTwoI.Integration.tickPhase_four
