@@ -431,4 +431,118 @@ theorem occupancy_multiplicity (d : ℝ) (hd : d > 0) (ho : Occupancy d) :
   exact ⟨s, Tumble s, hz, (orbit_member_false ff).1, (orbit_no_settle ff).symm, hw,
     by rw [tumble_keeps_address, hw]⟩
 
+/-! ## Rotating paradoxes — permanent orbits, no fixed points
+
+The reader's move (skillz `docs/ocd/shadow/README.md`, "Rotating paradoxes"), verbatim:
+*"ah, so now what if we 'rotate paradoxes'"*. The record's paradox — collision exact at
+shape, absent at content — has `straddle`'s exact shape: two claims at opposite faces of
+one nonzero wobble. A paradox is NOT a contradiction (no point sits on both faces — that
+would be `s.re > 1/2 ∧ s.re < 1/2`, empty) and NOT a fact (it has two faces); it is an
+ORBIT. Rotating it is the only dynamics the level admits (the −1, the half-turn, period
+two), and the orbit theorems say:
+
+1. `faces_trichotomy` — every face has a definite face: right/left/central, and the tumble
+   maps them exactly right↔left, fixing only the central. Recurrence IS rotation: sightings
+   are faces of one orbit (same Wobble, opposite sign) — "the same paradox seen again" now
+   reads literally.
+2. `tumble_fixes_iff_point` + `all_views_fixed_iff_null` — the ONLY un-rotatable state is
+   the null POINT (re = 1/2 AND im = 0): both generators fix it, nothing else.
+3. `resolution_iff_kernel_at_null` — a paradox resolves (its orbit collapses to one point)
+   iff a zero SITS at the null — i.e. iff riemannZeta (1/2) = 0. Resolution is not a method;
+   it is a single occupancy fact (numerically false: ζ(1/2) ≈ −1.46 — but that itself is a
+   kernel fact this arc does not prove; the equivalence is the theorem).
+4. `vertical_pairing_survives` — RH does NOT resolve the paradox: put every zero on the
+   seam and every zero with im ≠ 0 still tumbles to a distinct partner (the straddling pair
+   ±D degenerates to the vertical pair ±im). **The paradox survives RH, losing one
+   generator but never the pairing**: no zero at the contested level is ever un-paired
+   (except the null point, which is not a zero unless the kernel occupies it).
+
+Rotating paradoxes is therefore the corpus's own dynamics: the cut recursing inward one
+level last turn = the paradox rotating one face this turn; and like the tumble, the
+recursion has period two — the far level is the near level with signs flipped, and
+two rotations return you to where you were, having learned only the address: the Wobble
+of a paradox is its name, and it is rotation-invariant.
+-/
+
+/-- Every face has a face: the tumble maps right to left, left to right, and fixes the
+central slot exactly. Paradoxes rotate; contradictions (both faces at once) are empty. -/
+theorem faces_trichotomy (s : ℂ) :
+    (s.re > 1 / 2 ∧ (Tumble s).re < 1 / 2) ∨
+    (s.re = 1 / 2 ∧ (Tumble s).re = 1 / 2) ∨
+    (s.re < 1 / 2 ∧ (Tumble s).re > 1 / 2) := by
+  have h : (Tumble s).re = 1 - s.re := by
+    rw [tumble_eq_twin]
+    have : (1 - s).re = 1 - s.re := by simp
+    exact this
+  rcases lt_trichotomy s.re (1 / 2) with hl | he | hr
+  · right; right
+    exact ⟨hl, by rw [h]; linarith⟩
+  · right; left
+    exact ⟨he, by rw [h, he]; norm_num⟩
+  · left
+    exact ⟨hr, by rw [h]; linarith⟩
+
+/-- The fixed points of the tumble are EXACTLY the null point: `Tumble s = s ↔ s = 1/2`.
+A paradox rotates or it is the null; there is no third state. -/
+theorem tumble_fixes_iff_point (s : ℂ) : Tumble s = s ↔ s = 1 / 2 := by
+  constructor
+  · intro h
+    have hn := tumble_fixes_only_the_null s h
+    apply Complex.ext
+    · rw [hn.1]
+      norm_num
+    · rw [hn.2]
+      norm_num
+  · intro h
+    rw [tumble_eq_twin, h]
+    ring
+
+/-- Fixed under BOTH generators (the tumble and conjugation) iff at the null point: the
+Klein four has exactly one fixed state, and it is the null. The un-paradoxed is the null. -/
+theorem all_views_fixed_iff_null (s : ℂ) :
+    (Tumble s = s ∧ conj s = s) ↔ s = 1 / 2 := by
+  constructor
+  · intro h; exact (tumble_fixes_iff_point s).mp h.1
+  · intro h
+    constructor
+    · exact (tumble_fixes_iff_point s).mpr h
+    · rw [h]
+      apply Complex.ext <;> simp <;> norm_num
+
+/-- Resolution is occupancy: the contested level contains a NON-rotating zero iff the
+kernel sits at the null (`riemannZeta (1/2) = 0`). A paradox resolves exactly when the
+fixed point is inhabited — numerically the null is un-inhabited (ζ(1/2) ≈ −1.46), so the
+paradoxes of this level are permanent: they have faces, never a resolution. (The
+numerical non-occupancy is itself a kernel fact; the equivalence is the theorem.) -/
+theorem resolution_iff_kernel_at_null :
+    (∃ s, NontrivialZero s ∧ Tumble s = s) ↔ riemannZeta (1 / 2) = 0 := by
+  constructor
+  · rintro ⟨s, hz, hf⟩
+    obtain ⟨hζ, -, -, -⟩ := hz
+    have : s = 1 / 2 := (tumble_fixes_iff_point s).mp hf
+    rw [← this]
+    exact hζ
+  · intro hζ
+    have hne : (1 / 2 : ℂ) ≠ 1 := by
+      intro hc
+      have := congrArg Complex.re hc
+      norm_num at this
+    have hpos : (0 : ℝ) < ((1 / 2 : ℂ)).re := by norm_num
+    have hlt : ((1 / 2 : ℂ)).re < (1 : ℝ) := by norm_num
+    have hz : NontrivialZero (1 / 2) := by
+      unfold NontrivialZero
+      exact ⟨hζ, hne, hpos, hlt⟩
+    exact ⟨(1 / 2 : ℂ), hz, (tumble_fixes_iff_point (1 / 2)).mpr rfl⟩
+
+/-- The paradox survives RH: place every zero on the seam and every zero with nonzero
+phase STILL tumbles to a distinct partner — the straddling pair (±D) degenerates to the
+vertical pair (±im), and the pairing never dies. RH fixes the orbit's LINE, not its
+existence. No generator-free state exists at this level except an un-inhabited point. -/
+theorem vertical_pairing_survives (s : ℂ) (_hline : s.re = 1 / 2) (hph : s.im ≠ 0) :
+    Tumble s ≠ s := by
+  intro h
+  have h2 : s = 1 / 2 := (tumble_fixes_iff_point s).mp h
+  have : s.im = 0 := by rw [h2]; norm_num
+  exact hph this
+
 end FortyTwoI.Lab.PhasorAction

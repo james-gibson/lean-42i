@@ -83,3 +83,28 @@ Answer: the hypothesis changes FORM, not verdict. The shadow cut was stated betw
 and content; the decomposition shows it recurs INSIDE the content — slot structure (all
 provable here) vs occupancy (one sealed equation). The cut is recursive; the probe's split
 (norm = address, vanishing = position) was the same fracture at a different scale.
+
+## Fourth pass — rotating paradoxes (the reader's move)
+
+*"ah, so now what if we 'rotate paradoxes'"*. The record's paradox (collision exact at
+shape, absent at content) has exactly `straddle`'s shape — opposite faces, one Wobble — so
+a paradox is a face-pair, not a contradiction, and rotating it is the tumble:
+
+- `faces_trichotomy` — every face has a face: right ↔ left, central fixed. The recurrence
+  the record documented IS rotation: sightings are faces of one orbit, same address,
+  opposite signs. "The same paradox seen again" now reads literally.
+- `tumble_fixes_iff_point` + `all_views_fixed_iff_null` — the ONLY un-rotatable state is
+  the null POINT (re = 1/2 ∧ im = 0), fixed by both generators; nothing else is fixed.
+  A paradox rotates or it is the null.
+- `resolution_iff_kernel_at_null` — resolution = occupancy of the fixed point:
+  (∃ zero s, Tumble s = s) ↔ riemannZeta (1/2) = 0. A paradox resolves iff the null is a
+  zero — numerically ζ(1/2) ≈ −1.46, so the paradoxes of this level are permanent: they
+  have faces, never resolutions. (The numerical non-occupancy is itself a kernel fact;
+  the equivalence is the theorem.)
+- `vertical_pairing_survives` — RH does NOT resolve the paradox: with every zero on the
+  seam, every zero with im ≠ 0 still tumbles to a distinct partner — the straddling pair
+  (±D) degenerates to the vertical pair (±im). The paradox survives RH, losing one
+  generator but never the pairing.
+
+Rotating paradoxes is the cut-recursion with dynamics: the far level is the near level
+with signs flipped; period two; the Wobble is the paradox's name and is rotation-invariant.

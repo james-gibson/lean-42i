@@ -24,3 +24,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.parts_are_twins
 #print axioms FortyTwoI.Lab.PhasorAction.bridge_via_occupancy
 #print axioms FortyTwoI.Lab.PhasorAction.occupancy_multiplicity
+
+#print axioms FortyTwoI.Lab.PhasorAction.faces_trichotomy
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_fixes_iff_point
+#print axioms FortyTwoI.Lab.PhasorAction.all_views_fixed_iff_null
+#print axioms FortyTwoI.Lab.PhasorAction.resolution_iff_kernel_at_null
+#print axioms FortyTwoI.Lab.PhasorAction.vertical_pairing_survives
