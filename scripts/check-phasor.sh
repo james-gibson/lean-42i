@@ -13,16 +13,19 @@ if grep -nE '\bsorryAx\b|\bnative_decide\b|\bUNPARSED\b' "$tmp"; then
   exit 1
 fi
 
-# Every printed axiom set must be the standard trio (or empty). A gate that only
-# greps for sorryAx still passes when a run prints nothing at all, so the count is
-# asserted too and each named result must appear.
-offenders="$(grep -E "depends on axioms:|does not depend on any axioms" "$tmp" \
-  | grep -vE "depends on axioms: \[propext, Classical.choice, Quot.sound\]|does not depend on any axioms" || true)"
-if [ -n "$offenders" ]; then
-  echo "check-phasor: non-standard axiom sets above (only propext, Classical.choice, Quot.sound allowed)" >&2
+# A version may use FEWER axioms than the standard trio but never add one, so the gate is
+# subset membership, not equality. Requiring the exact trio rejected mirror_is_involutive
+# (propext only) and collection_returns (propext + Quot.sound) — constructive results that
+# are better than required, not violations.
+extra="$(grep -oE "depends on axioms: \[[^]]*\]" "$tmp" | sed 's/.*\[//; s/\]//' \
+  | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' \
+  | grep -vxE 'propext|Classical.choice|Quot.sound' | sort -u || true)"
+if [ -n "$extra" ]; then
+  echo "check-phasor: axioms outside the standard trio: $(echo "$extra" | tr '\n' ' ')" >&2
   exit 1
 fi
 
+# Named results must actually appear: a run that prints nothing would satisfy the checks above.
 for th in kleinTumble_fixes_iff_on_seam grh_tumble_transports_zero grh_quadratic_tumble_self \
           chi7_is_odd_character only_halfturn_survives parts_are_twins \
           bridge_via_occupancy occupancy_multiplicity; do
@@ -33,4 +36,4 @@ for th in kleinTumble_fixes_iff_on_seam grh_tumble_transports_zero grh_quadratic
 done
 
 count="$(grep -cE "depends on axioms:|does not depend on any axioms" "$tmp" || true)"
-echo "check-phasor: $count axiom sets, all standard — geometry proved, occupancy sealed (bridge_via_occupancy), no target"
+echo "check-phasor: $count axiom sets, all within the standard trio — geometry proved, occupancy sealed (bridge_via_occupancy), no target"
