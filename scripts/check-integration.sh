@@ -25,11 +25,11 @@ fi
 
 # All four must appear: the union of the versions is only meaningful if every
 # cross-version result actually elaborated.
-for th in mGRH_zeta mGRH_zeta_off_seam_is_real rh_from_mGRH_and_perspective mGRH_needs_a_perspective; do
+for th in mGRH_zeta mGRH_zeta_off_seam_is_real rh_from_mGRH_and_perspective mGRH_needs_a_perspective rh_chartfree_implies_untumbled untumbled_iff_seam; do
   if ! grep -qF "Integration.$th' depends on axioms" "$tmp"; then
     echo "check-integration: $th missing from the axioms output" >&2
     exit 1
   fi
 done
 
-echo "check-integration: 0.38.0 + 0.39.0 + phasor coexist; 4 cross-version results, axioms within the trio"
+echo "check-integration: 0.38.0 + 0.39.0 + phasor coexist; 6 cross-version results (incl. chart-free RH -> un-tumbled), axioms within the trio"

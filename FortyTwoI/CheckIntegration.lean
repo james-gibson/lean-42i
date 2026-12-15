@@ -1,6 +1,7 @@
 import FortyTwoI.ModifiedGRH
 import FortyTwoI.TrivialSeeds
 import FortyTwoI.Lab.PhasorAction
+import FortyTwoI.StripFromMathlib
 
 /-!
 # Integration: do the published versions live together?
@@ -114,7 +115,31 @@ theorem mGRH_needs_a_perspective :
   · simp [RealPerspective]
   · norm_num
 
+
+/-- The chart-free statement, tumbled: Mathlib's RH (no strip bound) implies every non-trivial
+zero is a KleinTumble fixed point. This is the one-way interface composed with the seam↔tumble
+equivalence — "every non-trivial zero is un-tumbled" — built entirely in the lab tree
+(v4.36.0/fc4f59e5). The upstream proof term `riemannHypothesis` is not imported (it lives in the
+upstream tree); only the chart-free *statement* and our portable interface are used. -/
+theorem rh_chartfree_implies_untumbled (h : RiemannHypothesis) :
+    ∀ s, NontrivialZero s → FortyTwoI.Lab.PhasorAction.KleinTumble s = s := by
+  intro s hz
+  exact (FortyTwoI.Lab.PhasorAction.kleinTumble_fixes_iff_on_seam s).2
+    (FortyTwoI.StripFromMathlib.strip_from_mathlib h s hz.1 hz.2.1 hz.2.2.1 hz.2.2.2)
+
+/-- The tumbled restatement is exactly the seam condition (perspective made explicit). -/
+theorem untumbled_iff_seam :
+    (∀ s, NontrivialZero s → FortyTwoI.Lab.PhasorAction.KleinTumble s = s) ↔
+    (∀ s, NontrivialZero s → s.re = 1 / 2) := by
+  constructor
+  · intro h s hz
+    exact (FortyTwoI.Lab.PhasorAction.kleinTumble_fixes_iff_on_seam s).1 (h s hz)
+  · intro h s hz
+    exact (FortyTwoI.Lab.PhasorAction.kleinTumble_fixes_iff_on_seam s).2 (h s hz)
+
 #print axioms FortyTwoI.Integration.mGRH_zeta
 #print axioms FortyTwoI.Integration.mGRH_zeta_off_seam_is_real
 #print axioms FortyTwoI.Integration.rh_from_mGRH_and_perspective
 #print axioms FortyTwoI.Integration.mGRH_needs_a_perspective
+#print axioms FortyTwoI.Integration.rh_chartfree_implies_untumbled
+#print axioms FortyTwoI.Integration.untumbled_iff_seam
