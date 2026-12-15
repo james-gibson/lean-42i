@@ -70,6 +70,7 @@ jobs:
       - name: check the axioms
         run: |
           grep -F "'witness' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.log
+          grep -F "'strip_iff_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.log
 
       - name: receipt
         run: |
