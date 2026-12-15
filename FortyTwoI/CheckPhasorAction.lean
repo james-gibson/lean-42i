@@ -59,3 +59,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.forming_tumbles_to_filling
 #print axioms FortyTwoI.Lab.PhasorAction.klein_preserves_triad_order
 #print axioms FortyTwoI.Lab.PhasorAction.week_tumble_mod_seven
+
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_involutive
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_re_im
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_flips_departure
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_fixes_iff_on_seam
+#print axioms FortyTwoI.Lab.PhasorAction.grh_tumble_transports_zero
+#print axioms FortyTwoI.Lab.PhasorAction.grh_quadratic_tumble_self
+#print axioms FortyTwoI.Lab.PhasorAction.chi7_is_odd_character

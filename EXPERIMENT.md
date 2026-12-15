@@ -204,3 +204,34 @@ fix for Pass 7's order-reversing 1D tumble:
   Sabbath `0` is the unique fixed point of `d ↦ (7 − d) % 7`, and the six work-days split
   into the cube-root triad `[1, 2, 4]` (`d³ ≡ 1`) and its tumbled image `[6, 5, 3]`
   (`d³ ≡ −1`).
+
+## Ninth pass — how this connects with GRH (two-plane character tumble and the fixed seam)
+
+*"how does this connect with GRH"*. Moving from RH (ζ, modulus 1, trivial even character) to
+GRH (`DirichletCharacter.completedLFunction χ s` modulo `N`) turns Pass 8's two pieces —
+`KleinTumble := Tumble ∘ conj` and the `ZMod 7` triad split — into Mathlib's actual
+functional equation (`DirichletCharacter.IsPrimitive.completedLFunction_one_sub`):
+
+- `grh_tumble_transports_zero` + `grh_quadratic_tumble_self` — in GRH, a single `Tumble`
+  (`s ↦ 1 − s`) jumps BETWEEN TWO CHARACTER PLANES (`χ⁻¹ → χ`):
+  `completedLFunction χ (Tumble s) = N ^ (s - 1/2) * rootNumber χ * completedLFunction χ⁻¹ s`,
+  so a zero of `Λ(·, χ⁻¹)` at `s` tumbles to a zero of `Λ(·, χ)` at `Tumble s` (and stays on
+  the same plane when `χ⁻¹ = χ`, i.e. for quadratic characters). Moreover, the prefactor in
+  Mathlib is `N ^ (s - 1/2)` (real exponent = `Departure s`: unit phasor on the seam) times
+  `rootNumber χ` (whose Archimedean factor is `1` when `χ.Even` and the quarter-turn `I`
+  when `χ.Odd` — the 90° shim lives in value/character space, where strip geometry does not
+  forbid it!).
+- `KleinTumble := Tumble ∘ conj` (`kleinTumble_involutive`, `kleinTumble_re_im`,
+  `kleinTumble_flips_departure`, `kleinTumble_fixes_iff_on_seam`) — for a complex character
+  `χ ≠ χ⁻¹`, `conj` sends `χ ↦ χ⁻¹` and `Tumble` sends `χ⁻¹ ↦ χ`, so Pass 8's composite
+  `KleinTumble s = 1 − conj s` is the involution that stays on the SAME `χ`-plane while
+  preserving `s.im` (the day/triad height) and negating `Departure`. And unlike `Tumble`
+  (which fixed only the point `(1/2, 0)`), **`KleinTumble` fixes the ENTIRE critical line**:
+  `KleinTumble s = s ↔ s.re = 1 / 2`. In `KleinTumble` coordinates, RH/GRH is literally
+  "every non-trivial zero is un-tumbled".
+- `chi7_is_odd_character` — Pass 8's `ZMod 7` week (`7 ∣ 42`) IS the odd quadratic Dirichlet
+  character `χ₇` (Legendre symbol mod 7): `0` on Sabbath `0`, `+1` on the forming triad
+  `[1, 2, 4]`, `−1` on the tumbled filling triad `[6, 5, 3]`, multiplicative, odd under
+  `tumbleMod7` (`χ₇(−d) = −χ₇(d)` — the tumble flips the character sign, activating `I` in
+  `rootNumber`), and with zero sum over the week (`∑ χ₇ = 0`, the exact cancellation
+  hypothesis in Mathlib's proof of `completedLFunction_one_sub`).

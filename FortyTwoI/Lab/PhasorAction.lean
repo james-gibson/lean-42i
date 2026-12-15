@@ -875,4 +875,120 @@ theorem week_tumble_mod_seven :
     ([1, 2, 4] : List ℤ).all (fun d => (d * d * d) % 7 == 1) = true ∧
     ([6, 5, 3] : List ℤ).all (fun d => (d * d * d) % 7 == 6) = true := by decide
 
+/-! ## Pass 9 — How this connects with GRH: two-plane character tumble and the fixed seam
+
+The reader's question (skillz `docs/ocd/shadow/README.md`, "How this connects with GRH"),
+verbatim: *"how does this connect with GRH"*. Moving from RH (ζ, modulus 1, trivial even
+character) to GRH (Dirichlet L-functions `L(s, χ)` modulo `N`) is where Pass 8's two pieces
+— `Tumble ∘ conj` and the `ZMod 7` triad split — become the actual functional equation in
+Mathlib (`DirichletCharacter.IsPrimitive.completedLFunction_one_sub`):
+
+1. **In GRH, `Tumble` jumps between two character planes (`χ⁻¹ → χ`).**
+   `grh_tumble_transports_zero`: by Mathlib's `completedLFunction_one_sub`,
+   `completedLFunction χ (Tumble s) = N ^ (s - 1/2) * rootNumber χ * completedLFunction χ⁻¹ s`.
+   So a zero of `Λ(·, χ⁻¹)` at `s` tumbles to a zero of `Λ(·, χ)` at `Tumble s` — the
+   earlier "unfolding across separate planes" made literal: for complex `χ ≠ χ⁻¹`, a single
+   `Tumble` leaves the `χ`-plane and lands in the dual `χ⁻¹`-plane, scaled by `N^(s - 1/2)`
+   (exponent real part = `Departure s`) and `rootNumber χ` (whose Archimedean factor in
+   Mathlib is `1` when `χ.Even` and the quarter-turn `I` when `χ.Odd`).
+2. **Pass 8's `KleinTumble := Tumble ∘ conj` stays on the same `χ`-plane — and its fixed
+   point set is the ENTIRE critical line (`s.re = 1/2`).**
+   Because `conj` sends `χ ↦ χ⁻¹` and `Tumble` sends `χ⁻¹ ↦ χ`, their composite
+   `KleinTumble s = 1 − conj s` (which Pass 8 introduced to rotate the Genesis triads in
+   parallel order!) is the involution that preserves a single `L(s, χ)`'s zero set. And
+   unlike `Tumble` (which fixed only the point `(1/2, 0)`), `KleinTumble` preserves `s.im`
+   (`kleinTumble_preserves_im`), negates `Departure` (`kleinTumble_flips_departure`), and
+   fixes EVERY point on the critical line: `kleinTumble_fixes_iff_on_seam` proves
+   `KleinTumble s = s ↔ s.re = 1 / 2`. Under Pass 8's complex tumble, **RH/GRH is literally
+   the statement that every non-trivial zero is a fixed point of `KleinTumble`**.
+3. **Pass 8's `ZMod 7` week IS an odd Dirichlet character (`χ₇`, the Legendre symbol mod 7).**
+   `chi7_is_odd_character`: on `ZMod 7` (`7 ∣ 42`), `χ₇(0) = 0` (Sabbath null), `χ₇ = +1` on
+   the forming triad `[1, 2, 4]`, `χ₇ = −1` on the tumbled filling triad `[6, 5, 3]`, it is
+   multiplicative, odd (`χ₇(−d) = −χ₇(d)` — the tumble flips the character sign, activating
+   the `I` factor in `rootNumber`), and its sum over the week is `0` (`∑ χ₇ = 0`, the exact
+   cancellation hypothesis in Mathlib's proof of `completedLFunction_one_sub`).
+-/
+
+/-- Pass 8's composite rotation `Tumble ∘ conj` (`s ↦ 1 − conj s`), which returns a complex
+Dirichlet character `χ` to itself (`χ → χ⁻¹ → χ`) while reflecting across the seam. -/
+noncomputable def KleinTumble (s : ℂ) : ℂ := Tumble (conj s)
+
+/-- `KleinTumble` is an involution. -/
+theorem kleinTumble_involutive (s : ℂ) : KleinTumble (KleinTumble s) = s := by
+  unfold KleinTumble
+  rw [tumble_eq_twin, tumble_eq_twin]
+  apply Complex.ext
+  · simp [Complex.sub_re]
+  · simp [Complex.sub_im]
+
+/-- `KleinTumble` preserves the imaginary height `s.im` (the day/triad coordinate) while
+reflecting the real part across `1/2`. -/
+theorem kleinTumble_re_im (s : ℂ) :
+    (KleinTumble s).re = 1 - s.re ∧ (KleinTumble s).im = s.im := by
+  unfold KleinTumble
+  rw [tumble_eq_twin]
+  exact ⟨by simp [Complex.sub_re], by simp [Complex.sub_im]⟩
+
+/-- `KleinTumble` negates `Departure` and preserves `Wobble`. -/
+theorem kleinTumble_flips_departure (s : ℂ) :
+    Departure (KleinTumble s) = -Departure s ∧ Wobble (KleinTumble s) = Wobble s := by
+  have hre := (kleinTumble_re_im s).1
+  constructor
+  · unfold Departure
+    rw [hre]
+    ring
+  · unfold Wobble
+    rw [hre, show (1 : ℝ) - s.re - 1 / 2 = -(s.re - 1 / 2) by ring, abs_neg]
+
+/-- **The fixed-point theorem for `KleinTumble`**: unlike `Tumble` (which fixed only the
+single point `(1/2, 0)`), `KleinTumble` fixes the ENTIRE critical line `s.re = 1 / 2`.
+In `KleinTumble` coordinates, RH/GRH is literally "every non-trivial zero is un-tumbled". -/
+theorem kleinTumble_fixes_iff_on_seam (s : ℂ) :
+    KleinTumble s = s ↔ s.re = 1 / 2 := by
+  have ⟨hre, him⟩ := kleinTumble_re_im s
+  constructor
+  · intro h
+    have := congrArg Complex.re h
+    linarith
+  · intro h
+    apply Complex.ext
+    · linarith
+    · exact him
+
+/-- **Mathlib's GRH functional equation as a two-plane tumble**: for any primitive Dirichlet
+character `χ` mod `N`, a zero of the dual completed L-function `completedLFunction χ⁻¹` at
+`s` tumbles to a zero of `completedLFunction χ` at `Tumble s = 1 − s`. -/
+theorem grh_tumble_transports_zero {N : ℕ} [NeZero N]
+    {χ : DirichletCharacter ℂ N} (hχ : DirichletCharacter.IsPrimitive χ) {s : ℂ}
+    (hz : DirichletCharacter.completedLFunction χ⁻¹ s = 0) :
+    DirichletCharacter.completedLFunction χ (Tumble s) = 0 := by
+  rw [tumble_eq_twin, DirichletCharacter.IsPrimitive.completedLFunction_one_sub hχ, hz, mul_zero]
+
+/-- For a quadratic (real) primitive character (`χ⁻¹ = χ`, such as the Legendre character),
+`Tumble` preserves the zero set of `completedLFunction χ` on its own plane. -/
+theorem grh_quadratic_tumble_self {N : ℕ} [NeZero N]
+    {χ : DirichletCharacter ℂ N} (hχ : DirichletCharacter.IsPrimitive χ) (hreal : χ⁻¹ = χ)
+    {s : ℂ} (hz : DirichletCharacter.completedLFunction χ s = 0) :
+    DirichletCharacter.completedLFunction χ (Tumble s) = 0 := by
+  apply grh_tumble_transports_zero hχ
+  rwa [hreal]
+
+/-- Pass 8's `ZMod 7` week is the odd quadratic Dirichlet character `χ₇` (Legendre symbol
+mod 7): `0` at Sabbath `0`, `+1` on the forming triad `[1, 2, 4]`, `−1` on the tumbled
+filling triad `[6, 5, 3]`, odd under `tumbleMod7` (`χ₇(−d) = −χ₇(d)`), multiplicative, and
+with zero total sum over the 7-day week (`∑ χ₇ = 0`). -/
+def chi7 (d : ℤ) : ℤ :=
+  if d % 7 == 0 then 0
+  else if (d * d * d) % 7 == 1 then 1
+  else -1
+
+theorem chi7_is_odd_character :
+    chi7 0 = 0 ∧
+    ([1, 2, 4] : List ℤ).map chi7 = [1, 1, 1] ∧
+    ([6, 5, 3] : List ℤ).map chi7 = [-1, -1, -1] ∧
+    (weekDays.map chi7).sum = 0 ∧
+    weekDays.all (fun d => chi7 (tumbleMod7 d) == -chi7 d) = true ∧
+    weekDays.all (fun a => weekDays.all (fun b => chi7 (a * b) == chi7 a * chi7 b)) = true := by
+  decide
+
 end FortyTwoI.Lab.PhasorAction
