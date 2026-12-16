@@ -519,3 +519,18 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.directed_bridge_I_iff_real_axis
 #print axioms FortyTwoI.Lab.PhasorAction.dirProjection_null
 #print axioms FortyTwoI.Lab.PhasorAction.bridge_shape_by_rotation
+
+#print axioms FortyTwoI.Lab.PhasorAction.NontrivialZeroDouble
+#print axioms FortyTwoI.Lab.PhasorAction.RhDouble
+#print axioms FortyTwoI.Lab.PhasorAction.rhDouble_iff_rh
+#print axioms FortyTwoI.Lab.PhasorAction.two_mul_prime_not_prime
+#print axioms FortyTwoI.Lab.PhasorAction.translate_seam_preserves_iff
+#print axioms FortyTwoI.Lab.PhasorAction.translate_strip_invariant_iff
+#print axioms FortyTwoI.Lab.PhasorAction.vertical_translation_keeps_seam
+#print axioms FortyTwoI.Lab.PhasorAction.vertical_translation_keeps_wobble
+#print axioms FortyTwoI.Lab.PhasorAction.translated_zero_falls_off_seam
+#print axioms FortyTwoI.Lab.PhasorAction.horizontal_translation_refutes_rh
+#print axioms FortyTwoI.Lab.PhasorAction.horizontal_translation_refutes_rhDouble
+#print axioms FortyTwoI.Lab.PhasorAction.translate_two_leaves_strip
+#print axioms FortyTwoI.Lab.PhasorAction.translation_by_two_no_zeros
+#print axioms FortyTwoI.Lab.PhasorAction.double_rh_and_translation_test

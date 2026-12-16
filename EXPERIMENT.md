@@ -1493,3 +1493,31 @@ around and then know its shape"*.
 
 Gate: `scripts/check-phasor.sh` — 455 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-sixth pass — doubling RH, translations/reflection on planes, and the zero that falls off
+
+*"a question, if the translations and reflection hold on some planes, double the RH
+(2 * Prime) and the translation holds and the nontrivial zero falls off"*.
+
+- **Doubling adds nothing**: `NontrivialZeroDouble z` on `Fin 2 → ℂ`, `RhDouble := ∀ z,
+  NontrivialZeroDouble z → (z 0).re = 1/2 ∧ (z 1).re = 1/2`. `rhDouble_iff_rh`:
+  `RhDouble ↔ RhStatement`. Arithmetic companion: `two_mul_prime_not_prime`: for prime `p`,
+  `2 * p` is not prime — doubling a prime leaves the primes, doubling RH leaves RH.
+- **Translations and the seam/strip**: `translate_seam_preserves_iff t`: translation keeps
+  every seam point iff `t.re = 0`; `translate_strip_invariant_iff t`: preserving the strip
+  also forces `t.re = 0`. `vertical_translation_keeps_seam` and
+  `vertical_translation_keeps_wobble`: pure height shifts preserve seam/address.
+- **Horizontal translation falls off**: `translated_zero_falls_off_seam` — if zeros are
+  closed under `s ↦ s + t` with `t.re ≠ 0` and a zero exists, some zero is off seam;
+  `horizontal_translation_refutes_rh` / `horizontal_translation_refutes_rhDouble`: RH
+  would force both zero and translate on seam, forcing `t.re = 0`. Translation by even
+  period `2` leaves the strip (`translate_two_leaves_strip`: `(0,1) → (2,3)`), and
+  `translation_by_two_no_zeros`: a zero set invariant under `+2` would be empty. Even-wave
+  translation symmetry on ℝ does not transfer to nontrivial zeros in the strip.
+- **Reflection**: conjugation reflection preserves the zero level unconditionally
+  (`level_invariant_under_conj`), fixing seam/height reflection. Consolidated in
+  `double_rh_and_translation_test`.
+- No RH discharge; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 469 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

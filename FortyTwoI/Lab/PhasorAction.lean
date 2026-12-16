@@ -6263,7 +6263,192 @@ theorem bridge_shape_by_rotation :
   ⟨directed_bridge_iff_kernel, dirProjection_rotate, directed_bridge_one_iff_bridge,
     directed_bridge_one_iff_rh, directed_bridge_I_iff_real_axis, dirProjection_null⟩
 
+/-! ## Pass 66 — Doubling RH, translation/reflection on planes, and the zero that falls off
+
+The reader's question, verbatim: *"a question, if the translations and reflection hold on
+some planes, double the RH (2 * Prime) and the translation holds and the nontrivial zero
+falls off"*.
+
+Graded charitably into three separate tests:
+
+1. **Doubling RH adds nothing.** `NontrivialZeroDouble z` on two planes (`Fin 2 → ℂ`) means
+   both coordinates are nontrivial zeros; `RhDouble` is the seam statement on both.
+   `rhDouble_iff_rh`: `RhDouble ↔ RhStatement`. Two copies are still one open hinge.
+   Arithmetic companion to "double a prime": `two_mul_prime_not_prime` — for any prime `p`,
+   `2 * p` is composite; doubling a prime leaves the primes, doubling RH leaves RH.
+2. **Translations and the seam.** `translate_seam_preserves_iff t`: a translation preserves
+   the seam `re = 1/2` for every seam point iff `t.re = 0` — only vertical (height)
+   translations stay on the seam. `translate_strip_invariant_iff t`: preserving the whole
+   critical strip also forces `t.re = 0`. `vertical_translation_keeps_seam` /
+   `vertical_translation_keeps_wobble` show pure height shifts keep the address.
+3. **A real translation makes the zero fall off.** If the nontrivial zeros are closed under
+   a translation `s ↦ s + t` with `t.re ≠ 0`, then any zero on the seam is sent off it:
+   `translated_zero_falls_off_seam`, and if there is at least one zero,
+   `horizontal_translation_refutes_rh` (and `horizontal_translation_refutes_rhDouble`) —
+   the assumption contradicts RH rather than proving it. For the even-lattice translation
+   by `2`, `translate_two_leaves_strip` shows any strip point lands in `(2,3)` outside the
+   strip; `translation_by_two_no_zeros` therefore says a full translation-invariant nontrivial
+   zero set would be empty — the translation symmetry of the even wave on ℝ does not
+   transfer to zeros in the strip.
+4. **Reflection stays.** Conjugation `conj` preserves the nontrivial-zero level
+   unconditionally (`level_invariant_under_conj`); it reflects height and fixes the seam.
+   Horizontal translations break the seam; vertical translations and conjugation keep it.
+   The package `double_rh_and_translation_test` collects the lot. No RH discharge: `H_bridge`
+   remains open.
+-/
+
+/-- A doubled (two-plane) nontrivial zero: both coordinates are nontrivial zeros. -/
+def NontrivialZeroDouble (z : Fin 2 → ℂ) : Prop :=
+  NontrivialZero (z 0) ∧ NontrivialZero (z 1)
+
+/-- `RhStatement` duplicated across two planes. -/
+def RhDouble : Prop :=
+  ∀ z : Fin 2 → ℂ, NontrivialZeroDouble z → (z 0).re = 1 / 2 ∧ (z 1).re = 1 / 2
+
+/-- **Doubling RH adds nothing**: the two-plane copy is equivalent to `RhStatement`. -/
+theorem rhDouble_iff_rh : RhDouble ↔ RhStatement := by
+  constructor
+  · intro hd s hz
+    have h := hd (fun _ : Fin 2 => s) ⟨hz, hz⟩
+    exact h.1
+  · intro hrh z hz
+    exact ⟨hrh (z 0) hz.1, hrh (z 1) hz.2⟩
+
+/-- Doubling a prime leaves the primes: `2 * p` is not prime for prime `p`. -/
+theorem two_mul_prime_not_prime (p : ℕ) (hp : p.Prime) : ¬ (2 * p).Prime :=
+  Nat.not_prime_mul (by norm_num) hp.ne_one
+
+/-- A translation preserves the critical seam pointwise iff its real part is zero. -/
+theorem translate_seam_preserves_iff (t : ℂ) :
+    (∀ s : ℂ, s.re = 1 / 2 → (s + t).re = 1 / 2) ↔ t.re = 0 := by
+  constructor
+  · intro h
+    have h0 := h (1 / 2 : ℂ) (by norm_num)
+    simp [Complex.add_re] at h0
+    linarith
+  · intro ht s hs
+    simp [Complex.add_re, hs, ht]
+
+/-- A translation preserves the whole critical strip iff its real part is zero. -/
+theorem translate_strip_invariant_iff (t : ℂ) :
+    (∀ s : ℂ, inStrip s ↔ inStrip (s + t)) ↔ t.re = 0 := by
+  constructor
+  · intro h
+    have h1 := (h (1 / 2 : ℂ)).mp ⟨by norm_num, by norm_num⟩
+    unfold inStrip at h1
+    simp [Complex.add_re] at h1
+    have hlow : -1 / 2 < t.re := by linarith
+    have hhigh : t.re < 1 / 2 := by linarith
+    by_cases ht : t.re = 0
+    · exact ht
+    · exfalso
+      rcases lt_or_gt_of_ne ht with hneg | hpos
+      · have hx : inStrip (((-t.re / 2 : ℝ) : ℂ)) := by
+          unfold inStrip
+          simp
+          constructor <;> linarith
+        have hshift := (h _).mp hx
+        unfold inStrip at hshift
+        simp [Complex.add_re] at hshift
+        linarith
+      · have hx : inStrip (((1 - t.re / 2 : ℝ) : ℂ)) := by
+          unfold inStrip
+          simp
+          constructor <;> linarith
+        have hshift := (h _).mp hx
+        unfold inStrip at hshift
+        simp [Complex.add_re] at hshift
+        linarith
+  · intro ht s
+    unfold inStrip
+    have hre : (s + t).re = s.re := by simp [Complex.add_re, ht]
+    rw [hre]
+
+/-- A pure height translation preserves the seam. -/
+theorem vertical_translation_keeps_seam (t : ℂ) (ht : t.re = 0) (s : ℂ)
+    (hs : s.re = 1 / 2) : (s + t).re = 1 / 2 := by
+  simp [Complex.add_re, hs, ht]
+
+/-- A pure height translation preserves Wobble (the address). -/
+theorem vertical_translation_keeps_wobble (t : ℂ) (ht : t.re = 0) (s : ℂ) :
+    Wobble (s + t) = Wobble s := by
+  unfold Wobble
+  have hre : (s + t).re = s.re := by simp [Complex.add_re, ht]
+  rw [hre]
+
+/-- A horizontal translation with nonzero real part forces a zero off the seam (if any
+zero exists). -/
+theorem translated_zero_falls_off_seam (t : ℂ) (ht : t.re ≠ 0)
+    (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + t))
+    (hex : ∃ s : ℂ, NontrivialZero s) :
+    ∃ s : ℂ, NontrivialZero s ∧ s.re ≠ 1 / 2 := by
+  obtain ⟨s, hz⟩ := hex
+  by_cases hs : s.re = 1 / 2
+  · refine ⟨s + t, hinv s hz, ?_⟩
+    intro h
+    apply ht
+    have hre : (s + t).re = 1 / 2 := h
+    simp [Complex.add_re, hs] at hre
+    linarith
+  · exact ⟨s, hz, hs⟩
+
+/-- **A horizontal translation refutes RH** (assuming a nontrivial zero exists): RH would
+put a zero and its translate both on the seam, forcing `t.re = 0`. -/
+theorem horizontal_translation_refutes_rh (t : ℂ) (ht : t.re ≠ 0)
+    (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + t))
+    (hex : ∃ s : ℂ, NontrivialZero s) : ¬ RhStatement := by
+  intro hrh
+  obtain ⟨s, hz⟩ := hex
+  have hs : s.re = 1 / 2 := hrh s hz
+  have hzt : NontrivialZero (s + t) := hinv s hz
+  have hst : (s + t).re = 1 / 2 := hrh (s + t) hzt
+  simp [Complex.add_re, hs] at hst
+  exact ht (by linarith)
+
+/-- The same horizontal translation refutes the doubled (two-plane) RH. -/
+theorem horizontal_translation_refutes_rhDouble (t : ℂ) (ht : t.re ≠ 0)
+    (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + t))
+    (hex : ∃ s : ℂ, NontrivialZero s) : ¬ RhDouble := by
+  rw [rhDouble_iff_rh]
+  exact horizontal_translation_refutes_rh t ht hinv hex
+
+/-- Translation by `2` maps the strip `(0,1)` outside the strip `(2,3)`. -/
+theorem translate_two_leaves_strip (s : ℂ) (hs : inStrip s) :
+    ¬ inStrip (s + 2) := by
+  rintro ⟨h0, h1⟩
+  unfold inStrip at hs
+  simp [Complex.add_re] at h0 h1
+  linarith
+
+/-- **The even-line translation does not transfer to zeros**: if the nontrivial zero set
+were closed under `s ↦ s + 2`, it would have to be empty. -/
+theorem translation_by_two_no_zeros
+    (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + 2)) :
+    ∀ s : ℂ, ¬ NontrivialZero s := by
+  intro s hz
+  have hzt := hinv s hz
+  obtain ⟨_, _, hpos, hlt⟩ := hz
+  obtain ⟨_, _, hpos2, hlt2⟩ := hzt
+  simp [Complex.add_re] at hpos2 hlt2
+  linarith
+
+/-- **Packet**: doubled RH is just RH; doubled primes are not prime; a horizontal
+translation off the seam refutes (doubled) RH; translation by `2` leaves the strip and
+would empty the nontrivial zeros; conjugation reflection holds unconditionally. -/
+theorem double_rh_and_translation_test :
+    (RhDouble ↔ RhStatement) ∧
+      (∀ p : ℕ, p.Prime → ¬ (2 * p).Prime) ∧
+      (∀ t : ℂ, t.re ≠ 0 →
+        (∀ s : ℂ, NontrivialZero s → NontrivialZero (s + t)) →
+        (∃ s : ℂ, NontrivialZero s) → ¬ RhDouble) ∧
+      (∀ s : ℂ, inStrip s → ¬ inStrip (s + 2)) ∧
+      (∀ s : ℂ, NontrivialZero s → NontrivialZero (conj s)) :=
+  ⟨rhDouble_iff_rh, two_mul_prime_not_prime,
+    fun t ht hinv hex => horizontal_translation_refutes_rhDouble t ht hinv hex,
+    translate_two_leaves_strip, fun s hz => level_invariant_under_conj s hz⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
