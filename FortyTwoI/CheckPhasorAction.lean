@@ -371,3 +371,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.two_mul_rhCoord_eq_one
 #print axioms FortyTwoI.Lab.PhasorAction.null_at_two_rh_isEven_one
 #print axioms FortyTwoI.Lab.PhasorAction.null_is_at_rhCoord
+
+#print axioms FortyTwoI.Lab.PhasorAction.two_mul_eq_one_unique
+#print axioms FortyTwoI.Lab.PhasorAction.rhCoord_of_two_mul
+#print axioms FortyTwoI.Lab.PhasorAction.rhCoord_true_facts
+#print axioms FortyTwoI.Lab.PhasorAction.rhCoord_with_euler

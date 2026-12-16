@@ -4725,7 +4725,80 @@ theorem null_is_at_rhCoord :
       rw [h]
       exact conj_half
 
+/-! ## Pass 49 — Locking `2 * rhCoord = 1` with Euler's identity: what is true of `rhCoord`
+
+The reader's question, verbatim: *"ah so if we locked in 2*RHCoord = 1; and we know eulers
+identity; can we say anything true about RHCoord"*.
+
+Yes — pure arithmetic, geometry and trig identities, all about the *coordinate*:
+
+- `two_mul_eq_one_unique`: for `x : ℝ`, `2 * x = 1 ↔ x = 1/2`. Locking `2 * rhCoord = 1`
+  therefore forces `rhCoord = 1/2` (`rhCoord_of_two_mul`).
+- `rhCoord_true_facts`: `rhCoord = 1/2`, `2 * rhCoord = 1`,
+  `rhCoord = Real.cos (π/3)`, and at the point `⟨rhCoord, 0⟩`: `Departure = 0`,
+  `Wobble = 0`, fixed by `Tumble` and `conj` (the null point).
+- `euler_identity` is an independent scalar truth (`exp(π i) + 1 = 0`); conjoining it
+  (`rhCoord_with_euler`) adds no further condition on `rhCoord` — it does not appear in
+  Euler's identity.
+- What this does NOT say: nothing here asserts a nontrivial zero at `1/2`
+  (`resolution_iff_kernel_at_null` would need `ζ(1/2) = 0`), and nothing asserts
+  `RhStatement`; the location `rhCoord = 1/2` is exact, the occupancy remains `H_bridge`.
+-/
+
+theorem two_mul_eq_one_unique (x : ℝ) : 2 * x = 1 ↔ x = 1 / 2 := by
+  constructor <;> intro h <;> linarith
+
+theorem rhCoord_of_two_mul (h : 2 * rhCoord = 1) : rhCoord = 1 / 2 :=
+  (two_mul_eq_one_unique rhCoord).mp h
+
+/-- All true one-step facts about the coordinate `rhCoord` once `2 * rhCoord = 1` is locked:
+half, cosine of π/3, and the null point's zero departure/wobble and Tumble/conj fixedness. -/
+theorem rhCoord_true_facts :
+    rhCoord = 1 / 2 ∧ (2 : ℝ) * rhCoord = 1 ∧
+      rhCoord = Real.cos (Real.pi / 3) ∧
+      Departure (⟨rhCoord, 0⟩ : ℂ) = 0 ∧
+      Wobble (⟨rhCoord, 0⟩ : ℂ) = 0 ∧
+      Tumble (⟨rhCoord, 0⟩ : ℂ) = ⟨rhCoord, 0⟩ ∧
+      conj (⟨rhCoord, 0⟩ : ℂ) = ⟨rhCoord, 0⟩ := by
+  have hhalf : rhCoord = 1 / 2 := by unfold rhCoord; norm_num
+  have hpt : (⟨rhCoord, 0⟩ : ℂ) = 1 / 2 := by
+    unfold rhCoord
+    apply Complex.ext <;> simp
+  have hcos : rhCoord = Real.cos (Real.pi / 3) := by
+    unfold rhCoord
+    rw [Real.cos_pi_div_three]
+  have h2 : (2 : ℝ) * rhCoord = 1 := by
+    unfold rhCoord
+    norm_num
+  have hdep : Departure (⟨rhCoord, 0⟩ : ℂ) = 0 := by
+    rw [hpt]
+    unfold Departure
+    norm_num
+  have hwob : Wobble (⟨rhCoord, 0⟩ : ℂ) = 0 := by
+    rw [hpt]
+    exact null_has_zero_wobble
+  have htum : Tumble (⟨rhCoord, 0⟩ : ℂ) = ⟨rhCoord, 0⟩ := by
+    rw [hpt]
+    exact tumble_half
+  have hcon : conj (⟨rhCoord, 0⟩ : ℂ) = ⟨rhCoord, 0⟩ := by
+    rw [hpt]
+    exact conj_half
+  exact ⟨hhalf, h2, hcos, hdep, hwob, htum, hcon⟩
+
+/-- Euler's identity together with the locked coordinate facts: Euler adds no constraint on
+`rhCoord` (it does not occur in Euler's identity); it only sits beside the same null facts. -/
+theorem rhCoord_with_euler :
+    Complex.exp (Real.pi * Complex.I) + 1 = 0 ∧
+      rhCoord = 1 / 2 ∧ (2 : ℝ) * rhCoord = 1 ∧
+      Departure (⟨rhCoord, 0⟩ : ℂ) = 0 ∧
+      Wobble (⟨rhCoord, 0⟩ : ℂ) = 0 ∧
+      Tumble (⟨rhCoord, 0⟩ : ℂ) = ⟨rhCoord, 0⟩ := by
+  refine ⟨euler_identity, ?_⟩
+  obtain ⟨h1, h2, _, hdep, hwob, htum, _⟩ := rhCoord_true_facts
+  exact ⟨h1, h2, hdep, hwob, htum⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

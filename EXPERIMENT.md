@@ -1129,3 +1129,21 @@ location 1/2 of the null, not a proof of `RhStatement` (which remains a Prop equ
 
 Gate: `scripts/check-phasor.sh` — 324 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-ninth pass — locking `2 * rhCoord = 1` with Euler's identity: what is true of `rhCoord`
+
+*"ah so if we locked in 2*RHCoord = 1; and we know eulers identity; can we say anything
+true about RHCoord"*. Yes — arithmetic, geometry, trig, all about the coordinate:
+
+- `two_mul_eq_one_unique`: `2 * x = 1 ↔ x = 1/2` (ℝ); `rhCoord_of_two_mul`: locked
+  `2 * rhCoord = 1` forces `rhCoord = 1/2`.
+- `rhCoord_true_facts`: `rhCoord = 1/2`, `2 * rhCoord = 1`,
+  `rhCoord = Real.cos (π/3)`, and at `⟨rhCoord, 0⟩`: `Departure = 0`, `Wobble = 0`, fixed by
+  `Tumble` and `conj` (the null point).
+- `rhCoord_with_euler`: `euler_identity` (`exp(π i)+1=0`) conjoined; Euler's identity does
+  not contain `rhCoord`, so it adds no constraint — it just sits beside the same null facts.
+- Not implied: a nontrivial zero at `1/2` (`resolution_iff_kernel_at_null` needs `ζ(1/2)=0`)
+  or `RhStatement`; location is exact, occupancy is the open `H_bridge`.
+
+Gate: `scripts/check-phasor.sh` — 328 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
