@@ -424,3 +424,12 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_square_cycle
 #print axioms FortyTwoI.Lab.PhasorAction.mid_pair_set_invariant
 #print axioms FortyTwoI.Lab.PhasorAction.invariant_mid_pair
+
+#print axioms FortyTwoI.Lab.PhasorAction.one_add_one_two
+#print axioms FortyTwoI.Lab.PhasorAction.one_add_one_sub_two_zero
+#print axioms FortyTwoI.Lab.PhasorAction.one_add_one_sub_two_ne_42
+#print axioms FortyTwoI.Lab.PhasorAction.one_add_one_sub_two_eq_42_zmod
+#print axioms FortyTwoI.Lab.PhasorAction.zmod42_nontrivial
+#print axioms FortyTwoI.Lab.PhasorAction.false_fact_42_model
+#print axioms FortyTwoI.Lab.PhasorAction.half_via_e_and_pi
+#print axioms FortyTwoI.Lab.PhasorAction.one_and_half_via_e_pi

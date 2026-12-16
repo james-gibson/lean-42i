@@ -5249,7 +5249,84 @@ theorem invariant_mid_pair :
     conj_midPlus, conj_midMinus, tumble_midPlus, tumble_midMinus,
     kleinTumble_midPlus, kleinTumble_midMinus, midPair_sum_one, mid_plus_ne_mid_minus⟩
 
+/-! ## Pass 56 — `1 + 1 − 2 = 42`: a false fact in ℤ, true in the 42-quotient; 1 and 1/2 with e, π
+
+The reader's remark, verbatim: *"well this is RH survives RH again. 1 + 1 = 2 & 1 + 1 - 2 =
+42; / we claim a false fact, against everything else and the invariants fall out. you cant
+have one without pi and youcant have 1/2 without e"*.
+
+Exact reading:
+
+- `one_add_one_two`: `1 + 1 = 2` in ℤ. `one_add_one_sub_two_zero`: `1 + 1 − 2 = 0`;
+  `one_add_one_sub_two_ne_42`: `1 + 1 − 2 ≠ 42` in ℤ (and in ℝ). So as ordinary arithmetic the
+  second equation is false.
+- In the 42-quotient it is true: `one_add_one_sub_two_eq_42_zmod`:
+  `((1 + 1 − 2 : ℤ) : ZMod 42) = (42 : ZMod 42)` (both are 0); `zmod42_nontrivial`:
+  `(1 : ZMod 42) ≠ 0` — the quotient does not collapse. The invariants survive:
+  `(21 : ZMod 42) ≠ 0`, `2·21 = 0` (null zero-divisor). `false_fact_42_model` packages: false
+  in ℤ, true in ZMod 42, ring nontrivial, null invariant intact.
+  So "claim a false fact against everything else and invariants fall out" = replace ℤ by the
+  quotient ℤ/42ℤ where 0 = 42; that is a model choice (consistent, nontrivial), not a proof
+  about ℤ/ℝ/ζ. In a field, forcing 42 = 0 collapses (42 is a unit there).
+- **1 with π/e**: `euler_identity`: `exp(π i) + 1 = 0` — the 1 is tied to π and e (and i).
+- **1/2 with e/π**: `half_via_e_and_pi`:
+  `(exp((π/3) i) + exp(−(π/3) i))/2 = 1/2`, i.e. `1/2 = cos(π/3)`; the half is the average
+  of the conjugate exponential pair at angle π/3. (As a bare rational 1/2 exists; the phase
+  representation uses e and π.) `one_and_half_via_e_pi` packages both.
+- "RH survives RH again": these are quotient/arithmetic/phase identities; they do not assert
+  a zero position or `RhStatement`; `H_bridge` stays the open hinge.
+-/
+
+theorem one_add_one_two : (1 : ℤ) + 1 = 2 := by norm_num
+
+theorem one_add_one_sub_two_zero : (1 : ℤ) + 1 - 2 = 0 := by norm_num
+
+theorem one_add_one_sub_two_ne_42 : (1 : ℤ) + 1 - 2 ≠ 42 := by norm_num
+
+/-- In the 42-quotient the "false fact" is true: `1 + 1 − 2 = 0 = 42`. -/
+theorem one_add_one_sub_two_eq_42_zmod :
+    (((1 : ℤ) + 1 - 2) : ZMod 42) = (42 : ZMod 42) := by
+  decide
+
+/-- The 42-quotient is nontrivial: `1 ≠ 0` in `ZMod 42`. -/
+theorem zmod42_nontrivial : (1 : ZMod 42) ≠ 0 := by
+  decide
+
+/-- **The false-fact 42 model**: `1+1−2=0≠42` in ℤ, `=42` in ZMod 42, the quotient is
+nontrivial, and the null invariant survives (`21 ≠ 0`, `2·21 = 0`). -/
+theorem false_fact_42_model :
+    ((1 : ℤ) + 1 - 2 = 0) ∧ ((1 : ℤ) + 1 - 2 ≠ 42) ∧
+      ((((1 : ℤ) + 1 - 2) : ZMod 42) = (42 : ZMod 42)) ∧
+      ((1 : ZMod 42) ≠ 0) ∧
+      ((21 : ZMod 42) ≠ 0 ∧ (2 : ZMod 42) * 21 = 0) :=
+  ⟨one_add_one_sub_two_zero, one_add_one_sub_two_ne_42,
+    one_add_one_sub_two_eq_42_zmod, zmod42_nontrivial,
+    ⟨null_ring_zero_divisor.1, null_ring_zero_divisor.2.1⟩⟩
+
+/-- **1/2 via e and π**: `1/2 = (exp(iπ/3) + exp(−iπ/3))/2 = cos(π/3)`. -/
+theorem half_via_e_and_pi :
+    (Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) +
+      Complex.exp (-(((Real.pi / 3 : ℝ) : ℂ) * Complex.I))) / 2 = (1 / 2 : ℂ) := by
+  have h := Complex.two_cos (((Real.pi / 3 : ℝ) : ℂ))
+  have hneg : -(((Real.pi / 3 : ℝ) : ℂ) * Complex.I) =
+      (-((Real.pi / 3 : ℝ) : ℂ)) * Complex.I := by ring
+  rw [hneg, ← h]
+  have hcos : Complex.cos (((Real.pi / 3 : ℝ) : ℂ)) = (1 / 2 : ℂ) := by
+    rw [← Complex.ofReal_cos, Real.cos_pi_div_three]
+    norm_num
+  rw [hcos]
+  norm_num
+
+/-- **1 with π/e and 1/2 with e/π**: Euler's identity for 1, and the conjugate-exponential
+half angle for 1/2. -/
+theorem one_and_half_via_e_pi :
+    Complex.exp (Real.pi * Complex.I) + 1 = 0 ∧
+      (Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) +
+        Complex.exp (-(((Real.pi / 3 : ℝ) : ℂ) * Complex.I))) / 2 = (1 / 2 : ℂ) :=
+  ⟨euler_identity, half_via_e_and_pi⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

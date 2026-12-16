@@ -1264,3 +1264,26 @@ works out to 1/2"*. The intermediate pair of the ±quarter-turn paths from 1 to 
 
 Gate: `scripts/check-phasor.sh` — 370 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifty-sixth pass — `1 + 1 − 2 = 42`: false in ℤ, true in ZMod 42; 1 with π/e and 1/2 with e/π
+
+*"well this is RH survives RH again. 1 + 1 = 2 & 1 + 1 - 2 = 42; / we claim a false fact,
+against everything else and the invariants fall out. you cant have one without pi and youcant
+have 1/2 without e"*.
+
+- `one_add_one_two`: `1 + 1 = 2` (ℤ); `one_add_one_sub_two_zero`: `1+1−2 = 0`;
+  `one_add_one_sub_two_ne_42`: `1+1−2 ≠ 42` in ℤ.
+- `one_add_one_sub_two_eq_42_zmod`: in `ZMod 42`, `1+1−2 = 42` (both 0);
+  `zmod42_nontrivial`: `(1 : ZMod 42) ≠ 0` — quotient does not collapse; null invariant
+  `21 ≠ 0, 2·21 = 0` survives. `false_fact_42_model` packages: false in ℤ, true in the
+  quotient, ring nontrivial, null intact. It is a model choice (ℤ/42), not a proof about
+  ℤ/ℝ/ζ; in a field 42 = 0 collapses (42 is a unit).
+- `half_via_e_and_pi`: `(exp(iπ/3)+exp(−iπ/3))/2 = 1/2 = cos(π/3)`;
+  `one_and_half_via_e_pi` conjoins `euler_identity` (`e^{iπ}+1=0`) with it: 1 via π/e/i,
+  1/2 via conjugate e-pair at π/3. (Bare rational 1/2 exists; the phase representation uses
+  e and π.)
+- "RH survives RH again": quotient/arithmetic/phase identities do not assert zero positions;
+  `H_bridge` remains open.
+
+Gate: `scripts/check-phasor.sh` — 378 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
