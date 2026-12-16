@@ -2105,7 +2105,129 @@ theorem off_line_not_alone (s : ℂ) (ff : FalseFact s) :
        (s.re < 1 / 2 ∧ (Tumble s).re > 1 / 2)) :=
   ⟨orbit_member_false ff, orbit_no_settle ff, straddle ff⟩
 
+/-! ## Pass 19 — Planes that agree to rotate, the π link, and the frameless null
+
+The reader's observation, verbatim: *"an observation, RH nontrivial zeros only exist for
+planes that agree to rotate. RH nontrivial zeros have a non breakable link to pi. if
+something has no frame, it has no past or future. no paradoxes. every nontrivial zero must
+land on 1/2 because it's the only value that survives ALL rotations"*.
+
+What is proved from the observation, and where the open hinge remains:
+
+1. **Planes that agree to rotate.** `grh_tumble_transports_zero_iff`: for a primitive
+   character `χ`, `Λ(χ, Tumble s) = 0 ↔ Λ(χ⁻¹, s) = 0` — zeros live across dual planes the
+   tumble carries into each other, in both directions (`IsPrimitive.inv` + `Tumble`
+   involution). A self-dual plane (`χ⁻¹ = χ`, quadratic character) agrees with itself:
+   `grh_quadratic_zero_iff_tumble`: `Λ(χ, Tumble s) = 0 ↔ Λ(χ, s) = 0`. For ζ itself
+   (`zero_twin_iff`, Pass 16) likewise both ways.
+2. **The π link.** `only_pi_survives`: among unit phasors, the only ones preserving the
+   critical strip are `1` and `exp(π i) = −1` (`only_halfturn_survives` re-stated with the
+   exponential). `twin_is_pi_turn`: the twin is literally rotation by `π` about the seam
+   (`exp(π i) = −1`). The only non-identity rotation of the contested level is the straight
+   angle π; that link cannot be broken without leaving the strip.
+3. **No frame, no dynamics, no paradox.** `frameless_no_dynamics_no_paradox`: a point fixed
+   by the quad's generators (`Tumble s = s ∧ conj s = s`) is the null point `1/2`, has zero
+   wobble, is fixed by `KleinTumble`, its whole tumble orbit is constant (all iterates `s` —
+   no past or future), and it is not a `FalseFact` (no paradox). A paradox needs non-zero
+   wobble / two views (`paradox_wobble_nonzero`).
+4. **"The only value that survives ALL rotations": what survives is proved; "must land" is
+   the hinge.** `only_half_fixed_by_twin`: the only real value fixed by `x ↦ 1 − x` is `1/2`;
+   `seam_setwise_invariant`: the critical line `re = 1/2` is carried to itself by the whole
+   quad (`Tumble`, `conj`, `KleinTumble`). So the seam is the unique value/line the quad
+   preserves. That every zero MUST land there is not a consequence of invariance: it is
+   exactly `RhStatement` — equivalently every zero fixed by `KleinTumble`
+   (`untumbled_iff_rh`), equivalently `H_bridge` (`bridge_iff_rh`), still the open lemma.
+   Without it, a zero off the seam comes with a straddling twin (`off_line_not_alone`).
+-/
+
+/-- **Planes that agree to rotate**: zeros of a primitive character's completed L-function
+transport across the dual pair `χ ↔ χ⁻¹` under `Tumble`, in both directions. -/
+theorem grh_tumble_transports_zero_iff {N : ℕ} [NeZero N]
+    {χ : DirichletCharacter ℂ N} (hχ : DirichletCharacter.IsPrimitive χ) (s : ℂ) :
+    DirichletCharacter.completedLFunction χ (Tumble s) = 0 ↔
+      DirichletCharacter.completedLFunction χ⁻¹ s = 0 := by
+  constructor
+  · intro hz
+    have h1 : DirichletCharacter.completedLFunction (χ⁻¹)⁻¹ (Tumble s) = 0 := by
+      simpa using hz
+    have h2 := grh_tumble_transports_zero (χ := χ⁻¹) hχ.inv (s := Tumble s) h1
+    simpa [tumble_period_two s] using h2
+  · exact grh_tumble_transports_zero hχ
+
+/-- A self-dual (quadratic) plane agrees to rotate with itself: its zero set is invariant
+under `Tumble` in both directions. -/
+theorem grh_quadratic_zero_iff_tumble {N : ℕ} [NeZero N]
+    {χ : DirichletCharacter ℂ N} (hχ : DirichletCharacter.IsPrimitive χ)
+    (hreal : χ⁻¹ = χ) (s : ℂ) :
+    DirichletCharacter.completedLFunction χ (Tumble s) = 0 ↔
+      DirichletCharacter.completedLFunction χ s = 0 := by
+  have h := grh_tumble_transports_zero_iff hχ s
+  rwa [hreal] at h
+
+/-- **The π link**: among unit phasors the only ones preserving the critical strip are the
+identity and rotation by π (`exp(π i) = −1`). -/
+theorem only_pi_survives (p : ℂ) (hph : p.re * p.re + p.im * p.im = 1)
+    (hp : ∀ s, inStrip s → inStrip (F p s)) :
+    p = 1 ∨ p = Complex.exp (Real.pi * Complex.I) := by
+  rcases only_halfturn_survives p hph hp with h | h
+  · exact Or.inl h
+  · exact Or.inr (by rw [Complex.exp_pi_mul_I]; exact h)
+
+/-- The twin is literally the rotation by π about the seam. -/
+theorem twin_is_pi_turn (s : ℂ) :
+    F (Complex.exp (Real.pi * Complex.I)) s = 1 - s := by
+  rw [Complex.exp_pi_mul_I]
+  exact twin_is_phasor s
+
+/-- **No frame, no past or future, no paradox**: a point fixed by the quad's generators
+(`Tumble` and `conj`) is the null point `1/2`, wobble zero, fixed by `KleinTumble`, constant
+under all iterates of `Tumble` (no dynamics), and not a `FalseFact`. -/
+theorem frameless_no_dynamics_no_paradox (s : ℂ)
+    (hfixT : Tumble s = s) (hfixC : conj s = s) :
+    s = 1 / 2 ∧ Wobble s = 0 ∧ KleinTumble s = s ∧
+      (∀ n : ℕ, (Tumble^[n]) s = s) ∧ ¬ FalseFact s := by
+  have hnull : s = 1 / 2 := (all_views_fixed_iff_null s).mp ⟨hfixT, hfixC⟩
+  have hW : Wobble s = 0 := by
+    rw [hnull]
+    exact null_has_zero_wobble
+  have hK : KleinTumble s = s := by
+    rw [hnull]
+    exact (kleinTumble_fixes_iff_on_seam _).mpr (by simp)
+  have horbit : ∀ n : ℕ, (Tumble^[n]) s = s := by
+    intro n
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+        rw [Function.iterate_succ_apply', ih, hfixT]
+  have hnof : ¬ FalseFact s := by
+    intro ff
+    rw [hnull] at ff
+    exact ff.2 (by norm_num)
+  exact ⟨hnull, hW, hK, horbit, hnof⟩
+
+/-- The only real value fixed by the twin `x ↦ 1 − x` is `1/2`. -/
+theorem only_half_fixed_by_twin (a : ℝ) : 1 - a = a ↔ a = 1 / 2 := by
+  constructor <;> intro h <;> linarith
+
+/-- The critical line is carried to itself by the whole quad: `Tumble`, `conj`,
+`KleinTumble`. -/
+theorem seam_setwise_invariant (s : ℂ) (h : s.re = 1 / 2) :
+    (Tumble s).re = 1 / 2 ∧ (conj s).re = 1 / 2 ∧ (KleinTumble s).re = 1 / 2 := by
+  constructor
+  · rw [tumble_eq_twin]
+    have hre : (1 - s).re = 1 - s.re := by simp
+    rw [hre, h]
+    norm_num
+  constructor
+  · simp [RCLike.conj_re, h]
+  · rw [kleinTumble_eq_one_sub_conj]
+    have hcre : (conj s).re = s.re := by simp [RCLike.conj_re]
+    have hre : (1 - conj s).re = 1 - (conj s).re := by simp
+    rw [hre, hcre, h]
+    norm_num
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

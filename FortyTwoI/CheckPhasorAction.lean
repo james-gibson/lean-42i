@@ -160,3 +160,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.seam_closed_under_tumble
 #print axioms FortyTwoI.Lab.PhasorAction.rh_zeros_never_leave_the_seam
 #print axioms FortyTwoI.Lab.PhasorAction.off_line_not_alone
+
+#print axioms FortyTwoI.Lab.PhasorAction.grh_tumble_transports_zero_iff
+#print axioms FortyTwoI.Lab.PhasorAction.grh_quadratic_zero_iff_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.only_pi_survives
+#print axioms FortyTwoI.Lab.PhasorAction.twin_is_pi_turn
+#print axioms FortyTwoI.Lab.PhasorAction.frameless_no_dynamics_no_paradox
+#print axioms FortyTwoI.Lab.PhasorAction.only_half_fixed_by_twin
+#print axioms FortyTwoI.Lab.PhasorAction.seam_setwise_invariant

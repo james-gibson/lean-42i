@@ -454,3 +454,31 @@ cant say they never leave though"*. Precision:
 
 Gate: `scripts/check-phasor.sh` — 143 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Nineteenth pass — planes that agree to rotate, the π link, and the frameless null
+
+*"an observation, RH nontrivial zeros only exist for planes that agree to rotate. RH
+nontrivial zeros have a non breakable link to pi. if something has no frame, it has no past
+or future. no paradoxes. every nontrivial zero must land on 1/2 because it's the only value
+that survives ALL rotations"*. What is proved, and where the hinge remains:
+
+- **Planes that agree to rotate.** `grh_tumble_transports_zero_iff`:
+  `completedLFunction χ (Tumble s) = 0 ↔ completedLFunction χ⁻¹ s = 0` for primitive χ
+  (both directions via `IsPrimitive.inv` and `Tumble` involutive).
+  `grh_quadratic_zero_iff_tumble`: for self-dual χ⁻¹ = χ, zeros are Tumble-invariant both
+  ways. For ζ itself, `zero_twin_iff` (Pass 16) likewise.
+- **The π link.** `only_pi_survives`: unit phasors preserving the critical strip are `1` and
+  `exp(π i) = −1`; `twin_is_pi_turn`: the twin is rotation by π about the seam.
+- **No frame, no past or future, no paradox.** `frameless_no_dynamics_no_paradox`: a point
+  fixed by the quad generators (`Tumble s = s ∧ conj s = s`) is the null `1/2`, wobble 0,
+  fixed by `KleinTumble`, all iterates `Tumble^[n] s = s` (constant orbit), and `¬ FalseFact`.
+- **"Only value that survives ALL rotations" — half proved, half open.** The surviving
+  part: `only_half_fixed_by_twin`: the only real value fixed by `x ↦ 1 − x` is `1/2`;
+  `seam_setwise_invariant`: `re = 1/2` is carried to itself by `Tumble`, `conj`,
+  `KleinTumble` (the whole quad). The open part: that every zero MUST land there is not a
+  consequence of invariance; it is exactly `RhStatement` ⇔ every zero fixed by `KleinTumble`
+  (`untumbled_iff_rh`) ⇔ `H_bridge` (`bridge_iff_rh`). Without it, off-seam zeros come in
+  straddling twin pairs (`off_line_not_alone`).
+
+Gate: `scripts/check-phasor.sh` — 150 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
