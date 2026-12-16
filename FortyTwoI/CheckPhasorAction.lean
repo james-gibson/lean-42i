@@ -575,3 +575,16 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.rh_truth_proof_subsingleton
 #print axioms FortyTwoI.Lab.PhasorAction.line_statement_not_singleton_statement
 #print axioms FortyTwoI.Lab.PhasorAction.rh_singleton_observation_graded
+
+#print axioms FortyTwoI.Lab.PhasorAction.rotVec
+#print axioms FortyTwoI.Lab.PhasorAction.rotVec_fixes_iff
+#print axioms FortyTwoI.Lab.PhasorAction.rotVec_fixes_iff_nullVec
+#print axioms FortyTwoI.Lab.PhasorAction.multiple_null_singletons_rotated_at_once
+#print axioms FortyTwoI.Lab.PhasorAction.evenWave_nat_zero_iff_even
+#print axioms FortyTwoI.Lab.PhasorAction.isEvenBit_eq_one_iff_even
+#print axioms FortyTwoI.Lab.PhasorAction.isEvenBit_ties_pi
+#print axioms FortyTwoI.Lab.PhasorAction.isEven_ties_pi
+#print axioms FortyTwoI.Lab.PhasorAction.euler_phases_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.rh_ties_to_e
+#print axioms FortyTwoI.Lab.PhasorAction.forty_two_i_has_null
+#print axioms FortyTwoI.Lab.PhasorAction.singletons_three_ties_package

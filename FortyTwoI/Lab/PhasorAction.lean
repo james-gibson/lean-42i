@@ -6896,7 +6896,228 @@ theorem rh_singleton_observation_graded :
     fun p => safe_null_plane_rotation p (1 / 2) rfl, tumble_seam_height,
     rh_truth_proof_subsingleton, line_statement_not_singleton_statement⟩
 
+/-! ## Pass 71 — Multiple singleton centers rotated at once; isEven–π, RH–e, 42i null
+
+The reader's remark, verbatim: *"yes but we now have multiple singletons to rotate at once.
+isEven ties to pi RH ties to e 42i has a null"*.
+
+Three ties, none of them a proof of `RhStatement`:
+
+1. **Multiple coordinate singletons rotated at once.** For `z : Fin n → ℂ`, define
+   coordinatewise rotation about a center tuple `c` by phasors `p`:
+   `rotVec n c p z = fun i => rot (c i) (p i) (z i)`. `rotVec_fixes_iff`:
+   `rotVec n c p z = z ↔ ∀ i, p i = 1 ∨ z i = c i` — coordinate `i` is fixed either because
+   its phasor is the identity or because the point sits at that coordinate's singleton center
+   `c i`. For the common null center `nullVec n = (1/2,…,1/2)` and all nontrivial
+   coordinate phasors (`∀ i, p i ≠ 1`), the ONLY common fixed tuple is `nullVec n`:
+   `rotVec_fixes_iff_nullVec`. So several singleton centers can be rotated simultaneously,
+   but they prescribe a unique null reference vector, not independent freedoms; and
+   `nullVec n` lies in every coordinate seam (`multiple_null_singletons_rotated_at_once`).
+2. **`isEven` ties to π.** The even wave `evenWave x = sin(π x / 2)` has zeros exactly at
+   even integers: `evenWave_nat_zero_iff_even`; with `isEvenBit n` the evenness truth bit,
+   `isEvenBit_eq_one_iff_even` gives `evenWave (n : ℝ) = 0 ↔ isEvenBit n = 1`
+   (`isEvenBit_ties_pi`). `isEven_ties_pi` packages `π ≠ 0`, even zeros, odd nonzeros, and
+   the bit equality.
+3. **RH ties to e.** Euler's exponential gives the half-turn phasor `exp(π i) = −1`
+   (`euler_identity`); `twin_is_pi_turn`: `F (exp(π i)) s = 1 − s = Tumble s`;
+   `twin_pair_sum_one`: `s + Tumble s = 1` with midpoint `1/2 = rhCoord`. The half-angle
+   exponent average `(exp(iπ/3) + exp(−iπ/3))/2 = 1/2` (`half_via_e_and_pi`, its real part is
+   `rhCoord`), and `Real.exp 1 ≠ 0`. `rh_ties_to_e` packages `RhStatement` alongside these
+   exponent/half-turn identities — the tie is through the rotation constant and midpoint,
+   NOT a proof of occupancy; `H_bridge` remains open.
+4. **42i has a null.** `forty_two_i_has_null` collects: in the address ring, `21 ≠ 0`,
+   `21² = 21`, `2·21 = 0` (`null_21_shared_zero_ring`, `null_ring_zero_divisor`); in the
+   plane, the null point is `1/2`, fixed by `Tumble` and `conj` (`null_is_at_rhCoord`);
+   `rhCoord = 1/2` and `2 * rhCoord = 1`; in every dimension `nullVec n` lies in all
+   coordinate seams.
+-/
+
+/-- Coordinatewise rotation about a center tuple `c` by phasors `p`. -/
+noncomputable def rotVec (n : ℕ) (c p z : Fin n → ℂ) : Fin n → ℂ :=
+  fun i => rot (c i) (p i) (z i)
+
+/-- A coordinatewise rotation fixes `z` iff each coordinate either has identity phasor or
+sits at its center. -/
+theorem rotVec_fixes_iff (n : ℕ) (c p z : Fin n → ℂ) :
+    rotVec n c p z = z ↔ ∀ i : Fin n, p i = 1 ∨ z i = c i := by
+  constructor
+  · intro h i
+    have hi : rot (c i) (p i) (z i) = z i := congrFun h i
+    by_cases hp : p i = 1
+    · exact Or.inl hp
+    · exact Or.inr ((rot_fixes_iff_centre (c i) (p i) (z i) hp).mp hi)
+  · intro h
+    funext i
+    rcases h i with hp | hz
+    · unfold rotVec rot
+      rw [hp]
+      ring
+    · unfold rotVec rot
+      rw [hz]
+      ring
+
+/-- With all coordinate phasors nontrivial, the unique common fixed tuple about
+`nullVec n` is `nullVec n` itself. -/
+theorem rotVec_fixes_iff_nullVec (n : ℕ) (p z : Fin n → ℂ)
+    (hp : ∀ i : Fin n, p i ≠ 1) :
+    rotVec n (nullVec n) p z = z ↔ z = nullVec n := by
+  rw [rotVec_fixes_iff]
+  constructor
+  · intro h
+    funext i
+    exact (h i).resolve_left (hp i)
+  · intro h i
+    exact Or.inr (by rw [h])
+
+/-- **Multiple coordinate singleton centers rotated at once**: every nontrivial coordinate
+rotation around the common null fixes the null vector; it is the unique common fixed tuple;
+and the null vector lies in every coordinate seam. -/
+theorem multiple_null_singletons_rotated_at_once (n : ℕ) (p : Fin n → ℂ)
+    (hp : ∀ i : Fin n, p i ≠ 1) :
+    (rotVec n (nullVec n) p (nullVec n) = nullVec n) ∧
+      (∀ z : Fin n → ℂ, rotVec n (nullVec n) p z = z ↔ z = nullVec n) ∧
+      (∀ i : Fin n, nullVec n ∈ laserSeam n i) := by
+  refine ⟨?_, fun z => rotVec_fixes_iff_nullVec n p z hp, ?_⟩
+  · rw [rotVec_fixes_iff]
+    intro i
+    exact Or.inr rfl
+  · intro i
+    simp [laserSeam, nullVec]
+
+/-- The even wave vanishes at natural `n` iff `n` is even. -/
+theorem evenWave_nat_zero_iff_even (n : ℕ) :
+    evenWave (n : ℝ) = 0 ↔ Even n := by
+  rcases Nat.even_or_odd n with hn | hn
+  · refine ⟨fun _ => hn, fun _ => ?_⟩
+    rcases hn with ⟨k, rfl⟩
+    have hcast : ((k + k : ℕ) : ℝ) = 2 * (k : ℝ) := by push_cast; ring
+    rw [hcast]
+    simpa using evenWave_zero_even (k : ℤ)
+  · have hnz : evenWave (n : ℝ) ≠ 0 := by
+      rcases hn with ⟨k, hk⟩
+      have hcast : (n : ℝ) = 2 * (k : ℝ) + 1 := by
+        rw [hk]
+        push_cast
+        ring
+      rw [hcast]
+      simpa using evenWave_odd_ne_zero (k : ℤ)
+    refine ⟨fun h => absurd h hnz, fun h => ?_⟩
+    exact absurd h (by
+      intro he
+      rcases he with ⟨m, hm⟩
+      rcases hn with ⟨k, hk⟩
+      omega)
+
+/-- The evenness truth bit equals 1 iff the natural is even. -/
+theorem isEvenBit_eq_one_iff_even (n : ℕ) :
+    isEvenBit n = 1 ↔ Even n := by
+  unfold isEvenBit
+  by_cases h : n % 2 = 0
+  · have hnEven : Even n := by
+      have hdvd : 2 ∣ n := Nat.dvd_of_mod_eq_zero h
+      rcases hdvd with ⟨k, hk⟩
+      exact ⟨k, by omega⟩
+    simp [h, hnEven]
+  · have hnNot : ¬ Even n := by
+      intro he
+      rcases he with ⟨k, hk⟩
+      apply h
+      have hdvd : 2 ∣ n := ⟨k, by omega⟩
+      exact Nat.mod_eq_zero_of_dvd hdvd
+    simp [h, hnNot]
+
+/-- **`isEven` ties to π**: natural `n` is a zero of `sin(π n / 2)` iff its evenness bit is
+1. -/
+theorem isEvenBit_ties_pi (n : ℕ) :
+    evenWave (n : ℝ) = 0 ↔ isEvenBit n = 1 :=
+  (evenWave_nat_zero_iff_even n).trans (isEvenBit_eq_one_iff_even n).symm
+
+/-- Package of the even–π tie: `π ≠ 0`, every natural evenness bit matches the π-wave zero,
+and even integers are zeros while odd integers are nonzeros. -/
+theorem isEven_ties_pi :
+    Real.pi ≠ 0 ∧
+      (∀ n : ℕ, evenWave (n : ℝ) = 0 ↔ isEvenBit n = 1) ∧
+      (∀ k : ℤ, evenWave (2 * (k : ℝ)) = 0 ∧ evenWave (2 * (k : ℝ) + 1) ≠ 0) :=
+  ⟨ne_of_gt Real.pi_pos, isEvenBit_ties_pi, fun k => ⟨evenWave_zero_even k, evenWave_odd_ne_zero k⟩⟩
+
+/-- The Euler phasor `exp(π i)` acts as the twin `Tumble` about the seam. -/
+theorem euler_phases_tumble (s : ℂ) :
+    F (Complex.exp (Real.pi * Complex.I)) s = Tumble s :=
+  (twin_is_pi_turn s).trans (tumble_eq_twin s).symm
+
+/-- **RH ties to e through the half-turn phasor**: `exp(π i) = −1` makes the twin a
+rotation by the Euler phasor; twin pairs sum to 1 with midpoint `rhCoord = 1/2`; the
+half-angle exponent average is `1/2`; and `exp 1 ≠ 0`. `RhStatement` appears only as the
+seam statement (definition), not as a proved premise or conclusion. -/
+theorem rh_ties_to_e :
+    RhStatement ↔
+      (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) ∧
+        Complex.exp (Real.pi * Complex.I) = -1 ∧
+        (∀ s : ℂ, F (Complex.exp (Real.pi * Complex.I)) s = Tumble s) ∧
+        (∀ s : ℂ, s + Tumble s = 1) ∧
+        ((Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) +
+          Complex.exp (-(((Real.pi / 3 : ℝ) : ℂ) * Complex.I))) / 2 = (1 / 2 : ℂ)) ∧
+        (((Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) +
+          Complex.exp (-(((Real.pi / 3 : ℝ) : ℂ) * Complex.I))) / 2).re = rhCoord) ∧
+        (Real.exp 1 ≠ 0) := by
+  have hhalf_re :
+      (((Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) +
+        Complex.exp (-(((Real.pi / 3 : ℝ) : ℂ) * Complex.I))) / 2).re = rhCoord) := by
+    rw [half_via_e_and_pi]
+    unfold rhCoord
+    norm_num
+  have hR : (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) ↔ RhStatement := Iff.rfl
+  constructor
+  · intro hrh
+    exact ⟨fun s hz => hrh s hz, Complex.exp_pi_mul_I,
+      euler_phases_tumble, twin_pair_sum_one, half_via_e_and_pi, hhalf_re,
+      (Real.exp_pos 1).ne'⟩
+  · intro h
+    exact h.1
+
+/-- **42i has a null**: in the address ring 21 is the nonzero idempotent zero-divisor; in
+the plane the null is `1/2`, fixed by Tumble and conjugation at `rhCoord = 1/2` with
+`2 rhCoord = 1`; in every dimension `nullVec n` lies in all coordinate seams. -/
+theorem forty_two_i_has_null :
+    ((21 : ZMod 42) * 21 = 21 ∧ (2 : ZMod 42) * 21 = 0 ∧ (21 : ZMod 42) ≠ 0) ∧
+      ((⟨(1 / 2 : ℝ), 0⟩ : ℂ) = 1 / 2 ∧ Tumble (1 / 2 : ℂ) = (1 / 2 : ℂ) ∧
+        conj (1 / 2 : ℂ) = (1 / 2 : ℂ)) ∧
+      (rhCoord = 1 / 2 ∧ (2 : ℝ) * rhCoord = 1) ∧
+      (∀ n : ℕ, ∀ i : Fin n, nullVec n ∈ laserSeam n i) := by
+  refine ⟨null_21_shared_zero_ring, ?_, ?_, ?_⟩
+  · have hpt : (⟨(1 / 2 : ℝ), 0⟩ : ℂ) = 1 / 2 := by
+      apply Complex.ext <;> simp
+    exact ⟨hpt, tumble_half, conj_half⟩
+  · exact ⟨by unfold rhCoord; norm_num, two_mul_rhCoord_eq_one⟩
+  · intro n i
+    simp [laserSeam, nullVec]
+
+/-- Three-way package of Pass 71: multiple singleton centers rotate to a unique null vector;
+isEven ties to π; RH ties to the Euler half-turn phasor and midpoint (not proved); 42i has
+its null address 21 / point 1/2. -/
+theorem singletons_three_ties_package :
+    (∀ n : ℕ, ∀ p : Fin n → ℂ, (∀ i, p i ≠ 1) →
+      rotVec n (nullVec n) p (nullVec n) = nullVec n ∧
+        (∀ z : Fin n → ℂ, rotVec n (nullVec n) p z = z ↔ z = nullVec n)) ∧
+      (∀ n : ℕ, evenWave (n : ℝ) = 0 ↔ isEvenBit n = 1) ∧
+      (Complex.exp (Real.pi * Complex.I) = -1 ∧
+        (∀ s : ℂ, F (Complex.exp (Real.pi * Complex.I)) s = Tumble s) ∧
+        (∀ s : ℂ, s + Tumble s = 1) ∧
+        (((Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) +
+          Complex.exp (-(((Real.pi / 3 : ℝ) : ℂ) * Complex.I))) / 2).re = rhCoord)) ∧
+      ((21 : ZMod 42) * 21 = 21 ∧ (2 : ZMod 42) * 21 = 0 ∧ (21 : ZMod 42) ≠ 0) ∧
+      ((⟨(1 / 2 : ℝ), 0⟩ : ℂ) = 1 / 2 ∧ rhCoord = 1 / 2) := by
+  refine ⟨fun n p hp => ?_, isEvenBit_ties_pi, ?_, null_21_shared_zero_ring, ?_⟩
+  · exact ⟨(multiple_null_singletons_rotated_at_once n p hp).1,
+      (multiple_null_singletons_rotated_at_once n p hp).2.1⟩
+  · refine ⟨Complex.exp_pi_mul_I, euler_phases_tumble, twin_pair_sum_one, ?_⟩
+    rw [half_via_e_and_pi]
+    unfold rhCoord
+    norm_num
+  · exact ⟨by apply Complex.ext <;> simp, by unfold rhCoord; norm_num⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

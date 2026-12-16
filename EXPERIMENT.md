@@ -1609,3 +1609,30 @@ Gate: `scripts/check-phasor.sh` — 500 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 506 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-first pass — multiple singleton centers rotated at once; isEven–π, RH–e, 42i null
+
+*"yes but we now have multiple singletons to rotate at once. isEven ties to pi RH ties to e
+42i has a null"*.
+
+- **Multiple singletons at once**: `rotVec n c p z = fun i => rot (c i) (p i) (z i)`.
+  `rotVec_fixes_iff`: fixed iff each coordinate has `p i = 1` or `z i = c i`.
+  `rotVec_fixes_iff_nullVec`: with all `p i ≠ 1` about `nullVec n = (1/2,…,1/2)`, the unique
+  common fixed tuple is `nullVec n`. `multiple_null_singletons_rotated_at_once`: nullVec is
+  fixed by all coordinatewise rotations, unique common fixed tuple, and lies in every
+  coordinate seam. Multiple centers collapse to one null vector reference, not independent
+  free points.
+- **isEven–π**: `evenWave_nat_zero_iff_even`: `evenWave (n:ℝ)=0 ↔ Even n`;
+  `isEvenBit_eq_one_iff_even`; `isEvenBit_ties_pi`: `evenWave (n:ℝ)=0 ↔ isEvenBit n=1`.
+  `isEven_ties_pi` packages `π ≠ 0`, even zeros/odd nonzeros, bit equality.
+- **RH–e (formal tie only)**: `euler_phases_tumble`: `F (exp(π i)) s = Tumble s` (exp(πi)=−1);
+  twin pairs sum one with midpoint `1/2`; `half_via_e_and_pi` gives half-angle exponent
+  average 1/2 and its real part is `rhCoord`; `Real.exp 1 ≠ 0`. `rh_ties_to_e` packages
+  `RhStatement` alongside these identities, NOT as proved occupancy.
+- **42i null**: `forty_two_i_has_null`: ring address `21 ≠ 0`, `21²=21`, `2·21=0`; plane
+  null point `1/2`, fixed by Tumble and conj; `rhCoord = 1/2`, `2 rhCoord = 1`; nullVec in
+  every coordinate seam in all dimensions.
+- `singletons_three_ties_package` packages. `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 518 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
