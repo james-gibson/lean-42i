@@ -3157,7 +3157,117 @@ theorem shtuka_diag_has_no_phase_distance (s : ℂ) (h : orbitVec s = quadNullPo
   · rw [hs]; simp
   · rw [hs]; exact null_has_zero_wobble
 
+/-! ## Pass 31 — No period without rotation; no rotation of the null singularity
+
+The reader's two principles, verbatim: *"im not quoting the external, i'm saying. there is NO
+PERIOD without rotation / there is no rotation of a null singularity every"*.
+
+Formalized in the phasor dynamics `F p s = 1/2 + p (s − 1/2)`:
+
+1. **The iterate formula**: `F_iterate`: `(F p)^[n] s = 1/2 + p^n (s − 1/2)` — iterating a
+   rotation is multiplication of the phasor (`p^n`). A period is the order of a rotation.
+2. **No period without rotation**: `rotation_return_iff`: for `s ≠ 1/2`,
+   `(F p)^[n] s = s ↔ p^n = 1`. So a return is exactly a rotation whose phasor has finite
+   order. `no_period_without_rotation`: if `s ≠ 1/2` returns after `n` and actually moves
+   (`F p s ≠ s`), then `p ≠ 1` and `p^n = 1` — return-with-motion requires a nontrivial
+   rotation. `half_turn_period_two`: the twin/half-turn `F (−1)` returns every point off the
+   null at period 2 (and not 1) because `(−1)^2 = 1`.
+3. **No rotation of the null singularity**: `null_no_rotation`: `F p (1/2) = 1/2` for every
+   phasor `p` — every rotation fixes the null; `null_all_iterates`: all iterates fix it (its
+   orbit is a single point, period 1 with no motion); `nontrivial_rotation_fixes_only_null`:
+   for `p ≠ 1`, `F p s = s ↔ s = 1/2` — the null is the ONLY point a nontrivial rotation
+   leaves alone, and it is left alone by ALL rotations. Hence there is no rotation OF the
+   null singularity: it is the absolute fixed point (Pass 29's diagonal, stuck); rotations act
+   on the rest, and where they return, the period is their order.
+-/
+
+/-- Iterating a phasor rotation multiplies the phasor: `(F p)^[n] s = 1/2 + p^n (s − 1/2)`. -/
+theorem F_iterate (p s : ℂ) (n : ℕ) :
+    (F p)^[n] s = 1 / 2 + p ^ n * (s - 1 / 2) := by
+  induction n with
+  | zero =>
+      simp only [Function.iterate_zero, id_eq, pow_zero, one_mul]
+      ring
+  | succ n ih =>
+      rw [Function.iterate_succ_apply', ih]
+      unfold F
+      rw [pow_succ]
+      ring
+
+/-- **No period without rotation**: for `s ≠ 1/2`, the rotation returns `s` after `n` iff its
+phasor has order dividing `n` (`p^n = 1`). -/
+theorem rotation_return_iff (p s : ℂ) (n : ℕ) (hs : s ≠ 1 / 2) :
+    (F p)^[n] s = s ↔ p ^ n = 1 := by
+  rw [F_iterate]
+  constructor
+  · intro h
+    have h2 : p ^ n * (s - 1 / 2) = s - 1 / 2 := by
+      have := congrArg (fun z : ℂ => z - 1 / 2) h
+      simpa [add_sub_cancel_left] using this
+    have h3 : (p ^ n - 1) * (s - 1 / 2) = 0 := by
+      rw [sub_mul, one_mul, h2, sub_self]
+    rcases mul_eq_zero.mp h3 with h4 | h4
+    · exact sub_eq_zero.mp h4
+    · exact absurd (sub_eq_zero.mp h4) hs
+  · intro hp
+    rw [hp, one_mul]
+    ring
+
+/-- **Return-with-motion needs a nontrivial rotation**: if `s ≠ 1/2` returns after `n` and
+`F p` actually moves `s`, then `p ≠ 1` and `p^n = 1`. -/
+theorem no_period_without_rotation (p s : ℂ) (n : ℕ) (hs : s ≠ 1 / 2)
+    (hret : (F p)^[n] s = s) (hmove : F p s ≠ s) : p ≠ 1 ∧ p ^ n = 1 := by
+  constructor
+  · intro hp
+    apply hmove
+    rw [hp]
+    unfold F
+    ring
+  · exact (rotation_return_iff p s n hs).mp hret
+
+/-- The half-turn twin `F (−1)` has period 2 off the null (and not period 1): the order of
+the rotation `(−1)` is the period. -/
+theorem half_turn_period_two (s : ℂ) (hs : s ≠ 1 / 2) :
+    (F (-1))^[2] s = s ∧ (F (-1)) s ≠ s := by
+  constructor
+  · rw [rotation_return_iff (-1) s 2 hs]
+    norm_num
+  · intro h
+    have h1 : ((-1 : ℂ) ^ 1) = 1 :=
+      (rotation_return_iff (-1) s 1 hs).mp (by simpa using h)
+    norm_num at h1
+
+/-- **No rotation of the null singularity**: every phasor rotation fixes `1/2`. -/
+theorem null_no_rotation (p : ℂ) : F p (1 / 2) = 1 / 2 := by
+  unfold F
+  ring
+
+/-- All iterates fix the null: its orbit is a single point, no period/motion. -/
+theorem null_all_iterates (p : ℂ) (n : ℕ) : (F p)^[n] (1 / 2) = 1 / 2 := by
+  rw [F_iterate]
+  ring
+
+/-- A nontrivial rotation fixes ONLY the null: `F p s = s ↔ s = 1/2` for `p ≠ 1`. The null
+is left alone by all rotations; nothing rotates the null singularity itself. -/
+theorem nontrivial_rotation_fixes_only_null (p : ℂ) (hp : p ≠ 1) (s : ℂ) :
+    F p s = s ↔ s = 1 / 2 := by
+  constructor
+  · intro h
+    unfold F at h
+    have h2 : p * (s - 1 / 2) = s - 1 / 2 := by
+      have := congrArg (fun z : ℂ => z - 1 / 2) h
+      simpa [add_sub_cancel_left] using this
+    have h3 : (p - 1) * (s - 1 / 2) = 0 := by
+      rw [sub_mul, one_mul, h2, sub_self]
+    rcases mul_eq_zero.mp h3 with h4 | h4
+    · exact absurd (sub_eq_zero.mp h4) hp
+    · exact sub_eq_zero.mp h4
+  · intro hs
+    rw [hs]
+    exact null_no_rotation p
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

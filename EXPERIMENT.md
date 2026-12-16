@@ -734,3 +734,26 @@ No claim about the external object; `H_bridge` remains the open hinge (`bridge_i
 
 Gate: `scripts/check-phasor.sh` — 224 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-first pass — no period without rotation; no rotation of the null singularity
+
+Reader's own principles (not a citation): *"there is NO PERIOD without rotation / there is no
+rotation of a null singularity every"*. Formalized in the phasor dynamics
+`F p s = 1/2 + p (s − 1/2)`:
+
+- `F_iterate`: `(F p)^[n] s = 1/2 + p^n (s − 1/2)` — iterating a rotation multiplies the
+  phasor; period is the order of a rotation.
+- `rotation_return_iff`: for `s ≠ 1/2`, `(F p)^[n] s = s ↔ p^n = 1`.
+- `no_period_without_rotation`: if `s ≠ 1/2` returns after n and `F p` moves `s`, then
+  `p ≠ 1` and `p^n = 1` — return-with-motion requires a nontrivial rotation.
+- `half_turn_period_two`: `F (−1)` (the twin) returns off-null points at period 2 and not 1,
+  because `(−1)^2 = 1`.
+- `null_no_rotation`: `F p (1/2) = 1/2` for every phasor p — every rotation fixes the null;
+  `null_all_iterates`: all iterates fix it (single-point orbit, no period/motion);
+  `nontrivial_rotation_fixes_only_null`: for `p ≠ 1`, `F p s = s ↔ s = 1/2` — the null is
+  the only point a nontrivial rotation leaves alone, and it is left alone by all rotations.
+  So there is no rotation of the null singularity itself: it is the absolute fixed point;
+  rotations act on the rest, and where they return, the period is their order.
+
+Gate: `scripts/check-phasor.sh` — 231 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

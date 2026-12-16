@@ -253,3 +253,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.shtuka_signs_relative
 #print axioms FortyTwoI.Lab.PhasorAction.shtuka_views_coordinates
 #print axioms FortyTwoI.Lab.PhasorAction.shtuka_diag_has_no_phase_distance
+
+#print axioms FortyTwoI.Lab.PhasorAction.F_iterate
+#print axioms FortyTwoI.Lab.PhasorAction.rotation_return_iff
+#print axioms FortyTwoI.Lab.PhasorAction.no_period_without_rotation
+#print axioms FortyTwoI.Lab.PhasorAction.half_turn_period_two
+#print axioms FortyTwoI.Lab.PhasorAction.null_no_rotation
+#print axioms FortyTwoI.Lab.PhasorAction.null_all_iterates
+#print axioms FortyTwoI.Lab.PhasorAction.nontrivial_rotation_fixes_only_null
