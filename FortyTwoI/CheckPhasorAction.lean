@@ -712,3 +712,14 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.unit_direction_agrees_every_dimension
 #print axioms FortyTwoI.Lab.PhasorAction.sevenish_facts_over_and_over
 #print axioms FortyTwoI.Lab.PhasorAction.phrasing_periods_rotation_seven_agreement
+
+#print axioms FortyTwoI.Lab.PhasorAction.seam_preserved_by_F_iff
+#print axioms FortyTwoI.Lab.PhasorAction.seam_preserved_by_unit_F_iff
+#print axioms FortyTwoI.Lab.PhasorAction.F_deviation_norm
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_real_scale
+#print axioms FortyTwoI.Lab.PhasorAction.dirProjection_corotates
+#print axioms FortyTwoI.Lab.PhasorAction.primeFactors_subset_mul_of_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.prime_survives_scale
+#print axioms FortyTwoI.Lab.PhasorAction.scaled_prime_not_prime
+#print axioms FortyTwoI.Lab.PhasorAction.abc_triple_scale_not_coprime
+#print axioms FortyTwoI.Lab.PhasorAction.abc_rotation_wobble_grading_package

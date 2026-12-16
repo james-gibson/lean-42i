@@ -8476,7 +8476,166 @@ theorem phrasing_periods_rotation_seven_agreement :
     exact F_comp zeta7 q s
   · exact tumble_commutes_F zeta7
 
+/-! ## Pass 82 — Reverse abc phrasing: wobble-free seam, co-rotating measure, and primes under scale
+
+The reader's remark, verbatim: *"stated in reverse, the abc conjecture has a wobble free line
+to rotate on, or it would get smaller by nature. it has to be a value that rotates with what
+its measuring. so the primes need to survive everywhere at everyscale"*.
+
+Graded as three exact statements, not an abc proof:
+
+- **Wobble-free line to rotate on**: the zero-Wobble seam is `re = 1/2`. A rotation `F p`
+  about the null preserves the seam setwise iff `p.im = 0` (`seam_preserved_by_F_iff`):
+  real phasors (including dilations) keep the vertical seam; non-real phasors rotate it off
+  itself. Among unit phasors only `p = ±1` preserve the seam
+  (`seam_preserved_by_unit_F_iff`). `F_deviation_norm`: `‖F p s − 1/2‖ = ‖p‖·‖s − 1/2‖`;
+  `wobble_real_scale (r)`: `Wobble (F r s) = |r|·Wobble s`. So a non-unit phasor shrinks or
+  grows the radius "by nature"; a unit phasor preserves size; only `±1` leaves the fixed seam.
+- **A value that rotates with what it is measuring**: `dirProjection_corotates`: for unit `q`
+  and any covector `v`, measuring the rotated point `F q s` along the co-rotated direction
+  `q·v` equals measuring `s` along `v`:
+  `dirProjection (q·v) (F q s) = dirProjection v s`. This is the exact co-rotation invariance
+  of the directed projection; for non-unit `q` it scales (the measure follows size).
+- **Primes under every scale**:
+  - Under multiplication by any nonzero integer `k`, every prime factor survives:
+    `primeFactors_subset_mul_of_ne_zero` and `prime_survives_scale`: `p ∈ n.primeFactors →
+    p ∈ (k·n).primeFactors`. The radical of `n` divides the radical of `k·n`.
+  - But **primality of the scaled value does not survive**: `scaled_prime_not_prime`: for
+    `k ≠ 1`, `k·p` is not prime even when `p` is prime (`2·2 = 4`, etc.). New primes can
+    enter from `k`.
+  - And an **abc triple cannot be globally rescaled** and stay an abc triple:
+    `abc_triple_scale_not_coprime`: for `k ≥ 2`, `(k a, k b, k c)` has common divisor `k`
+    and is not pairwise coprime (the sum relation survives, coprimality fails). So abc is
+    scale-locked at the level of coprime triples; no dilation symmetry supplies a missing
+    abc bound.
+- **No abc/RH discharge**: the rotation/wobble and prime-scale facts are exact but do not
+  prove abc or RH; `abc_rotation_wobble_grading_package` packages them. `H_bridge` open.
+-/
+
+/-- A rotation about the null preserves the vertical seam setwise iff its phasor is real. -/
+theorem seam_preserved_by_F_iff (p : ℂ) :
+    (∀ s : ℂ, s.re = 1 / 2 → (F p s).re = 1 / 2) ↔ p.im = 0 := by
+  constructor
+  · intro h
+    have h1 := h (⟨1 / 2, 1⟩ : ℂ) (by norm_num)
+    rw [f_re p 1] at h1
+    norm_num at h1
+    linarith
+  · intro him s hs
+    have hs' : s = (⟨(1 / 2 : ℝ), s.im⟩ : ℂ) := by
+      apply Complex.ext <;> simp [hs]
+    rw [hs', f_re, him]
+    norm_num
+
+/-- Among unit phasors, only `±1` preserve the wobble-free seam. -/
+theorem seam_preserved_by_unit_F_iff (p : ℂ) (hp : ‖p‖ = 1) :
+    (∀ s : ℂ, s.re = 1 / 2 → (F p s).re = 1 / 2) ↔ p = 1 ∨ p = -1 := by
+  rw [seam_preserved_by_F_iff]
+  constructor
+  · intro him
+    have hsum := unit_phasor_re_sq_add_im_sq p hp
+    rw [him] at hsum
+    have hfac : (p.re - 1) * (p.re + 1) = 0 := by nlinarith
+    rcases eq_zero_or_eq_zero_of_mul_eq_zero hfac with h | h
+    · left
+      apply Complex.ext <;> simp [him]
+      linarith
+    · right
+      apply Complex.ext <;> simp [him]
+      linarith
+  · rintro (rfl | rfl) <;> norm_num
+
+/-- A rotation about the null scales the distance from the null by `‖p‖`. -/
+theorem F_deviation_norm (p s : ℂ) :
+    ‖F p s - 1 / 2‖ = ‖p‖ * ‖s - 1 / 2‖ := by
+  have h : F p s - 1 / 2 = p * (s - 1 / 2) := by
+    unfold F
+    ring
+  rw [h, norm_mul]
+
+/-- A real dilation/scale about the null scales Wobble by `|r|`. -/
+theorem wobble_real_scale (r : ℝ) (s : ℂ) :
+    Wobble (F (r : ℂ) s) = |r| * Wobble s := by
+  unfold Wobble F
+  have hre : (1 / 2 + (r : ℂ) * (s - 1 / 2)).re - 1 / 2 =
+      r * (s.re - 1 / 2) := by
+    simp [Complex.add_re, Complex.mul_re, Complex.sub_re]
+  rw [hre, abs_mul]
+
+/-- **A measure that co-rotates with the point**: measuring `F q s` along the rotated
+direction `q·v` equals measuring `s` along `v` for unit phasor `q`. -/
+theorem dirProjection_corotates (v q s : ℂ) (hq : ‖q‖ = 1) :
+    dirProjection (q * v) (F q s) = dirProjection v s := by
+  unfold dirProjection F
+  have hconj : conj (q * v) = conj q * conj v := by simp
+  have hqsm : conj q * q = 1 := by
+    rw [Complex.conj_mul', hq]
+    norm_num
+  have heq : conj (q * v) * (1 / 2 + q * (s - 1 / 2) - 1 / 2) =
+      conj v * (s - 1 / 2) := by
+    rw [hconj]
+    have harg : 1 / 2 + q * (s - 1 / 2) - 1 / 2 = q * (s - 1 / 2) := by ring
+    rw [harg]
+    calc
+      conj q * conj v * (q * (s - 1 / 2)) =
+          (conj q * q) * (conj v * (s - 1 / 2)) := by ring
+      _ = conj v * (s - 1 / 2) := by rw [hqsm, one_mul]
+  rw [heq]
+
+/-- Every prime factor survives multiplication by any nonzero scale factor. -/
+theorem primeFactors_subset_mul_of_ne_zero {k n : ℕ} (hk : k ≠ 0) (hn : n ≠ 0) :
+    n.primeFactors ⊆ (k * n).primeFactors := by
+  intro p hp
+  rw [Nat.mem_primeFactors] at hp ⊢
+  exact ⟨hp.1, dvd_mul_of_dvd_right hp.2.1 k, mul_ne_zero hk hn⟩
+
+/-- A prime dividing `n` survives as a prime divisor of `k·n`. -/
+theorem prime_survives_scale {p n k : ℕ} (hp : p.Prime) (hpn : p ∣ n)
+    (hk : k ≠ 0) (hn : n ≠ 0) : p ∈ (k * n).primeFactors := by
+  rw [Nat.mem_primeFactors]
+  exact ⟨hp, dvd_mul_of_dvd_right hpn k, mul_ne_zero hk hn⟩
+
+/-- Scaling a prime by a factor `k ≠ 1` is not prime. -/
+theorem scaled_prime_not_prime (p k : ℕ) (hp : p.Prime) (hk : k ≠ 1) :
+    ¬ (k * p).Prime :=
+  Nat.not_prime_mul hk hp.ne_one
+
+/-- A global scaling by `k ≥ 2` destroys pairwise coprimality of an abc triple. -/
+theorem abc_triple_scale_not_coprime {a b c k : ℕ} (h : IsABCTriple a b c)
+    (hk : 2 ≤ k) : ¬ IsABCTriple (k * a) (k * b) (k * c) := by
+  intro hs
+  have hcop : Nat.Coprime (k * a) (k * b) := hs.2.2.2.1
+  have hkgcd : k ∣ Nat.gcd (k * a) (k * b) :=
+    Nat.dvd_gcd (dvd_mul_right k a) (dvd_mul_right k b)
+  have hkgcd1 : k ∣ 1 := by
+    simpa [hcop] using hkgcd
+  have hle : k ≤ 1 := Nat.le_of_dvd (by norm_num) hkgcd1
+  omega
+
+/-- **Packet**: seam preserved by real phasors and among units only ±1; radius scales by
+`‖p‖`; Wobble scales by `|r|`; co-rotating measurement agrees for unit directions; prime
+factors survive scaling, scaled values lose primality, and abc triples lose coprimality
+under global scale. -/
+theorem abc_rotation_wobble_grading_package :
+    (∀ p : ℂ, (∀ s : ℂ, s.re = 1 / 2 → (F p s).re = 1 / 2) ↔ p.im = 0) ∧
+      (∀ p : ℂ, ‖p‖ = 1 →
+        ((∀ s : ℂ, s.re = 1 / 2 → (F p s).re = 1 / 2) ↔ p = 1 ∨ p = -1)) ∧
+      (∀ p s : ℂ, ‖F p s - 1 / 2‖ = ‖p‖ * ‖s - 1 / 2‖) ∧
+      (∀ (r : ℝ) (s : ℂ), Wobble (F (r : ℂ) s) = |r| * Wobble s) ∧
+      (∀ v q s : ℂ, ‖q‖ = 1 → dirProjection (q * v) (F q s) = dirProjection v s) ∧
+      (∀ k n : ℕ, k ≠ 0 → n ≠ 0 →
+        n.primeFactors ⊆ (k * n).primeFactors) ∧
+      (∀ p k : ℕ, p.Prime → k ≠ 1 → ¬ (k * p).Prime) ∧
+      (∀ a b c k : ℕ, IsABCTriple a b c → 2 ≤ k →
+        ¬ IsABCTriple (k * a) (k * b) (k * c)) :=
+  ⟨seam_preserved_by_F_iff, seam_preserved_by_unit_F_iff, F_deviation_norm,
+    wobble_real_scale, dirProjection_corotates,
+    fun k n hk hn => primeFactors_subset_mul_of_ne_zero hk hn,
+    fun p k hp hk => scaled_prime_not_prime p k hp hk,
+    fun a b c k h hk => abc_triple_scale_not_coprime h hk⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

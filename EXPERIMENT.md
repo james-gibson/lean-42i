@@ -1863,3 +1863,27 @@ over] grants a directional vector to agree on"*.
 
 Gate: `scripts/check-phasor.sh` — 632 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-second pass — Reverse abc phrasing: wobble-free seam, co-rotating measure, primes under scale
+
+*"stated in reverse, the abc conjecture has a wobble free line to rotate on, or it would get
+smaller by nature. it has to be a value that rotates with what its measuring. so the primes
+need to survive everywhere at everyscale"*.
+
+- **Wobble-free line**: `seam_preserved_by_F_iff p`: `F p` preserves seam `re=1/2` setwise
+  iff `p.im=0`; `seam_preserved_by_unit_F_iff`: among unit phasors only `±1`. `F_deviation_norm`:
+  `‖F p s -1/2‖=‖p‖*‖s-1/2‖`; `wobble_real_scale r`: `Wobble (F r s)=|r|*Wobble s` — non-unit
+  phasors shrink/grow radius, unit preserves size, only ±1 keeps fixed seam.
+- **Co-rotating measure**: `dirProjection_corotates`: for `‖q‖=1`,
+  `dirProjection (q*v) (F q s)=dirProjection v s` — measuring rotated point along rotated
+  direction equals measuring original.
+- **Primes under scale**: `primeFactors_subset_mul_of_ne_zero`: `n.primeFactors ⊆
+  (k*n).primeFactors` for nonzero k,n; `prime_survives_scale`; but `scaled_prime_not_prime`:
+  `k*p` not prime when p prime and `k≠1`; and `abc_triple_scale_not_coprime`: scaling an abc
+  triple by `k≥2` breaks pairwise coprimality. Thus prime divisors survive scale, primality
+  and abc coprimality do not.
+- `abc_rotation_wobble_grading_package` packages. Exact geometry/arithmetic, no abc/RH
+  discharge; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 642 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
