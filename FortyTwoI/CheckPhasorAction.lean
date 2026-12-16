@@ -608,3 +608,12 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_phase_all_shifts
 #print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_phase_shift_if_one
 #print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_phase_claim
+
+#print axioms FortyTwoI.Lab.PhasorAction.TanPhaseHypothesis
+#print axioms FortyTwoI.Lab.PhasorAction.PhaseRHLink
+#print axioms FortyTwoI.Lab.PhasorAction.phase_rh_link_iff_bridge_link
+#print axioms FortyTwoI.Lab.PhasorAction.phase_rh_double_link_iff
+#print axioms FortyTwoI.Lab.PhasorAction.phase_rh_link_transfers
+#print axioms FortyTwoI.Lab.PhasorAction.phase_rh_link_same_truth
+#print axioms FortyTwoI.Lab.PhasorAction.phase_rh_link_inherits_faces
+#print axioms FortyTwoI.Lab.PhasorAction.phase_rh_relation_graded

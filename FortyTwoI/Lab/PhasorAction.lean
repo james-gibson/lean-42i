@@ -7305,7 +7305,121 @@ theorem tan_pi_pow_e_phase_claim :
   · intro h
     exact tan_pi_pow_e_eq_one_implies h
 
+/-! ## Pass 74 — What if `tan(π^e)` were related to RH? Conditional link only
+
+The reader's follow-up, verbatim: *"but what if it was related to RH"*.
+
+Graded as a conditional hypothesis, never asserted:
+
+- Let `TanPhaseHypothesis := Real.tan (Real.pi ^ Real.exp 1) = 1` and
+  `PhaseRHLink := TanPhaseHypothesis ↔ RhStatement`. There is no proof of either side or of
+  the link; if one *assumes* `PhaseRHLink`, the logic transfers every RH face to the phase
+  claim. Because `bridge_iff_rh : H_bridge ↔ RhStatement` is proved, any phase↔RH link is
+  exactly a phase↔`H_bridge` link (`phase_rh_link_iff_bridge_link`), and by
+  `rhDouble_iff_rh` also a phase↔`RhDouble` link (`phase_rh_double_link_iff`). So no new
+  open lemma appears: `H_bridge` remains the single hinge.
+- `phase_rh_link_transfers`: under the link, `T → RH`, `RH → T`, `¬T → ¬RH`, `¬RH → ¬T`.
+  `phase_rh_link_same_truth`: under the link, either both are true or both are false
+  (classical truth-value agreement). Proving one would prove the other; falsifying one
+  would falsify the other.
+- `phase_rh_link_inherits_faces`: under the link, `T` is equivalent to all the proved faces
+  of RH: `H_bridge`, `RhDouble`, `∀ d > 0, ¬ Occupancy d` (`rh_over_infinite_wobbles`),
+  zero Wobble at every zero (`rh_iff_zero_wobble_zeros`), and every zero KleinTumble-fixed
+  (`untumbled_iff_rh`). That is a statement about the logical shape of a hypothetical link,
+  not evidence for it.
+- `phase_rh_relation_graded` packages definitions/theorems. No axiom or unproven link is
+  added; `H_bridge` open.
+-/
+
+/-- The unproved tangent phase claim `tan(π^e) = 1`. -/
+noncomputable def TanPhaseHypothesis : Prop :=
+  Real.tan (Real.pi ^ Real.exp 1) = 1
+
+/-- Hypothetical equivalence: the tangent phase claim is linked to RH. -/
+noncomputable def PhaseRHLink : Prop :=
+  TanPhaseHypothesis ↔ RhStatement
+
+/-- Under a phase↔RH link, the same link holds with the bridge (by `bridge_iff_rh`). -/
+theorem phase_rh_link_iff_bridge_link :
+    PhaseRHLink ↔ (TanPhaseHypothesis ↔ H_bridge) := by
+  unfold PhaseRHLink
+  constructor
+  · intro h
+    exact h.trans bridge_iff_rh.symm
+  · intro h
+    exact h.trans bridge_iff_rh
+
+/-- A phase↔double-RH link is the same as a phase↔RH link. -/
+theorem phase_rh_double_link_iff :
+    (TanPhaseHypothesis ↔ RhDouble) ↔ PhaseRHLink := by
+  unfold PhaseRHLink
+  constructor
+  · intro h
+    exact h.trans rhDouble_iff_rh
+  · intro h
+    exact h.trans rhDouble_iff_rh.symm
+
+/-- Under a phase↔RH link, truth transfers both ways and so does falsity. -/
+theorem phase_rh_link_transfers (h : PhaseRHLink) :
+    (TanPhaseHypothesis → RhStatement) ∧
+      (RhStatement → TanPhaseHypothesis) ∧
+      (¬ TanPhaseHypothesis → ¬ RhStatement) ∧
+      (¬ RhStatement → ¬ TanPhaseHypothesis) := by
+  unfold PhaseRHLink at h
+  refine ⟨h.mp, h.mpr, ?_, ?_⟩
+  · intro hnt hr
+    exact hnt (h.mpr hr)
+  · intro hnr ht
+    exact hnr (h.mp ht)
+
+/-- Under a phase↔RH link, the phase claim and RH have the same truth value. -/
+theorem phase_rh_link_same_truth (h : PhaseRHLink) :
+    (TanPhaseHypothesis ∧ RhStatement) ∨
+      (¬ TanPhaseHypothesis ∧ ¬ RhStatement) := by
+  unfold PhaseRHLink at h
+  by_cases ht : TanPhaseHypothesis
+  · exact Or.inl ⟨ht, h.mp ht⟩
+  · exact Or.inr ⟨ht, fun hr => ht (h.mpr hr)⟩
+
+/-- Under a phase↔RH link, the phase claim is equivalent to every proved face of RH:
+bridge, doubled RH, no positive occupancy, zero Wobble on all zeros, and every zero
+KleinTumble-fixed. -/
+theorem phase_rh_link_inherits_faces (h : PhaseRHLink) :
+    (TanPhaseHypothesis ↔ H_bridge) ∧
+      (TanPhaseHypothesis ↔ RhDouble) ∧
+      (TanPhaseHypothesis ↔ ∀ d : ℝ, d > 0 → ¬ Occupancy d) ∧
+      (TanPhaseHypothesis ↔ ∀ s : ℂ, NontrivialZero s → Wobble s = 0) ∧
+      (TanPhaseHypothesis ↔ ∀ s : ℂ, NontrivialZero s → KleinTumble s = s) := by
+  unfold PhaseRHLink at h
+  refine ⟨h.trans bridge_iff_rh.symm, h.trans rhDouble_iff_rh.symm,
+    h.trans rh_over_infinite_wobbles, h.trans rh_iff_zero_wobble_zeros,
+    h.trans untumbled_iff_rh.symm⟩
+
+/-- Packet for the hypothetical phase–RH link: bridge equivalence, transfer of truth and
+falsity, same-truth-value disjunction, and inheritance of all RH faces. Conditional logic
+only; no link is asserted or proved. -/
+theorem phase_rh_relation_graded :
+    (PhaseRHLink ↔ (TanPhaseHypothesis ↔ H_bridge)) ∧
+      ((TanPhaseHypothesis ↔ RhDouble) ↔ PhaseRHLink) ∧
+      (PhaseRHLink →
+        (TanPhaseHypothesis → RhStatement) ∧
+          (RhStatement → TanPhaseHypothesis) ∧
+          (¬ TanPhaseHypothesis → ¬ RhStatement) ∧
+          (¬ RhStatement → ¬ TanPhaseHypothesis)) ∧
+      (PhaseRHLink →
+        (TanPhaseHypothesis ∧ RhStatement) ∨
+          (¬ TanPhaseHypothesis ∧ ¬ RhStatement)) ∧
+      (PhaseRHLink →
+        (TanPhaseHypothesis ↔ H_bridge) ∧
+          (TanPhaseHypothesis ↔ RhDouble) ∧
+          (TanPhaseHypothesis ↔ ∀ d : ℝ, d > 0 → ¬ Occupancy d) ∧
+          (TanPhaseHypothesis ↔ ∀ s : ℂ, NontrivialZero s → Wobble s = 0) ∧
+          (TanPhaseHypothesis ↔ ∀ s : ℂ, NontrivialZero s → KleinTumble s = s)) :=
+  ⟨phase_rh_link_iff_bridge_link, phase_rh_double_link_iff,
+    phase_rh_link_transfers, phase_rh_link_same_truth, phase_rh_link_inherits_faces⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

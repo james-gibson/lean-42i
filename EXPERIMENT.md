@@ -1677,3 +1677,21 @@ where ONE exists as a unique value, is tan(pi^e)"*.
 
 Gate: `scripts/check-phasor.sh` — 536 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-fourth pass — What if `tan(π^e)` were related to RH? Conditional link only
+
+*"but what if it was related to RH"*.
+
+- Definitions: `TanPhaseHypothesis := Real.tan (π^e) = 1`, `PhaseRHLink :=
+  TanPhaseHypothesis ↔ RhStatement` — neither asserted nor proved.
+- Conditional transfer: `phase_rh_link_iff_bridge_link`: `PhaseRHLink ↔ (TanPhaseHypothesis
+  ↔ H_bridge)` via `bridge_iff_rh`; `phase_rh_double_link_iff`: phase↔`RhDouble` equivalent to
+  phase↔RH. `phase_rh_link_transfers`: under link, T→RH, RH→T, ¬T→¬RH, ¬RH→¬T.
+  `phase_rh_link_same_truth`: under link, both true or both false. `phase_rh_link_inherits_faces`:
+  under link, T is equivalent to `H_bridge`, `RhDouble`, `∀ d>0, ¬Occupancy d`,
+  zero Wobble at every zero, and every zero KleinTumble-fixed.
+- `phase_rh_relation_graded` packages. Conditional logic only; no new axiom and no claim that
+  `tan(π^e)=1` or `PhaseRHLink` holds. `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 544 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
