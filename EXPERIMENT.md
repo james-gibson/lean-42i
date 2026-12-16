@@ -1227,3 +1227,19 @@ No RH content claim; `H_bridge` open.
 
 Gate: `scripts/check-phasor.sh` — 348 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifty-fourth pass — two rotations from 1 reach 0: quarter-turn squared is the tumble
+
+*"ah yes, but -0 is two rotations away from 1"*. In the phasor action
+`F p s = 1/2 + p(s − 1/2)`:
+
+- `quarter_turn_sq_is_tumble`: `(F I)^[2] s = Tumble s` (`I^2 = −1`); two quarter-turns =
+  one half-turn.
+- `one_quarter_turn_one`: `F I 1 = (1+I)/2` (one step off the real axis, height 1/2);
+  `two_quarter_turns_one_to_zero`: `(F I)^[2] 1 = 0`.
+- `neg_quarter_turn_sq_is_tumble`, `two_neg_quarter_turns_one_to_zero`: `(F (−I))^[2] 1 = 0`.
+- `four_quarter_turns_return`: `(F I)^[4] s = s`.
+- `two_rotations_from_one_to_zero`: package incl. `-0 = 0` in ℂ.
+
+Gate: `scripts/check-phasor.sh` — 355 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

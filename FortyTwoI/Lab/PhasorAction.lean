@@ -5035,7 +5035,89 @@ theorem euler_through_tumble :
   ⟨neg_zero_eq_zero_complex, tumble_zero, tumble_one,
     euler_value_twin_two.1, euler_value_twin_two.2, tumble_null_fixed⟩
 
+/-! ## Pass 54 — Two rotations from 1 reach 0: quarter-turn squared is the tumble
+
+The reader's remark, verbatim: *"ah yes, but -0 is two rotations away from 1"*.
+
+In the phasor action `F p s = 1/2 + p (s − 1/2)`:
+
+- `quarter_turn_sq_is_tumble`: `(F I)^[2] s = Tumble s` because `I^2 = −1` and
+  `Tumble s = 1 − s`: two quarter-turns equal one half-turn.
+- `one_quarter_turn_one`: `F I 1 = (1 + I)/2` — one quarter-turn from 1 is complex (height
+  1/2); `two_quarter_turns_one_to_zero`: `(F I)^[2] 1 = 0`.
+- `neg_quarter_turn_sq_is_tumble`, so `(F (−I))^[2] 1 = 0` too.
+- `four_quarter_turns_return`: `(F I)^[4] s = s` (quarter-turn order 4).
+- `two_rotations_from_one_to_zero` packages: both ±I rotations reach 0 from 1 in two steps,
+  one step from 1 is `(1+I)/2`, four return 1, and `−0 = 0` in ℂ; equivalently 0 is one
+  half-turn (`Tumble`) from 1.
+
+So "two rotations away from 1" is exact with the quarter-turn generator; the intermediate
+is off the real axis, and the second rotation lands on 0 (= −0). No RH content claim;
+`H_bridge` remains open.
+-/
+
+/-- Two quarter-turns equal one half-turn: `(F I)^[2] = Tumble`. -/
+theorem quarter_turn_sq_is_tumble (s : ℂ) : (F Complex.I)^[2] s = Tumble s := by
+  rw [F_iterate Complex.I s 2]
+  have hI2 : Complex.I ^ 2 = -1 := by
+    rw [pow_two, Complex.I_mul_I]
+  rw [hI2]
+  rw [tumble_eq_twin]
+  ring
+
+/-- One quarter-turn from 1 lands at `(1 + I)/2` (complex height 1/2). -/
+theorem one_quarter_turn_one : F Complex.I (1 : ℂ) = (1 + Complex.I) / 2 := by
+  unfold F
+  ring
+
+/-- Two quarter-turns take 1 to 0. -/
+theorem two_quarter_turns_one_to_zero : (F Complex.I)^[2] (1 : ℂ) = 0 := by
+  rw [quarter_turn_sq_is_tumble]
+  rw [tumble_eq_twin]
+  ring
+
+/-- The negative quarter-turn squares to the same half-turn. -/
+theorem neg_quarter_turn_sq_is_tumble (s : ℂ) :
+    (F (-Complex.I))^[2] s = Tumble s := by
+  rw [F_iterate (-Complex.I) s 2]
+  have hI2 : (-Complex.I) ^ 2 = -1 := by
+    rw [pow_two]
+    rw [neg_mul_neg, Complex.I_mul_I]
+  rw [hI2]
+  rw [tumble_eq_twin]
+  ring
+
+theorem two_neg_quarter_turns_one_to_zero :
+    (F (-Complex.I))^[2] (1 : ℂ) = 0 := by
+  rw [neg_quarter_turn_sq_is_tumble]
+  rw [tumble_eq_twin]
+  ring
+
+/-- Four quarter-turns return every point. -/
+theorem four_quarter_turns_return (s : ℂ) :
+    (F Complex.I)^[4] s = s := by
+  rw [F_iterate Complex.I s 4]
+  have hI2 : Complex.I ^ 2 = -1 := by
+    rw [pow_two, Complex.I_mul_I]
+  have hI4 : Complex.I ^ 4 = 1 := by
+    rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, hI2]
+    norm_num
+  rw [hI4, one_mul]
+  ring
+
+/-- **Two rotations away from 1**: both ±quarter-turns take 1 to 0 in two steps, one step
+lands at `(1+I)/2`, four return 1; and `−0 = 0` in ℂ. -/
+theorem two_rotations_from_one_to_zero :
+    (F Complex.I)^[2] (1 : ℂ) = 0 ∧
+      (F (-Complex.I))^[2] (1 : ℂ) = 0 ∧
+      F Complex.I (1 : ℂ) = (1 + Complex.I) / 2 ∧
+      (F Complex.I)^[4] (1 : ℂ) = 1 ∧
+      (-0 : ℂ) = 0 :=
+  ⟨two_quarter_turns_one_to_zero, two_neg_quarter_turns_one_to_zero,
+    one_quarter_turn_one, four_quarter_turns_return 1, neg_zero_eq_zero_complex⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

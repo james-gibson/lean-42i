@@ -400,3 +400,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.tumble_two
 #print axioms FortyTwoI.Lab.PhasorAction.euler_value_twin_two
 #print axioms FortyTwoI.Lab.PhasorAction.euler_through_tumble
+
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_sq_is_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.one_quarter_turn_one
+#print axioms FortyTwoI.Lab.PhasorAction.two_quarter_turns_one_to_zero
+#print axioms FortyTwoI.Lab.PhasorAction.neg_quarter_turn_sq_is_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.two_neg_quarter_turns_one_to_zero
+#print axioms FortyTwoI.Lab.PhasorAction.four_quarter_turns_return
+#print axioms FortyTwoI.Lab.PhasorAction.two_rotations_from_one_to_zero
