@@ -1820,3 +1820,23 @@ thats at least larger than six to rotate fully"*.
 
 Gate: `scripts/check-phasor.sh` — 617 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eightieth pass — abc and RH guesses: `[2,3,7]` vs `[2, π, 7e]`
+
+*"i guess my comment is for the abc conjecture to hold, and RH we are left with [2,3,7] as
+a guess but perhaps [2, pi, 7e] is more accurate;"*.
+
+- **No link from 6/7 rotation to abc**: root-of-unity geometry (`zeta6_exact_order`,
+  `zeta7_exact_order`) is metric circle rotation; abc is arithmetic inequality on coprime
+  `a+b=c` radicals. Pass 78 checked only finite examples `rad<c`; no abc proof/derivation is
+  asserted.
+- **`[2,3,7]`**: primes 2,3,7 and `2*3*7=42` (`two_three_seven_product`, `three_prime_facts`);
+  finite arithmetic, not an RH statement (`RhStatement` still ↔ `H_bridge`).
+- **`[2,π,7e]` compared**: `2<π<7e`; `42 < 2*π*(7e)` (`two_pi_seven_e_gt_42`) and also
+  `42 < 2*π*(7^e)` (`two_pi_seven_pow_e_gt_42`), so neither equals 42. `3≠π`, `7≠7e`,
+  `π` is not a natural cast (`pi_not_natCast`, since `3<π<4`). Type/content differs from a
+  prime factorization; not proved related to RH/abc.
+- `guess_triples_comparison` packages. Both are prose guesses; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 622 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

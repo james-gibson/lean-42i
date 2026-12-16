@@ -8259,7 +8259,99 @@ theorem sevenfold_rotation_choice :
     fun k s => phaseRoot_iterate_preserves_null_radius 7 k s,
     zeta7_not_strip_symm⟩
 
+/-! ## Pass 80 — abc and RH guesses: `[2,3,7]` vs `[2, π, 7e]`
+
+The reader's remark, verbatim: *"i guess my comment is for the abc conjecture to hold, and RH
+we are left with [2,3,7] as a guess but perhaps [2, pi, 7e] is more accurate;"*.
+
+Graded as guesses, not identities:
+
+- **Six/seven rotation is not abc**: the 6/7-fold root-of-unity facts (`zeta6_exact_order`,
+  `zeta7_exact_order`) are metric rotation geometry; abc is an arithmetic inequality about
+  coprime positive `a+b=c` and `rad(abc)` (Pass 78 examples only verify finitely many
+  `rad < c` cases). No theorem here derives the abc conjecture from rotation order, and no
+  abc proof is asserted. The 7-fold comment is geometry, not an abc receipt.
+- **`[2,3,7]` is exact arithmetic**: `2`, `3`, `7` are prime and `2*3*7 = 42`
+  (`two_three_seven_product`, `three_prime_facts`). It is a finite factorization, not an
+  RH statement; `RhStatement` remains `H_bridge ↔ RhStatement`.
+- **`[2, π, 7e]` (and `[2, π, 7^e]`) compared numerically/order-theoretically**:
+  `2 < π < 7e` (`Real.pi_gt_three`, `Real.pi_lt_four`, `1 < e`); both
+  `2·π·(7e) > 42` (`two_pi_seven_e_gt_42`) and `2·π·(7^e) > 42`
+  (`two_pi_seven_pow_e_gt_42`), so neither equals 42. Also `3 ≠ π`, `7 ≠ 7e`, and `π` is
+  not a natural-number cast (`pi_not_natCast`: `3 < π < 4` with no natural between 3 and 4).
+  So replacing `[2,3,7]` by `[2,π,7e]` changes the type/arithmetic content entirely; it is
+  not a factorization of 42 and not proved related to RH or abc.
+- **What remains**: `[2,3,7]` and `[2,π,7e]` are both guesses/prose outside the proved
+  ledger; `guess_triples_comparison` packages only the exact comparisons above. `H_bridge`
+  open; no abc/RH discharge.
+-/
+
+theorem two_three_seven_product : (2 : ℝ) * 3 * 7 = 42 := by norm_num
+
+theorem two_pi_seven_e_gt_42 :
+    (42 : ℝ) < 2 * Real.pi * (7 * Real.exp 1) := by
+  have h2pi : (6 : ℝ) < 2 * Real.pi := by
+    linarith [Real.pi_gt_three]
+  have h7e : (7 : ℝ) < 7 * Real.exp 1 := by
+    nlinarith [one_lt_real_exp_one]
+  calc
+    (42 : ℝ) = 6 * 7 := by norm_num
+    _ < (2 * Real.pi) * 7 := by
+      exact mul_lt_mul_of_pos_right h2pi (by norm_num)
+    _ < (2 * Real.pi) * (7 * Real.exp 1) := by
+      exact mul_lt_mul_of_pos_left h7e (by nlinarith [Real.pi_pos])
+
+theorem two_pi_seven_pow_e_gt_42 :
+    (42 : ℝ) < 2 * Real.pi * (7 ^ Real.exp 1) := by
+  have h2pi : (6 : ℝ) < 2 * Real.pi := by
+    linarith [Real.pi_gt_three]
+  have h7pow : (7 : ℝ) < 7 ^ Real.exp 1 := by
+    have h := Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 7)
+      one_lt_real_exp_one
+    simpa using h
+  calc
+    (42 : ℝ) = 6 * 7 := by norm_num
+    _ < (2 * Real.pi) * 7 := by
+      exact mul_lt_mul_of_pos_right h2pi (by norm_num)
+    _ < (2 * Real.pi) * (7 ^ Real.exp 1) := by
+      exact mul_lt_mul_of_pos_left h7pow (by nlinarith [Real.pi_pos])
+
+theorem pi_not_natCast : ¬ ∃ n : ℕ, ((n : ℕ) : ℝ) = Real.pi := by
+  rintro ⟨n, hn⟩
+  have h3 : (3 : ℝ) < (n : ℝ) := by
+    rw [hn]
+    exact Real.pi_gt_three
+  have h4 : (n : ℝ) < 4 := by
+    rw [hn]
+    exact Real.pi_lt_four
+  have hn3 : 3 < n := by exact_mod_cast h3
+  have hn4 : n < 4 := by exact_mod_cast h4
+  omega
+
+/-- Packet for the guesses: `[2,3,7]` product 42; `[2,π,7e]` and `[2,π,7^e]` positive with
+product > 42; entrywise differences and `π` not a natural cast; rotation orders 6 and 7 are
+only separate geometry. -/
+theorem guess_triples_comparison :
+    ((2 : ℝ) * 3 * 7 = 42) ∧
+      (Nat.Prime 2 ∧ Nat.Prime 3 ∧ Nat.Prime 7) ∧
+      (2 < Real.pi ∧ Real.pi < 7 * Real.exp 1) ∧
+      ((42 : ℝ) < 2 * Real.pi * (7 * Real.exp 1)) ∧
+      ((42 : ℝ) < 2 * Real.pi * (7 ^ Real.exp 1)) ∧
+      ((3 : ℝ) ≠ Real.pi ∧ (7 : ℝ) ≠ 7 * Real.exp 1) ∧
+      (¬ ∃ n : ℕ, ((n : ℕ) : ℝ) = Real.pi) ∧
+      (zeta6 ^ 6 = 1 ∧ zeta7 ^ 7 = 1) := by
+  refine ⟨two_three_seven_product, by norm_num,
+    ⟨by linarith [Real.pi_gt_three],
+      by linarith [Real.pi_lt_four, one_lt_real_exp_one]⟩,
+    two_pi_seven_e_gt_42, two_pi_seven_pow_e_gt_42, ⟨?_, ?_⟩,
+    pi_not_natCast, ⟨(zeta6_exact_order).1, (zeta7_exact_order).1⟩⟩
+  · intro h
+    linarith [Real.pi_gt_three, h]
+  · intro h
+    nlinarith [one_lt_real_exp_one, h]
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

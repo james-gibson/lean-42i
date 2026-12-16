@@ -695,3 +695,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.zeta7_not_strip_symm
 #print axioms FortyTwoI.Lab.PhasorAction.six_folds_seven_prime
 #print axioms FortyTwoI.Lab.PhasorAction.sevenfold_rotation_choice
+
+#print axioms FortyTwoI.Lab.PhasorAction.two_three_seven_product
+#print axioms FortyTwoI.Lab.PhasorAction.two_pi_seven_e_gt_42
+#print axioms FortyTwoI.Lab.PhasorAction.two_pi_seven_pow_e_gt_42
+#print axioms FortyTwoI.Lab.PhasorAction.pi_not_natCast
+#print axioms FortyTwoI.Lab.PhasorAction.guess_triples_comparison
