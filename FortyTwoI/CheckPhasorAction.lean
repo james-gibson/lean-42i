@@ -313,3 +313,9 @@ import FortyTwoI.Lab.PhasorAction
 
 #print axioms FortyTwoI.Lab.PhasorAction.completedZeta_tumble_invariant
 #print axioms FortyTwoI.Lab.PhasorAction.zeta_outside_from_inside
+
+#print axioms FortyTwoI.Lab.PhasorAction.flattenToAccounting_twin
+#print axioms FortyTwoI.Lab.PhasorAction.flattenToAccounting_is_self_or_twin
+#print axioms FortyTwoI.Lab.PhasorAction.flattenToAccounting_completedZeta
+#print axioms FortyTwoI.Lab.PhasorAction.flattenToAccounting_wobble
+#print axioms FortyTwoI.Lab.PhasorAction.side_choice_same_accounting

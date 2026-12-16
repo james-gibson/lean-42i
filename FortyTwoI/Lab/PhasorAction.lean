@@ -4054,7 +4054,124 @@ theorem zeta_outside_from_inside {s : ℂ} (hs : 1 < s.re) :
   rw [tumble_eq_twin]
   exact riemannZeta_one_sub hneg hne1
 
+/-! ## Pass 41 — Choose either side of the pair; tumble it back to accounting
+
+The reader's conclusion, verbatim: *"i think the conclusion of what crossable means, is that
+for values that dont cross the one, we use one side of the pair, vs the other. and we
+intentionally change which one we calculate with but we tumble everything to flatten it all
+back down to accounting"*.
+
+The functional-equation pair is `{s, Tumble s}`. We may choose either side to calculate with
+(`zeta_outside_from_inside` translates across), and a `Tumble` flattens the choice to one
+canonical accounting representative:
+
+- `flattenToAccounting s`: choose the right half (`1/2 < re s`); on the seam `re = 1/2`
+  choose the non-negative-heightside (`0 ≤ im s`); otherwise use `Tumble s` (the chosen side
+  then is one of `{s, Tumble s}`).
+- `flattenToAccounting_twin`: `flattenToAccounting (Tumble s) = flattenToAccounting s` —
+  the flattening does not depend on which side of the pair you started with.
+- `flattenToAccounting_is_self_or_twin`: the flattened representative is either `s` or
+  `Tumble s`; `side_choice_same_accounting`: for `t = s` or `t = Tumble s`, the flattened
+  representative, the completed ζ value and the Wobble are all equal.
+- `flattenToAccounting_completedZeta`, `flattenToAccounting_wobble`: the accounting is
+  `Λ`-value and address; signed `Departure`/phase are the side-dependent coordinates that the
+  flattening removes (turning the pair into one record).
+
+So: change which side you calculate with (the pair partner), then tumble to flatten — the
+accounting is the same. No zero position is claimed; `H_bridge` remains the open hinge.
+-/
+
+/-- Flatten a value to its canonical accounting side of the `Tumble` pair. -/
+noncomputable def flattenToAccounting (s : ℂ) : ℂ :=
+  if (1 / 2 < s.re) ∨ (s.re = 1 / 2 ∧ 0 ≤ s.im) then s else Tumble s
+
+/-- Choosing the other side of the pair flattens to the same accounting representative. -/
+theorem flattenToAccounting_twin (s : ℂ) :
+    flattenToAccounting (Tumble s) = flattenToAccounting s := by
+  unfold flattenToAccounting
+  rcases lt_trichotomy s.re (1 / 2) with hlt | heq | hgt
+  · have ht_re : (Tumble s).re = 1 - s.re := tumble_re s
+    have hcs : ¬ (1 / 2 < s.re ∨ (s.re = 1 / 2 ∧ 0 ≤ s.im)) := by
+      rintro (h | ⟨_, h⟩) <;> linarith
+    have hct : 1 / 2 < (Tumble s).re ∨ ((Tumble s).re = 1 / 2 ∧ 0 ≤ (Tumble s).im) := by
+      left
+      rw [ht_re]
+      linarith
+    rw [if_neg hcs, if_pos hct]
+  · have ht_re : (Tumble s).re = 1 - s.re := tumble_re s
+    have ht_re_eq : (Tumble s).re = 1 / 2 := by
+      rw [ht_re, heq]
+      norm_num
+    rcases lt_trichotomy s.im 0 with hy | hy | hy
+    · have hcs : ¬ (1 / 2 < s.re ∨ (s.re = 1 / 2 ∧ 0 ≤ s.im)) := by
+        rintro (h | ⟨_, h⟩) <;> linarith
+      have hct : 1 / 2 < (Tumble s).re ∨ ((Tumble s).re = 1 / 2 ∧ 0 ≤ (Tumble s).im) := by
+        right
+        refine ⟨ht_re_eq, ?_⟩
+        rw [tumble_im]
+        linarith
+      rw [if_neg hcs, if_pos hct]
+    · have hs : s = 1 / 2 := by
+        apply Complex.ext <;> simp [heq, hy]
+      have hcs : 1 / 2 < s.re ∨ (s.re = 1 / 2 ∧ 0 ≤ s.im) :=
+        Or.inr ⟨heq, by linarith⟩
+      have hct : 1 / 2 < (Tumble s).re ∨ ((Tumble s).re = 1 / 2 ∧ 0 ≤ (Tumble s).im) :=
+        Or.inr ⟨ht_re_eq, by rw [tumble_im]; linarith⟩
+      rw [if_pos hcs, if_pos hct, hs, tumble_half]
+    · have hcs : 1 / 2 < s.re ∨ (s.re = 1 / 2 ∧ 0 ≤ s.im) :=
+        Or.inr ⟨heq, by linarith⟩
+      have hct : ¬ (1 / 2 < (Tumble s).re ∨ ((Tumble s).re = 1 / 2 ∧ 0 ≤ (Tumble s).im)) := by
+        rintro (h | ⟨_, h⟩)
+        · rw [ht_re, heq] at h
+          norm_num at h
+        · rw [tumble_im] at h
+          linarith
+      rw [if_pos hcs, if_neg hct, tumble_period_two s]
+  · have ht_re : (Tumble s).re = 1 - s.re := tumble_re s
+    have hcs : 1 / 2 < s.re ∨ (s.re = 1 / 2 ∧ 0 ≤ s.im) := Or.inl hgt
+    have hct : ¬ (1 / 2 < (Tumble s).re ∨ ((Tumble s).re = 1 / 2 ∧ 0 ≤ (Tumble s).im)) := by
+      rintro (h | ⟨h, _⟩)
+      · rw [ht_re] at h
+        linarith
+      · rw [ht_re] at h
+        linarith
+    rw [if_pos hcs, if_neg hct, tumble_period_two s]
+
+/-- The flattened representative is one of the two sides of the pair. -/
+theorem flattenToAccounting_is_self_or_twin (s : ℂ) :
+    flattenToAccounting s = s ∨ flattenToAccounting s = Tumble s := by
+  unfold flattenToAccounting
+  split_ifs
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+/-- Flattening preserves the completed ζ value (the accounting invariant). -/
+theorem flattenToAccounting_completedZeta (s : ℂ) :
+    completedRiemannZeta (flattenToAccounting s) = completedRiemannZeta s := by
+  rcases flattenToAccounting_is_self_or_twin s with h | h
+  · rw [h]
+  · rw [h, completedZeta_tumble_invariant s]
+
+/-- Flattening preserves the address/Wobble. -/
+theorem flattenToAccounting_wobble (s : ℂ) :
+    Wobble (flattenToAccounting s) = Wobble s := by
+  rcases flattenToAccounting_is_self_or_twin s with h | h
+  · rw [h]
+  · rw [h, tumble_keeps_address s]
+
+/-- **Choosing either side of the pair gives the same accounting**: flattened representative,
+completed ζ value and Wobble agree. -/
+theorem side_choice_same_accounting (s t : ℂ) (h : t = s ∨ t = Tumble s) :
+    flattenToAccounting t = flattenToAccounting s ∧
+      completedRiemannZeta t = completedRiemannZeta s ∧
+      Wobble t = Wobble s := by
+  rcases h with rfl | rfl
+  · exact ⟨rfl, rfl, rfl⟩
+  · exact ⟨flattenToAccounting_twin s, completedZeta_tumble_invariant s,
+      tumble_keeps_address s⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

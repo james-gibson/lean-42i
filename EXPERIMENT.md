@@ -952,3 +952,26 @@ termwise on the tumbled side; the seam is crossed by the functional equation:
 
 Gate: `scripts/check-phasor.sh` — 274 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-first pass — choose either side of the pair; tumble to flatten back to accounting
+
+*"i think the conclusion of what crossable means, is that for values that dont cross the one,
+we use one side of the pair, vs the other. and we intentionally change which one we calculate
+with but we tumble everything to flatten it all back down to accounting"*.
+
+The functional-equation pair is `{s, Tumble s}`; either side may be chosen, and a Tumble
+flattens to one canonical accounting representative:
+
+- `flattenToAccounting s`: right half (`1/2 < re s`); on the seam `re = 1/2` the
+  non-negative-height side; otherwise `Tumble s` (always one of `{s, Tumble s}`:
+  `flattenToAccounting_is_self_or_twin`).
+- `flattenToAccounting_twin`: `flattenToAccounting (Tumble s) = flattenToAccounting s` —
+  the result does not depend on which side of the pair you started from.
+- `side_choice_same_accounting`: if `t = s` or `t = Tumble s`, then flattened
+  representative, completed ζ value and Wobble all agree.
+- `flattenToAccounting_completedZeta`: completed Λ value is invariant under flattening;
+  `flattenToAccounting_wobble`: Wobble/address is invariant. The signed Departure/phase are
+  the side-dependent coordinates that flattening removes.
+
+Gate: `scripts/check-phasor.sh` — 279 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
