@@ -177,3 +177,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.euler_true_vs_false_twin
 #print axioms FortyTwoI.Lab.PhasorAction.euler_false_twin_positive
 #print axioms FortyTwoI.Lab.PhasorAction.contradiction_is_empty
+
+#print axioms FortyTwoI.Lab.PhasorAction.one_lt_pi_pow_e
+#print axioms FortyTwoI.Lab.PhasorAction.not_pi_pow_e_between_zero_one
+#print axioms FortyTwoI.Lab.PhasorAction.twin_strip_empty
+#print axioms FortyTwoI.Lab.PhasorAction.twin_strip_anything
+#print axioms FortyTwoI.Lab.PhasorAction.twin_strip_rh_vacuous
+#print axioms FortyTwoI.Lab.PhasorAction.real_strip_inhabited
+#print axioms FortyTwoI.Lab.PhasorAction.real_strip_offseam_inhabited

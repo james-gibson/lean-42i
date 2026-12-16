@@ -521,3 +521,27 @@ shape, content impossible. Recorded as a twin pair, not as a slip:
 
 Gate: `scripts/check-phasor.sh` — 157 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-second pass — the twin strip is empty: vacuous truth vs the real strip's open content
+
+*"and ergo, we cant prove anything about the 0 < s.re < 1 space. we can prove something about
+the 0 < pi ^ e < 1 space"*. The twin ("π^e strip") is impossible, so it is EMPTY:
+
+- `one_lt_pi_pow_e`: `1 < π^e` (π > 3, exponent e = exp 1 > 0).
+- `not_pi_pow_e_between_zero_one`: `¬ (0 < π^e ∧ π^e < 1)`.
+- `twin_strip_empty`: no complex point lies in the strip with `s.re = π^e`.
+- `twin_strip_anything`: for EVERY proposition `P`, `∀ s, inStrip s → s.re = π^e → P s` —
+  on the empty twin space every universal claim is vacuously provable, even all-points-null
+  (`twin_strip_rh_vacuous`).
+
+The real strip `0 < s.re < 1` is not empty and not vacuous: `real_strip_inhabited`
+(`inStrip (1/2, 0)`), `real_strip_offseam_inhabited` (e.g. re = 1/4). But "we can't prove
+anything about it" is too strong: the corpus proves its whole structure unconditionally
+(`strip_is_ball`, `only_pi_survives`, `seam_setwise_invariant`, `straddle`,
+`untumbled_iff_rh`). What cannot be proved there is exactly the CONTENT/OCCUPANCY claim
+(`RhStatement`), whose faces are `untumbled_iff_rh` and `bridge_iff_rh` — `H_bridge` remains
+the sole open lemma. The empty twin strip proves that same sentence for free (vacuously);
+the real strip is where it costs a bridge.
+
+Gate: `scripts/check-phasor.sh` — 164 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
