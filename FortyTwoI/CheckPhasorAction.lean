@@ -628,3 +628,19 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.translate_center_two_not_strip_symm
 #print axioms FortyTwoI.Lab.PhasorAction.translate_two_not_period_zero42
 #print axioms FortyTwoI.Lab.PhasorAction.translate_two_loses_rh_structure
+
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half
+#print axioms FortyTwoI.Lab.PhasorAction.rawScale2
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_fixes_iff
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_half
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_re_formula
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_departure
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_wobble
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_im
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_re_seam_iff
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_rh_seam_equiv
+#print axioms FortyTwoI.Lab.PhasorAction.scale2Half_not_strip_symm
+#print axioms FortyTwoI.Lab.PhasorAction.rawScale2_half_eq_one
+#print axioms FortyTwoI.Lab.PhasorAction.rawScale2_fixes_iff_zero
+#print axioms FortyTwoI.Lab.PhasorAction.rawScale2_moves_seam_to_boundary
+#print axioms FortyTwoI.Lab.PhasorAction.scale_two_observation_graded

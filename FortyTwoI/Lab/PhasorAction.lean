@@ -7531,7 +7531,173 @@ theorem translate_two_loses_rh_structure :
     translate_center_two_not_strip_symm, translate_two_not_period_zero42,
     translate_seam_preserves_iff⟩
 
+/-! ## Pass 76 — `2×` scaling: raw double moves `1/2`; dilation about `1/2` fixes null and seam and scales wobble/departure/height
+
+The reader's correction, verbatim: *"not plus two. 2x. all values but 1/2 and RH are
+impacted by the magnitude of one. they scale with RH"*.
+
+Two distinct operations named `2×`:
+
+- **Raw multiplication by 2: `rawScale2 s = 2·s`.** It does NOT leave `1/2` or the seam
+  fixed: `rawScale2 (1/2) = 1` (`rawScale2_half_eq_one`), its only fixed point is `0`
+  (`rawScale2_fixes_iff_zero`), and a seam point `s.re = 1/2` maps to the boundary
+  `(rawScale2 s).re = 1`, outside the open strip
+  (`rawScale2_moves_seam_to_boundary`). So if `2×` means plain multiplication, `1/2` is
+  moved too (`2 · 1/2 = 1`, matching `2 * rhCoord = 1`).
+- **Factor-2 dilation about the null `1/2`: `scale2Half s = 1/2 + 2·(s − 1/2)`.** Then:
+  - `scale2Half_fixes_iff`: the unique fixed point of `scale2Half` is `s = 1/2`;
+    `scale2Half_half`: `scale2Half (1/2) = 1/2`.
+  - `scale2Half_departure`: `Departure (scale2Half s) = 2 * Departure s`;
+    `scale2Half_wobble`: `Wobble (scale2Half s) = 2 * Wobble s`;
+    `scale2Half_im`: `(scale2Half s).im = 2 * s.im`. So all signed/absolute offsets and
+    heights scale by the magnitude factor 2; the null is the unique fixed value.
+  - `scale2Half_re_seam_iff`: `(scale2Half s).re = 1/2 ↔ s.re = 1/2`. Hence the seam
+    condition, and the RH predicate form `∀ zeros, re = 1/2`, is invariant:
+    `scale2Half_rh_seam_equiv`: for any predicate `P`,
+    `(∀ s, P s → s.re = 1/2) ↔ (∀ s, P s → (scale2Half s).re = 1/2)`; in particular for
+    `NontrivialZero` this is RH's seam sentence. This does NOT assert the actual ζ zero set
+    is closed under scaling; it is the invariant seam predicate.
+  - But the **critical strip is not invariant**: e.g. `3/4 ∈ (0,1)` maps to boundary
+    `re = 1` (`scale2Half_not_strip_symm`); strip expands to `(-1/2, 3/2)` while only
+    `(1/4,3/4)` maps into the strip. So off-null values/heights scale, null and seam/RH
+    statement are fixed, strip structure changes.
+- `scale_two_observation_graded` packages both readings. No RH occupancy claim; `H_bridge`
+  stays open.
+-/
+
+/-- Factor-2 dilation about the null `1/2`: `1/2 + 2(s − 1/2)`. -/
+noncomputable def scale2Half (s : ℂ) : ℂ :=
+  1 / 2 + (2 : ℂ) * (s - 1 / 2)
+
+/-- Raw multiplication by 2: `2s`. -/
+noncomputable def rawScale2 (s : ℂ) : ℂ := (2 : ℂ) * s
+
+theorem scale2Half_fixes_iff (s : ℂ) : scale2Half s = s ↔ s = 1 / 2 := by
+  unfold scale2Half
+  constructor
+  · intro h
+    have h' : rot (1 / 2) (2 : ℂ) s = s := h
+    exact (rot_fixes_iff_centre (1 / 2) (2 : ℂ) s (by norm_num)).mp h'
+  · intro hs
+    rw [hs]
+    ring
+
+theorem scale2Half_half : scale2Half (1 / 2) = 1 / 2 := by
+  unfold scale2Half
+  ring
+
+theorem scale2Half_re_formula (s : ℂ) :
+    (scale2Half s).re = 1 / 2 + 2 * (s.re - 1 / 2) := by
+  unfold scale2Half
+  simp [Complex.add_re, Complex.mul_re, Complex.sub_re]
+
+theorem scale2Half_departure (s : ℂ) :
+    Departure (scale2Half s) = 2 * Departure s := by
+  unfold Departure
+  rw [scale2Half_re_formula]
+  ring
+
+theorem scale2Half_wobble (s : ℂ) :
+    Wobble (scale2Half s) = 2 * Wobble s := by
+  unfold Wobble
+  rw [scale2Half_re_formula]
+  have h : 1 / 2 + 2 * (s.re - 1 / 2) - 1 / 2 = 2 * (s.re - 1 / 2) := by ring
+  rw [h, abs_mul]
+  norm_num
+
+theorem scale2Half_im (s : ℂ) : (scale2Half s).im = 2 * s.im := by
+  unfold scale2Half
+  simp [Complex.add_im, Complex.mul_im, Complex.sub_im]
+
+theorem scale2Half_re_seam_iff (s : ℂ) :
+    (scale2Half s).re = 1 / 2 ↔ s.re = 1 / 2 := by
+  rw [scale2Half_re_formula]
+  constructor <;> intro h <;> linarith
+
+/-- The seam predicate form of RH is invariant under factor-2 dilation about `1/2`:
+for any predicate `P` (e.g. zeros), all `P`-points lie on `re = 1/2` iff all their images
+do. This is only the seam condition, not closure/occupancy of actual zeros. -/
+theorem scale2Half_rh_seam_equiv (P : ℂ → Prop) :
+    (∀ s : ℂ, P s → s.re = 1 / 2) ↔
+      (∀ s : ℂ, P s → (scale2Half s).re = 1 / 2) := by
+  constructor
+  · intro h s hs
+    exact (scale2Half_re_seam_iff s).mpr (h s hs)
+  · intro h s hs
+    exact (scale2Half_re_seam_iff s).mp (h s hs)
+
+/-- Factor-2 dilation about `1/2` does NOT preserve the critical strip. -/
+theorem scale2Half_not_strip_symm :
+    ¬ (∀ s : ℂ, inStrip s ↔ inStrip (scale2Half s)) := by
+  intro h
+  have hs : inStrip ((3 / 4 : ℝ) : ℂ) := by
+    unfold inStrip
+    simp
+    norm_num
+  have hsc := (h _).mp hs
+  have hre : (scale2Half ((3 / 4 : ℝ) : ℂ)).re = 1 := by
+    rw [scale2Half_re_formula]
+    simp
+    norm_num
+  unfold inStrip at hsc
+  rw [hre] at hsc
+  norm_num at hsc
+
+theorem rawScale2_half_eq_one : rawScale2 (1 / 2) = 1 := by
+  unfold rawScale2
+  norm_num
+
+theorem rawScale2_fixes_iff_zero (s : ℂ) : rawScale2 s = s ↔ s = 0 := by
+  unfold rawScale2
+  constructor
+  · intro h
+    have h1 : (2 : ℂ) * s - s = 0 := sub_eq_zero.mpr h
+    have h2 : ((2 : ℂ) - 1) * s = 0 := by
+      rw [sub_mul, one_mul]
+      exact h1
+    have h3 : ((2 : ℂ) - 1) ≠ 0 := by norm_num
+    exact (mul_eq_zero.mp h2).resolve_left h3
+  · intro h
+    rw [h, mul_zero]
+
+theorem rawScale2_moves_seam_to_boundary (s : ℂ) (hs : s.re = 1 / 2) :
+    (rawScale2 s).re = 1 ∧ ¬ inStrip (rawScale2 s) := by
+  have hre : (rawScale2 s).re = 1 := by
+    unfold rawScale2
+    simp [Complex.mul_re]
+    linarith [hs]
+  refine ⟨hre, ?_⟩
+  unfold inStrip
+  rw [hre]
+  norm_num
+
+/-- **Packet**: raw `2×` moves `1/2 → 1` and seam to boundary; factor-2 dilation about
+`1/2` fixes null uniquely, scales Departure/Wobble by 2 and height by 2, leaves seam/RH
+predicate invariant, but does not preserve the strip. -/
+theorem scale_two_observation_graded :
+    (rawScale2 (1 / 2) = 1) ∧
+      (rawScale2 (1 / 2) ≠ 1 / 2) ∧
+      (∀ s : ℂ, rawScale2 s = s ↔ s = 0) ∧
+      (∀ s : ℂ, s.re = 1 / 2 →
+        (rawScale2 s).re = 1 ∧ ¬ inStrip (rawScale2 s)) ∧
+      (scale2Half (1 / 2) = 1 / 2) ∧
+      (∀ s : ℂ, scale2Half s = s ↔ s = 1 / 2) ∧
+      (∀ s : ℂ, Departure (scale2Half s) = 2 * Departure s) ∧
+      (∀ s : ℂ, Wobble (scale2Half s) = 2 * Wobble s) ∧
+      (∀ s : ℂ, (scale2Half s).im = 2 * s.im) ∧
+      (∀ s : ℂ, (scale2Half s).re = 1 / 2 ↔ s.re = 1 / 2) ∧
+      (∀ P : ℂ → Prop,
+        (∀ s : ℂ, P s → s.re = 1 / 2) ↔
+          (∀ s : ℂ, P s → (scale2Half s).re = 1 / 2)) ∧
+      (¬ (∀ s : ℂ, inStrip s ↔ inStrip (scale2Half s))) :=
+  ⟨rawScale2_half_eq_one, by rw [rawScale2_half_eq_one]; norm_num,
+    rawScale2_fixes_iff_zero, rawScale2_moves_seam_to_boundary,
+    scale2Half_half, scale2Half_fixes_iff, scale2Half_departure, scale2Half_wobble,
+    scale2Half_im, scale2Half_re_seam_iff, scale2Half_rh_seam_equiv,
+    scale2Half_not_strip_symm⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

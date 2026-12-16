@@ -1718,3 +1718,26 @@ you 1/2"*.
 
 Gate: `scripts/check-phasor.sh` — 554 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-sixth pass — `2×` scaling: raw double moves `1/2`; dilation about `1/2` fixes null/seam, scales wobble/departure/height
+
+*"not plus two. 2x. all values but 1/2 and RH are impacted by the magnitude of one. they
+scale with RH"*.
+
+- **Raw multiplication `2·s`**: `rawScale2_half_eq_one`: `2 * (1/2) = 1`; unique fixed point
+  is `0` (`rawScale2_fixes_iff_zero`); seam point `s.re=1/2` maps to boundary `re=1`, outside
+  open strip (`rawScale2_moves_seam_to_boundary`). So literal raw `2×` moves `1/2` too
+  (matching `2 * rhCoord = 1`).
+- **Factor-2 dilation about `1/2`**: `scale2Half s = 1/2 + 2(s − 1/2)`.
+  `scale2Half_fixes_iff`: unique fixed point `s=1/2`; `scale2Half_half`. `scale2Half_departure`:
+  `Departure = 2 * Departure`; `scale2Half_wobble`: `Wobble = 2 * Wobble`; `scale2Half_im`:
+  height = `2 * s.im`. So all deviations/heights scale by factor 2; null fixed.
+  `scale2Half_re_seam_iff`: `(scale2Half s).re=1/2 ↔ s.re=1/2`; `scale2Half_rh_seam_equiv`:
+  for any predicate P, all P-points on seam iff all scaled P-points on seam — seam/RH
+  predicate invariant (no closure of actual ζ zeros claimed).
+- **Strip changes**: `scale2Half_not_strip_symm` (3/4 in strip maps to boundary re=1); only
+  `(1/4, 3/4)` maps into the strip.
+- `scale_two_observation_graded` packages. No occupancy claim; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 569 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
