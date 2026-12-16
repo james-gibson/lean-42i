@@ -701,3 +701,14 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.two_pi_seven_pow_e_gt_42
 #print axioms FortyTwoI.Lab.PhasorAction.pi_not_natCast
 #print axioms FortyTwoI.Lab.PhasorAction.guess_triples_comparison
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_conj_commute
+#print axioms FortyTwoI.Lab.PhasorAction.two_period_two_involutions
+#print axioms FortyTwoI.Lab.PhasorAction.F_comp
+#print axioms FortyTwoI.Lab.PhasorAction.F_quarter_sq_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.F_quarter_fourth
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_commutes_F
+#print axioms FortyTwoI.Lab.PhasorAction.rotVec_same_phasor_coordinate
+#print axioms FortyTwoI.Lab.PhasorAction.unit_direction_agrees_every_dimension
+#print axioms FortyTwoI.Lab.PhasorAction.sevenish_facts_over_and_over
+#print axioms FortyTwoI.Lab.PhasorAction.phrasing_periods_rotation_seven_agreement

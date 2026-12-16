@@ -8350,7 +8350,134 @@ theorem guess_triples_comparison :
   · intro h
     nlinarith [one_lt_real_exp_one, h]
 
+/-! ## Pass 81 — Phrasing: two periods, one rotation, sevenish facts, one shared direction
+
+The reader's phrasing, verbatim: *"how about this phrasing: [2 periods, one rotation, 7ish
+facts jumbled together over and over] grants a directional vector to agree on"*.
+
+Graded formally:
+
+- **Two periods (period-2 involutions)**: `tumble_period_two` and `conj_conj_eq` are two
+  involutions; `tumble_conj_commute`: they commute (`Tumble ∘ conj = conj ∘ Tumble`), so they
+  generate the Klein four action (`two_period_two_involutions`). Each is period 2, not a
+  direction.
+- **One rotation**: the quarter-turn phasor `I` satisfies
+  `F I (F I s) = Tumble s` (`F_quarter_sq_tumble`: its square is the half-turn) and
+  `F I` four times returns (`F_quarter_fourth`); with `F_comp`: `F p ∘ F q = F (p·q)`,
+  the single rotation generator gives the quad `{1, I, −1, −I}`. `Tumble` commutes with any
+  rotation `F p` (`tumble_commutes_F`).
+- **Sevenish facts repeated**: seven tumbles equal one tumble (`seven_tumbles_eq_tumble`),
+  fix only the null (`seven_tumbles_fixed_iff_null`); `zeta7` has exact order 7
+  (`zeta7_exact_order`); `2,3,7` prime and `2·3·7=42` (`three_prime_facts`). Repetition does
+  not turn them into an occupancy claim; they package into
+  `sevenish_facts_over_and_over`.
+- **The directional vector that agrees**: the shared phasor `p` is the directional datum of
+  the rotation. `rotVec_same_phasor_coordinate`: in every coordinate `i`,
+  `rotVec n (nullVec n) (fun _ => p) z i = F p (z i)` — the same direction in every plane;
+  `F_comp`: composing rotations multiplies phasors consistently; `tumble_commutes_F`: the
+  period-2 twin commutes with any rotation; `unit_direction_agrees_every_dimension` packages
+  these and `unit_rotation_preserves_null_radius` for a unit phasor. So the phrase "grants a
+  directional vector to agree on" has exact content: one shared phasor `p`, same action in
+  every coordinate, compatible composition, commutation with the two period-2 involutions.
+  For `p = zeta7`, that agreement is 7-fold rotation plus twin symmetry; still no strip/RH
+  occupancy (only ±1 preserve strip; `zeta7_not_strip_symm`).
+- `phrasing_periods_rotation_seven_agreement` packages. `H_bridge` open.
+-/
+
+theorem tumble_conj_commute (s : ℂ) :
+    Tumble (conj s) = conj (Tumble s) := by
+  apply Complex.ext <;>
+    simp [tumble_eq_twin, Complex.sub_re, Complex.sub_im, RCLike.conj_re, RCLike.conj_im]
+
+theorem two_period_two_involutions :
+    (∀ s : ℂ, Tumble (Tumble s) = s) ∧
+      (∀ s : ℂ, conj (conj s) = s) ∧
+      (∀ s : ℂ, Tumble (conj s) = conj (Tumble s)) :=
+  ⟨tumble_period_two, conj_conj_eq, tumble_conj_commute⟩
+
+/-- Composition of rotation actions multiplies their phasors. -/
+theorem F_comp (p q s : ℂ) : F p (F q s) = F (p * q) s := by
+  unfold F
+  ring
+
+/-- Two quarter-turns about the null equal the tumble. -/
+theorem F_quarter_sq_tumble (s : ℂ) :
+    F Complex.I (F Complex.I s) = Tumble s := by
+  rw [F_comp]
+  have hI : Complex.I * Complex.I = -1 := by simp [Complex.I_mul_I]
+  rw [hI]
+  rfl
+
+/-- Four quarter-turns about the null return. -/
+theorem F_quarter_fourth (s : ℂ) :
+    F Complex.I (F Complex.I (F Complex.I (F Complex.I s))) = s := by
+  simpa [F, rot] using rot_quarter_fourth (1 / 2) s
+
+/-- Tumble commutes with every rotation about the null. -/
+theorem tumble_commutes_F (p s : ℂ) :
+    Tumble (F p s) = F p (Tumble s) := by
+  simp only [tumble_eq_twin]
+  unfold F
+  ring
+
+/-- The same phasor acts identically in every coordinate of `ℂ^n` about the null vector. -/
+theorem rotVec_same_phasor_coordinate (n : ℕ) (p : ℂ) (z : Fin n → ℂ) (i : Fin n) :
+    rotVec n (nullVec n) (fun _ => p) z i = F p (z i) := by
+  unfold rotVec nullVec
+  rfl
+
+/-- **One direction agrees everywhere**: a single phasor `p` acts coordinatewise, preserves
+null-radius when unit, composes multiplicatively, and commutes with the period-2 tumble. -/
+theorem unit_direction_agrees_every_dimension (p : ℂ) (hp : ‖p‖ = 1) :
+    (∀ (n : ℕ) (z : Fin n → ℂ) (i : Fin n),
+      rotVec n (nullVec n) (fun _ => p) z i = F p (z i)) ∧
+      (∀ s : ℂ, ‖F p s - 1 / 2‖ = ‖s - 1 / 2‖) ∧
+      (∀ q s : ℂ, F p (F q s) = F (p * q) s) ∧
+      (∀ s : ℂ, Tumble (F p s) = F p (Tumble s)) :=
+  ⟨fun n z i => rotVec_same_phasor_coordinate n p z i,
+    fun s => unit_rotation_preserves_null_radius p s hp,
+    fun q s => F_comp p q s, fun s => tumble_commutes_F p s⟩
+
+/-- The sevenish arithmetic/rotation facts repeated do not yield occupancy. -/
+theorem sevenish_facts_over_and_over :
+    (∀ s : ℂ, (Tumble^[7]) s = Tumble s) ∧
+      (∀ s : ℂ, (Tumble^[7]) s = s ↔ s = 1 / 2) ∧
+      (zeta7 ^ 7 = 1 ∧
+        (∀ k : ℕ, 0 < k → k < 7 → zeta7 ^ k ≠ 1) ∧ ‖zeta7‖ = 1) ∧
+      (Nat.Prime 2 ∧ Nat.Prime 3 ∧ Nat.Prime 7 ∧ (2 * 3 * 7 : ℕ) = 42) :=
+  ⟨seven_tumbles_eq_tumble, seven_tumbles_fixed_iff_null,
+    zeta7_exact_order, three_prime_facts⟩
+
+/-- **Packet**: two period-2 involutions commute; one quarter-turn squares to the tumble and
+returns after four; sevenish facts; one shared unit direction `zeta7` agrees coordinatewise,
+composes, commutes with tumble, and preserves null-radius. -/
+theorem phrasing_periods_rotation_seven_agreement :
+    ((∀ s : ℂ, Tumble (Tumble s) = s) ∧
+      (∀ s : ℂ, conj (conj s) = s) ∧
+      (∀ s : ℂ, Tumble (conj s) = conj (Tumble s))) ∧
+      (∀ s : ℂ, F Complex.I (F Complex.I s) = Tumble s) ∧
+      (∀ s : ℂ, F Complex.I (F Complex.I (F Complex.I (F Complex.I s))) = s) ∧
+      (∀ s : ℂ, (Tumble^[7]) s = Tumble s) ∧
+      (∀ s : ℂ, (Tumble^[7]) s = s ↔ s = 1 / 2) ∧
+      (zeta7 ^ 7 = 1 ∧ (∀ k : ℕ, 0 < k → k < 7 → zeta7 ^ k ≠ 1)) ∧
+      (∀ (n : ℕ) (z : Fin n → ℂ) (i : Fin n),
+        rotVec n (nullVec n) (fun _ => zeta7) z i = F zeta7 (z i)) ∧
+      (∀ s : ℂ, ‖F zeta7 s - 1 / 2‖ = ‖s - 1 / 2‖) ∧
+      (∀ q s : ℂ, F zeta7 (F q s) = F (zeta7 * q) s) ∧
+      (∀ s : ℂ, Tumble (F zeta7 s) = F zeta7 (Tumble s)) := by
+  refine ⟨two_period_two_involutions, F_quarter_sq_tumble, F_quarter_fourth,
+    seven_tumbles_eq_tumble, seven_tumbles_fixed_iff_null,
+    ⟨(zeta7_exact_order).1, (zeta7_exact_order).2.1⟩, ?_, ?_, ?_, ?_⟩
+  · intro n z i
+    exact rotVec_same_phasor_coordinate n zeta7 z i
+  · intro s
+    exact unit_rotation_preserves_null_radius zeta7 s (zeta7_exact_order).2.2
+  · intro q s
+    exact F_comp zeta7 q s
+  · exact tumble_commutes_F zeta7
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

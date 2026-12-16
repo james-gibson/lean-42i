@@ -1840,3 +1840,26 @@ a guess but perhaps [2, pi, 7e] is more accurate;"*.
 
 Gate: `scripts/check-phasor.sh` — 622 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-first pass — Phrasing: two periods, one rotation, sevenish facts, one shared direction
+
+*"how about this phrasing: [2 periods, one rotation, 7ish facts jumbled together over and
+over] grants a directional vector to agree on"*.
+
+- **Two periods**: `tumble_conj_commute`: Tumble and conj commute; both involutions
+  (`tumble_period_two`, `conj_conj_eq`); `two_period_two_involutions`.
+- **One rotation**: `F_comp`: `F p (F q s)=F (p*q) s`; `F_quarter_sq_tumble`:
+  `F I (F I s)=Tumble s`; `F_quarter_fourth`: four quarter-turns return;
+  `tumble_commutes_F`: Tumble commutes with every `F p`.
+- **Sevenish facts repeated**: `sevenish_facts_over_and_over` packages seven tumbles = one
+  tumble, seven tumbles fix only null, ζ7 exact order7, and prime facts 2·3·7=42.
+- **Shared directional vector**: `rotVec_same_phasor_coordinate`: in every coordinate of
+  `ℂ^n`, rotation by the same p equals `F p`; `unit_direction_agrees_every_dimension`
+  packages coordinate agreement, unit null-radius preservation, multiplicative composition,
+  and commutation with Tumble. For p=ζ7, `phrasing_periods_rotation_seven_agreement` packages
+  all: 2-period involutions, one quarter-turn, sevenish facts, and the shared unit direction
+  agreeing coordinatewise/composing/commuting. Still no strip/RH occupancy (only ±1 preserve
+  strip); `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 632 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
