@@ -236,3 +236,15 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.null_ring_zero_divisor
 #print axioms FortyTwoI.Lab.PhasorAction.null_gets_place_by_seed_division
 #print axioms FortyTwoI.Lab.PhasorAction.divide_by_seed_solves_divide_by_zero
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_half
+#print axioms FortyTwoI.Lab.PhasorAction.conj_half
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_half
+#print axioms FortyTwoI.Lab.PhasorAction.conj_conj_eq
+#print axioms FortyTwoI.Lab.PhasorAction.orbitVec_null
+#print axioms FortyTwoI.Lab.PhasorAction.orbitVec_tumble_perm
+#print axioms FortyTwoI.Lab.PhasorAction.orbitVec_conj_perm
+#print axioms FortyTwoI.Lab.PhasorAction.orbitVec_klein_perm
+#print axioms FortyTwoI.Lab.PhasorAction.orbitVec_diag_iff_null
+#print axioms FortyTwoI.Lab.PhasorAction.orbitVec_stuck_iff_null
+#print axioms FortyTwoI.Lab.PhasorAction.four_d_null_point_stuck

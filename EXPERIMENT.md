@@ -680,3 +680,31 @@ the plane where it is nonzero:
 
 Gate: `scripts/check-phasor.sh` — 209 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-ninth pass — the 4d null point is absolutely stuck: the orbit-vector fixed by the quad
+
+*"well and you hold it unaware, a 4d null point IS an absolut shtulke in practice"* — taken
+as "absolutely stuck". The 4-dimensional orbit-vector of `s` under the Klein four is
+`orbitVec s = (s, Tumble s, conj s, KleinTumble s)`; the three non-identity quad elements
+act on its four coordinates as the three double transpositions:
+
+- `orbitVec_tumble_perm`: Tumble = `(x0 x1)(x2 x3)`;
+- `orbitVec_conj_perm`: conj = `(x0 x2)(x1 x3)`;
+- `orbitVec_klein_perm`: KleinTumble = `(x0 x3)(x1 x2)`.
+
+The 4d null point is the diagonal `quadNullPoint = (1/2, 1/2, 1/2, 1/2)`:
+
+- `orbitVec_null`: `orbitVec (1/2) = quadNullPoint`;
+- `orbitVec_diag_iff_null`: `orbitVec s = quadNullPoint ↔ s = 1/2` (no other 4d vector has
+  all four coordinates agree);
+- `orbitVec_stuck_iff_null`: `orbitVec` fixed by all three permutations ↔ `s = 1/2` — only the
+  null is absolutely stuck (orbit size 1; others size 2 on seams / 4 off both);
+- `four_d_null_point_stuck`: `orbitVec` of `1/2` and of its Tumble/conj/KleinTumble images is
+  the same diagonal 4d point.
+
+Geometry of the orbit coordinates, not an occupancy claim: the completely stationary point
+is the null, not that a zero sits there (`resolution_iff_kernel_at_null` separate; `H_bridge`
+open).
+
+Gate: `scripts/check-phasor.sh` — 220 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

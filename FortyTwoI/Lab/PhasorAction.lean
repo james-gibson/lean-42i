@@ -2944,7 +2944,129 @@ theorem divide_by_seed_solves_divide_by_zero :
       (42 : ZMod 42) = 0 ∧ ¬ ∃ y : ZMod 42, (42 : ZMod 42) * y = 1 :=
   ⟨seed_plane_unit.1, fromRing_mul_seed, seed_ring_zero, no_ring_inverse_of_seed⟩
 
+/-! ## Pass 29 — The 4d null point is absolutely stuck: the orbit-vector fixed by the quad
+
+The reader's remark, verbatim: *"well and you hold it unaware, a 4d null point IS an absolut
+shtulke in practice"*.
+
+Taken as "absolutely stuck": the 4-dimensional orbit-vector of `s` under the Klein four is
+`orbitVec s = (s, Tumble s, conj s, KleinTumble s)`. The three non-identity quad elements
+act on its four coordinates as the three double transpositions:
+
+- Tumble: `(x0 x1)(x2 x3)` (`orbitVec_tumble_perm`),
+- conj: `(x0 x2)(x1 x3)` (`orbitVec_conj_perm`),
+- KleinTumble: `(x0 x3)(x1 x2)` (`orbitVec_klein_perm`).
+
+The 4d null point is the diagonal `(1/2, 1/2, 1/2, 1/2)` = `quadNullPoint`:
+
+- `orbitVec_null`: `orbitVec (1/2) = quadNullPoint`;
+- `orbitVec_diag_iff_null`: `orbitVec s = quadNullPoint ↔ s = 1/2` — no other point has the
+  all-four-agree vector;
+- `orbitVec_stuck_iff_null`: `orbitVec` is fixed by all three coordinate permutations iff
+  `s = 1/2` — only the null is absolutely stuck (orbit size 1); every other point has a
+  moving orbit (size 2 on a seam, 4 off both);
+- `four_d_null_point_stuck`: `orbitVec` of `1/2` and of its images under `Tumble`, `conj`,
+  `KleinTumble` is the same diagonal 4d point.
+
+This is geometry of the orbit coordinates, not an occupancy claim: it says where the
+completely stationary point is (the null), not that any zero occupies it (`resolution_iff_
+kernel_at_null` is the separate kernel fact; `H_bridge` stays open).
+-/
+
+/-- A point in the 4-dimensional orbit-coordinate space of the quad. -/
+structure QuadPoint where
+  x0 : ℂ
+  x1 : ℂ
+  x2 : ℂ
+  x3 : ℂ
+
+/-- The 4d orbit-vector of `s`: its images under the Klein four, in the order
+`id, Tumble, conj, KleinTumble`. -/
+noncomputable def orbitVec (s : ℂ) : QuadPoint :=
+  ⟨s, Tumble s, conj s, KleinTumble s⟩
+
+/-- The 4d null point: the diagonal `(1/2, 1/2, 1/2, 1/2)`. -/
+noncomputable def quadNullPoint : QuadPoint :=
+  ⟨1 / 2, 1 / 2, 1 / 2, 1 / 2⟩
+
+theorem tumble_half : Tumble (1 / 2) = 1 / 2 :=
+  (tumble_fixes_iff_point (1 / 2)).mpr rfl
+
+theorem conj_half : conj (1 / 2 : ℂ) = 1 / 2 := by
+  apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+
+theorem kleinTumble_half : KleinTumble (1 / 2) = 1 / 2 :=
+  (kleinTumble_fixes_iff_on_seam (1 / 2)).mpr (by norm_num)
+
+theorem conj_conj_eq (s : ℂ) : conj (conj s) = s := by
+  apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+
+/-- The 4d null point is the diagonal vector of the null `1/2`. -/
+theorem orbitVec_null : orbitVec (1 / 2) = quadNullPoint := by
+  unfold orbitVec quadNullPoint
+  rw [tumble_half, conj_half, kleinTumble_half]
+
+/-- Tumble acts on the four orbit coordinates as `(x0 x1)(x2 x3)`. -/
+theorem orbitVec_tumble_perm (s : ℂ) :
+    orbitVec (Tumble s) = ⟨Tumble s, s, KleinTumble s, conj s⟩ := by
+  simp [orbitVec, tumble_period_two s, conj_tumble_eq_kleinTumble,
+    kleinTumble_tumble_eq_conj]
+
+/-- conj acts on the four orbit coordinates as `(x0 x2)(x1 x3)`. -/
+theorem orbitVec_conj_perm (s : ℂ) :
+    orbitVec (conj s) = ⟨conj s, KleinTumble s, s, Tumble s⟩ := by
+  simp [orbitVec, conj_conj_eq, tumble_conj_eq_kleinTumble,
+    kleinTumble_conj_eq_tumble]
+
+/-- KleinTumble acts on the four orbit coordinates as `(x0 x3)(x1 x2)`. -/
+theorem orbitVec_klein_perm (s : ℂ) :
+    orbitVec (KleinTumble s) = ⟨KleinTumble s, conj s, Tumble s, s⟩ := by
+  simp [orbitVec, kleinTumble_involutive, tumble_kleinTumble_eq_conj,
+    conj_kleinTumble_eq_tumble]
+
+/-- No other point has the all-four-agree 4d vector: `orbitVec s = diagonal ↔ s = 1/2`. -/
+theorem orbitVec_diag_iff_null (s : ℂ) :
+    orbitVec s = quadNullPoint ↔ s = 1 / 2 := by
+  constructor
+  · intro h
+    have h0 := congrArg QuadPoint.x0 h
+    simpa [orbitVec, quadNullPoint] using h0
+  · intro h
+    rw [h]
+    exact orbitVec_null
+
+/-- The orbit-vector is fixed by all three quad permutations iff `s = 1/2`: only the 4d null
+point is absolutely stuck. -/
+theorem orbitVec_stuck_iff_null (s : ℂ) :
+    (orbitVec (Tumble s) = orbitVec s ∧
+     orbitVec (conj s) = orbitVec s ∧
+     orbitVec (KleinTumble s) = orbitVec s) ↔ s = 1 / 2 := by
+  constructor
+  · rintro ⟨h1, _, _⟩
+    have h0 := congrArg QuadPoint.x0 h1
+    simp [orbitVec] at h0
+    exact (tumble_fixes_iff_point s).mp h0
+  · intro h
+    rw [h]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [tumble_half, orbitVec_null]
+    · rw [conj_half, orbitVec_null]
+    · rw [kleinTumble_half, orbitVec_null]
+
+/-- The 4d null point is absolutely stuck: the diagonal orbit-vector and all its quad images
+are the same 4d point. -/
+theorem four_d_null_point_stuck :
+    orbitVec (1 / 2) = quadNullPoint ∧
+      orbitVec (Tumble (1 / 2)) = quadNullPoint ∧
+      orbitVec (conj (1 / 2)) = quadNullPoint ∧
+      orbitVec (KleinTumble (1 / 2)) = quadNullPoint := by
+  refine ⟨orbitVec_null, ?_, ?_, ?_⟩
+  · rw [tumble_half, orbitVec_null]
+  · rw [conj_half, orbitVec_null]
+  · rw [kleinTumble_half, orbitVec_null]
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
