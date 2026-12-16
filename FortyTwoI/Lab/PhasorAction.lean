@@ -4442,7 +4442,105 @@ theorem wobble_cannot_live_elsewhere :
   ⟨relocated_nonempty_forces_half, relocated_nonhalf_no_nonvacuity,
     real_reflection_strip_symm_iff⟩
 
+/-! ## Pass 45 — Self-test: 42i cannot exist without 42i (period 42 and i are constitutive)
+
+The reader's test, verbatim: *"well a test, 42i probably cant exist without 42i"*.
+
+Formal toy, matching the ledger's law of zeros on `ℤ × ℤ`:
+
+- `zero42 a b := (42 : ℤ) ∣ a ∧ (42 : ℤ) ∣ b` — the seeded 42i zero lattice.
+- `zero42_seed`: the seed `(42, 0)` and its imaginary twin `(0, 42)` are both zeros.
+- `iMulZ (a,b) = (-b, a)`; `zero42_iMul_closed`: the law is closed under `i`;
+  `i_orbit_seed`: `(42,0) → (0,42) → (-42,0) → (0,-42) → (42,0)`. Drop the `i`-coordinate and
+  the imaginary seed `(0,42)` is not in the object; drop the `i` action and the four-tick
+  orbit collapses.
+- `isPeriod_iff_dvd`: a translation `a ↦ a + n` preserves the law iff `42 ∣ n` — the period
+  lattice is exactly `42ℤ`. `period_must_multiple_42` and `minimal_period_42`: no period
+  `0 < n < 42` exists; 42 is the minimal positive period. Without the 42, it is not this law.
+- `self_test_42i` packages the test.
+
+So 42i is self-constitutive in the toy: its zero law's period group is exactly `42ℤ`, its
+imaginary seed rides the `i`-orbit, and neither the 42 nor the i can be removed without
+leaving 42i. A toy/algebra test, not a content claim; `H_bridge` remains the open hinge.
+-/
+
+/-- The seeded 42i zero law on the integer plane. -/
+def zero42 (a b : ℤ) : Prop := (42 : ℤ) ∣ a ∧ (42 : ℤ) ∣ b
+
+/-- Multiplication by `i` on the plane. -/
+def iMulZ (z : ℤ × ℤ) : ℤ × ℤ := (-z.2, z.1)
+
+/-- The seed zero `42 + 0i` and its imaginary twin `0 + 42i`. -/
+theorem zero42_seed : zero42 42 0 ∧ zero42 0 42 := by
+  constructor <;> unfold zero42 <;> simp
+
+/-- The zero law is closed under the `i`-rotation. -/
+theorem zero42_iMul_closed (a b : ℤ) (h : zero42 a b) :
+    zero42 (iMulZ (a, b)).1 (iMulZ (a, b)).2 := by
+  obtain ⟨ha, hb⟩ := h
+  exact ⟨dvd_neg.mpr hb, ha⟩
+
+/-- The seed's `i`-orbit is the four-tick cycle. -/
+theorem i_orbit_seed :
+    iMulZ (42, 0) = (0, 42) ∧ iMulZ (0, 42) = (-42, 0) ∧
+      iMulZ (-42, 0) = (0, -42) ∧ iMulZ (0, -42) = (42, 0) := by
+  decide
+
+/-- A translation by `n` preserves the law. -/
+def IsPeriod42Law (n : ℤ) : Prop := ∀ a b : ℤ, zero42 (a + n) b ↔ zero42 a b
+
+/-- A translation by `42` preserves the law. -/
+theorem period_42 : IsPeriod42Law 42 := by
+  intro a b
+  unfold zero42
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨?_, h2⟩
+    have h := dvd_sub h1 (dvd_refl (42 : ℤ))
+    simpa using h
+  · rintro ⟨h1, h2⟩
+    exact ⟨dvd_add h1 (dvd_refl (42 : ℤ)), h2⟩
+
+/-- Any period of the law must be a multiple of 42. -/
+theorem period_must_multiple_42 (n : ℤ) (h : IsPeriod42Law n) : (42 : ℤ) ∣ n := by
+  have h0 := (h 0 0).mpr (by unfold zero42; simp)
+  simpa [zero42] using h0.1
+
+/-- Conversely every multiple of 42 is a period: the period lattice is exactly `42ℤ`. -/
+theorem isPeriod_iff_dvd (n : ℤ) : IsPeriod42Law n ↔ (42 : ℤ) ∣ n := by
+  constructor
+  · exact period_must_multiple_42 n
+  · intro hn a b
+    unfold zero42
+    constructor
+    · rintro ⟨h1, h2⟩
+      refine ⟨?_, h2⟩
+      have h := dvd_sub h1 hn
+      simpa using h
+    · rintro ⟨h1, h2⟩
+      exact ⟨dvd_add h1 hn, h2⟩
+
+/-- 42 is the minimal positive period: no positive period strictly below 42 exists. -/
+theorem minimal_period_42 (n : ℤ) (hn0 : 0 < n) (hn42 : n < 42) :
+    ¬ IsPeriod42Law n := by
+  intro h
+  have hd : (42 : ℤ) ∣ n := period_must_multiple_42 n h
+  rcases hd with ⟨k, hk⟩
+  rw [hk] at hn0 hn42
+  omega
+
+/-- **Self-test**: the seed zeros, the `i`-closure and four-tick orbit, and the exact period
+lattice `42ℤ` with minimal positive period 42. -/
+theorem self_test_42i :
+    (zero42 42 0 ∧ zero42 0 42) ∧
+      (∀ a b : ℤ, zero42 a b → zero42 (iMulZ (a, b)).1 (iMulZ (a, b)).2) ∧
+      (iMulZ (42, 0) = (0, 42) ∧ iMulZ (0, 42) = (-42, 0) ∧
+        iMulZ (-42, 0) = (0, -42) ∧ iMulZ (0, -42) = (42, 0)) ∧
+      (∀ n : ℤ, IsPeriod42Law n ↔ (42 : ℤ) ∣ n) :=
+  ⟨zero42_seed, fun a b h => zero42_iMul_closed a b h, i_orbit_seed, isPeriod_iff_dvd⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

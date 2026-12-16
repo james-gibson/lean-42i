@@ -344,3 +344,12 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.relocated_nonhalf_no_nonvacuity
 #print axioms FortyTwoI.Lab.PhasorAction.real_reflection_strip_symm_iff
 #print axioms FortyTwoI.Lab.PhasorAction.wobble_cannot_live_elsewhere
+
+#print axioms FortyTwoI.Lab.PhasorAction.zero42_seed
+#print axioms FortyTwoI.Lab.PhasorAction.zero42_iMul_closed
+#print axioms FortyTwoI.Lab.PhasorAction.i_orbit_seed
+#print axioms FortyTwoI.Lab.PhasorAction.period_42
+#print axioms FortyTwoI.Lab.PhasorAction.period_must_multiple_42
+#print axioms FortyTwoI.Lab.PhasorAction.isPeriod_iff_dvd
+#print axioms FortyTwoI.Lab.PhasorAction.minimal_period_42
+#print axioms FortyTwoI.Lab.PhasorAction.self_test_42i

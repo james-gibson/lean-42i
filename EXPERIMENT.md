@@ -1043,3 +1043,19 @@ twin closure (nonempty ⇒ 1/2) or goes empty (vacuous); strip symmetry exists o
 
 Gate: `scripts/check-phasor.sh` — 301 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-fifth pass — self-test: 42i cannot exist without 42i
+
+*"well a test, 42i probably cant exist without 42i"*. Toy test on `ℤ × ℤ`:
+
+- `zero42 a b := 42 ∣ a ∧ 42 ∣ b`; `zero42_seed`: `(42,0)` and `(0,42)` are zeros;
+  `iMulZ (a,b) = (-b,a)`; `zero42_iMul_closed`: closed under i; `i_orbit_seed`: four-tick
+  cycle `(42,0)→(0,42)→(-42,0)→(0,-42)→(42,0)`.
+- `IsPeriod42Law n := ∀ a b, zero42 (a+n) b ↔ zero42 a b`;
+  `isPeriod_iff_dvd`: `IsPeriod42Law n ↔ 42 ∣ n` — the period lattice is exactly `42ℤ`;
+  `minimal_period_42`: no positive period below 42. Without the 42, it is not this law;
+  without the i-coordinate, the imaginary seed/orbit is not in the object.
+- `self_test_42i` packages.
+
+Gate: `scripts/check-phasor.sh` — 309 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
