@@ -310,3 +310,6 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.chargedFactor_ratio
 #print axioms FortyTwoI.Lab.PhasorAction.chargedEulerProduct_tprod
 #print axioms FortyTwoI.Lab.PhasorAction.tumble_of_halfplane_not_halfplane
+
+#print axioms FortyTwoI.Lab.PhasorAction.completedZeta_tumble_invariant
+#print axioms FortyTwoI.Lab.PhasorAction.zeta_outside_from_inside

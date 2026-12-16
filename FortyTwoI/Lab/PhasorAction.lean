@@ -3996,7 +3996,66 @@ theorem tumble_of_halfplane_not_halfplane {s : ℂ} (hs : 1 < s.re) :
   rw [h]
   linarith
 
+/-! ## Pass 40 — Rotation crosses the seam: the functional equation; outside values are made from inside values
+
+The reader's correction, verbatim: *"ah, you presumed we would be unable to cross the seam,
+but what is rotation but crossing the period. every value outside the space is made up from
+values INSIDE it"* — followed by *"Skolem's paradox + Lowenheim-Skolem theorms + cantors
+theorm and zermelos axioms"*.
+
+Correction accepted with a scope split:
+
+- Pass 39's `tumble_of_halfplane_not_halfplane` showed only that the **Euler product does not
+  converge termwise** on the tumbled side. It did not say the seam is uncrossable.
+- The crossing IS the functional equation:
+  - `completedZeta_tumble_invariant`: for EVERY `s`, `Λ(Tumble s) = Λ(s)` (Mathlib
+    `completedRiemannZeta_one_sub`). The completed ζ is invariant under rotation across the
+    period/seam: the value on the outside is literally the value at the rotated inside point.
+  - `zeta_outside_from_inside`: for `1 < Re s`,
+    `ζ(Tumble s) = 2 · (2π)^{-s} · Γ(s) · cos(π s / 2) · ζ(s)` (Mathlib
+    `riemannZeta_one_sub`). The left-half-plane value is MADE FROM the right-half-plane value
+    by the rotation prefactor; the trivial zeros are the prefactor's zeros when moved across.
+  So "every value outside is made up from values inside" holds concretely for ζ via the
+  functional equation; what fails on the tumbled side is only the product representation.
+
+Model-theory note (prose, not a receipt): Skolem's paradox / Löwenheim–Skolem / Cantor /
+Zermelo concern first-order models and relative cardinality. A countable model of ZFC has an
+internally uncountable `P(ω)` with no internal enumeration; the external countable listing is
+not an element of the model, and Cantor's theorem still holds inside. Those facts do not
+manufacture an internal witness from an external listing; in the analytic setting the
+inside→outside mechanism is the functional equation above, not a termwise Euler product.
+`H_bridge` remains the sole open hinge (`bridge_iff_rh`).
+-/
+
+/-- **Rotation crosses the seam**: the completed ζ is invariant under `Tumble` for every `s`:
+`Λ(Tumble s) = Λ(s)`. -/
+theorem completedZeta_tumble_invariant (s : ℂ) :
+    completedRiemannZeta (Tumble s) = completedRiemannZeta s := by
+  rw [tumble_eq_twin]
+  exact completedRiemannZeta_one_sub s
+
+/-- **Outside values are made from inside values**: for `1 < Re s`,
+`ζ(Tumble s) = 2 (2π)^{-s} Γ(s) cos(π s / 2) ζ(s)`. -/
+theorem zeta_outside_from_inside {s : ℂ} (hs : 1 < s.re) :
+    riemannZeta (Tumble s) =
+      2 * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s *
+        Complex.cos ((Real.pi : ℂ) * s / 2) * riemannZeta s := by
+  have hneg : ∀ n : ℕ, s ≠ -n := by
+    intro n h
+    have hre := congrArg Complex.re h
+    simp at hre
+    have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    linarith
+  have hne1 : s ≠ 1 := by
+    intro h
+    have hre := congrArg Complex.re h
+    simp at hre
+    linarith
+  rw [tumble_eq_twin]
+  exact riemannZeta_one_sub hneg hne1
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

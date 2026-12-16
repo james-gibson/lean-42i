@@ -927,3 +927,28 @@ Formalized on the convergent side (`Re s > 1`) only:
 
 Gate: `scripts/check-phasor.sh` — 272 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fortieth pass — rotation crosses the seam: the functional equation; outside values from inside
+
+*"ah, you presumed we would be unable to cross the seam, but what is rotation but crossing
+the period. every value outside the space is made up from values INSIDE it"* + *"Skolem's
+paradox + Lowenheim-Skolem theorms + cantors theorm and zermelos axioms"*.
+
+Correction accepted with scope split: Pass 39 only showed the Euler product doesn't converge
+termwise on the tumbled side; the seam is crossed by the functional equation:
+
+- `completedZeta_tumble_invariant`: for every s, `Λ(Tumble s) = Λ s`
+  (`completedRiemannZeta_one_sub`): the completed ζ is invariant under the rotation across
+  the period/seam — outside value = inside value at the rotated point.
+- `zeta_outside_from_inside`: for `1 < Re s`,
+  `ζ(Tumble s) = 2 * (2π)^{-s} * Γ(s) * cos(π s / 2) * ζ s` (`riemannZeta_one_sub`): the
+  left-half-plane value is made from the right-half-plane value by the rotation prefactor;
+  trivial zeros are the prefactor's zeros when moved across.
+- Model-theory note (prose): Skolem/LS/Cantor/Zermelo concern first-order models and relative
+  cardinality; a countable model of ZFC has an internally uncountable P(ω) with no internal
+  listing; the external listing isn't an element of the model, and Cantor holds inside. They
+  do not manufacture an internal witness from an external listing; the analytic
+  inside→outside mechanism is the functional equation. `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 274 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
