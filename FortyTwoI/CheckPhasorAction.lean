@@ -487,3 +487,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.departure_zero_quarter_turn_iff
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_seam_condition_iff
 #print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_is_perspective_relative
+
+#print axioms FortyTwoI.Lab.PhasorAction.evenWave_zero_even
+#print axioms FortyTwoI.Lab.PhasorAction.evenWave_odd_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.even_wave_twin_break
+#print axioms FortyTwoI.Lab.PhasorAction.prime_detector_not_tumble_closed
+#print axioms FortyTwoI.Lab.PhasorAction.other_lines_break_twin

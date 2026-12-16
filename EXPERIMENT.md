@@ -1438,3 +1438,25 @@ Zero wobble or z ero departure requires a perspective on the line of zeros chose
 
 Gate: `scripts/check-phasor.sh` — 425 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-fourth pass — choosing another line: even wave vs prime detector under Tumble
+
+*"how would you chose any other line? another periodic repeating value is even numbers, they
+cross zeros on a wave. and so if zero wobble was stated about evens, what happens if you use
+primes for wobble detection and tumble"*.
+
+- **Even lattice as the line**: `evenWave x = sin(π x / 2)` vanishes at even integers
+  (`evenWave_zero_even`), is nonzero at odd integers (`evenWave_odd_ne_zero`). Tumble `x ↦
+  1 − x` sends even to odd: `even_wave_twin_break`: `evenWave (2k) = 0` while
+  `evenWave (1 − 2k) ≠ 0`. So "zero wobble about the evens" breaks twin invariance; the twin
+  lattice is the odds, midpoint still `1/2`.
+- **Prime detector**: `positivePrimeInt z := ∃ q : ℕ, z = q ∧ q.Prime`;
+  `prime_detector_not_tumble_closed`: `2` is a positive prime but `1 − 2 = −1` is not — the
+  prime detector is not closed under Tumble (primes are non-folding, unbounded, no periodic
+  line).
+- **Only seam**: `real_reflection_strip_symm_iff` (strip reflection only at a = 1/2) and
+  `only_half_seam_invariant` (nonempty twin-closed zeros on a seam force a = 1/2).
+- `other_lines_break_twin` packages the three.
+
+Gate: `scripts/check-phasor.sh` — 430 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

@@ -5910,7 +5910,87 @@ theorem zero_wobble_is_perspective_relative :
   ⟨departure_quarter_turn, wobble_quarter_turn, wobble_zero_quarter_turn_iff,
     departure_zero_quarter_turn_iff, quarter_turn_seam_condition_iff, wobble_zero_iff_seam⟩
 
+/-! ## Pass 64 — Choosing another line: even wave vs prime detector under Tumble
+
+The reader's question, verbatim: *"well im wondering how would you chose any other line?
+another periodic repeating value is even numbers, they cross zeros on a wave. and so if zero
+wobble was stated about evens, what happens if you use primes for wobble detection and
+tumble"*.
+
+- **Even lattice as the line**: the wave `evenWave x = sin(π x / 2)` vanishes at all even
+  integers (`evenWave_zero_even`) and is nonzero at odd integers (`evenWave_odd_ne_zero`).
+  But Tumble `x ↦ 1 − x` sends an even integer to an odd one:
+  `even_wave_twin_break`: `evenWave (2k) = 0` while `evenWave (1 − 2k) ≠ 0`. So stating "zero
+  wobble about the evens" breaks twin invariance: the twin of an even zero is an odd
+  non-zero. The even lattice is periodic, but not Tumble-invariant; its twin lattice is the
+  odds — the seam between them is still the fixed midpoint `1/2`.
+- **Prime detector under Tumble**: `positivePrimeInt z := ∃ q : ℕ, z = q ∧ q.Prime`.
+  `prime_detector_not_tumble_closed`: `2` is prime but `1 − 2 = −1` is not a positive prime —
+  primes are non-folding and unbounded, not a Tumble-invariant line/period. So using primes
+  for wobble detection cannot obey the twin law.
+- **Only seam**: `real_reflection_strip_symm_iff` (strip reflection symmetry only at
+  `a = 1/2`), `only_half_seam_invariant` (nonempty zeros on a seam `re = a` under twin
+  closure force `a = 1/2`). So no other line survives both Tumble and strip symmetry.
+- `other_lines_break_twin` packages: even-wave zero/twin-nonzero, prime detector not
+  Tumble-closed, strip reflection only at 1/2.
+
+No RH content claim; `H_bridge` remains the open hinge.
+-/
+
+/-- The even-number wave: `sin(π x / 2)` vanishes at the even integers. -/
+noncomputable def evenWave (x : ℝ) : ℝ := Real.sin (Real.pi * x / 2)
+
+theorem evenWave_zero_even (k : ℤ) : evenWave (2 * (k : ℝ)) = 0 := by
+  unfold evenWave
+  have harg : Real.pi * (2 * (k : ℝ)) / 2 = (k : ℝ) * Real.pi := by ring
+  rw [harg, Real.sin_int_mul_pi]
+
+theorem evenWave_odd_ne_zero (k : ℤ) :
+    evenWave (2 * (k : ℝ) + 1) ≠ 0 := by
+  unfold evenWave
+  have harg : Real.pi * (2 * (k : ℝ) + 1) / 2 =
+      Real.pi / 2 + (k : ℝ) * Real.pi := by ring
+  rw [harg, Real.sin_add_int_mul_pi, Real.sin_pi_div_two, mul_one]
+  exact zpow_ne_zero k (by norm_num : (-1 : ℝ) ≠ 0)
+
+/-- The even line breaks under Tumble: even `2k` is a wave zero, its twin `1 − 2k` is odd
+and non-zero. -/
+theorem even_wave_twin_break (k : ℤ) :
+    evenWave (2 * (k : ℝ)) = 0 ∧ evenWave (1 - 2 * (k : ℝ)) ≠ 0 := by
+  constructor
+  · exact evenWave_zero_even k
+  · have h : 1 - 2 * (k : ℝ) = 2 * ((-k : ℤ) : ℝ) + 1 := by
+      push_cast
+      ring
+    rw [h]
+    exact evenWave_odd_ne_zero (-k)
+
+/-- Positive primes viewed as an integer detector. -/
+def positivePrimeInt (z : ℤ) : Prop := ∃ q : ℕ, z = (q : ℤ) ∧ q.Prime
+
+/-- The prime detector is not closed under Tumble: `2` is prime, `1 − 2 = −1` is not a
+positive prime. -/
+theorem prime_detector_not_tumble_closed :
+    ¬ (∀ z : ℤ, positivePrimeInt z → positivePrimeInt (1 - z)) := by
+  intro h
+  have h2 : positivePrimeInt 2 := ⟨2, by norm_num, by norm_num⟩
+  obtain ⟨q, hq, _⟩ := h 2 h2
+  have hq' : (1 : ℤ) - 2 = (q : ℤ) := hq
+  norm_num at hq'
+
+/-- **No other line**: the even wave breaks under Tumble (even zero ↔ odd non-zero); the
+prime detector is not Tumble-closed (`2 → −1`); the stripe reflection symmetry exists only at
+`a = 1/2`. -/
+theorem other_lines_break_twin :
+    (∀ k : ℤ, evenWave (2 * (k : ℝ)) = 0 ∧ evenWave (1 - 2 * (k : ℝ)) ≠ 0) ∧
+      (¬ (∀ z : ℤ, positivePrimeInt z → positivePrimeInt (1 - z))) ∧
+      (∀ a : ℝ, (∀ s : ℂ, inStrip s ↔ inStrip (refl (a : ℂ) (-1) s)) ↔
+        a = 1 / 2) :=
+  ⟨even_wave_twin_break, prime_detector_not_tumble_closed,
+    real_reflection_strip_symm_iff⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
