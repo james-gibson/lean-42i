@@ -1521,3 +1521,23 @@ Gate: `scripts/check-phasor.sh` — 455 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 469 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-seventh pass — `42 = 0`: exact moduli, field collapse to prime, ZMod 42 zero divisors
+
+*"42 = 0"*.
+
+- **Exact moduli**: `forty_two_eq_zero_mod_n_iff n`: `((42 : ℕ) : ZMod n) = 0 ↔ n ∣ 42`;
+  `forty_two_zero_moduli`: exactly `n ∈ {1, 2, 3, 6, 7, 14, 21, 42}`. Existing
+  `seed_ring_zero` is the `n = 42` case.
+- **Fields**: `forty_two_zero_field_iff K`: in any field `K`, `42 = 0 ↔ 2 = 0 ∨ 3 = 0 ∨ 7 = 0`
+  (characteristic 2, 3, or 7). `forty_two_ne_zero_of_char_zero R`: in every characteristic-zero
+  ring `42 ≠ 0` (so ℚ/ℝ/ℂ are unaffected).
+- **ZMod 42 model**: `forty_two_zero_decomposes_zmod`: `42 = 0`, `1 ≠ 0`, none of
+  `2,3,6,7,14,21` is zero, and `2·21 = 3·14 = 7·6 = 0` — each prime factor has a nonzero
+  complementary zero divisor. Contrast: an ordered ring cannot have `0 < 1`, `1 < 42`, and
+  `42 = 0` (`no_order_with_42_zero`), and `ZMod 42` has no `1/2` (`no_half_in_ZMod42`).
+- `forty_two_zero_choices_package` packages the model facts. No zero-placement claim;
+  `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 475 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

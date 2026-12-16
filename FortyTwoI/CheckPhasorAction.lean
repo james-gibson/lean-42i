@@ -534,3 +534,10 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.translate_two_leaves_strip
 #print axioms FortyTwoI.Lab.PhasorAction.translation_by_two_no_zeros
 #print axioms FortyTwoI.Lab.PhasorAction.double_rh_and_translation_test
+
+#print axioms FortyTwoI.Lab.PhasorAction.forty_two_eq_zero_mod_n_iff
+#print axioms FortyTwoI.Lab.PhasorAction.forty_two_zero_moduli
+#print axioms FortyTwoI.Lab.PhasorAction.forty_two_ne_zero_of_char_zero
+#print axioms FortyTwoI.Lab.PhasorAction.forty_two_zero_field_iff
+#print axioms FortyTwoI.Lab.PhasorAction.forty_two_zero_decomposes_zmod
+#print axioms FortyTwoI.Lab.PhasorAction.forty_two_zero_choices_package

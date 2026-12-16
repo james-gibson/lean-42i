@@ -6447,7 +6447,102 @@ theorem double_rh_and_translation_test :
     fun t ht hinv hex => horizontal_translation_refutes_rhDouble t ht hinv hex,
     translate_two_leaves_strip, fun s hz => level_invariant_under_conj s hz⟩
 
+/-! ## Pass 67 — `42 = 0`: exact moduli, field collapse to a prime factor, and the ZMod 42 zero-divisor model
+
+The reader's remark, verbatim: *"42 = 0"*.
+
+Graded exactly — the statement has one address ring where it is true and different content in
+fields/char-zero rings:
+
+- **Where `42 = 0` holds among `ZMod n`**: `forty_two_eq_zero_mod_n_iff n`:
+  `((42 : ℕ) : ZMod n) = 0 ↔ n ∣ 42`; `forty_two_zero_moduli`: exactly `n ∈ {1,2,3,6,7,14,21,42}`.
+  In particular `seed_ring_zero` is the `n = 42` case, `(42 : ZMod 42) = 0`.
+- **In a field, `42 = 0` forces one prime factor to vanish**:
+  `forty_two_zero_field_iff K`: in any field `K`, `(42 : K) = 0 ↔ (2 : K) = 0 ∨ (3 : K) = 0
+  ∨ (7 : K) = 0`. So no char-zero field (ℚ, ℝ, ℂ) has `42 = 0`
+  (`forty_two_ne_zero_of_char_zero`); such a field has characteristic 2, 3, or 7. This is the
+  sharp contrast: in `ZMod 42`, none of 2, 3, 7 is zero; instead each pairs with a nonzero
+  complementary zero divisor to make 42:
+  `forty_two_zero_decomposes_zmod` — `2·21 = 3·14 = 7·6 = 0`, with 2, 3, 6, 7, 14, 21 all
+  nonzero, while `42 = 2·3·7 = 0` and `1 ≠ 0`.
+- **No order carries `42 = 0` with 1 below 42** — already `no_order_with_42_zero` from Pass
+  60: `0 < 1`, `1 < 42`, `42 = 0` cannot coexist in a preorder. And `ZMod 42` has no `1/2`
+  (`no_half_in_ZMod42`, Pass 50).
+- `forty_two_zero_choices_package` collects the exact model facts. Nothing about `42 = 0`
+  places a ζ zero on the strip; `H_bridge` remains open.
+-/
+
+/-- `42 = 0` in `ZMod n` exactly when `n` divides 42. -/
+theorem forty_two_eq_zero_mod_n_iff (n : ℕ) :
+    ((42 : ℕ) : ZMod n) = 0 ↔ n ∣ 42 :=
+  ZMod.natCast_eq_zero_iff 42 n
+
+/-- The moduli in which `42` is zero: exactly the divisors of 42. -/
+theorem forty_two_zero_moduli (n : ℕ) :
+    ((42 : ℕ) : ZMod n) = 0 ↔
+      n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 6 ∨ n = 7 ∨ n = 14 ∨ n = 21 ∨ n = 42 := by
+  rw [forty_two_eq_zero_mod_n_iff]
+  constructor
+  · intro h
+    have hpos : 0 < n := Nat.pos_of_dvd_of_pos h (by norm_num)
+    have hle : n ≤ 42 := Nat.le_of_dvd (by norm_num) h
+    interval_cases n <;> simp_all
+  · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> norm_num
+
+/-- In a characteristic-zero ring, `42` is not zero. -/
+theorem forty_two_ne_zero_of_char_zero (R : Type*) [Ring R] [CharZero R] :
+    (42 : R) ≠ 0 := by
+  exact Nat.cast_ne_zero.mpr (by norm_num)
+
+/-- In a field, `42 = 0` iff one of the prime factors 2, 3, 7 is zero (characteristic 2, 3,
+or 7). -/
+theorem forty_two_zero_field_iff (K : Type*) [Field K] :
+    ((42 : K) = 0) ↔ ((2 : K) = 0 ∨ (3 : K) = 0 ∨ (7 : K) = 0) := by
+  constructor
+  · intro h42
+    have h : (2 : K) * 3 * 7 = 0 := by
+      have hc : ((2 : K) * 3 * 7) = (42 : K) := by norm_num
+      rw [hc, h42]
+    rcases mul_eq_zero.mp h with h23 | h7
+    · rcases mul_eq_zero.mp h23 with h2 | h3
+      · exact Or.inl h2
+      · exact Or.inr (Or.inl h3)
+    · exact Or.inr (Or.inr h7)
+  · rintro (h2 | h3 | h7)
+    · rw [show (42 : K) = 21 * (2 : K) by norm_num, h2, mul_zero]
+    · rw [show (42 : K) = 14 * (3 : K) by norm_num, h3, mul_zero]
+    · rw [show (42 : K) = 6 * (7 : K) by norm_num, h7, mul_zero]
+
+/-- **The `ZMod 42` model of `42 = 0`**: `42 = 2·3·7 = 0`, ring is nontrivial (`1 ≠ 0`), and
+each prime factor pairs with a nonzero complementary zero divisor — no factor is zero. -/
+theorem forty_two_zero_decomposes_zmod :
+    (42 : ZMod 42) = 0 ∧ (1 : ZMod 42) ≠ 0 ∧
+      (2 : ZMod 42) ≠ 0 ∧ (3 : ZMod 42) ≠ 0 ∧ (7 : ZMod 42) ≠ 0 ∧
+      (6 : ZMod 42) ≠ 0 ∧ (14 : ZMod 42) ≠ 0 ∧ (21 : ZMod 42) ≠ 0 ∧
+      (2 : ZMod 42) * 21 = 0 ∧ (3 : ZMod 42) * 14 = 0 ∧
+      (7 : ZMod 42) * 6 = 0 := by
+  decide
+
+/-- Packet for `42 = 0`: true exactly in `ZMod n` for `n ∣ 42`; in fields it forces char 2,
+3, or 7; char-zero rings keep `42 ≠ 0`; the `ZMod 42` model has nonzero prime factors with
+complementary zero divisors. -/
+theorem forty_two_zero_choices_package :
+    ((42 : ZMod 42) = 0) ∧ ((1 : ZMod 42) ≠ 0) ∧
+      (∀ n : ℕ, ((42 : ℕ) : ZMod n) = 0 ↔ n ∣ 42) ∧
+      (∀ (K : Type*) [Field K], ((42 : K) = 0) ↔
+        ((2 : K) = 0 ∨ (3 : K) = 0 ∨ (7 : K) = 0)) ∧
+      (∀ (R : Type*) [Ring R] [CharZero R], (42 : R) ≠ 0) ∧
+      ((2 : ZMod 42) * 21 = 0 ∧ (3 : ZMod 42) * 14 = 0 ∧
+        (7 : ZMod 42) * 6 = 0 ∧ (2 : ZMod 42) ≠ 0) :=
+  ⟨seed_ring_zero, zmod42_nontrivial, forty_two_eq_zero_mod_n_iff,
+    forty_two_zero_field_iff, forty_two_ne_zero_of_char_zero,
+    ⟨(forty_two_zero_decomposes_zmod).2.2.2.2.2.2.2.2.1,
+      (forty_two_zero_decomposes_zmod).2.2.2.2.2.2.2.2.2.1,
+      (forty_two_zero_decomposes_zmod).2.2.2.2.2.2.2.2.2.2,
+      (forty_two_zero_decomposes_zmod).2.2.1⟩⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
