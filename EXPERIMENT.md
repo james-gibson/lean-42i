@@ -781,3 +781,23 @@ AND twin phasor `−1` (period 2). With both, `bridge_iff_rh` holds; `H_bridge` 
 
 Gate: `scripts/check-phasor.sh` — 235 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-third pass — sin, cos, tan and the one
+
+*"sin, cos, tan = 1 / one creates the other and the third allows both to exist"*.
+
+- **The one holds the pair**: `sin_cos_unit_one`: `sin x ^ 2 + cos x ^ 2 = 1`.
+- **One creates the other**: `sin_creates_cos`: `sin (π/2 − x) = cos x`; `cos_creates_sin`:
+  `cos (π/2 − x) = sin x` — the quarter-turn swaps the pair (the 90° generator `I` of
+  `quarter_turn_is_exp_pi_div_two`).
+- **The third is their ratio**: `tan_is_sin_div_cos`: `tan x = sin x / cos x`;
+  `tan_allows_both`: `tan x * cos x = sin x ↔ cos x ≠ 0` — the third lets both coexist in a
+  product exactly where `cos x ≠ 0`; where `cos x = 0`, `sin x = ±1` and the ratio fails.
+- **Match at the one**: `tan_one_iff_sin_eq_cos`: `cos x ≠ 0 → (tan x = 1 ↔ sin x = cos x)`
+  (earlier `exp/quadrature-one`: sin = cos ⟺ tan = 1, the one as ratio).
+  `quarter_turn_meets_at_one`: `tan (π/4) = 1 ∧ sin (π/4) = cos (π/4)`.
+
+No content claim; `H_bridge` / `bridge_iff_rh` untouched.
+
+Gate: `scripts/check-phasor.sh` — 242 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

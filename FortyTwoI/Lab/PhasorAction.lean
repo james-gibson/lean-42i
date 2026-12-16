@@ -3401,7 +3401,79 @@ theorem bridge_fails_if_period_collapses :
     · dsimp [s]
       norm_num
 
+/-! ## Pass 33 — sin, cos, tan and the one: one creates the other, the third holds both
+
+The reader's remark, verbatim: *"sin, cos, tan = 1 / one creates the other and the third
+allows both to exist"*.
+
+The trinity on the unit circle:
+
+- **The one holds the pair**: `sin_cos_unit_one`: `sin x ^ 2 + cos x ^ 2 = 1` — the unit
+  relation (the 1 of the circle/phasor).
+- **One creates the other**: `sin_creates_cos`: `sin (π/2 − x) = cos x`;
+  `cos_creates_sin`: `cos (π/2 − x) = sin x` — the quarter-turn swaps the pair (the same
+  90° generator that lives in value space as `I`, `quarter_turn_is_exp_pi_div_two`).
+- **The third is their ratio**: `tan_is_sin_div_cos`: `tan x = sin x / cos x`;
+  `tan_allows_both`: `tan x * cos x = sin x ↔ cos x ≠ 0` — the third lets the pair coexist in
+  a product exactly where `cos x ≠ 0`; where `cos x = 0`, `sin x = ±1` and the ratio fails.
+- **Match at the one**: `tan_one_iff_sin_eq_cos`: for `cos x ≠ 0`,
+  `tan x = 1 ↔ sin x = cos x` (earlier `exp/quadrature-one`: sin = cos ⟺ tan = 1, the one as
+  ratio). `quarter_turn_meets_at_one`: at `x = π/4`, `tan (π/4) = 1` and
+  `sin (π/4) = cos (π/4) = √2 / 2`.
+
+No content claim; the ledger hinge (`bridge_iff_rh`, `H_bridge`) is untouched.
+-/
+
+/-- **The one holds the pair**: `sin² x + cos² x = 1`. -/
+theorem sin_cos_unit_one (x : ℝ) : Real.sin x ^ 2 + Real.cos x ^ 2 = 1 :=
+  Real.sin_sq_add_cos_sq x
+
+/-- **One creates the other**: the quarter-turn sends `x` to `π/2 − x` and swaps the pair. -/
+theorem sin_creates_cos (x : ℝ) : Real.sin (Real.pi / 2 - x) = Real.cos x :=
+  Real.sin_pi_div_two_sub x
+
+theorem cos_creates_sin (x : ℝ) : Real.cos (Real.pi / 2 - x) = Real.sin x :=
+  Real.cos_pi_div_two_sub x
+
+/-- The third is their ratio. -/
+theorem tan_is_sin_div_cos (x : ℝ) : Real.tan x = Real.sin x / Real.cos x :=
+  Real.tan_eq_sin_div_cos x
+
+/-- **The third allows both to exist**: `tan x * cos x = sin x` exactly when `cos x ≠ 0`
+(where it does not, `sin x = ±1` and the ratio fails). -/
+theorem tan_allows_both (x : ℝ) :
+    Real.tan x * Real.cos x = Real.sin x ↔ Real.cos x ≠ 0 := by
+  constructor
+  · intro h hc
+    have hsq := Real.sin_sq_add_cos_sq x
+    rw [hc] at hsq
+    have hs : Real.sin x ≠ 0 := by
+      intro hs0
+      rw [hs0] at hsq
+      norm_num at hsq
+    rw [hc, mul_zero] at h
+    exact hs h.symm
+  · intro hc
+    rw [Real.tan_eq_sin_div_cos]
+    field_simp
+
+/-- **Match at the one**: where `cos x ≠ 0`, `tan x = 1 ↔ sin x = cos x` (the ratio as the
+one). -/
+theorem tan_one_iff_sin_eq_cos (x : ℝ) (hcos : Real.cos x ≠ 0) :
+    Real.tan x = 1 ↔ Real.sin x = Real.cos x := by
+  rw [Real.tan_eq_sin_div_cos]
+  exact div_eq_one_iff_eq hcos
+
+/-- **Quarter turn meets at the one**: at `π/4`, `tan = 1` and `sin = cos`. -/
+theorem quarter_turn_meets_at_one :
+    Real.tan (Real.pi / 4) = 1 ∧
+      Real.sin (Real.pi / 4) = Real.cos (Real.pi / 4) := by
+  constructor
+  · exact Real.tan_pi_div_four
+  · rw [Real.sin_pi_div_four, Real.cos_pi_div_four]
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

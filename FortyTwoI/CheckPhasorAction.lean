@@ -266,3 +266,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.half_turn_about_c_flips_departure_iff
 #print axioms FortyTwoI.Lab.PhasorAction.bridge_fails_if_null_rotates
 #print axioms FortyTwoI.Lab.PhasorAction.bridge_fails_if_period_collapses
+
+#print axioms FortyTwoI.Lab.PhasorAction.sin_cos_unit_one
+#print axioms FortyTwoI.Lab.PhasorAction.sin_creates_cos
+#print axioms FortyTwoI.Lab.PhasorAction.cos_creates_sin
+#print axioms FortyTwoI.Lab.PhasorAction.tan_is_sin_div_cos
+#print axioms FortyTwoI.Lab.PhasorAction.tan_allows_both
+#print axioms FortyTwoI.Lab.PhasorAction.tan_one_iff_sin_eq_cos
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_meets_at_one
