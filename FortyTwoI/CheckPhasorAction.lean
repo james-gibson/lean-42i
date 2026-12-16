@@ -644,3 +644,12 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.rawScale2_fixes_iff_zero
 #print axioms FortyTwoI.Lab.PhasorAction.rawScale2_moves_seam_to_boundary
 #print axioms FortyTwoI.Lab.PhasorAction.scale_two_observation_graded
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_deviation
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_preserves_null_radius
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_preserves_null_circle
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_orbit_preserves_null_radius
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_fixed_iff_radius_zero
+#print axioms FortyTwoI.Lab.PhasorAction.unit_rotation_preserves_null_radius
+#print axioms FortyTwoI.Lab.PhasorAction.exp_rotation_preserves_null_radius
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_circles_around_null

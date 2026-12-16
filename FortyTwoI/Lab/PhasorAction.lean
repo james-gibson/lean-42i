@@ -7696,7 +7696,96 @@ theorem scale_two_observation_graded :
     scale2Half_im, scale2Half_re_seam_iff, scale2Half_rh_seam_equiv,
     scale2Half_not_strip_symm⟩
 
+/-! ## Pass 77 — Circles around the null vs `ABCInequalityRationals`: our tumble is a half-turn
+
+The reader's question, verbatim: *"are we drawing circles with ABCInequalityRationals? (our
+tumble)"*.
+
+Answer, graded:
+
+- **Our tumble is a half-turn around `1/2` and it does preserve circles centered there**:
+  `tumble_deviation`: `Tumble s − 1/2 = −(s − 1/2)`; `tumble_preserves_null_radius`:
+  `‖Tumble s − 1/2‖ = ‖s − 1/2‖`; `tumble_preserves_null_circle`; every iterate keeps the same
+  radius (`tumble_orbit_preserves_null_radius`); the only fixed point is radius 0, i.e. the
+  null (`tumble_fixed_iff_radius_zero`). Thus Tumble is a half-turn on each circle centered
+  at the null; its orbit is two antipodal points (or the center).
+- **Any unit phasor rotation about `1/2` keeps null-radius**, not only Tumble:
+  `unit_rotation_preserves_null_radius` (`‖p‖ = 1`), and in particular the exponential
+  rotation `exp(θ i)` (`exp_rotation_preserves_null_radius`); Tumble is the `θ = π` case
+  (`euler_phases_tumble`). So "drawing circles" is true only in the elementary metric sense:
+  rotations about the null preserve concentric circles.
+- **`ABCInequalityRationals` is not in this development.** Searches in this workspace's
+  PhasorAction and pinned Mathlib find no such identifier/import; it belongs to an external
+  abc-conjecture Lean development (an arithmetic radical inequality for rational abc
+  triples), not to this branch. No theorem here links it to Tumble or to circles; citing
+  such an external statement would be prose analogy, not a ledger receipt. If it is later
+  imported/hired into the project, its source/commit/statement should be recorded separately.
+- `tumble_circles_around_null` packages the circle facts. `H_bridge` unchanged/open.
+-/
+
+/-- Tumble reverses the deviation from the null: `Tumble s − 1/2 = −(s − 1/2)`. -/
+theorem tumble_deviation (s : ℂ) :
+    Tumble s - 1 / 2 = -(s - 1 / 2) := by
+  rw [tumble_eq_twin]
+  ring
+
+/-- Tumble preserves distance from the null: circles centered at `1/2` are preserved. -/
+theorem tumble_preserves_null_radius (s : ℂ) :
+    ‖Tumble s - 1 / 2‖ = ‖s - 1 / 2‖ := by
+  rw [tumble_deviation, norm_neg]
+
+/-- Any point on the null-centered circle of radius `r` stays on that circle under tumble. -/
+theorem tumble_preserves_null_circle (r : ℝ) (s : ℂ)
+    (hs : ‖s - 1 / 2‖ = r) : ‖Tumble s - 1 / 2‖ = r := by
+  rw [tumble_preserves_null_radius, hs]
+
+/-- Every Tumble iterate stays on the same null-centered circle. -/
+theorem tumble_orbit_preserves_null_radius (n : ℕ) (s : ℂ) :
+    ‖(Tumble^[n]) s - 1 / 2‖ = ‖s - 1 / 2‖ := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      rw [tumble_preserves_null_radius, ih]
+
+/-- Tumble fixes `s` iff `s` is the radius-zero null point. -/
+theorem tumble_fixed_iff_radius_zero (s : ℂ) :
+    Tumble s = s ↔ ‖s - 1 / 2‖ = 0 := by
+  rw [tumble_fixes_iff_point, norm_eq_zero, sub_eq_zero]
+
+/-- A rotation about `1/2` by a unit phasor preserves null-radius. -/
+theorem unit_rotation_preserves_null_radius (p s : ℂ) (hp : ‖p‖ = 1) :
+    ‖F p s - 1 / 2‖ = ‖s - 1 / 2‖ := by
+  have h : F p s - 1 / 2 = p * (s - 1 / 2) := by
+    unfold F
+    ring
+  rw [h, norm_mul, hp, one_mul]
+
+/-- Exponential rotations `exp(θ i)` about `1/2` preserve null-radius. -/
+theorem exp_rotation_preserves_null_radius (θ : ℝ) (s : ℂ) :
+    ‖F (Complex.exp ((θ : ℂ) * Complex.I)) s - 1 / 2‖ = ‖s - 1 / 2‖ :=
+  unit_rotation_preserves_null_radius _ s (Complex.norm_exp_ofReal_mul_I θ)
+
+/-- **Packet**: Tumble reverses null deviation and preserves concentric circles; every
+iterate stays on the same circle; unit/exponential rotations preserve null-radius; the only
+fixed point is radius zero. This is elementary circle geometry only — no
+`ABCInequalityRationals` appears or is linked here. -/
+theorem tumble_circles_around_null :
+    (∀ s : ℂ, Tumble s - 1 / 2 = -(s - 1 / 2)) ∧
+      (∀ s : ℂ, ‖Tumble s - 1 / 2‖ = ‖s - 1 / 2‖) ∧
+      (∀ (r : ℝ) (s : ℂ), ‖s - 1 / 2‖ = r →
+        ‖Tumble s - 1 / 2‖ = r) ∧
+      (∀ (n : ℕ) (s : ℂ), ‖(Tumble^[n]) s - 1 / 2‖ = ‖s - 1 / 2‖) ∧
+      (∀ s : ℂ, Tumble s = s ↔ ‖s - 1 / 2‖ = 0) ∧
+      (∀ (p s : ℂ), ‖p‖ = 1 → ‖F p s - 1 / 2‖ = ‖s - 1 / 2‖) ∧
+      (∀ (θ : ℝ) (s : ℂ),
+        ‖F (Complex.exp ((θ : ℂ) * Complex.I)) s - 1 / 2‖ = ‖s - 1 / 2‖) :=
+  ⟨tumble_deviation, tumble_preserves_null_radius, tumble_preserves_null_circle,
+    tumble_orbit_preserves_null_radius, tumble_fixed_iff_radius_zero,
+    unit_rotation_preserves_null_radius, exp_rotation_preserves_null_radius⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

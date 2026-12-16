@@ -1741,3 +1741,25 @@ scale with RH"*.
 
 Gate: `scripts/check-phasor.sh` — 569 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-seventh pass — circles around the null vs `ABCInequalityRationals`
+
+*"are we drawing circles with ABCInequalityRationals? (our tumble)"*.
+
+- **Tumble preserves concentric circles centered at the null `1/2`**:
+  `tumble_deviation`: `Tumble s − 1/2 = −(s − 1/2)`; `tumble_preserves_null_radius`:
+  `‖Tumble s − 1/2‖ = ‖s − 1/2‖`; `tumble_preserves_null_circle`; every iterate stays on the
+  same circle (`tumble_orbit_preserves_null_radius`); only fixed point is radius 0:
+  `tumble_fixed_iff_radius_zero` ↔ `s = 1/2`.
+- **Any unit phasor rotation about `1/2` preserves null-radius**:
+  `unit_rotation_preserves_null_radius`, `exp_rotation_preserves_null_radius`;
+  Tumble is half-turn (`euler_phases_tumble`). So the "circle drawing" is elementary
+  rotation metric geometry, orbit two antipodal points per circle.
+- **`ABCInequalityRationals` is not in this development**: no identifier/import in
+  PhasorAction or pinned Mathlib; it belongs to an external abc-conjecture Lean development
+  (arithmetic radical inequality on rational abc triples), not linked here. External
+  citation is not a ledger receipt; any later import must record source/commit/statement.
+- `tumble_circles_around_null` packages. `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 577 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
