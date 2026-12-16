@@ -282,3 +282,7 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.euler_agreement_is_real
 #print axioms FortyTwoI.Lab.PhasorAction.euler_pair_product_one
 #print axioms FortyTwoI.Lab.PhasorAction.euler_agrees_in_every_plane
+
+#print axioms FortyTwoI.Lab.PhasorAction.offseam_pair_model_with_euler
+#print axioms FortyTwoI.Lab.PhasorAction.offseam_refutes_bridge_not_euler
+#print axioms FortyTwoI.Lab.PhasorAction.seam_half_pinned_and_euler_independent

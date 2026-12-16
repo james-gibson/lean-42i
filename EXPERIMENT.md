@@ -821,3 +821,24 @@ Scope: scalar/linear algebra; `H_bridge` / `bridge_iff_rh` untouched.
 
 Gate: `scripts/check-phasor.sh` — 249 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-fifth pass — RH must be 1/2; what breaks otherwise is H_bridge, not Euler
+
+*"therefore RH must be 1/2 or eulers identity itself breaks"*. Graded:
+
+- **1/2 is pinned**: `seam_half_pinned_and_euler_independent` collects
+  `only_half_fixed_by_twin` (only real value fixed by `x ↦ 1 − x` is 1/2),
+  `twin_pair_sum_one` (`s + Tumble s = 1`, midpoint 1/2), and `euler_identity`
+  (`exp(π i) + 1 = 0`).
+- **Euler does NOT break when RH fails**: Euler's identity is unconditional and has no
+  zero-hypothesis. An off-seam zero does not enter its statement.
+- **What breaks is `H_bridge`**: `offseam_refutes_bridge_not_euler`: `FalseFact s →
+  ¬ H_bridge ∧ exp(π i) + 1 = 0`; an off-seam zero refutes `H_bridge` (and existence of one
+  is exactly `¬ RhStatement`, `exists_offseam_iff_not_rh`).
+- **Coexistence model** `offseam_pair_model_with_euler`: `S = {1/4, 3/4}` (real rationals) is
+  closed under `Tumble`, `conj`, `KleinTumble`, all off seam, `H_bridge` fails on `S`
+  (Departure at 1/4 negative) — and `exp(π i) + 1 = 0` still holds. Abstract set, not a zero
+  set of ζ; shows Euler's scalar identities do not force seam occupancy.
+
+Gate: `scripts/check-phasor.sh` — 252 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
