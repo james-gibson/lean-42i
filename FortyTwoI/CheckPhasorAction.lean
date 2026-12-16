@@ -673,3 +673,25 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_rotation_of_one_noninteger
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_rotation_of_one_not_natCast
 #print axioms FortyTwoI.Lab.PhasorAction.abc_triple_observation_graded
+
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_norm
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_pow_self
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_pow_ne_one_of_lt
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_ne_one_of_one_lt
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_ne_neg_one_of_two_lt
+#print axioms FortyTwoI.Lab.PhasorAction.unit_phasor_re_sq_add_im_sq
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_fixes_iff_null
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_preserves_null_radius
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_iterate_self
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_no_early_return
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_iterate_preserves_null_radius
+#print axioms FortyTwoI.Lab.PhasorAction.phaseRoot_strip_not_survive
+#print axioms FortyTwoI.Lab.PhasorAction.zeta6
+#print axioms FortyTwoI.Lab.PhasorAction.zeta7
+#print axioms FortyTwoI.Lab.PhasorAction.zeta6_eq_exp_pi_div_three
+#print axioms FortyTwoI.Lab.PhasorAction.zeta6_exact_order
+#print axioms FortyTwoI.Lab.PhasorAction.zeta7_exact_order
+#print axioms FortyTwoI.Lab.PhasorAction.zeta7_not_strip_symm
+#print axioms FortyTwoI.Lab.PhasorAction.six_folds_seven_prime
+#print axioms FortyTwoI.Lab.PhasorAction.sevenfold_rotation_choice

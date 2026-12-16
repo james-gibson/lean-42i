@@ -1793,3 +1793,30 @@ domain. we probably can assume that A and B are both larger than One and Two"*.
 
 Gate: `scripts/check-phasor.sh` — 596 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-ninth pass — Sixfold π/e phase vs 7-fold full rotation; seven is least > 6, but no finite fold > 2 preserves strip
+
+*"if six is a magic number associated with pi and e or plane folds then we need a number
+thats at least larger than six to rotate fully"*.
+
+- `phaseRoot N = exp(2πi/N)`, `phaseRoot_norm`; `phaseRoot_pow_self` (`N ≠0`),
+  `phaseRoot_pow_ne_one_of_lt` exact order; `phaseRoot_fixes_iff_null` via
+  `rot_fixes_iff_centre`; `phaseRoot_preserves_null_radius`,
+  `phaseRoot_iterate_preserves_null_radius`; `phaseRoot_iterate_self` and
+  `phaseRoot_no_early_return` via `rotation_return_iff`.
+- **Six**: `zeta6 = phaseRoot 6 = exp(πi/3)` (`zeta6_eq_exp_pi_div_three`), exact order 6
+  (`zeta6_exact_order`); ties to π/e half via `half_via_e_and_pi`
+  `(exp(iπ/3)+exp(−iπ/3))/2 = 1/2`. `Folds 6` true (6=2·3); `Nat.Prime 7`, `¬Folds 7`,
+  `6<7` and least above (`six_folds_seven_prime`). Folds here is integer factorability.
+- **Seven**: `zeta7 = phaseRoot 7`, exact order 7 (`zeta7_exact_order`); full plane returns
+  after 7 (`phaseRoot_iterate_self`); no earlier return off null (`phaseRoot_no_early_return`);
+  each phase fixes only null (`phaseRoot_fixes_iff_null`); all iterates preserve null-radius
+  (`phaseRoot_iterate_preserves_null_radius`). So a discrete cycle with more than six phases
+  exists minimally at n=7.
+- **Strip**: `phaseRoot_strip_not_survive N` for N>2 via `only_halfturn_survives` (only ±1
+  unit phasors preserve strip); `zeta7_not_strip_symm`. No finite fold >2 preserves critical
+  strip/RH seam; continuous U(1) has no threshold >6.
+- `sevenfold_rotation_choice` packages. `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 617 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

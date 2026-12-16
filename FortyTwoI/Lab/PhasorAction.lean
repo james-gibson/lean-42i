@@ -8059,7 +8059,208 @@ theorem abc_triple_observation_graded :
     abc_1_1_2_not_distinct, n_gt_one_pos, natCast_im_zero, I_not_natCast,
     quarter_rotation_of_one_noninteger, quarter_rotation_of_one_not_natCast⟩
 
+/-! ## Pass 79 — Sixfold π/e phase vs 7-fold full rotation; seven is the least number > 6, but no finite fold >2 preserves the strip
+
+The reader's remark, verbatim: *"if six is a magic number associated with pi and e or place
+folds then we need a number thats at least larger than six to rotate fully"*.
+
+Graded:
+
+- **Six is a real π/e phase**: `zeta6 = phaseRoot 6 = exp(2πi/6) = exp(πi/3)`
+  (`zeta6_eq_exp_pi_div_three`), norm 1 (`phaseRoot_norm`), exact order 6
+  (`zeta6_exact_order`: sixth power 1, no smaller positive power 1). It ties to π/e-half:
+  `half_via_e_and_pi` says `(exp(iπ/3)+exp(−iπ/3))/2 = 1/2`; `zeta6` is its first root. Also
+  6 is a fold in the arithmetic sense (`Folds 6`, 6=2·3), while 7 is prime/non-folding
+  (`six_folds_seven_prime`, `not_folds_iff_prime`). (Here "folds" is integer factorability,
+  not a geometric folding theorem.)
+- **Seven is the least integer > 6 and gives a full 7-fold rotation**:
+  `zeta7 = phaseRoot 7`, norm 1, exact order 7 (`zeta7_exact_order`: `zeta7^7 = 1` and no
+  positive `k < 7` has `zeta7^k = 1`). Every point returns after 7 iterates
+  (`phaseRoot_iterate_self`), no point off the null returns earlier
+  (`phaseRoot_no_early_return` via `rotation_return_iff`), each phase fixes only the null
+  (`phaseRoot_fixes_iff_null`), and every iterate preserves null-radius
+  (`phaseRoot_iterate_preserves_null_radius`). So if "rotate fully" means a discrete orbit
+  with more than six distinct phases before returning, 7 is the least available integer and
+  works: 7 distinct phases, return on step 7.
+- **But no finite fold above 2 preserves the critical strip**: `phaseRoot_strip_not_survive`
+  for any `N > 2` (via `only_halfturn_survives` requiring phasor `±1`); in particular
+  `zeta7_not_strip_symm` and the 6-fold case fail strip symmetry. A 7-fold rotation is full
+  as a metric circle symmetry about the null but does not preserve the RH strip/seam; the
+  continuous full rotation `θ ↦ exp(iθ)` has no threshold >6; only the half-turn `±1`
+  survives the strip.
+- `sevenfold_rotation_choice` packages folds, ζ6/ζ7 exact orders, returns, null-radius, and
+  strip failure. `H_bridge` remains open.
+-/
+
+/-- The primitive `N`-th phase root: `exp(2π i / N)`. -/
+noncomputable def phaseRoot (N : ℕ) : ℂ :=
+  Complex.exp ((2 * (Real.pi : ℂ) * Complex.I * (1 : ℕ)) / (N : ℕ))
+
+theorem phaseRoot_norm (N : ℕ) : ‖phaseRoot N‖ = 1 := by
+  rw [show phaseRoot N = Complex.exp (((2 * Real.pi / N : ℝ) : ℂ) * Complex.I) by
+    unfold phaseRoot
+    congr 1
+    push_cast
+    ring]
+  exact Complex.norm_exp_ofReal_mul_I (2 * Real.pi / N)
+
+theorem phaseRoot_pow_self (N : ℕ) (hN : N ≠ 0) : phaseRoot N ^ N = 1 := by
+  unfold phaseRoot
+  rw [← Complex.exp_nat_mul]
+  have harg : ((N : ℕ) : ℂ) *
+      (2 * (Real.pi : ℂ) * Complex.I * (1 : ℕ) / (N : ℕ)) =
+      2 * (Real.pi : ℂ) * Complex.I := by
+    push_cast
+    field_simp [show ((N : ℕ) : ℂ) ≠ 0 by exact_mod_cast hN]
+  rw [harg]
+  rw [show (2 : ℂ) * (Real.pi : ℂ) * Complex.I =
+      (Real.pi : ℂ) * Complex.I + (Real.pi : ℂ) * Complex.I by ring]
+  rw [Complex.exp_add, Complex.exp_pi_mul_I]
+  norm_num
+
+theorem phaseRoot_pow_ne_one_of_lt (N k : ℕ) (hk0 : 0 < k) (hkN : k < N) :
+    phaseRoot N ^ k ≠ 1 := by
+  have hN : N ≠ 0 := by omega
+  intro hpow
+  unfold phaseRoot at hpow
+  rw [← Complex.exp_nat_mul] at hpow
+  have hexp : (k : ℂ) *
+      (2 * (Real.pi : ℂ) * Complex.I * (1 : ℕ) / (N : ℕ)) =
+      2 * (Real.pi : ℂ) * Complex.I * (k : ℕ) / (N : ℕ) := by
+    push_cast
+    ring
+  rw [hexp] at hpow
+  have hdvd :=
+    (Complex.exp_two_pi_mul_I_mul_div_eq_one_iff (k := k) (N := N) hN).mp hpow
+  have hkzero : k = 0 := Nat.eq_zero_of_dvd_of_lt hdvd hkN
+  omega
+
+theorem phaseRoot_ne_one_of_one_lt (N : ℕ) (hN : 1 < N) : phaseRoot N ≠ 1 := by
+  intro h
+  have h1 : phaseRoot N ^ (1 : ℕ) = 1 := by simpa using h
+  exact phaseRoot_pow_ne_one_of_lt N 1 (by norm_num) hN h1
+
+theorem phaseRoot_ne_neg_one_of_two_lt (N : ℕ) (hN : 2 < N) :
+    phaseRoot N ≠ -1 := by
+  intro h
+  have h2 : phaseRoot N ^ 2 = 1 := by rw [h]; norm_num
+  exact phaseRoot_pow_ne_one_of_lt N 2 (by norm_num) hN h2
+
+theorem unit_phasor_re_sq_add_im_sq (z : ℂ) (hz : ‖z‖ = 1) :
+    z.re * z.re + z.im * z.im = 1 := by
+  have h := Complex.sq_norm z
+  rw [hz] at h
+  have h2 : Complex.normSq z = z.re * z.re + z.im * z.im := by
+    simp [Complex.normSq_apply]
+  rw [h2] at h
+  simpa using h.symm
+
+theorem phaseRoot_fixes_iff_null (N : ℕ) (hN : 1 < N) (s : ℂ) :
+    F (phaseRoot N) s = s ↔ s = 1 / 2 := by
+  have hne := phaseRoot_ne_one_of_one_lt N hN
+  change rot (1 / 2) (phaseRoot N) s = s ↔ s = 1 / 2
+  exact rot_fixes_iff_centre (1 / 2) (phaseRoot N) s hne
+
+theorem phaseRoot_preserves_null_radius (N : ℕ) (s : ℂ) :
+    ‖F (phaseRoot N) s - 1 / 2‖ = ‖s - 1 / 2‖ :=
+  unit_rotation_preserves_null_radius _ _ (phaseRoot_norm N)
+
+theorem phaseRoot_iterate_self (N : ℕ) (hN : N ≠ 0) (s : ℂ) :
+    (F (phaseRoot N))^[N] s = s := by
+  rw [F_iterate, phaseRoot_pow_self N hN]
+  ring
+
+theorem phaseRoot_no_early_return (N k : ℕ) (hk0 : 0 < k) (hkN : k < N)
+    (s : ℂ) (hs : s ≠ 1 / 2) :
+    (F (phaseRoot N))^[k] s ≠ s := by
+  intro h
+  have hret := (rotation_return_iff (phaseRoot N) s k hs).mp h
+  exact phaseRoot_pow_ne_one_of_lt N k hk0 hkN hret
+
+theorem phaseRoot_iterate_preserves_null_radius (N k : ℕ) (s : ℂ) :
+    ‖(F (phaseRoot N))^[k] s - 1 / 2‖ = ‖s - 1 / 2‖ := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+      rw [Function.iterate_succ_apply']
+      exact (phaseRoot_preserves_null_radius N _).trans ih
+
+theorem phaseRoot_strip_not_survive (N : ℕ) (hN : 2 < N) :
+    ¬ (∀ s : ℂ, inStrip s → inStrip (F (phaseRoot N) s)) := by
+  intro hp
+  have hph := unit_phasor_re_sq_add_im_sq (phaseRoot N) (phaseRoot_norm N)
+  rcases only_halfturn_survives (phaseRoot N) hph hp with h1 | hneg
+  · exact phaseRoot_ne_one_of_one_lt N (by omega) h1
+  · exact phaseRoot_ne_neg_one_of_two_lt N hN hneg
+
+noncomputable def zeta6 : ℂ := phaseRoot 6
+noncomputable def zeta7 : ℂ := phaseRoot 7
+
+theorem zeta6_eq_exp_pi_div_three :
+    zeta6 = Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) := by
+  unfold zeta6 phaseRoot
+  congr 1
+  push_cast
+  norm_num
+  ring
+
+theorem zeta6_exact_order :
+    zeta6 ^ 6 = 1 ∧
+      (∀ k : ℕ, 0 < k → k < 6 → zeta6 ^ k ≠ 1) ∧ ‖zeta6‖ = 1 :=
+  ⟨phaseRoot_pow_self 6 (by norm_num),
+    fun k hk0 hk6 => phaseRoot_pow_ne_one_of_lt 6 k hk0 hk6,
+    phaseRoot_norm 6⟩
+
+theorem zeta7_exact_order :
+    zeta7 ^ 7 = 1 ∧
+      (∀ k : ℕ, 0 < k → k < 7 → zeta7 ^ k ≠ 1) ∧ ‖zeta7‖ = 1 :=
+  ⟨phaseRoot_pow_self 7 (by norm_num),
+    fun k hk0 hk7 => phaseRoot_pow_ne_one_of_lt 7 k hk0 hk7,
+    phaseRoot_norm 7⟩
+
+theorem zeta7_not_strip_symm :
+    ¬ (∀ s : ℂ, inStrip s → inStrip (F zeta7 s)) :=
+  phaseRoot_strip_not_survive 7 (by norm_num)
+
+theorem six_folds_seven_prime :
+    Folds 6 ∧ Nat.Prime 7 ∧ ¬ Folds 7 ∧ 6 < 7 ∧
+      (∀ n : ℕ, 6 < n → 7 ≤ n) := by
+  refine ⟨⟨2, 3, by norm_num, by norm_num, by norm_num⟩, by norm_num, ?_,
+    by norm_num, ?_⟩
+  · intro hf
+    exact ((not_folds_iff_prime (by norm_num : 1 < 7)).mpr
+      (by norm_num : Nat.Prime 7)) hf
+  · intro n hn
+    omega
+
+/-- **Packet**: 6 folds and ties to the π/e sixth root; 7 is prime and least >6 with a
+primitive 7th rotation; ζ7 has exact order 7, returns after seven steps, has no earlier
+return off null, fixes only null, preserves null-radius, and does NOT preserve the critical
+strip (only ±1 survive). -/
+theorem sevenfold_rotation_choice :
+    (Folds 6 ∧ Nat.Prime 7 ∧ ¬ Folds 7 ∧ 6 < 7) ∧
+      (zeta6 = Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I)) ∧
+      (zeta6 ^ 6 = 1 ∧ (∀ k : ℕ, 0 < k → k < 6 → zeta6 ^ k ≠ 1) ∧
+        ‖zeta6‖ = 1) ∧
+      (zeta7 ^ 7 = 1 ∧ (∀ k : ℕ, 0 < k → k < 7 → zeta7 ^ k ≠ 1) ∧
+        ‖zeta7‖ = 1) ∧
+      (∀ s : ℂ, (F zeta7)^[7] s = s) ∧
+      (∀ (k : ℕ) (s : ℂ), 0 < k → k < 7 → s ≠ 1 / 2 →
+        (F zeta7)^[k] s ≠ s) ∧
+      (∀ s : ℂ, F zeta7 s = s ↔ s = 1 / 2) ∧
+      (∀ (k : ℕ) (s : ℂ), ‖(F zeta7)^[k] s - 1 / 2‖ = ‖s - 1 / 2‖) ∧
+      (¬ (∀ s : ℂ, inStrip s → inStrip (F zeta7 s))) :=
+  ⟨⟨(six_folds_seven_prime).1, (six_folds_seven_prime).2.1,
+      (six_folds_seven_prime).2.2.1, (six_folds_seven_prime).2.2.2.1⟩,
+    zeta6_eq_exp_pi_div_three, zeta6_exact_order, zeta7_exact_order,
+    fun s => phaseRoot_iterate_self 7 (by norm_num) s,
+    fun k s hk0 hk7 hs => phaseRoot_no_early_return 7 k hk0 hk7 s hs,
+    fun s => phaseRoot_fixes_iff_null 7 (by norm_num) s,
+    fun k s => phaseRoot_iterate_preserves_null_radius 7 k s,
+    zeta7_not_strip_symm⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
