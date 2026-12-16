@@ -1460,3 +1460,36 @@ primes for wobble detection and tumble"*.
 
 Gate: `scripts/check-phasor.sh` — 430 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-fifth pass — wobble-free seam frame in every dimension; even line shifts; π/e; bridge shape under rotation
+
+*"connect multiple laser straight wobble free lines into a collection and use it as an
+absolute reference in every dimension. the wobble free even line never moves on the real
+numbers. pi never disapears. e is available. the bridge feels like something we rotate
+around and then know its shape"*.
+
+- **Seam frame in every finite dimension**: `laserSeam n i = {z | (z i).re = 1/2}`;
+  `SeamFrame n z := ∀ i, z ∈ laserSeam n i`. `seamFrame_iff_zero_wobble`: frame ⇔ every
+  coordinate has `Wobble = 0`. `seamFrame_iff_kleinVec_fixed`: frame ⇔ fixed pointwise by
+  coordinatewise `KleinTumble`. `tumbleVec_fixed_iff_null`: pure coordinatewise tumble fixes
+  only `nullVec n = (1/2,…,1/2)`. `seam_frame_reference_every_dimension` packages; null lies
+  in every line. (In one plane the quad has four reflection seams, but only the vertical
+  `re = 1/2` is identically zero-Wobble — not every symmetry line is wobble-free.)
+- **Even wave stationary on ℝ under even translations/negation**: `evenWave_abs_shift_two`
+  (`evenWave (x+2) = -evenWave x`), `evenWave_zero_shift_two_iff`,
+  `evenWave_zero_shift_even_iff` (any even integer shift preserves zeros), `evenWave_neg_zero_iff`
+  (negation preserves zeros). `even_zero_line_never_moves_on_reals` packages, with
+  `even_wave_twin_break` (Tumble still moves even zeros to odd non-zeros).
+- **π and e persist**: `pi_e_persist_every_dimension` — `π ≠ 0`, `π > 0`, `exp 1 ≠ 0`,
+  `exp(π i) = −1`, odd wave nonzero, and `exp(π i) • v = −v` in every complex module.
+- **Bridge shape under rotation about `1/2`**: `dirProjection v s = Re(conj v (s − 1/2))`;
+  `DirectedBridge v := ∀ zeros, 0 ≤ dirProjection v s`. `dirProjection_rotate`:
+  `dirProjection v (F p s) = dirProjection (v * conj p) s`. `dirProjection_twin` flips it.
+  `directed_bridge_sharpens` / `directed_bridge_iff_kernel`: twin symmetry squeezes any
+  directed bridge onto its kernel line through `1/2` (`dirProjection_null`).
+  `directed_bridge_one_iff_bridge`, `directed_bridge_one_iff_rh`: `v = 1` is original
+  `H_bridge ↔ RhStatement`. `directed_bridge_I_iff_real_axis`: `v = I` squeezes to im = 0.
+  `bridge_shape_by_rotation` packages. No bridge discharged; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 455 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

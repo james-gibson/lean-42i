@@ -5989,7 +5989,282 @@ theorem other_lines_break_twin :
   ⟨even_wave_twin_break, prime_detector_not_tumble_closed,
     real_reflection_strip_symm_iff⟩
 
+/-! ## Pass 65 — Laser-frame of wobble-free seams, the stationary even wave, π/e, and the bridge's shape under rotation
+
+The reader's observation, verbatim: *"connect multiple laser straight wobble free lines into
+a collection and use it as an absolute reference in every dimension. the wobble free even
+line never moves on the real numbers. pi never disapears. e is available. the bridge feels
+like something we rotate around and then know its shape"*.
+
+Graded charitably, with what is true separated from what is overclaim:
+
+* **A collection of wobble-free coordinate seams in every dimension.** In one plane the
+  canonical zero-Wobble locus is exactly the vertical seam `re = 1/2`
+  (`wobble_zero_iff_seam`). In `Fin n → ℂ`, collect the coordinate seams
+  `laserSeam n i = {z | (z i).re = 1/2}`; their intersection is `SeamFrame n`. The frame is
+  exactly coordinatewise zero Wobble (`seamFrame_iff_zero_wobble`), is fixed pointwise by the
+  coordinatewise Klein reflection `kleinVec` (`seamFrame_iff_kleinVec_fixed`), and the pure
+  coordinatewise tumble fixes only the null vector (`tumbleVec_fixed_iff_null`). The common
+  null vector lies in every line (`seam_frame_reference_every_dimension`). (Within one plane,
+  the four reflection seams of the quad are symmetry lines, but only the vertical one has
+  zero Wobble identically — the other three are not wobble-free.)
+* **The even wave is stationary on ℝ under even shifts and negation.** `evenWave x =
+  sin(π x / 2)` has zero set `2ℤ`; shifting by `2` flips its sign and preserves zero
+  (`evenWave_abs_shift_two`, `evenWave_zero_shift_two_iff`), any even integer shift preserves
+  zero (`evenWave_zero_shift_even_iff`), negation preserves zero
+  (`evenWave_neg_zero_iff`) — `even_zero_line_never_moves_on_reals`. Under Tumble
+  `x ↦ 1 − x`, however, the zero lattice still moves to the odd non-zero points
+  (`even_wave_twin_break`), as Pass 64 proved. So "never moves" is true for even translations
+  and reflection, not for the twin rotation.
+* **π and e do not disappear.** `pi_e_persist_every_dimension`: `π > 0`, `π ≠ 0`,
+  `exp 1 ≠ 0`, `exp(π i) = −1`, the odd wave stays nonzero (`evenWave_odd_ne_zero`), and in
+  every complex module `exp(π i) • v = −v` (`euler_agrees_in_every_plane`). These are
+  unconditional constants/identities; no zero position enters them.
+* **Bridge shape by rotation about the null `1/2`.** A directed bridge along covector `v` is
+  `DirectedBridge v := ∀ zeros s, 0 ≤ dirProjection v s`, with
+  `dirProjection v s = Re(conj v * (s − 1/2))`. `dirProjection_rotate`:
+  rotating a point by `F p` rotates the covector to `v * conj p`.
+  `dirProjection_twin` flips every directed projection under Tumble. Therefore the twin law
+  squeezes ANY directed bridge onto its kernel line through `1/2`:
+  `directed_bridge_iff_kernel` — the shape is a line through `1/2`, perpendicular to `v`
+  (`dirProjection_null`). For `v = 1`, `dirProjection = Departure` and the kernel is the
+  critical seam: `directed_bridge_one_iff_bridge`, `directed_bridge_one_iff_rh` recovers
+  `H_bridge ↔ RhStatement`. For `v = I`, `dirProjection I s = s.im`:
+  `directed_bridge_I_iff_real_axis` — the rotated bridge squeezes zeros to the real axis.
+  `bridge_shape_by_rotation` packages all of it. No bridge is discharged; `H_bridge` remains
+  the sole open hinge.
+-/
+
+/-- The `i`-th coordinate seam in `ℂ^n`: the wobble-free vertical line/condition `re z_i =
+1/2`. Its intersection over all coordinates is the seam frame. -/
+def laserSeam (n : ℕ) (i : Fin n) : Set (Fin n → ℂ) :=
+  {z | (z i).re = 1 / 2}
+
+/-- The absolute seam frame: all coordinate seams connected — every coordinate lies on its
+wobble-free seam. -/
+def SeamFrame (n : ℕ) (z : Fin n → ℂ) : Prop := ∀ i : Fin n, z ∈ laserSeam n i
+
+/-- Coordinatewise Klein reflection. -/
+noncomputable def kleinVec (n : ℕ) (z : Fin n → ℂ) : Fin n → ℂ :=
+  fun i => KleinTumble (z i)
+
+/-- Coordinatewise pure tumble. -/
+noncomputable def tumbleVec (n : ℕ) (z : Fin n → ℂ) : Fin n → ℂ :=
+  fun i => Tumble (z i)
+
+/-- The common null vector `(1/2, …, 1/2)`. -/
+noncomputable def nullVec (n : ℕ) : Fin n → ℂ := fun _ => 1 / 2
+
+theorem seamFrame_iff_zero_wobble (n : ℕ) (z : Fin n → ℂ) :
+    SeamFrame n z ↔ ∀ i : Fin n, Wobble (z i) = 0 := by
+  constructor
+  · intro h i
+    exact (wobble_zero_iff_seam (z i)).mpr (h i)
+  · intro h i
+    exact (wobble_zero_iff_seam (z i)).mp (h i)
+
+theorem seamFrame_iff_kleinVec_fixed (n : ℕ) (z : Fin n → ℂ) :
+    SeamFrame n z ↔ kleinVec n z = z := by
+  constructor
+  · intro h
+    funext i
+    exact (kleinTumble_fixes_iff_on_seam (z i)).mpr (h i)
+  · intro h i
+    have hi := congrFun h i
+    exact (kleinTumble_fixes_iff_on_seam (z i)).mp hi
+
+theorem tumbleVec_fixed_iff_null (n : ℕ) (z : Fin n → ℂ) :
+    tumbleVec n z = z ↔ z = nullVec n := by
+  constructor
+  · intro h
+    funext i
+    exact (tumble_fixes_iff_point (z i)).mp (congrFun h i)
+  · intro h
+    funext i
+    rw [h]
+    change Tumble (1 / 2) = (1 / 2 : ℂ)
+    exact tumble_half
+
+/-- **The seam frame is an absolute reference in every finite dimension**: coordinatewise
+zero Wobble, fixed by the coordinatewise Klein reflection, with only the common null vector
+fixed by the pure coordinatewise tumble; the null vector lies in every line. -/
+theorem seam_frame_reference_every_dimension (n : ℕ) :
+    (∀ z : Fin n → ℂ, SeamFrame n z ↔ ∀ i : Fin n, Wobble (z i) = 0) ∧
+      (∀ z : Fin n → ℂ, SeamFrame n z ↔ kleinVec n z = z) ∧
+      (∀ z : Fin n → ℂ, tumbleVec n z = z ↔ z = nullVec n) ∧
+      (∀ i : Fin n, nullVec n ∈ laserSeam n i) := by
+  refine ⟨seamFrame_iff_zero_wobble n, seamFrame_iff_kleinVec_fixed n,
+    tumbleVec_fixed_iff_null n, ?_⟩
+  intro i
+  simp [laserSeam, nullVec]
+
+/-- The even wave shifts by `2` with a sign flip: `sin(π(x+2)/2) = -sin(πx/2)`. -/
+theorem evenWave_abs_shift_two (x : ℝ) :
+    evenWave (x + 2) = -evenWave x := by
+  unfold evenWave
+  have harg : Real.pi * (x + 2) / 2 = Real.pi * x / 2 + Real.pi := by ring
+  rw [harg, Real.sin_add_pi]
+
+theorem evenWave_zero_shift_two_iff (x : ℝ) :
+    evenWave (x + 2) = 0 ↔ evenWave x = 0 := by
+  rw [evenWave_abs_shift_two]
+  constructor <;> intro h
+  · exact neg_eq_zero.mp h
+  · exact neg_eq_zero.mpr h
+
+/-- Any even integer translation preserves the zero set of the even wave. -/
+theorem evenWave_zero_shift_even_iff (k : ℤ) (x : ℝ) :
+    evenWave (x + 2 * (k : ℝ)) = 0 ↔ evenWave x = 0 := by
+  unfold evenWave
+  have harg : Real.pi * (x + 2 * (k : ℝ)) / 2 =
+      Real.pi * x / 2 + (k : ℝ) * Real.pi := by ring
+  rw [harg, Real.sin_add_int_mul_pi]
+  have hfac : ((-1 : ℝ) ^ k) ≠ 0 := zpow_ne_zero k (by norm_num)
+  rw [mul_eq_zero]
+  constructor
+  · intro h
+    rcases h with h | h
+    · exact absurd h hfac
+    · exact h
+  · intro h
+    exact Or.inr h
+
+theorem evenWave_neg_zero_iff (x : ℝ) :
+    evenWave (-x) = 0 ↔ evenWave x = 0 := by
+  unfold evenWave
+  have harg : Real.pi * (-x) / 2 = -(Real.pi * x / 2) := by ring
+  rw [harg, Real.sin_neg]
+  exact neg_eq_zero
+
+/-- **The zero lattice of the even wave never moves on ℝ under even translations and
+negation** — though Tumble still sends it to odd non-zeros (`even_wave_twin_break`). -/
+theorem even_zero_line_never_moves_on_reals :
+    (∀ x : ℝ, evenWave (x + 2) = 0 ↔ evenWave x = 0) ∧
+      (∀ (k : ℤ) (x : ℝ), evenWave (x + 2 * (k : ℝ)) = 0 ↔ evenWave x = 0) ∧
+      (∀ x : ℝ, evenWave (-x) = 0 ↔ evenWave x = 0) ∧
+      (∀ k : ℤ, evenWave (2 * (k : ℝ)) = 0 ∧ evenWave (1 - 2 * (k : ℝ)) ≠ 0) :=
+  ⟨evenWave_zero_shift_two_iff, evenWave_zero_shift_even_iff,
+    evenWave_neg_zero_iff, even_wave_twin_break⟩
+
+/-- **π and e persist unconditionally in every dimension**: π is nonzero/positive, e is
+nonzero, Euler's exponential is `−1`, the odd wave is nonzero, and the phasor scalar acts as
+negation on every complex module. -/
+theorem pi_e_persist_every_dimension :
+    Real.pi ≠ 0 ∧ 0 < Real.pi ∧ Real.exp 1 ≠ 0 ∧
+      Complex.exp (Real.pi * Complex.I) = -1 ∧
+      (∀ k : ℤ, evenWave (2 * (k : ℝ) + 1) ≠ 0) ∧
+      (∀ (V : Type*) [AddCommGroup V] [Module ℂ V] (v : V),
+        Complex.exp (Real.pi * Complex.I) • v = -v) := by
+  refine ⟨ne_of_gt Real.pi_pos, Real.pi_pos, (Real.exp_pos 1).ne',
+    Complex.exp_pi_mul_I, evenWave_odd_ne_zero, ?_⟩
+  intro V _ _ v
+  exact (euler_agrees_in_every_plane V v).1
+
+/-- Projection of `s` relative to the null `1/2` along covector `v`:
+`Re(conj v * (s − 1/2))`. For `v = 1` it is `Departure`; for `v = I` it is the height. -/
+noncomputable def dirProjection (v s : ℂ) : ℝ :=
+  (conj v * (s - 1 / 2)).re
+
+/-- A directed bridge along covector `v`: all nontrivial zeros lie in the closed half-plane
+of nonnegative `v`-projection from `1/2`. -/
+def DirectedBridge (v : ℂ) : Prop :=
+  ∀ s : ℂ, NontrivialZero s → 0 ≤ dirProjection v s
+
+theorem dirProjection_one_eq_departure (s : ℂ) :
+    dirProjection 1 s = Departure s := by
+  unfold dirProjection Departure
+  simp [Complex.sub_re]
+
+theorem dirProjection_I_eq_im (s : ℂ) :
+    dirProjection Complex.I s = s.im := by
+  unfold dirProjection
+  simp [Complex.mul_re, Complex.sub_re, Complex.sub_im]
+
+/-- Rotating a point about `1/2` by `F p` rotates the bridge covector `v` to `v * conj p`. -/
+theorem dirProjection_rotate (v p s : ℂ) :
+    dirProjection v (F p s) = dirProjection (v * conj p) s := by
+  unfold dirProjection F
+  have hconj : conj (v * conj p) = conj v * p := by simp
+  rw [hconj]
+  have hargs : conj v * (1 / 2 + p * (s - 1 / 2) - 1 / 2) =
+      (conj v * p) * (s - 1 / 2) := by ring
+  rw [hargs]
+
+/-- Tumble flips every directed projection: `dirProjection v (Tumble s) = −dirProjection v s`. -/
+theorem dirProjection_twin (v s : ℂ) :
+    dirProjection v (Tumble s) = -dirProjection v s := by
+  unfold dirProjection
+  rw [tumble_eq_twin]
+  have h : (1 - s) - (1 / 2 : ℂ) = -(s - 1 / 2) := by ring
+  rw [h, mul_neg]
+  simp [Complex.neg_re]
+
+/-- **The twin law squeezes any directed bridge onto its kernel line**: if all zeros have
+nonnegative `v`-projection, then all zeros have zero `v`-projection. -/
+theorem directed_bridge_sharpens (v : ℂ) (hb : DirectedBridge v)
+    (s : ℂ) (hz : NontrivialZero s) : dirProjection v s = 0 := by
+  have h1 : 0 ≤ dirProjection v s := hb s hz
+  have h2 : 0 ≤ dirProjection v (Tumble s) := hb (Tumble s) (zero_twin_law s hz)
+  rw [dirProjection_twin] at h2
+  linarith
+
+/-- A directed bridge is exactly the statement that all zeros lie on the kernel line of the
+covector `v` through `1/2`. -/
+theorem directed_bridge_iff_kernel (v : ℂ) :
+    DirectedBridge v ↔ ∀ s : ℂ, NontrivialZero s → dirProjection v s = 0 := by
+  constructor
+  · intro hb s hz
+    exact directed_bridge_sharpens v hb s hz
+  · intro h s hz
+    rw [h s hz]
+
+theorem directed_bridge_one_iff_bridge :
+    DirectedBridge 1 ↔ H_bridge := by
+  constructor
+  · intro h s hz
+    have := h s hz
+    rwa [dirProjection_one_eq_departure] at this
+  · intro h s hz
+    rw [dirProjection_one_eq_departure]
+    exact h s hz
+
+/-- The original directed bridge (`v = 1`) is still exactly `RhStatement`. -/
+theorem directed_bridge_one_iff_rh :
+    DirectedBridge 1 ↔ RhStatement :=
+  directed_bridge_one_iff_bridge.trans bridge_iff_rh
+
+/-- The quarter-rotated bridge (`v = I`) squeezes zeros onto the real axis `im = 0`. -/
+theorem directed_bridge_I_iff_real_axis :
+    DirectedBridge Complex.I ↔ ∀ s : ℂ, NontrivialZero s → s.im = 0 := by
+  rw [directed_bridge_iff_kernel]
+  constructor
+  · intro h s hz
+    have := h s hz
+    rwa [dirProjection_I_eq_im] at this
+  · intro h s hz
+    rw [dirProjection_I_eq_im]
+    exact h s hz
+
+theorem dirProjection_null (v : ℂ) : dirProjection v (1 / 2) = 0 := by
+  unfold dirProjection
+  simp
+
+/-- **The bridge's shape under rotation about `1/2`**: every directed bridge collapses to
+the kernel line through `1/2`; rotating by `F p` sends the covector to `v * conj p`; `v = 1`
+is `H_bridge ↔ RhStatement`; `v = I` is the real-axis squeeze; the null lies on every
+directed kernel line. -/
+theorem bridge_shape_by_rotation :
+    (∀ v : ℂ, DirectedBridge v ↔ ∀ s : ℂ, NontrivialZero s → dirProjection v s = 0) ∧
+      (∀ v p s : ℂ, dirProjection v (F p s) = dirProjection (v * conj p) s) ∧
+      (DirectedBridge 1 ↔ H_bridge) ∧
+      (DirectedBridge 1 ↔ RhStatement) ∧
+      (DirectedBridge Complex.I ↔ ∀ s : ℂ, NontrivialZero s → s.im = 0) ∧
+      (∀ v : ℂ, dirProjection v (1 / 2) = 0) :=
+  ⟨directed_bridge_iff_kernel, dirProjection_rotate, directed_bridge_one_iff_bridge,
+    directed_bridge_one_iff_rh, directed_bridge_I_iff_real_axis, dirProjection_null⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
