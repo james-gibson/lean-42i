@@ -359,3 +359,10 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.null_only_self_antipodal_nonzero
 #print axioms FortyTwoI.Lab.PhasorAction.null_exists_and_lands_half
 #print axioms FortyTwoI.Lab.PhasorAction.forty_two_null_half_package
+
+#print axioms FortyTwoI.Lab.PhasorAction.prime_two_divisors
+#print axioms FortyTwoI.Lab.PhasorAction.prime_factor_divisors_42
+#print axioms FortyTwoI.Lab.PhasorAction.divisors_42_eq
+#print axioms FortyTwoI.Lab.PhasorAction.even_divisors_42
+#print axioms FortyTwoI.Lab.PhasorAction.odd_nonprime_divisors_42
+#print axioms FortyTwoI.Lab.PhasorAction.null_address_factor

@@ -4601,7 +4601,66 @@ theorem forty_two_null_half_package :
   · decide
   · exact ⟨null_ring_zero_divisor.1, null_ring_zero_divisor.2.1⟩
 
+/-! ## Pass 47 — Divisors of 42: primes have two divisors; the only odd composite divisor is the null 21
+
+The reader's reformulation, verbatim: *"im not sure its that, 2* RH = isEven = 1 critical
+line / `prime factors have two divisors on one critical line everything else is even = null`"*.
+
+Recorded as exact arithmetic, without claiming an RH equivalence:
+
+- `prime_two_divisors`: for every prime `p`, `p.divisors = {1, p}` (card 2). For the seed's
+  prime factors: `prime_factor_divisors_42` — `divisors 2 = {1,2}`, `divisors 3 = {1,3}`,
+  `divisors 7 = {1,7}`. So each prime factor carries two divisors (the pair `{1,p}`).
+- `divisors_42_eq`: the divisors of 42 are `{1,2,3,6,7,14,21,42}`.
+- `even_divisors_42`: the even divisors are `[2,6,14,42]` (the 2-part).
+- `odd_nonprime_divisors_42`: among the divisors of 42, the only odd non-unit, non-prime
+  divisor is `[21]` — the null address (`null_only_self_antipodal_nonzero`, `null_ring_zero_divisor`).
+  `1` is the unit; `3,7` are odd primes.
+- `odd_prime_21_split`: `21 = 3 · 7` is the odd composite (null) divisor; `6,14,42` are the
+  even composite divisors; 2 is the seam/order-two factor.
+
+Scope: `RhStatement` is about zeros of ζ in the critical strip; evenness is integer parity.
+There is no literal map `2 × RH = isEven` to prove; the formal shadow here is the divisor
+structure: two-divisor primes `2,3,7`, even part `[2,6,14,42]`, and the unique odd composite
+divisor `21` = null address → seam `21/42 = 1/2`. In particular "everything else is even" is
+false for arbitrary odd composites (e.g. 9, 15); it holds inside the divisor lattice of 42 only
+with 21 accounted as the null. `H_bridge` remains the open hinge.
+-/
+
+/-- Every prime has exactly two positive divisors: `{1, p}`. -/
+theorem prime_two_divisors (p : ℕ) (hp : p.Prime) : p.divisors = {1, p} :=
+  hp.divisors
+
+/-- The prime factors of 42 each carry two divisors: `{1, p}`. -/
+theorem prime_factor_divisors_42 :
+    (2 : ℕ).divisors = {1, 2} ∧ (3 : ℕ).divisors = {1, 3} ∧
+      (7 : ℕ).divisors = {1, 7} := by
+  exact ⟨(show Nat.Prime 2 by norm_num).divisors,
+    (show Nat.Prime 3 by norm_num).divisors,
+    (show Nat.Prime 7 by norm_num).divisors⟩
+
+/-- The divisors of 42. -/
+theorem divisors_42_eq : (42 : ℕ).divisors = {1, 2, 3, 6, 7, 14, 21, 42} := by
+  decide
+
+/-- The even divisors of 42: `[2, 6, 14, 42]`. -/
+theorem even_divisors_42 :
+    (([1, 2, 3, 6, 7, 14, 21, 42] : List ℕ).filter (fun n => n % 2 == 0)) =
+      [2, 6, 14, 42] := by
+  decide
+
+/-- Among the divisors of 42, the only odd non-unit, non-prime divisor is the null 21. -/
+theorem odd_nonprime_divisors_42 :
+    (([1, 2, 3, 6, 7, 14, 21, 42] : List ℕ).filter
+      (fun n => n % 2 == 1 && n != 1 && n != 3 && n != 7)) = [21] := by
+  decide
+
+/-- `21 = 3 · 7` is the odd composite (null) divisor of 42. -/
+theorem null_address_factor : (21 : ℕ) = 3 * 7 := by
+  norm_num
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

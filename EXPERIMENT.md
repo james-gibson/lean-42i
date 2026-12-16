@@ -1085,3 +1085,27 @@ remains open.
 
 Gate: `scripts/check-phasor.sh` — 314 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-seventh pass — divisors of 42: two divisors per prime; the only odd composite divisor is null 21
+
+*"im not sure its that, 2* RH = isEven = 1 critical line /
+`prime factors have two divisors on one critical line everything else is even = null`"*.
+
+Exact arithmetic recorded, no RH equivalence claimed:
+
+- `prime_two_divisors`: every prime p has `p.divisors = {1, p}`;
+  `prime_factor_divisors_42`: `divisors 2 = {1,2}`, `3 = {1,3}`, `7 = {1,7}` (each prime
+  factor carries two divisors).
+- `divisors_42_eq`: `42.divisors = {1,2,3,6,7,14,21,42}`.
+- `even_divisors_42`: even divisors are `[2,6,14,42]` (the 2-part).
+- `odd_nonprime_divisors_42`: unique odd non-unit non-prime divisor is `[21]` — the null
+  address; `null_address_factor`: `21 = 3·7`.
+- Null → seam: `null_only_self_antipodal_nonzero`, `null_ring_zero_divisor`,
+  `fromRing_seam` (21/42 = 1/2).
+
+Scope: RH is a Prop about ζ zeros; evenness is integer parity; no literal `2 × RH = isEven`
+theorem. "Everything else is even" is false for general odd composites (9, 15); inside the
+divisor lattice of 42 it holds with 21 = null and 1 = unit. H_bridge open.
+
+Gate: `scripts/check-phasor.sh` — 320 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
