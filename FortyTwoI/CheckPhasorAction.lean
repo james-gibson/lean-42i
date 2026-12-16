@@ -459,3 +459,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.rotated_seam_zero_meets_as_paradox
 #print axioms FortyTwoI.Lab.PhasorAction.rotated_seam_zero_offnull_refutes_bridge
 #print axioms FortyTwoI.Lab.PhasorAction.two_rotations_meet_via_paradox
+
+#print axioms FortyTwoI.Lab.PhasorAction.not_folds_iff_prime
+#print axioms FortyTwoI.Lab.PhasorAction.one_mul_all
+#print axioms FortyTwoI.Lab.PhasorAction.infinite_primes_above
+#print axioms FortyTwoI.Lab.PhasorAction.zero_lt_one_true
+#print axioms FortyTwoI.Lab.PhasorAction.zero_gt_one_false
+#print axioms FortyTwoI.Lab.PhasorAction.no_order_with_42_zero
+#print axioms FortyTwoI.Lab.PhasorAction.rh_self_or_complement

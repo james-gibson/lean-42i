@@ -5627,7 +5627,95 @@ theorem two_rotations_meet_via_paradox :
   ⟨rotated_axes_meet_at_null, rotated_seam_zero_meets_as_paradox,
     rotated_seam_zero_offnull_refutes_bridge⟩
 
+/-! ## Pass 60 — Folding numbers, non-folding primes, perspective and the truth rank
+
+The reader's reflections, verbatim fragments: *"to solve a directional charge in any of these
+you need the perspective again"*; *"all natural positive numbers not in this set i have in my
+hand … the set in my hand is infinety long unless its a formula"*; *"what numbers fold? even
+ones, multiples, etc. so i need a non folding number. all numbers exist as a product of one,
+because of pi, they compose because of e"*; *"what I really need is a fact that ranks HIGHER
+than 1 == true"*; *"null: no 42i alignment / null exists: no 42i alignment, cardnality
+perspective established / 0<1: no 42i alignment, cardinality locked / 0>1: false, unless
+under 42i alignment because 42 > 1 and 42 = 0"*; *"RH is RH because RH or because its the
+numbers that didnt fit into the set"*.
+
+Formal pieces:
+
+- **Folding vs non-folding.** `Folds n := ∃ a b, 1 < a ∧ 1 < b ∧ n = a*b` (composites fold);
+  `not_folds_iff_prime`: for `1 < n`, `¬ Folds n ↔ n.Prime`. Primes are the non-folding
+  numbers; `one_mul_all`: every `n = 1 · n` (1 is the product unit); `infinite_primes_above`:
+  for every `N` there is a prime `p ≥ N` — the non-folding numbers don't exhaust at any
+  finite bound, so no finite "set in hand" captures them; only a formula/characterization
+  (e.g. `Nat.Prime`) does.
+- **Perspective / order.** `zero_lt_one_true`: `0 < 1` (ℕ/ℤ); `zero_gt_one_false`:
+  `¬ (0 > 1)`. Under the 42i alignment `42 = 0` in `ZMod 42` while `42 > 1` in ℕ:
+  `no_order_with_42_zero` shows no preorder can carry `0 < 1`, `1 < 42`, and `42 = 0` at
+  once (`0 < 1 < 42 = 0` gives `0 < 0`). So "0 > 1 unless under 42i alignment because
+  42 > 1 and 42 = 0" is a change of structure (order dropped / quotient identification), not
+  an ordered fact; `zmod42_nontrivial`: `1 ≠ 0` still holds in the quotient.
+- **Truth rank.** In Lean/Prop, `True` is the weakest proposition (every `P` implies `True`),
+  while `Bool` `true` is the top truth value. "Higher than 1 == true" can only mean
+  *logically stronger* (a proposition that is not the tautology) or a nontrivial theorem;
+  examples here: infinitude of primes (`infinite_primes_above`) and `not_folds_iff_prime`
+  are not tautologies, while `1 == true`/`1 = 1` is `rfl`/True.
+- **RH: itself or the complement?** `rh_self_or_complement`:
+  `(RhStatement ↔ H_bridge) ∧ ((∃ s, NontrivialZero s ∧ s.re ≠ 1/2) ↔ ¬ RhStatement)`.
+  "RH is RH because RH" is the circular conditional; "the numbers that didn't fit into the
+  set" is the complement of the seam, and the equivalence shows the complement is nonempty
+  exactly when RH fails. Neither proves RH; the bridge stays open.
+-/
+
+/-- Numbers that fold: nontrivial factorizations into two factors >1. -/
+def Folds (n : ℕ) : Prop := ∃ a b : ℕ, 1 < a ∧ 1 < b ∧ n = a * b
+
+/-- Non-folding numbers above 1 are exactly the primes. -/
+theorem not_folds_iff_prime {n : ℕ} (hn : 1 < n) : ¬ Folds n ↔ n.Prime := by
+  constructor
+  · intro hnf
+    rw [Nat.prime_def_lt']
+    refine ⟨by omega, ?_⟩
+    intro m hm2 hm hmvd
+    rcases hmvd with ⟨k, rfl⟩
+    have hk2 : 2 ≤ k := by
+      by_contra hk
+      have hklt : k < 2 := by omega
+      interval_cases k <;> simp_all
+    exact hnf ⟨m, k, hm2, hk2, rfl⟩
+  · intro hp hf
+    rcases hf with ⟨a, b, ha1, hb1, rfl⟩
+    have hlt : a < a * b := by nlinarith
+    exact (Nat.prime_def_lt'.mp hp).2 a (by omega) hlt ⟨b, rfl⟩
+
+/-- All numbers exist as a product of one: `n = 1 · n`. -/
+theorem one_mul_all (n : ℕ) : n = 1 * n := by
+  rw [one_mul]
+
+/-- Non-folding numbers (primes) exist above every bound. -/
+theorem infinite_primes_above (N : ℕ) : ∃ p : ℕ, N ≤ p ∧ p.Prime :=
+  Nat.exists_infinite_primes N
+
+/-- Cardinality lock: `0 < 1` is true in ℕ; `0 > 1` is false. -/
+theorem zero_lt_one_true : (0 : ℕ) < 1 := by norm_num
+
+theorem zero_gt_one_false : ¬ ((0 : ℕ) > 1) := by norm_num
+
+/-- **No order can align `42 = 0` with `42 > 1` and `0 < 1`**: `0 < 1 < 42 = 0` contradicts
+irreflexivity. So the 42i alignment `42 = 0` requires dropping/changing order. -/
+theorem no_order_with_42_zero {α : Type*} [Preorder α] [Zero α] [One α]
+    [OfNat α 42] (h01 : (0 : α) < 1) (h142 : (1 : α) < (42 : α))
+    (h42 : (42 : α) = 0) : False := by
+  rw [h42] at h142
+  exact (lt_irrefl (0 : α)) (lt_trans h01 h142)
+
+/-- **RH: itself or the complement.** `RhStatement ↔ H_bridge`; the off-seam zeros (the
+numbers that did not fit the seam set) exist iff RH fails. -/
+theorem rh_self_or_complement :
+    (RhStatement ↔ H_bridge) ∧
+      ((∃ s : ℂ, NontrivialZero s ∧ s.re ≠ 1 / 2) ↔ ¬ RhStatement) :=
+  ⟨bridge_iff_rh.symm, exists_offseam_iff_not_rh⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

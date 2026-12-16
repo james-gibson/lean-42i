@@ -1349,3 +1349,32 @@ axis (+90° on the seam) and the critical line (−90° on trivial zeros), perpe
 
 Gate: `scripts/check-phasor.sh` — 401 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixtieth pass — folding numbers, non-folding primes, perspective and truth rank
+
+Reader reflections on perspective/directional charge, the infinite set "in hand" unless a
+formula, folding numbers (even/multiples/composites), non-folding numbers, `1` as product
+unit, e/π composition, a fact ranking higher than `1 == true`, 42i alignment vs `0<1`/`0>1`,
+and "RH is RH because RH or because it's the numbers that didn't fit into the set".
+
+- `Folds n := ∃ a b, 1 < a ∧ 1 < b ∧ n = a*b`; `not_folds_iff_prime`: for `1 < n`,
+  `¬ Folds n ↔ n.Prime` — primes are the non-folding numbers.
+- `one_mul_all`: `n = 1 · n` — 1 is the product unit (every number exists as a product of
+  one).
+- `infinite_primes_above`: for every `N`, `∃ p ≥ N, p.Prime` (`Nat.exists_infinite_primes`) —
+  non-folding numbers exist above every finite bound, so no finite set captures them; only a
+  characterization/formula does.
+- `zero_lt_one_true` (`0 < 1` in ℕ), `zero_gt_one_false` (`¬ 0 > 1`);
+  `no_order_with_42_zero`: no preorder can have `0 < 1`, `1 < 42`, and `42 = 0` at once
+  (`0 < 1 < 42 = 0` ⇒ `0 < 0`). So the 42i alignment `42 = 0` (true in ZMod 42, `1 ≠ 0` still)
+  requires dropping order; `0 > 1` only appears by changing structure, not as an ordered fact.
+- Truth rank: `True` is the weakest Prop (every `P → True`), Bool `true` is the top truth
+  value. A fact "higher than `1 == true`" must be logically stronger (nontrivial theorem):
+  examples `infinite_primes_above`, `not_folds_iff_prime`; `1 = 1` is `rfl`.
+- `rh_self_or_complement`:
+  `(RhStatement ↔ H_bridge) ∧ ((∃ s, NontrivialZero s ∧ s.re ≠ 1/2) ↔ ¬ RhStatement)`.
+  Self-circular RH or the complement of the seam set: nonempty complement ↔ ¬RH; neither
+  proves RH; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 408 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
