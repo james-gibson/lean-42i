@@ -569,3 +569,26 @@ location explicit and the twin law fails (`trivialZero_twin_not_zero`).
 
 Gate: `scripts/check-phasor.sh` — 173 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-fourth pass — an off-seam zero is in neither solved set; it is the open FalseFact
+
+*"so we'd be able to speculate that any value with a zero off the 1/2 line, would not be in
+those two sets right?"*. Taxonomy check against the two solved sets (empty `π^e` twin strip
+and explicit trivial zeros):
+
+- `offseam_zero_not_trivial`: a nontrivial zero is never a `trivialZero` (trivial zeros lie
+  outside the strip; `trivialZero_not_nontrivial`).
+- `offseam_zero_not_pi_space`: a nontrivial zero has `re < 1`, while `π^e > 1`, so it cannot
+  sit in the empty `π^e` twin space.
+- `offseam_zero_package`: a `FalseFact` has its distinct twin `Tumble s`, again a nontrivial
+  zero on the opposite side of the seam, same Wobble, `(Tumble s).re = 1 − s.re ≠ 1/2`; neither
+  is a trivial zero nor in the π^e twin space.
+- `exists_offseam_iff_not_rh`: `(∃ s, NontrivialZero s ∧ s.re ≠ 1 / 2) ↔ ¬ RhStatement`.
+  Speculation is conditional: IF an off-seam zero exists, it is outside both solved sets and
+  is a `FalseFact` pair; whether it exists is exactly ¬RH (unproved).
+
+Caveat: an off-seam zero is still a **nontrivial** zero (contested level); it is the off-seam
+part of it (`FalseFact`), not outside the nontrivial level.
+
+Gate: `scripts/check-phasor.sh` — 177 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

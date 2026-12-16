@@ -195,3 +195,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.tumble_trivialZero_not_in_strip
 #print axioms FortyTwoI.Lab.PhasorAction.trivialZero_twin_not_zero
 #print axioms FortyTwoI.Lab.PhasorAction.trivial_zero_no_twin
+
+#print axioms FortyTwoI.Lab.PhasorAction.offseam_zero_not_trivial
+#print axioms FortyTwoI.Lab.PhasorAction.offseam_zero_not_pi_space
+#print axioms FortyTwoI.Lab.PhasorAction.offseam_zero_package
+#print axioms FortyTwoI.Lab.PhasorAction.exists_offseam_iff_not_rh

@@ -2487,7 +2487,84 @@ theorem trivial_zero_no_twin (n : ℕ) :
       riemannZeta (Tumble (trivialZero n)) ≠ 0 :=
   ⟨riemannZeta_trivialZero n, trivialZero_twin_not_zero n⟩
 
+/-! ## Pass 24 — An off-seam zero is in neither "known" set; it is the open FalseFact
+
+The reader's question, verbatim: *"so we'd be able to speculate that any value with a zero
+off the 1/2 line, would not be in those two sets right?"*.
+
+Taxonomy check, with the two solved sets from Pass 22–23 (the empty `π^e` twin space and the
+explicit trivial zeros):
+
+- `offseam_zero_not_trivial`: a nontrivial zero is NEVER a `trivialZero` (trivial zeros lie
+  outside the strip: `trivialZero_not_nontrivial`). So an off-seam zero of ζ in the strip is
+  not a trivial zero.
+- `offseam_zero_not_pi_space`: a nontrivial zero has `re < 1`, while `π^e > 1`, so it cannot
+  sit in the empty `π^e` twin space either.
+- `offseam_zero_package`: an off-seam zero (`FalseFact`) has its twin shadow `Tumble s`:
+  again a nontrivial zero, opposite side of the seam, distinct, same Wobble; neither is a
+  trivial zero nor in the π^e twin space.
+- `exists_offseam_iff_not_rh`: `(∃ s, NontrivialZero s ∧ s.re ≠ 1 / 2) ↔ ¬ RhStatement`.
+  *Speculation is conditional only*: we may say IF an off-seam zero exists it is outside both
+  solved sets and is a `FalseFact` pair; whether it exists is exactly ¬RH, unproved
+  (`RhStatement ↔ H_bridge`).
+
+Note the taxonomy caveat: an off-seam zero is still a **nontrivial** zero (in the strip) —
+the contested level contains both on-seam zeros and hypothetical off-seam `FalseFact`s; it
+is not "outside the nontrivial set", it is the off-seam part of it.
+-/
+
+/-- A nontrivial zero is not a trivial zero: the trivial zero set and the contested level are
+disjoint. -/
+theorem offseam_zero_not_trivial (s : ℂ) (hz : NontrivialZero s) :
+    ¬ ∃ n : ℕ, s = trivialZero n := by
+  rintro ⟨n, rfl⟩
+  exact trivialZero_not_nontrivial n hz
+
+/-- A nontrivial zero cannot lie in the empty `π^e` twin space: its real part is in `(0,1)`,
+while `π^e > 1`. -/
+theorem offseam_zero_not_pi_space (s : ℂ) (hz : NontrivialZero s) :
+    s.re ≠ (Real.pi : ℝ) ^ (Real.exp 1) := by
+  intro h
+  have hlt : s.re < 1 := hz.2.2.2
+  rw [h] at hlt
+  linarith [one_lt_pi_pow_e]
+
+/-- **The sorted package for a hypothetical off-seam zero**: a `FalseFact` has a distinct twin
+`Tumble s` on the opposite side, same Wobble, again a nontrivial zero; neither is a trivial
+zero nor in the `π^e` twin space. -/
+theorem offseam_zero_package (s : ℂ) (ff : FalseFact s) :
+    FalseFact (Tumble s) ∧ Tumble s ≠ s ∧
+      (Tumble s).re = 1 - s.re ∧ (Tumble s).re ≠ 1 / 2 ∧
+      NontrivialZero (Tumble s) ∧
+      (¬ ∃ n : ℕ, s = trivialZero n) ∧
+      s.re ≠ (Real.pi : ℝ) ^ (Real.exp 1) := by
+  have hz : NontrivialZero s := ff.1
+  have htj : FalseFact (Tumble s) := orbit_member_false ff
+  have hre : (Tumble s).re = 1 - s.re := by
+    rw [tumble_eq_twin]
+    simp
+  have hne : (Tumble s).re ≠ 1 / 2 := by
+    rw [hre]
+    intro h
+    exact ff.2 (by linarith)
+  exact ⟨htj, orbit_no_settle ff, hre, hne, htj.1,
+    offseam_zero_not_trivial s hz, offseam_zero_not_pi_space s hz⟩
+
+/-- Speculation is conditional: an off-seam zero exists iff RH fails. -/
+theorem exists_offseam_iff_not_rh :
+    (∃ s : ℂ, NontrivialZero s ∧ s.re ≠ 1 / 2) ↔ ¬ RhStatement := by
+  constructor
+  · rintro ⟨s, hz, hne⟩ hrh
+    unfold RhStatement at hrh
+    exact hne (hrh s hz)
+  · intro hnr
+    unfold RhStatement at hnr
+    push Not at hnr
+    rcases hnr with ⟨s, hz, hne⟩
+    exact ⟨s, hz, hne⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
