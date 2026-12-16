@@ -1921,7 +1921,109 @@ theorem zero_level_quad_iff (s : ℂ) :
     (NontrivialZero s ↔ NontrivialZero (KleinTumble s)) :=
   ⟨(zero_twin_iff s).symm, (zero_conj_iff s).symm, (zero_kleinTumble_iff s).symm⟩
 
+/-! ## Pass 17 — Rule out 1/2? RH and the tumble: the seam line vs the null point
+
+The reader's thought, verbatim: *"ah i expected it to be the same tumble, so i have a thought.
+RH probably wont survive the tumble if we rule out 1/2"*.
+
+There are two "1/2"s, and they answer differently:
+
+1. **Rule out the single POINT `(1/2, 0)`** (Tumble's only fixed point). Then Tumble is
+   fixed-point-free off it (`tumble_fixed_point_free_off_null`), and **RH survives**: the
+   fixed locus that matters for RH is `KleinTumble`'s **line** `re = 1/2`, not `Tumble`'s
+   fixed point. `rh_after_null_point_ruled_out`: under RH with the null point unoccupied,
+   every zero still has `re = 1/2`, `s ≠ 1/2`, `s.im ≠ 0`, is fixed by `KleinTumble`, is
+   paired by `Tumble` with a distinct twin, and the twin is a zero (`zero_twin_law`). RH's
+   fixed-line reading is `untumbled_iff_rh` (Pass 10); it never used the fixed point of
+   `Tumble`.
+2. **Rule out the SEAM LINE `re = 1/2`** (no zero on it). Then `RhStatement` is equivalent to
+   having no non-trivial zeros at all (`seam_ruled_out_rh_iff_no_zeros`), and `H_bridge`
+   forces exactly that emptiness (`bridge_ruled_out_seam_no_zeros`: bridge ⇒ every zero has
+   `re = 1/2` by `bridge_sharpens`, contradicting the rule-out). Without the bridge, a zero
+   off the seam exists only with its straddling twin (`straddle`, `orbit_member_false`).
+3. **Move the seam to another `a ≠ 1/2`.** The twin of a zero at `re = a` sits at
+   `re = 1 − a ≠ a` (`tumble_eq_twin`), so no other vertical seam survives the tumble:
+   `only_half_seam_invariant` — if all zeros lie on `re = a` and there is at least one zero,
+   then `a = 1/2`; `other_seam_implies_no_zeros` — for `a ≠ 1/2`, "all zeros on `re = a`"
+   forces the zero set empty.
+
+So the seam `1/2` is the unique vertical line the twin map preserves; ruling it out does not
+break RH non-vacuously — it empties RH (and the bridge), while removing only the null point
+leaves the line, `KleinTumble`, and the vertical pairings intact.
+-/
+
+/-- Tumble has no fixed points off the null point `(1/2, 0)`. -/
+theorem tumble_fixed_point_free_off_null (s : ℂ) (h : s ≠ 1 / 2) :
+    Tumble s ≠ s := by
+  intro hfix
+  exact h ((tumble_fixes_iff_point s).mp hfix)
+
+/-- **The only seam that survives the tumble** is `1/2`: if every zero has `re = a` and there
+is at least one zero, the twin law forces `a = 1 − a`, i.e. `a = 1/2`. -/
+theorem only_half_seam_invariant (a : ℝ)
+    (ha : ∀ s : ℂ, NontrivialZero s → s.re = a)
+    {s : ℂ} (hz : NontrivialZero s) : a = 1 / 2 := by
+  have h1 : s.re = a := ha s hz
+  have h2 : (Tumble s).re = a := ha (Tumble s) (zero_twin_law s hz)
+  rw [tumble_eq_twin] at h2
+  have h3 : (1 - s).re = 1 - s.re := by simp
+  rw [h3] at h2
+  linarith
+
+/-- For any other seam `a ≠ 1/2`, "all zeros lie on `re = a`" forces the zero set to be
+empty. -/
+theorem other_seam_implies_no_zeros (a : ℝ) (ha : a ≠ 1 / 2)
+    (h : ∀ s : ℂ, NontrivialZero s → s.re = a) :
+    ∀ s : ℂ, ¬ NontrivialZero s := by
+  intro s hz
+  exact ha (only_half_seam_invariant a h hz)
+
+/-- With the seam `re = 1/2` ruled out, RH is equivalent to having no non-trivial zeros. -/
+theorem seam_ruled_out_rh_iff_no_zeros
+    (hno : ∀ s : ℂ, NontrivialZero s → s.re ≠ 1 / 2) :
+    RhStatement ↔ ∀ s : ℂ, ¬ NontrivialZero s := by
+  constructor
+  · intro hrh s hz
+    unfold RhStatement at hrh
+    exact hno s hz (hrh s hz)
+  · intro hempty s hz
+    exact absurd hz (hempty s)
+
+/-- With the seam ruled out, `H_bridge` forces the zero set empty (bridge ⇒ every zero on
+the seam). -/
+theorem bridge_ruled_out_seam_no_zeros (hb : H_bridge)
+    (hno : ∀ s : ℂ, NontrivialZero s → s.re ≠ 1 / 2) :
+    ∀ s : ℂ, ¬ NontrivialZero s := by
+  intro s hz
+  exact hno s hz (bridge_sharpens hb s hz)
+
+/-- **RH survives ruling out the null point `(1/2, 0)`**: the fixed locus is `KleinTumble`'s
+line `re = 1/2`; every zero off the point is seam-fixed, non-real-imaginary, and paired by
+`Tumble` with a distinct zero twin (`zero_twin_law`). -/
+theorem rh_after_null_point_ruled_out (hrh : RhStatement)
+    (hnull : ¬ NontrivialZero (1 / 2)) (s : ℂ) (hz : NontrivialZero s) :
+    s.re = 1 / 2 ∧ s ≠ 1 / 2 ∧ s.im ≠ 0 ∧ KleinTumble s = s ∧
+      Tumble s ≠ s ∧ NontrivialZero (Tumble s) := by
+  have hseam : s.re = 1 / 2 := by
+    unfold RhStatement at hrh
+    exact hrh s hz
+  have hsne : s ≠ 1 / 2 := by
+    intro hs
+    exact hnull (hs ▸ hz)
+  have him : s.im ≠ 0 := by
+    intro hi
+    apply hsne
+    apply Complex.ext
+    · simpa using hseam
+    · simp [hi]
+  have hkt : KleinTumble s = s := (kleinTumble_fixes_iff_on_seam s).mpr hseam
+  have hne : Tumble s ≠ s := by
+    intro hfix
+    exact hsne ((tumble_fixes_iff_point s).mp hfix)
+  exact ⟨hseam, hsne, him, hkt, hne, zero_twin_law s hz⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

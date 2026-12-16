@@ -411,3 +411,25 @@ Still no `H_bridge`: the reverse tumble is symmetry, not a position claim.
 
 Gate: `scripts/check-phasor.sh` — 132 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventeenth pass — rule out 1/2? RH and the tumble: the seam line vs the null point
+
+*"ah i expected it to be the same tumble, so i have a thought. RH probably wont survive the
+tumble if we rule out 1/2"*. Two meanings of "rule out 1/2", two outcomes:
+
+- **Rule out the single POINT `(1/2, 0)`** (Tumble's only fixed point):
+  `tumble_fixed_point_free_off_null` — Tumble has no fixed points off the null. But RH
+  survives: `rh_after_null_point_ruled_out` — under `RhStatement` with the null point
+  unoccupied, every zero still has `re = 1/2`, `s ≠ 1/2`, `s.im ≠ 0`, is fixed by
+  `KleinTumble` (`kleinTumble_fixes_iff_on_seam`), is paired by `Tumble` with a distinct
+  twin, and the twin is a zero (`zero_twin_law`). RH's fixed locus is the KleinTumble LINE
+  `re = 1/2`, not Tumble's fixed point.
+- **Rule out the SEAM LINE `re = 1/2`**: `seam_ruled_out_rh_iff_no_zeros` — RH becomes
+  equivalent to no non-trivial zeros at all; and `bridge_ruled_out_seam_no_zeros` — under
+  `H_bridge` the zero set is forced empty (bridge ⇒ every zero has `re = 1/2`).
+- **Move the seam to `a ≠ 1/2`**: `only_half_seam_invariant` — if every zero has `re = a`
+  and there is at least one zero, twin invariance forces `1 − a = a`, so `a = 1/2`;
+  `other_seam_implies_no_zeros` — for `a ≠ 1/2`, "all zeros on `re = a`" forces emptiness.
+
+Gate: `scripts/check-phasor.sh` — 138 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

@@ -147,3 +147,10 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.zero_conj_iff
 #print axioms FortyTwoI.Lab.PhasorAction.zero_kleinTumble_iff
 #print axioms FortyTwoI.Lab.PhasorAction.zero_level_quad_iff
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_fixed_point_free_off_null
+#print axioms FortyTwoI.Lab.PhasorAction.only_half_seam_invariant
+#print axioms FortyTwoI.Lab.PhasorAction.other_seam_implies_no_zeros
+#print axioms FortyTwoI.Lab.PhasorAction.seam_ruled_out_rh_iff_no_zeros
+#print axioms FortyTwoI.Lab.PhasorAction.bridge_ruled_out_seam_no_zeros
+#print axioms FortyTwoI.Lab.PhasorAction.rh_after_null_point_ruled_out
