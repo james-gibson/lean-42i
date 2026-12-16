@@ -445,3 +445,12 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.quantified_012_against_null
 #print axioms FortyTwoI.Lab.PhasorAction.riemannZeta_two_ne_zero
 #print axioms FortyTwoI.Lab.PhasorAction.zero_one_two_not_nontrivial
+
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_re_im
+#print axioms FortyTwoI.Lab.PhasorAction.counter_quarter_turn_re_im
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_seam_point
+#print axioms FortyTwoI.Lab.PhasorAction.counter_quarter_turn_trivialZero
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_seam_eq_trivial_iff
+#print axioms FortyTwoI.Lab.PhasorAction.opposite_quarters_never_coincide
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_seam_outside_strip
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_comparison

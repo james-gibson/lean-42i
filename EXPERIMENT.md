@@ -1305,3 +1305,28 @@ Gate: `scripts/check-phasor.sh` — 378 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 389 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifty-eighth pass — rotate nontrivial zeros 90°, counter-rotate the trivials
+
+*"question, what happens if the nontrivial zeros are rotated before comparison? a 90 degree
+rotation. and the trivials had a counter rotation"*.
+
+In the phasor action `F p s = 1/2 + p(s − 1/2)`:
+
+- `quarter_turn_re_im`: `F I s` has `re = 1/2 − s.im`, `im = s.re − 1/2`;
+  `counter_quarter_turn_re_im`: `F (-I) s` has `re = 1/2 + s.im`, `im = −(s.re − 1/2)`.
+- `quarter_turn_seam_point`: seam point `1/2 + i y` rotated 90° → `1/2 − y` on the real axis.
+- `counter_quarter_turn_trivialZero`: trivial zero `−2(n+1)` counter-rotated →
+  `⟨1/2, 2(n+1)+1/2⟩ = ⟨1/2, 2n+5/2⟩` on the critical line.
+- `quarter_turn_seam_eq_trivial_iff`: rotating seam point `1/2 + i y` 90° lands on
+  `trivialZero n` iff `y = 2(n+1)+1/2 = 2n+5/2` (heights 5/2, 9/2, 13/2, ...); trivial zeros
+  are exactly the 90° images of those seam points.
+- `opposite_quarters_never_coincide`: `+90°` seam points (real axis, im 0) never equal
+  `−90°` trivial zeros (critical line, im `2(n+1)+1/2 > 0`).
+- `quarter_turn_seam_outside_strip`: seam point with `|y| ≥ 1/2` rotated 90° leaves the strip
+  (`quarter_shatters_the_strip` consistent): 90° is not a zero-level symmetry; only half-turn
+  preserves strip.
+- `quarter_turn_comparison`: packaged.
+
+Gate: `scripts/check-phasor.sh` — 397 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

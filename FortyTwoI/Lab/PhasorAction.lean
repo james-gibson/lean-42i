@@ -5414,7 +5414,133 @@ theorem zero_one_two_not_nontrivial :
     obtain ⟨_, _, _, hlt⟩ := h
     norm_num at hlt
 
+/-! ## Pass 58 — Rotate nontrivial zeros 90°, counter-rotate the trivial zeros
+
+The reader's question, verbatim: *"question, what happens if the nontrivial zeros are rotated
+before comparison? a 90 degree rotation. and the trivials had a counter rotation"*.
+
+In the phasor action `F p s = 1/2 + p (s − 1/2)`:
+
+- `quarter_turn_re_im`: `F I s` has real part `1/2 − s.im` and imaginary part `s.re − 1/2`;
+  `counter_quarter_turn_re_im`: `F (−I) s` has real part `1/2 + s.im` and imaginary part
+  `−(s.re − 1/2)`.
+- `quarter_turn_seam_point`: a seam point `1/2 + i y` rotated 90° lands on the **real axis**
+  at `1/2 − y`: `F I (1/2 + i y) = ⟨1/2 − y, 0⟩`.
+- `counter_quarter_turn_trivialZero`: a trivial zero `t = −2(n+1)` counter-rotated lands on
+  the **critical line** at height `2(n+1) + 1/2 = 2n + 5/2`:
+  `F (−I) (trivialZero n) = ⟨1/2, 2(n+1) + 1/2⟩`.
+- `quarter_turn_seam_eq_trivial_iff`: rotating a seam point `1/2 + i y` by 90° lands on the
+  trivial zero `trivialZero n` **iff** `y = 2(n+1) + 1/2 = 2n + 5/2` (the half-integer
+  heights `5/2, 9/2, 13/2, ...`). So the trivial zeros are exactly the 90° images of those
+  seam points.
+- `opposite_quarters_never_coincide`: rotating nontrivial/seam points by `+I` and
+  counter-rotating trivial zeros by `−I` puts them on perpendicular loci — real axis vs
+  critical line — and they NEVER coincide: the first has imaginary part 0, the second
+  `2(n+1) + 1/2 > 0`.
+- `quarter_turn_seam_outside_strip`: a seam point with `|y| ≥ 1/2` rotated 90° leaves the
+  critical strip (`inStrip` fails) — consistent with `quarter_shatters_the_strip`: the 90°
+  turn is not a level symmetry; on the seam it is real-axis projection, not a zero-level
+  rotation. Only the half-turn (`±1`) preserves the strip.
+- `quarter_turn_comparison` packages the comparison.
+
+So: if the nontrivial zeros are on the seam and rotated 90°, they map to real-axis points
+`1/2 − y`; the trivial zeros counter-rotated map to critical-line points at heights
+`2n + 5/2`; opposite rotations never meet. Same-direction comparison hits a trivial zero
+exactly when the seam height is `2n + 5/2`. No RH content claim: `H_bridge` stays open.
+-/
+
+theorem quarter_turn_re_im (s : ℂ) :
+    (F Complex.I s).re = 1 / 2 - s.im ∧ (F Complex.I s).im = s.re - 1 / 2 := by
+  unfold F
+  constructor
+  · simp [Complex.add_re, Complex.mul_re, Complex.mul_im]; ring
+  · simp [Complex.add_im, Complex.mul_re, Complex.mul_im]
+
+theorem counter_quarter_turn_re_im (s : ℂ) :
+    (F (-Complex.I) s).re = 1 / 2 + s.im ∧
+      (F (-Complex.I) s).im = -(s.re - 1 / 2) := by
+  unfold F
+  constructor
+  · simp [Complex.add_re, Complex.mul_re, Complex.mul_im]
+  · simp [Complex.add_im, Complex.mul_re, Complex.mul_im]
+
+/-- Rotating a seam point 90° lands on the real axis: `F I (1/2 + iy) = 1/2 − y`. -/
+theorem quarter_turn_seam_point (y : ℝ) :
+    F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ) = (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ) := by
+  apply Complex.ext
+  · rw [(quarter_turn_re_im _).1]
+  · rw [(quarter_turn_re_im _).2]
+    simp
+
+/-- Counter-rotating the trivial zero `−2(n+1)` lands on the critical line at height
+`2(n+1) + 1/2 = 2n + 5/2`. -/
+theorem counter_quarter_turn_trivialZero (n : ℕ) :
+    F (-Complex.I) (trivialZero n) =
+      (⟨(1 / 2 : ℝ), 2 * ((n : ℝ) + 1) + 1 / 2⟩ : ℂ) := by
+  apply Complex.ext
+  · rw [(counter_quarter_turn_re_im _).1]
+    rw [trivialZero_im_zero]
+    norm_num
+  · rw [(counter_quarter_turn_re_im _).2]
+    rw [trivialZero_re]
+    ring
+
+/-- A seam point rotated 90° hits the trivial zero `trivialZero n` iff its height is the
+half-integer `2(n+1) + 1/2 = 2n + 5/2`. -/
+theorem quarter_turn_seam_eq_trivial_iff (n : ℕ) (y : ℝ) :
+    F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ) = trivialZero n ↔
+      y = 2 * ((n : ℝ) + 1) + 1 / 2 := by
+  constructor
+  · intro h
+    have hre := congrArg Complex.re h
+    rw [quarter_turn_seam_point, trivialZero_re] at hre
+    simp at hre
+    linarith
+  · intro hy
+    rw [quarter_turn_seam_point]
+    apply Complex.ext
+    · rw [trivialZero_re]
+      simp
+      linarith
+    · rw [trivialZero_im_zero]
+
+/-- Opposite rotations never meet: `+I` on a seam point gives imag 0; `−I` on a trivial
+zero gives imag `2(n+1)+1/2 > 0`. -/
+theorem opposite_quarters_never_coincide (n : ℕ) (y : ℝ) :
+    F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ) ≠
+      F (-Complex.I) (trivialZero n) := by
+  intro h
+  have him := congrArg Complex.im h
+  rw [quarter_turn_seam_point, counter_quarter_turn_trivialZero] at him
+  simp at him
+  have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+  linarith
+
+/-- A seam point rotated 90° leaves the critical strip once `|y| ≥ 1/2`. -/
+theorem quarter_turn_seam_outside_strip {y : ℝ} (hy : |y| ≥ 1 / 2) :
+    ¬ inStrip (F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ)) := by
+  intro hs
+  rw [quarter_turn_seam_point] at hs
+  unfold inStrip at hs
+  simp at hs
+  have hlt : |y| < 1 / 2 := abs_lt.mpr ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  linarith
+
+/-- **Quarter-turn comparison** packaged. -/
+theorem quarter_turn_comparison :
+    (∀ s : ℂ, (F Complex.I s).re = 1 / 2 - s.im ∧ (F Complex.I s).im = s.re - 1 / 2) ∧
+      (∀ y : ℝ, F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ) = (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ)) ∧
+      (∀ n : ℕ, F (-Complex.I) (trivialZero n) =
+        (⟨(1 / 2 : ℝ), 2 * ((n : ℝ) + 1) + 1 / 2⟩ : ℂ)) ∧
+      (∀ (n : ℕ) (y : ℝ), F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ) = trivialZero n ↔
+        y = 2 * ((n : ℝ) + 1) + 1 / 2) ∧
+      (∀ (n : ℕ) (y : ℝ), F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ) ≠
+        F (-Complex.I) (trivialZero n)) :=
+  ⟨quarter_turn_re_im, quarter_turn_seam_point, counter_quarter_turn_trivialZero,
+    quarter_turn_seam_eq_trivial_iff, opposite_quarters_never_coincide⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
