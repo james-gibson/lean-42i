@@ -4170,7 +4170,116 @@ theorem side_choice_same_accounting (s t : ℂ) (h : t = s ∨ t = Tumble s) :
   · exact ⟨flattenToAccounting_twin s, completedZeta_tumble_invariant s,
       tumble_keeps_address s⟩
 
+/-! ## Pass 42 — Lock nontrivial zeros off 1/2 and trivial zeros to positive real, then tumble: angry, but paired
+
+The reader's scenario, verbatim: *"what does the math say if you locked nontrivial zeros off
+1/2 AND locked the trivial zeros to the positive real and tumbled / i think it will be angry
+but happy"*.
+
+Two locks:
+
+- `LockNontrivialOffSeam := ∀ s, NontrivialZero s → s.re ≠ 1/2` (all nontrivial zeros off
+  the seam). Then every nontrivial zero is a `FalseFact` (`lock_offseam_false_fact`); any one
+  of them refutes `H_bridge` (`lock_offseam_refutes_bridge`); with `H_bridge` kept, the
+  nontrivial zero set is forced EMPTY (`lock_offseam_and_bridge_no_zeros`). That is the angry
+  part: the lock kills the bridge/content side if anything exists.
+  The happy part: the twin law still forces the pair (`lock_offseam_must_pair`: a distinct
+  twin, opposite real part, same Wobble, nonzero Departure) — the orbit/pair structure
+  survives even though no zero can sit fixed on the seam.
+- `LockTrivialOnPositiveReal := ∀ n : ℕ, riemannZeta (2 * ((n : ℂ) + 1)) = 0`: the reflected
+  trivial-zero candidates `2(n+1)` on the positive reals. This lock is REFUTED:
+  `positive_trivial_candidate_not_zero`: `ζ(2(n+1)) ≠ 0` because `Re = 2(n+1) ≥ 2 > 1`
+  (`riemannZeta_ne_zero_of_one_lt_re`). So `not_lock_trivial_positive`: the positive-real
+  trivial lock is impossible. Tumbling the candidate moves it OFF the trivial lattice:
+  `tumbled_positive_candidate`: `Tumble (2(n+1)) = −(2n+1)` (negative odd, not negative even);
+  and actual trivial zeros tumbled land on positive odd `>1`, where ζ is nonzero
+  (`trivialZero_twin_not_zero`).
+
+`locked_scenario_outcome` packages both: off-seam lock ⇒ FalseFact, ¬H_bridge (if a zero
+exists) and a forced twin pair; H_bridge + off-seam lock ⇒ no nontrivial zeros; positive
+trivial lock refuted; tumbled candidates move off the trivial lattice. No zero position is
+claimed; `H_bridge` stays open.
+-/
+
+/-- Lock: no nontrivial zero lies on the seam `re = 1/2`. -/
+def LockNontrivialOffSeam : Prop := ∀ s : ℂ, NontrivialZero s → s.re ≠ 1 / 2
+
+/-- Lock: the positive-even mirrors `2(n+1)` of the trivial zeros are zeros. -/
+def LockTrivialOnPositiveReal : Prop :=
+  ∀ n : ℕ, riemannZeta (2 * ((n : ℂ) + 1)) = 0
+
+/-- Under the off-seam lock every nontrivial zero is a `FalseFact`. -/
+theorem lock_offseam_false_fact (hL : LockNontrivialOffSeam) (s : ℂ)
+    (hz : NontrivialZero s) : FalseFact s :=
+  ⟨hz, hL s hz⟩
+
+/-- Under the off-seam lock any nontrivial zero refutes `H_bridge`. -/
+theorem lock_offseam_refutes_bridge (hL : LockNontrivialOffSeam) (s : ℂ)
+    (hz : NontrivialZero s) : ¬ H_bridge := fun hb =>
+  false_fact_refutes_bridge (lock_offseam_false_fact hL s hz) hb
+
+/-- Under the off-seam lock every nontrivial zero still has its twin pair: a distinct zero
+with opposite real part, same Wobble. -/
+theorem lock_offseam_must_pair (hL : LockNontrivialOffSeam) (s : ℂ)
+    (hz : NontrivialZero s) :
+    ∃ t : ℂ, NontrivialZero t ∧ t ≠ s ∧ t.re = 1 - s.re ∧
+      Wobble t = Wobble s ∧ Departure t = -Departure s ∧ Tumble s = t := by
+  have hne : s.re ≠ 1 / 2 := hL s hz
+  obtain ⟨t, htz, htne, -, htre, htw, -, htd, htT, hTs⟩ :=
+    off_seam_zero_must_pair s hz hne
+  exact ⟨t, htz, htne, htre, htw, htd, hTs⟩
+
+/-- Keeping `H_bridge` plus the off-seam lock forces the nontrivial zero set to be EMPTY. -/
+theorem lock_offseam_and_bridge_no_zeros (hL : LockNontrivialOffSeam) (hb : H_bridge) :
+    ∀ s : ℂ, ¬ NontrivialZero s := by
+  intro s hz
+  exact hL s hz (bridge_sharpens hb s hz)
+
+/-- The positive-even trivial-zero candidates `2(n+1)` are NOT zeros: `Re ≥ 2 > 1`, where ζ
+is zero-free (`riemannZeta_ne_zero_of_one_lt_re`). -/
+theorem positive_trivial_candidate_not_zero (n : ℕ) :
+    riemannZeta (2 * ((n : ℂ) + 1)) ≠ 0 := by
+  apply riemannZeta_ne_zero_of_one_lt_re
+  have hre : (2 * ((n : ℂ) + 1)).re = 2 * ((n : ℝ) + 1) := by
+    simp [Complex.mul_re]
+  rw [hre]
+  have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+  linarith
+
+/-- The positive-real trivial lock is impossible. -/
+theorem not_lock_trivial_positive : ¬ LockTrivialOnPositiveReal := by
+  intro h
+  exact positive_trivial_candidate_not_zero 0 (by simpa using h 0)
+
+/-- Tumbling the positive candidate `2(n+1)` gives the negative odd `−(2n+1)`, off the
+negative-even trivial lattice. -/
+theorem tumbled_positive_candidate (n : ℕ) :
+    Tumble (2 * ((n : ℂ) + 1)) = -(2 * (n : ℂ) + 1) := by
+  rw [tumble_eq_twin]
+  ring
+
+/-- **Locked-scenario outcome**: off-seam lock ⇒ FalseFact, ¬H_bridge if a zero exists,
+and a forced twin pair; with H_bridge ⇒ nontrivial zeros empty; positive trivial lock
+refuted; tumbled candidates leave the trivial lattice; actual trivial twin images are
+nonzeros. -/
+theorem locked_scenario_outcome :
+    (LockNontrivialOffSeam →
+      ∀ s : ℂ, NontrivialZero s → FalseFact s ∧ ¬ H_bridge ∧
+        ∃ t : ℂ, NontrivialZero t ∧ t ≠ s ∧ t.re = 1 - s.re ∧
+          Wobble t = Wobble s) ∧
+      (LockNontrivialOffSeam → H_bridge → ∀ s : ℂ, ¬ NontrivialZero s) ∧
+      ¬ LockTrivialOnPositiveReal ∧
+      (∀ n : ℕ, Tumble (2 * ((n : ℂ) + 1)) = -(2 * (n : ℂ) + 1)) ∧
+      (∀ n : ℕ, riemannZeta (Tumble (trivialZero n)) ≠ 0) := by
+  refine ⟨?_, lock_offseam_and_bridge_no_zeros, not_lock_trivial_positive,
+    tumbled_positive_candidate, trivialZero_twin_not_zero⟩
+  intro hL s hz
+  refine ⟨lock_offseam_false_fact hL s hz, lock_offseam_refutes_bridge hL s hz, ?_⟩
+  obtain ⟨t, htz, htne, htre, htw, -, hTs⟩ := lock_offseam_must_pair hL s hz
+  exact ⟨t, htz, htne, htre, htw⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

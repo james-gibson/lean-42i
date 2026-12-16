@@ -319,3 +319,12 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.flattenToAccounting_completedZeta
 #print axioms FortyTwoI.Lab.PhasorAction.flattenToAccounting_wobble
 #print axioms FortyTwoI.Lab.PhasorAction.side_choice_same_accounting
+
+#print axioms FortyTwoI.Lab.PhasorAction.lock_offseam_false_fact
+#print axioms FortyTwoI.Lab.PhasorAction.lock_offseam_refutes_bridge
+#print axioms FortyTwoI.Lab.PhasorAction.lock_offseam_must_pair
+#print axioms FortyTwoI.Lab.PhasorAction.lock_offseam_and_bridge_no_zeros
+#print axioms FortyTwoI.Lab.PhasorAction.positive_trivial_candidate_not_zero
+#print axioms FortyTwoI.Lab.PhasorAction.not_lock_trivial_positive
+#print axioms FortyTwoI.Lab.PhasorAction.tumbled_positive_candidate
+#print axioms FortyTwoI.Lab.PhasorAction.locked_scenario_outcome

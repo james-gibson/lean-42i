@@ -975,3 +975,28 @@ flattens to one canonical accounting representative:
 
 Gate: `scripts/check-phasor.sh` — 279 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-second pass — lock nontrivial zeros off 1/2, lock trivial zeros to positive real, tumble: angry, but paired
+
+*"what does the math say if you locked nontrivial zeros off 1/2 AND locked the trivial zeros
+to the positive real and tumbled / i think it will be angry but happy"*.
+
+- `LockNontrivialOffSeam := ∀ s, NontrivialZero s → s.re ≠ 1/2`:
+  - `lock_offseam_false_fact`: every nontrivial zero becomes a `FalseFact`;
+  - `lock_offseam_refutes_bridge`: any nontrivial zero refutes `H_bridge`;
+  - `lock_offseam_and_bridge_no_zeros`: with `H_bridge` kept, the nontrivial zero set is
+    forced EMPTY;
+  - `lock_offseam_must_pair`: the twin law still gives a distinct twin (opposite re, same
+    Wobble) — the pair structure survives.
+- `LockTrivialOnPositiveReal := ∀ n, riemannZeta (2(n+1)) = 0`:
+  - `positive_trivial_candidate_not_zero`: `ζ(2(n+1)) ≠ 0` since `Re = 2(n+1) ≥ 2 > 1`
+    (`riemannZeta_ne_zero_of_one_lt_re`); `not_lock_trivial_positive`: the lock is refuted.
+  - `tumbled_positive_candidate`: `Tumble (2(n+1)) = −(2n+1)` (negative odd, off the
+    negative-even trivial lattice); actual trivial zeros tumbled are positive odd `>1`
+    where ζ is nonzero (`trivialZero_twin_not_zero`).
+- `locked_scenario_outcome` packages: off-seam lock ⇒ FalseFact + ¬H_bridge (if a zero
+  exists) + forced twin pair; H_bridge + lock ⇒ no nontrivial zeros; positive trivial lock
+  refuted; tumbled candidates leave lattice; trivial twin images nonzero.
+
+Gate: `scripts/check-phasor.sh` — 287 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
