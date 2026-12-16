@@ -433,3 +433,24 @@ tumble if we rule out 1/2"*. Two meanings of "rule out 1/2", two outcomes:
 
 Gate: `scripts/check-phasor.sh` — 138 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighteenth pass — RH says never, not likely: the line is closed, off-line is a failure pair
+
+*"so correct me if im wrong but RH states there are not likely to be zeros off the line, it
+cant say they never leave though"*. Precision:
+
+- `rh_iff_no_false_fact`: `RhStatement ↔ ¬ ∃ s, FalseFact s` — RH is categorical, not
+  probabilistic: no non-trivial zero off the line. What "cannot say" is about proof: the
+  corpus has `H_bridge ↔ RhStatement`, not `RhStatement`; `H_bridge` is the open lemma.
+- `tumble_eq_conj_on_seam`: on `re = 1/2`, `Tumble s = conj s` (vertical reflection).
+  `seam_closed_under_tumble`: a zero on the seam tumbles to a zero with `re = 1/2`.
+  `rh_zeros_never_leave_the_seam`: under RH every zero and its twin keep `re = 1/2`, the
+  twin only flips `im`: `(Tumble s).im = -s.im`.
+- `off_line_not_alone`: a `FalseFact` has its distinct twin, again a `FalseFact`, straddling
+  the seam — ¬RH is a pair, never a single leak.
+- What RH does not state: containment only (`zeros ⊆ line`), not occupation/equality, not
+  individual positions, not fixed points of `Tumble` (on-seam non-null zeros move vertically,
+  fixed by `KleinTumble`, `untumbled_iff_rh`, `vertical_pairing_survives`).
+
+Gate: `scripts/check-phasor.sh` — 143 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

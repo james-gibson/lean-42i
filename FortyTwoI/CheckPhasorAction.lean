@@ -154,3 +154,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.seam_ruled_out_rh_iff_no_zeros
 #print axioms FortyTwoI.Lab.PhasorAction.bridge_ruled_out_seam_no_zeros
 #print axioms FortyTwoI.Lab.PhasorAction.rh_after_null_point_ruled_out
+
+#print axioms FortyTwoI.Lab.PhasorAction.rh_iff_no_false_fact
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_eq_conj_on_seam
+#print axioms FortyTwoI.Lab.PhasorAction.seam_closed_under_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.rh_zeros_never_leave_the_seam
+#print axioms FortyTwoI.Lab.PhasorAction.off_line_not_alone

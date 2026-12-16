@@ -2022,7 +2022,91 @@ theorem rh_after_null_point_ruled_out (hrh : RhStatement)
     exact hsne ((tumble_fixes_iff_point s).mp hfix)
   exact ⟨hseam, hsne, him, hkt, hne, zero_twin_law s hz⟩
 
+/-! ## Pass 18 — RH says never, not likely: the line is closed, off-line is a failure pair
+
+The reader's correction, verbatim: *"so correct me if im wrong but RH states there are not
+likely to be zeros off the line, it cant say they never leave though"*.
+
+Precision, in four parts:
+
+1. **RH is not probabilistic.** `rh_iff_no_false_fact`:
+   `RhStatement ↔ ¬ ∃ s, FalseFact s` — equivalently `∀ s, NontrivialZero s → s.re = 1/2`
+   (`RhStatement`). It is a categorical universal statement: NO non-trivial zero off the
+   line. There is no "likely" in the formula: it says "never", not "probably never". (The
+   "cannot say" is about *proof*: the corpus has not proved it — `H_bridge ↔ RhStatement` is
+   the equivalence, and `H_bridge` is the target's sole open lemma.)
+2. **What it says about movement: nothing leaves.** `tumble_eq_conj_on_seam`: on the seam
+   `s.re = 1/2`, `Tumble s = conj s` (the half-turn about the null IS vertical reflection on
+   the line). `seam_closed_under_tumble`: a zero on the seam tumbles to a zero with real
+   part still `1/2`. `rh_zeros_never_leave_the_seam`: under RH every zero and its tumble twin
+   keep `re = 1/2`; the twin only flips `im` (`(Tumble s).im = -s.im`). The line is closed
+   under the symmetry; and `KleinTumble` fixes it pointwise (`kleinTumble_fixes_iff_on_seam`).
+3. **A failure of RH is never a lone point either.** `off_line_not_alone`: a FalseFact has
+   its distinct twin, again a FalseFact, with the two real parts straddling `1/2`
+   (`orbit_member_false`, `orbit_no_settle`, `straddle`). Off-line zeros come as twin
+   shadows across the seam; ¬RH is witnessed by a pair, never by one leak.
+4. **What RH does NOT state:** it is containment (`zeros ⊆ line`), not equality/occupation
+   (it does not say the line is all zeros, nor fix individual zeros, nor prove itself). It
+   doesn't even pick out a fixed point under `Tumble`: zeros on the seam with `im ≠ 0` are
+   still moved vertically by `Tumble` and fixed only by `KleinTumble`
+   (`untumbled_iff_rh`, `vertical_pairing_survives`).
+-/
+
+/-- **RH says never, not likely**: `RhStatement` is exactly the assertion that no `FalseFact`
+(no non-trivial zero off the line) exists. -/
+theorem rh_iff_no_false_fact : RhStatement ↔ ¬ ∃ s, FalseFact s := by
+  constructor
+  · intro hrh h
+    rcases h with ⟨s, hz, hne⟩
+    unfold RhStatement at hrh
+    exact hne (hrh s hz)
+  · intro hno
+    unfold RhStatement
+    intro s hz
+    by_contra hne
+    exact hno ⟨s, hz, hne⟩
+
+/-- On the seam `re = 1/2`, the tumble is vertical reflection: `Tumble s = conj s`. -/
+theorem tumble_eq_conj_on_seam (s : ℂ) (h : s.re = 1 / 2) :
+    Tumble s = conj s := by
+  rw [tumble_eq_twin]
+  apply Complex.ext
+  · simp [Complex.sub_re, RCLike.conj_re]
+    linarith
+  · simp [Complex.sub_im, RCLike.conj_im]
+
+/-- A zero on the seam tumbles to a zero still on the seam: nothing leaves the seam. -/
+theorem seam_closed_under_tumble (s : ℂ) (hz : NontrivialZero s) (h : s.re = 1 / 2) :
+    NontrivialZero (Tumble s) ∧ (Tumble s).re = 1 / 2 := by
+  refine ⟨zero_twin_law s hz, ?_⟩
+  rw [tumble_eq_twin]
+  have hre : (1 - s).re = 1 - s.re := by simp
+  rw [hre, h]
+  norm_num
+
+/-- Under RH every zero and its twin keep `re = 1/2`; the tumble only flips `im` — zeros
+never leave the line under the twin. -/
+theorem rh_zeros_never_leave_the_seam (hrh : RhStatement) (s : ℂ) (hz : NontrivialZero s) :
+    s.re = 1 / 2 ∧ NontrivialZero (Tumble s) ∧ (Tumble s).re = 1 / 2 ∧
+      (Tumble s).im = -s.im := by
+  have hs : s.re = 1 / 2 := by
+    unfold RhStatement at hrh
+    exact hrh s hz
+  have ht := seam_closed_under_tumble s hz hs
+  refine ⟨hs, ht.1, ht.2, ?_⟩
+  rw [tumble_eq_twin]
+  simp
+
+/-- A failure of RH is never a lone point: a FalseFact has its distinct twin shadow, again a
+FalseFact, with the two sides straddling the seam. -/
+theorem off_line_not_alone (s : ℂ) (ff : FalseFact s) :
+    FalseFact (Tumble s) ∧ Tumble s ≠ s ∧
+      ((s.re > 1 / 2 ∧ (Tumble s).re < 1 / 2) ∨
+       (s.re < 1 / 2 ∧ (Tumble s).re > 1 / 2)) :=
+  ⟨orbit_member_false ff, orbit_no_settle ff, straddle ff⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
