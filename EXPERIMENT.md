@@ -1243,3 +1243,24 @@ Gate: `scripts/check-phasor.sh` — 348 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 355 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifty-fifth pass — the invariant pair with real part 1/2
+
+*"nono, dont gloss to quickly, that's an invariant pair on the complex plane whose real part
+works out to 1/2"*. The intermediate pair of the ±quarter-turn paths from 1 to 0 is
+`midPlus = (1+I)/2`, `midMinus = (1−I)/2`:
+
+- `one_quarter_turn_to_midPlus`, `neg_quarter_turn_to_midMinus`: `F I 1 = midPlus`,
+  `F (-I) 1 = midMinus`.
+- `midPlus_re = midMinus_re = 1/2`; `midPair_sum_one`: sum 1, midpoint null 1/2;
+  distinct `mid_plus_ne_mid_minus`.
+- `conj_midPlus`, `conj_midMinus`: conjugate swap; `tumble_midPlus`, `tumble_midMinus`:
+  Tumble swap; `kleinTumble_midPlus`, `kleinTumble_midMinus`: KleinTumble fixes both.
+- `quarter_turn_square_cycle`: `F I 0 = midMinus`, `F I midMinus = 1`, `F I 1 = midPlus`,
+  `F I midPlus = 0` — the quarter-turn square with critical-line pair `{midPlus, midMinus}`.
+- `mid_pair_set_invariant`: the set `{midPlus, midMinus}` is invariant under conj, Tumble,
+  KleinTumble.
+- `invariant_mid_pair` packages all.
+
+Gate: `scripts/check-phasor.sh` — 370 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

@@ -5116,7 +5116,141 @@ theorem two_rotations_from_one_to_zero :
   ⟨two_quarter_turns_one_to_zero, two_neg_quarter_turns_one_to_zero,
     one_quarter_turn_one, four_quarter_turns_return 1, neg_zero_eq_zero_complex⟩
 
+/-! ## Pass 55 — The invariant pair on the complex plane with real part 1/2
+
+The reader's correction, verbatim: *"nono, dont gloss to quickly, that's an invariant pair on
+the complex plane whose real part works out to 1/2"*.
+
+The intermediate pair of the two quarter-turn paths from 1 to 0 is
+`midPlus = (1 + I)/2`, `midMinus = (1 − I)/2`:
+
+- `one_quarter_turn_to_midPlus`, `neg_quarter_turn_to_midMinus`: `F I 1 = midPlus`,
+  `F (−I) 1 = midMinus`; the true pair is the pair of the two intermediate rotations.
+- `midPlus_re`, `midMinus_re`: BOTH have real part `1/2`; `midPair_sum_one`:
+  `midPlus + midMinus = 1`, midpoint the null 1/2; `midPlus_ne_midMinus`.
+- `conj_midPlus`, `conj_midMinus`: conjugation swaps them — a conjugate pair.
+- `tumble_midPlus`, `tumble_midMinus`: Tumble swaps them (vertical twin pair at height ±1/2).
+- `kleinTumble_midPlus`, `kleinTumble_midMinus`: KleinTumble fixes both pointwise (they are
+  on the seam re = 1/2).
+- `quarter_turn_square_cycle`: the four points `{0, midMinus, 1, midPlus}` form the
+  quarter-turn orbit: `F I 0 = midMinus`, `F I midMinus = 1`, `F I 1 = midPlus`,
+  `F I midPlus = 0`. The invariant pair `{midPlus, midMinus}` is the critical-line pair of
+  the square; the real pair is `{0, 1}`.
+- `mid_pair_set_invariant`: the set `{midPlus, midMinus}` is invariant under `conj`, `Tumble`
+  and `KleinTumble` (swapped by the first two, fixed pointwise by the third).
+
+So the path `1 → (1±I)/2 → 0` goes through an invariant conjugate pair whose real part is
+exactly 1/2 — the seam. No RH content claim: occupancy remains `H_bridge`.
+-/
+
+/-- The intermediate point of the positive quarter-turn path from 1 to 0. -/
+noncomputable def midPlus : ℂ := (1 + Complex.I) / 2
+
+/-- The intermediate point of the negative quarter-turn path from 1 to 0. -/
+noncomputable def midMinus : ℂ := (1 - Complex.I) / 2
+
+theorem one_quarter_turn_to_midPlus : F Complex.I (1 : ℂ) = midPlus := by
+  unfold F midPlus
+  ring
+
+theorem neg_quarter_turn_to_midMinus : F (-Complex.I) (1 : ℂ) = midMinus := by
+  unfold F midMinus
+  ring
+
+theorem midPlus_eq : midPlus = (1 / 2 : ℂ) + (1 / 2 : ℂ) * Complex.I := by
+  unfold midPlus; ring
+
+theorem midMinus_eq : midMinus = (1 / 2 : ℂ) - (1 / 2 : ℂ) * Complex.I := by
+  unfold midMinus; ring
+
+theorem midPlus_re : midPlus.re = 1 / 2 := by
+  unfold midPlus
+  simp
+
+theorem midMinus_re : midMinus.re = 1 / 2 := by
+  unfold midMinus
+  simp
+
+theorem mid_plus_ne_mid_minus : midPlus ≠ midMinus := by
+  intro h
+  have him := congrArg Complex.im h
+  simp [midPlus, midMinus] at him
+  norm_num at him
+
+theorem midPair_sum_one : midPlus + midMinus = 1 := by
+  unfold midPlus midMinus
+  ring
+
+theorem conj_midPlus : conj midPlus = midMinus := by
+  rw [midPlus_eq, midMinus_eq]
+  apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+
+theorem conj_midMinus : conj midMinus = midPlus := by
+  rw [midPlus_eq, midMinus_eq]
+  apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+
+theorem tumble_midPlus : Tumble midPlus = midMinus := by
+  rw [tumble_eq_twin]
+  unfold midPlus midMinus
+  ring
+
+theorem tumble_midMinus : Tumble midMinus = midPlus := by
+  rw [tumble_eq_twin]
+  unfold midPlus midMinus
+  ring
+
+theorem kleinTumble_midPlus : KleinTumble midPlus = midPlus :=
+  (kleinTumble_fixes_iff_on_seam midPlus).mpr (by rw [midPlus_re])
+
+theorem kleinTumble_midMinus : KleinTumble midMinus = midMinus :=
+  (kleinTumble_fixes_iff_on_seam midMinus).mpr (by rw [midMinus_re])
+
+/-- The quarter-turn square orbit: `0 → midMinus → 1 → midPlus → 0`. -/
+theorem quarter_turn_square_cycle :
+    F Complex.I (0 : ℂ) = midMinus ∧
+      F Complex.I midMinus = 1 ∧
+      F Complex.I (1 : ℂ) = midPlus ∧
+      F Complex.I midPlus = 0 := by
+  refine ⟨?_, ?_, one_quarter_turn_to_midPlus, ?_⟩
+  · unfold F midMinus
+    ring
+  · unfold F midMinus
+    rw [show ((1 : ℂ) - Complex.I) / 2 - 1 / 2 = -(Complex.I / 2) by ring]
+    rw [show Complex.I * (-(Complex.I / 2)) = -(Complex.I * Complex.I) / 2 by ring,
+      Complex.I_mul_I]
+    norm_num
+  · unfold F midPlus
+    rw [show ((1 : ℂ) + Complex.I) / 2 - 1 / 2 = Complex.I / 2 by ring]
+    rw [show Complex.I * (Complex.I / 2) = (Complex.I * Complex.I) / 2 by ring,
+      Complex.I_mul_I]
+    norm_num
+
+/-- The set `{midPlus, midMinus}` is invariant under the whole quad: swapped by conj and
+Tumble, fixed pointwise by KleinTumble. -/
+theorem mid_pair_set_invariant :
+    conj '' ({midPlus, midMinus} : Set ℂ) = ({midPlus, midMinus} : Set ℂ) ∧
+      Tumble '' ({midPlus, midMinus} : Set ℂ) = ({midPlus, midMinus} : Set ℂ) ∧
+      KleinTumble '' ({midPlus, midMinus} : Set ℂ) = ({midPlus, midMinus} : Set ℂ) := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    ext z <;>
+    simp [Set.mem_image, conj_midPlus, conj_midMinus, tumble_midPlus, tumble_midMinus,
+      kleinTumble_midPlus, kleinTumble_midMinus, or_comm]
+
+/-- **The invariant pair**: the two quarter-turn intermediates from 1 to 0, conjugate, real
+part 1/2, swapped by conj/Tumble, fixed by KleinTumble, sum 1. -/
+theorem invariant_mid_pair :
+    F Complex.I (1 : ℂ) = midPlus ∧ F (-Complex.I) (1 : ℂ) = midMinus ∧
+      midPlus.re = 1 / 2 ∧ midMinus.re = 1 / 2 ∧
+      conj midPlus = midMinus ∧ conj midMinus = midPlus ∧
+      Tumble midPlus = midMinus ∧ Tumble midMinus = midPlus ∧
+      KleinTumble midPlus = midPlus ∧ KleinTumble midMinus = midMinus ∧
+      midPlus + midMinus = 1 ∧ midPlus ≠ midMinus :=
+  ⟨one_quarter_turn_to_midPlus, neg_quarter_turn_to_midMinus, midPlus_re, midMinus_re,
+    conj_midPlus, conj_midMinus, tumble_midPlus, tumble_midMinus,
+    kleinTumble_midPlus, kleinTumble_midMinus, midPair_sum_one, mid_plus_ne_mid_minus⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

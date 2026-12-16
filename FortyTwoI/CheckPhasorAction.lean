@@ -408,3 +408,19 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.two_neg_quarter_turns_one_to_zero
 #print axioms FortyTwoI.Lab.PhasorAction.four_quarter_turns_return
 #print axioms FortyTwoI.Lab.PhasorAction.two_rotations_from_one_to_zero
+
+#print axioms FortyTwoI.Lab.PhasorAction.one_quarter_turn_to_midPlus
+#print axioms FortyTwoI.Lab.PhasorAction.neg_quarter_turn_to_midMinus
+#print axioms FortyTwoI.Lab.PhasorAction.midPlus_re
+#print axioms FortyTwoI.Lab.PhasorAction.midMinus_re
+#print axioms FortyTwoI.Lab.PhasorAction.mid_plus_ne_mid_minus
+#print axioms FortyTwoI.Lab.PhasorAction.midPair_sum_one
+#print axioms FortyTwoI.Lab.PhasorAction.conj_midPlus
+#print axioms FortyTwoI.Lab.PhasorAction.conj_midMinus
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_midPlus
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_midMinus
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_midPlus
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_midMinus
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_square_cycle
+#print axioms FortyTwoI.Lab.PhasorAction.mid_pair_set_invariant
+#print axioms FortyTwoI.Lab.PhasorAction.invariant_mid_pair
