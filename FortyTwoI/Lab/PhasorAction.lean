@@ -6674,7 +6674,131 @@ theorem t_re_42_two_contexts :
     fun hinv => ⟨translation_by_42_no_zeros hinv, (rh_vacuous_under_translation_42 hinv).1⟩,
     seed_ring_zero, zmod42_add_42_identity, no_half_in_ZMod42⟩
 
+/-! ## Pass 69 — Pairing `42 = 0` with `0 > 1` / `42 > 1`: reversed toy order, null-singleton rotation
+
+The reader's remark, verbatim: *"ah yes, pair that with 0 > 1 or 42 > 1 that gives you a 42i
+safe plane to rotate around the null axis and change nothing"*.
+
+What pairing does and does not give:
+
+- **With standard order (`0 < 1`) it is impossible**: in any preorder with `0 < 1` and
+  `42 = 0`, `42 > 1` is refuted by `no_order_with_42_zero` (Pass 60), and `0 > 1` is already
+  a strict-order contradiction. New corollaries:
+  `no_preorder_with_zero_lt_one_and_zero_gt_one` and
+  `no_preorder_with_42_zero_and_42_gt_one`.
+- **If you drop `0 < 1` and use a reversed toy relation**, the pair is consistent on the
+  address ring: define `rev42Lt x y := y.val < x.val` (reverse numeric order on `ZMod 42`).
+  Then `rev42_zero_gt_one` (`0 > 1` in the reversed notation) and `rev42_42_gt_one`
+  (`42 > 1`, since `42 = 0`) hold, and the relation is irreflexive and transitive
+  (`rev42_irreflexive`, `rev42_trans`). But it is NOT an ordered ring/plane:
+  `rev42_not_add_compatible` exhibits `41 > 0` while `41 + 1 = 0` is not `> 0 + 1 = 1`.
+  It also still lacks `1/2` (`no_half_in_ZMod42`). So this is a toy order on the quotient,
+  not an ordered copy of ℂ.
+- **Geometry of "rotate around the null axis and change nothing"**:
+  `safe_null_plane_rotation` — every rotation about the null centre `1/2` fixes the null
+  point `1/2` (`rot (1/2) p (1/2) = 1/2` for all phasors `p`), so on the one-point null
+  "plane" `{1/2}` rotations are trivially the identity and change nothing.
+  `safe_rotation_identity` — on the full plane the identity phasor `p = 1` changes nothing.
+  `nontrivial_rotation_changes_off_null` — for `p ≠ 1`, every point `s ≠ 1/2` IS changed
+  (from `rot_fixes_iff_centre`): there is no full non-degenerate plane on which a nontrivial
+  rotation about the null fixes everything. "Safe plane" is thus either the singleton null
+  or the identity rotation — vacuous/trivial, not a non-degenerate dynamics.
+- `safe_42_plane_package` collects the reversed-order witness, non-compatibility with
+  addition, and all three rotation statements. Nothing proves occupancy or changes
+  `H_bridge`; it remains open.
+-/
+
+/-- In any strict order, `0 < 1` and `0 > 1` cannot both hold. -/
+theorem no_preorder_with_zero_lt_one_and_zero_gt_one
+    {α : Type*} [Preorder α] [Zero α] [One α]
+    (h01 : (0 : α) < 1) (hgt : (0 : α) > 1) : False :=
+  (lt_asymm h01) hgt
+
+/-- In any preorder with `42 = 0`, `0 < 1` and `42 > 1` cannot both hold. -/
+theorem no_preorder_with_42_zero_and_42_gt_one
+    {α : Type*} [Preorder α] [Zero α] [One α] [OfNat α 42]
+    (h01 : (0 : α) < 1) (h42 : (42 : α) = 0) (hgt : (42 : α) > 1) : False :=
+  no_order_with_42_zero h01 hgt h42
+
+/-- Reverse numeric strict relation on `ZMod 42`: `x <_rev y` iff `y.val < x.val`. -/
+def rev42Lt (x y : ZMod 42) : Prop := y.val < x.val
+
+theorem rev42_irreflexive (x : ZMod 42) : ¬ rev42Lt x x := by
+  simp [rev42Lt]
+
+theorem rev42_trans {a b c : ZMod 42} (hab : rev42Lt a b) (hbc : rev42Lt b c) :
+    rev42Lt a c := by
+  unfold rev42Lt at *
+  exact lt_trans hbc hab
+
+theorem rev42_zero_gt_one : rev42Lt 1 0 := by
+  unfold rev42Lt
+  decide
+
+theorem rev42_42_gt_one : rev42Lt 1 (42 : ZMod 42) := by
+  unfold rev42Lt
+  decide
+
+/-- The reversed relation is not compatible with addition: `41 > 0` but after adding 1,
+`0` is not `> 1`. -/
+theorem rev42_not_add_compatible :
+    ¬ (∀ a b c : ZMod 42, rev42Lt a b → rev42Lt (a + c) (b + c)) := by
+  intro h
+  have hbad := h 41 0 1 (by unfold rev42Lt; decide)
+  have hfalse : ¬ rev42Lt ((41 : ZMod 42) + 1) ((0 : ZMod 42) + 1) := by
+    unfold rev42Lt
+    decide
+  exact hfalse hbad
+
+/-- Every rotation about the null centre `1/2` fixes the null point — the singleton null
+"plane" changes nothing under any rotation. -/
+theorem safe_null_plane_rotation (p : ℂ) (s : ℂ) (hs : s = 1 / 2) :
+    rot (1 / 2) p s = s := by
+  subst hs
+  unfold rot
+  ring
+
+/-- The identity rotation changes nothing anywhere. -/
+theorem safe_rotation_identity (s : ℂ) :
+    rot (1 / 2) (1 : ℂ) s = s := by
+  unfold rot
+  ring
+
+/-- No nontrivial rotation about the null fixes an off-null point: on the full plane only
+`p = 1` or the null point itself is unchanged. -/
+theorem nontrivial_rotation_changes_off_null (p : ℂ) (hp : p ≠ 1) (s : ℂ)
+    (hs : s ≠ 1 / 2) : rot (1 / 2) p s ≠ s := by
+  intro h
+  exact hs ((rot_fixes_iff_centre (1 / 2) p s hp).mp h)
+
+/-- **Pairing `42 = 0` with reversed `0 > 1` / `42 > 1`**: consistent only as a reversed toy
+order on `ZMod 42`, not compatible with addition; rotations about the null change nothing
+only on the null singleton (or by the identity phasor), while every nontrivial rotation
+moves every off-null point. -/
+theorem safe_42_plane_package :
+    ((42 : ZMod 42) = 0) ∧ ((1 : ZMod 42) ≠ 0) ∧
+      rev42Lt 1 0 ∧ rev42Lt 1 (42 : ZMod 42) ∧
+      (∀ a b : ZMod 42, rev42Lt a b → ¬ rev42Lt b a) ∧
+      (¬ (∀ a b c : ZMod 42, rev42Lt a b → rev42Lt (a + c) (b + c))) ∧
+      (∀ p : ℂ, ∀ s : ℂ, s = 1 / 2 → rot (1 / 2) p s = s) ∧
+      (∀ s : ℂ, rot (1 / 2) (1 : ℂ) s = s) ∧
+      (∀ p : ℂ, p ≠ 1 → ∀ s : ℂ, s ≠ 1 / 2 → rot (1 / 2) p s ≠ s) ∧
+      (∀ {α : Type*} [Preorder α] [Zero α] [One α] [OfNat α 42],
+        (0 : α) < 1 → (42 : α) = 0 → (42 : α) > 1 → False) ∧
+      (∀ {α : Type*} [Preorder α] [Zero α] [One α],
+        (0 : α) < 1 → (0 : α) > 1 → False) := by
+  refine ⟨seed_ring_zero, zmod42_nontrivial, rev42_zero_gt_one, rev42_42_gt_one,
+    ?_, rev42_not_add_compatible, safe_null_plane_rotation, safe_rotation_identity,
+    nontrivial_rotation_changes_off_null, ?_, ?_⟩
+  · intro a b h
+    exact lt_asymm h
+  · intro α _ _ _ _ h01 h42 hgt
+    exact no_preorder_with_42_zero_and_42_gt_one h01 h42 hgt
+  · intro α _ _ _ h01 hgt
+    exact no_preorder_with_zero_lt_one_and_zero_gt_one h01 hgt
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

@@ -1563,3 +1563,27 @@ Gate: `scripts/check-phasor.sh` — 475 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 488 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-ninth pass — pairing `42 = 0` with `0 > 1` / `42 > 1`: reversed toy order and null-singleton rotation
+
+*"ah yes, pair that with 0 > 1 or 42 > 1 that gives you a 42i safe plane to rotate around
+the null axis and change nothing"*.
+
+- **Standard order impossible**: `no_preorder_with_zero_lt_one_and_zero_gt_one` (`0 < 1` and
+  `0 > 1` contradict asymmetry); `no_preorder_with_42_zero_and_42_gt_one` (`0 < 1`, `42 = 0`,
+  `42 > 1` contradict `no_order_with_42_zero`).
+- **Reversed toy relation on address ring**: `rev42Lt x y := y.val < x.val`. Then
+  `rev42_zero_gt_one` (`rev42Lt 1 0`) and `rev42_42_gt_one` (`rev42Lt 1 42` since 42=0) hold,
+  with `rev42_irreflexive`, `rev42_trans`; but `rev42_not_add_compatible`: `rev42Lt 41 0`
+  holds while `rev42Lt (41+1) (0+1)` fails. So it is a toy reverse order on `ZMod 42`, not an
+  ordered ring/plane; `no_half_in_ZMod42` still applies.
+- **Rotation around null**: `safe_null_plane_rotation`: every rotation about `1/2` fixes the
+  singleton null point `1/2`; `safe_rotation_identity`: the identity phasor p=1 changes
+  nothing on the full plane; `nontrivial_rotation_changes_off_null`: for p≠1 every off-null
+  point moves (from `rot_fixes_iff_centre`). So a "safe plane" where rotation changes
+  nothing is only the degenerate null singleton (or the identity rotation), not a
+  non-degenerate dynamics.
+- `safe_42_plane_package` packages all. `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 500 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

@@ -555,3 +555,16 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.translation_by_42_refutes_rhDouble
 #print axioms FortyTwoI.Lab.PhasorAction.zmod42_add_42_identity
 #print axioms FortyTwoI.Lab.PhasorAction.t_re_42_two_contexts
+
+#print axioms FortyTwoI.Lab.PhasorAction.no_preorder_with_zero_lt_one_and_zero_gt_one
+#print axioms FortyTwoI.Lab.PhasorAction.no_preorder_with_42_zero_and_42_gt_one
+#print axioms FortyTwoI.Lab.PhasorAction.rev42Lt
+#print axioms FortyTwoI.Lab.PhasorAction.rev42_irreflexive
+#print axioms FortyTwoI.Lab.PhasorAction.rev42_trans
+#print axioms FortyTwoI.Lab.PhasorAction.rev42_zero_gt_one
+#print axioms FortyTwoI.Lab.PhasorAction.rev42_42_gt_one
+#print axioms FortyTwoI.Lab.PhasorAction.rev42_not_add_compatible
+#print axioms FortyTwoI.Lab.PhasorAction.safe_null_plane_rotation
+#print axioms FortyTwoI.Lab.PhasorAction.safe_rotation_identity
+#print axioms FortyTwoI.Lab.PhasorAction.nontrivial_rotation_changes_off_null
+#print axioms FortyTwoI.Lab.PhasorAction.safe_42_plane_package
