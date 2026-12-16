@@ -382,3 +382,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.half_eq_42_collapses_one_zero
 #print axioms FortyTwoI.Lab.PhasorAction.no_half_in_ZMod42
 #print axioms FortyTwoI.Lab.PhasorAction.half_minus_42_not_doable_as_fact
+
+#print axioms FortyTwoI.Lab.PhasorAction.two_pi_radius_eq_one
+#print axioms FortyTwoI.Lab.PhasorAction.two_radius_eq_inv_pi
+#print axioms FortyTwoI.Lab.PhasorAction.radius_eq_inv_pi_div_two
+#print axioms FortyTwoI.Lab.PhasorAction.half_plane_and_circle_vs_ring

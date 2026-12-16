@@ -1164,3 +1164,21 @@ Gate: `scripts/check-phasor.sh` — 328 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 333 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifty-first pass — no `2x = 1` in the 42-ring, but on the plane: `2πR = 1`, `R = (1/π)/2`
+
+*"there is no x with 2x = 1 / 2pi R = 1 / 2R = 1 / pi / R = (1/pi)/2"*. The obstruction is
+only the ring's:
+
+- `no_half_in_ZMod42`: no `x : ZMod 42` solves `2x = 1` (2 is a zero divisor; 42 even).
+- On the plane, `2` is a unit: `two_mul_eq_one_unique` gives unique `x = 1/2` (where
+  `rhCoord=1/2` lives).
+- With π nonzero on the plane: `circleRadiusCircumOne := 1/(2π)`;
+  `two_pi_radius_eq_one`: `2·π·R = 1`; `two_radius_eq_inv_pi`: `2·R = 1/π`;
+  `radius_eq_inv_pi_div_two`: `R = (1/π)/2`.
+- `half_plane_and_circle_vs_ring`: all packaged alongside no-ring-half.
+
+No contradiction: different structures; no RH content claim; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 337 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

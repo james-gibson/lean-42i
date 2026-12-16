@@ -4857,7 +4857,65 @@ theorem half_minus_42_not_doable_as_fact :
       (¬ ∃ x : ZMod 42, (2 : ZMod 42) * x = 1) :=
   ⟨half_minus_42_ne_zero, half_eq_42_collapses_one_zero, no_half_in_ZMod42⟩
 
+/-! ## Pass 51 — No `2x = 1` in the 42-ring, but on the plane: `2πR = 1`, `R = (1/π)/2`
+
+The reader's reply, verbatim: *"there is no x with 2x = 1 / 2pi R = 1 / 2R = 1 / pi /
+R = (1/pi)/2"*.
+
+The obstruction belongs only to the 42-ring:
+
+- `no_half_in_ZMod42` (Pass 50): in `ZMod 42`, `2x = 1` has no solution (2 is a zero
+  divisor; 42 is even).
+- On the plane, `2` is invertible and `two_mul_eq_one_unique` gives the unique solution
+  `x = 1/2`; so `2x = 1` is solvable there (and `rhCoord = 1/2` lives on this side).
+- With `π` on the plane (`π ≠ 0`), the circle equation has the unique radius
+  `R = circleRadiusCircumOne := 1 / (2π)`:
+  `two_pi_radius_eq_one`: `2 · π · R = 1`;
+  `two_radius_eq_inv_pi`: `2 · R = 1/π`;
+  `radius_eq_inv_pi_div_two`: `R = (1/π)/2`.
+  These are exact real identities; they do not contradict the ring result — they are the
+  plane-side solution where 2 and π are units.
+- `half_plane_and_circle_vs_ring`: packaged (`∃ x : ℝ, 2x = 1` and the three radius
+  identities hold; still no `x : ZMod 42` with `2x = 1`).
+
+No content claim: these are real/ring identities, not `RhStatement`; `H_bridge` remains the
+open hinge.
+-/
+
+/-- Radius of the circle whose circumference is 1. -/
+noncomputable def circleRadiusCircumOne : ℝ := 1 / (2 * Real.pi)
+
+theorem two_pi_radius_eq_one :
+    2 * Real.pi * circleRadiusCircumOne = 1 := by
+  unfold circleRadiusCircumOne
+  have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
+  field_simp
+
+theorem two_radius_eq_inv_pi :
+    2 * circleRadiusCircumOne = 1 / Real.pi := by
+  unfold circleRadiusCircumOne
+  have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
+  field_simp
+
+theorem radius_eq_inv_pi_div_two :
+    circleRadiusCircumOne = (1 / Real.pi) / 2 := by
+  unfold circleRadiusCircumOne
+  have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
+  field_simp
+
+/-- Plane-side `2x = 1` is solvable (`x = 1/2`) and the circle equation gives `R = (1/π)/2`;
+the 42-ring still has no `2x = 1`. -/
+theorem half_plane_and_circle_vs_ring :
+    (∃ x : ℝ, 2 * x = 1) ∧
+      (2 * Real.pi * circleRadiusCircumOne = 1 ∧
+        2 * circleRadiusCircumOne = 1 / Real.pi ∧
+        circleRadiusCircumOne = (1 / Real.pi) / 2) ∧
+      (¬ ∃ x : ZMod 42, (2 : ZMod 42) * x = 1) := by
+  refine ⟨⟨1 / 2, by norm_num⟩, ⟨two_pi_radius_eq_one, two_radius_eq_inv_pi,
+    radius_eq_inv_pi_div_two⟩, no_half_in_ZMod42⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
