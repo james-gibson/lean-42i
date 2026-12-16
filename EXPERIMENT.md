@@ -1059,3 +1059,29 @@ Gate: `scripts/check-phasor.sh` — 301 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 309 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-sixth pass — not only a toy: 42 = 2·3·7, the null address 21, and the seam 1/2
+
+*"it is a toy test, but its also not. (Rh survives (Rh) because the (nontrivial zeros are at
+1/2) > 1 / Null, Null exists, 0 > 1 = 0 / [[null survives], null] = 0 = 42 > 1 / [2,3,7] = 42
+/ There is no nontrivial zeros without those"*.
+
+Exact (non-toy-dependent) 42i facts now receipted:
+
+- `prime_factors_42`: `2 · 3 · 7 = 42`, `3 · 7 = 21`.
+- `half_period_seam_ratio`: `21 / 42 = 1/2`; `fromRing_seam`: `fromRing 21 = 1/2`.
+- `null_only_self_antipodal_nonzero`: on the canonical ring `0..41`, the only nonzero
+  self-antipodal address `(-r) % 42 = r` is `[21]`; `null_ring_zero_divisor`: `(21 : ZMod 42)
+  ≠ 0`, `2·21 = 0`.
+- `null_exists_and_lands_half`: the null address exists (nonzero zero-divisor) and dividing
+  by seed 42 gives its plane place `1/2`.
+- `forty_two_null_half_package`: all together.
+
+Not proved by these: "nontrivial zeros are at 1/2" IS `RhStatement`; assuming it assumes RH;
+on the corpus side `bridge_iff_rh` makes it equivalent to `H_bridge`. The arithmetic and
+address facts are exact, but do not place ζ's nontrivial zeros on the seam; "no nontrivial
+zeros without those" is true of the ledger vocabulary, not a content discharge. `H_bridge`
+remains open.
+
+Gate: `scripts/check-phasor.sh` — 314 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

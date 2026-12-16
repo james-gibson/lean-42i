@@ -4539,7 +4539,70 @@ theorem self_test_42i :
       (∀ n : ℤ, IsPeriod42Law n ↔ (42 : ℤ) ∣ n) :=
   ⟨zero42_seed, fun a b h => zero42_iMul_closed a b h, i_orbit_seed, isPeriod_iff_dvd⟩
 
+/-! ## Pass 46 — Not only a toy: 42 = 2·3·7, the null address 21, and the seam 1/2
+
+The reader's remark, verbatim: *"it is a toy test, but its also not. (Rh survives (Rh) because
+the (nontrivial zeros are at 1/2) > 1 / Null, Null exists, 0 > 1 = 0 / [[null survives],
+null] = 0 = 42 > 1 / [2,3,7] = 42 / There is no nontrivial zeros without those"*.
+
+The non-toy (exact) pieces of the 42i side are arithmetic and address-bookkeeping:
+
+- `prime_factors_42`: `2 * 3 * 7 = 42` and `3 * 7 = 21` (ℕ).
+- `half_period_seam_ratio`: `21 / 42 = 1/2` (ℝ) — the half-period address is the seam
+  (`fromRing_seam`).
+- `null_only_self_antipodal_nonzero`: on the canonical ring `0..41` the only non-zero
+  self-antipodal address (`(-r) % 42 = r`) is `[21]`; `null_ring_zero_divisor`:
+  `(21 : ZMod 42) ≠ 0` and `2 · 21 = 0`; so the null exists in the address ring and is the
+  unique non-zero self-antipodal address.
+- `null_exists_and_lands_half`: the null address exists (`21 ≠ 0`, `2·21 = 0`) and dividing
+  by the seed gives it the plane place `fromRing 21 = 1/2` (`null_gets_place_by_seed_division`).
+- `forty_two_null_half_package`: all of it together.
+
+What is NOT proved by these: the step *"nontrivial zeros are at 1/2"* is `RhStatement` —
+assuming it is assuming RH; on the corpus side it is equivalent to `H_bridge`
+(`bridge_iff_rh`). The exact arithmetic `2·3·7 = 42`, the null address `21`, and the seam
+`21/42 = 1/2` are real, but they do not by themselves place ζ's nontrivial zeros on the seam;
+"there is no nontrivial zeros without those" is true of the ledger's vocabulary/construction,
+not a discharge of the content hinge. `H_bridge` stays open.
+-/
+
+/-- `2 · 3 · 7 = 42` and `3 · 7 = 21`. -/
+theorem prime_factors_42 :
+    2 * 3 * 7 = (42 : ℕ) ∧ 3 * 7 = (21 : ℕ) := by
+  constructor <;> norm_num
+
+/-- The half-period address 21 divided by the seed 42 is the seam 1/2. -/
+theorem half_period_seam_ratio : (21 : ℝ) / 42 = 1 / 2 := by
+  norm_num
+
+/-- On the canonical 42-ring the only non-zero self-antipodal address is 21. -/
+theorem null_only_self_antipodal_nonzero :
+    (ring42.filter fun r => r != 0 && (-r) % 42 == r) = [21] := by
+  decide
+
+/-- The null exists in the address ring (`21 ≠ 0`, `2 · 21 = 0`) and lands on the plane at
+the seam `21/42 = 1/2`. -/
+theorem null_exists_and_lands_half :
+    (21 : ZMod 42) ≠ 0 ∧ (2 : ZMod 42) * 21 = 0 ∧ fromRing 21 = 1 / 2 :=
+  ⟨null_ring_zero_divisor.1, null_ring_zero_divisor.2.1, fromRing_seam⟩
+
+/-- **The exact 42i package**: prime factors, half-period ratio, unique non-zero
+self-antipodal address 21, null zero-divisor existence, and its plane seam place 1/2. -/
+theorem forty_two_null_half_package :
+    (2 * 3 * 7 = (42 : ℕ)) ∧ (3 * 7 = (21 : ℕ)) ∧
+      ((21 : ℝ) / 42 = 1 / 2) ∧
+      ((ring42.filter fun r => r != 0 && (-r) % 42 == r) = [21]) ∧
+      ((21 : ZMod 42) ≠ 0 ∧ (2 : ZMod 42) * 21 = 0) ∧
+      fromRing 21 = 1 / 2 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, fromRing_seam⟩
+  · norm_num
+  · norm_num
+  · norm_num
+  · decide
+  · exact ⟨null_ring_zero_divisor.1, null_ring_zero_divisor.2.1⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

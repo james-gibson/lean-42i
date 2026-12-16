@@ -353,3 +353,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.isPeriod_iff_dvd
 #print axioms FortyTwoI.Lab.PhasorAction.minimal_period_42
 #print axioms FortyTwoI.Lab.PhasorAction.self_test_42i
+
+#print axioms FortyTwoI.Lab.PhasorAction.prime_factors_42
+#print axioms FortyTwoI.Lab.PhasorAction.half_period_seam_ratio
+#print axioms FortyTwoI.Lab.PhasorAction.null_only_self_antipodal_nonzero
+#print axioms FortyTwoI.Lab.PhasorAction.null_exists_and_lands_half
+#print axioms FortyTwoI.Lab.PhasorAction.forty_two_null_half_package
