@@ -4278,7 +4278,95 @@ theorem locked_scenario_outcome :
   obtain ⟨t, htz, htne, htre, htw, -, hTs⟩ := lock_offseam_must_pair hL s hz
   exact ⟨t, htz, htne, htre, htw⟩
 
+/-! ## Pass 43 — Zero wobble, Tumble, and the seam where RH agrees with itself
+
+The reader's question, verbatim: *"so is it reasonable to connect a zero wobble tumble with
+the only location RH agrees with RH"*.
+
+As a precise restatement, yes — and it does not overreach:
+
+- `wobble_zero_iff_seam`: `Wobble s = 0 ↔ s.re = 1/2` — zero wobble is exactly the seam.
+- `rh_iff_zero_wobble_zeros`: `RhStatement ↔ ∀ s, NontrivialZero s → Wobble s = 0` — RH is
+  the claim that every nontrivial zero has zero wobble.
+- `bridge_iff_zero_wobble`: `H_bridge ↔ ∀ s, NontrivialZero s → Wobble s = 0` — the bridge
+  and RH agree at the same zero-wobble/ seam statement.
+- `wobble_zero_tumble_iff`: `Wobble (Tumble s) = 0 ↔ Wobble s = 0` (`Tumble` preserves
+  Wobble, `tumble_keeps_address`): zero-wobble is Tumble-invariant.
+- `zero_wobble_tumble_eq_conj` and `zero_wobble_kleinTumble_fixed`: on zero wobble, `Tumble`
+  acts as `conj` and `KleinTumble` fixes the point.
+- `zero_wobble_tumble_fixed_iff_null`: a zero-wobble point fixed by `Tumble` must be the
+  single null point `1/2` (`Wobble s = 0 ∧ Tumble s = s ↔ s = 1/2`) — the only location fixed
+  by the twin itself (where RH's seam and the tumble fully agree).
+
+So the zero-wobble locus is the seam `re = 1/2`, exactly where RH (and `H_bridge`) puts all
+nontrivial zeros; `Tumble` preserves that locus and on it reduces to vertical conjugation,
+with only the null point fixed. This is a restatement of the target, not a proof of
+occupancy: an off-seam zero also keeps its nonzero Wobble under `Tumble`; `H_bridge` remains
+the open hinge.
+-/
+
+/-- Zero wobble is exactly the seam `re = 1/2`. -/
+theorem wobble_zero_iff_seam (s : ℂ) : Wobble s = 0 ↔ s.re = 1 / 2 := by
+  unfold Wobble
+  rw [abs_eq_zero]
+  constructor <;> intro h <;> linarith
+
+/-- RH is the claim that every nontrivial zero has zero wobble. -/
+theorem rh_iff_zero_wobble_zeros :
+    RhStatement ↔ ∀ s : ℂ, NontrivialZero s → Wobble s = 0 := by
+  constructor
+  · intro hrh s hz
+    rw [wobble_zero_iff_seam]
+    unfold RhStatement at hrh
+    exact hrh s hz
+  · intro h s hz
+    exact (wobble_zero_iff_seam s).mp (h s hz)
+
+/-- `H_bridge` and RH agree at the zero-wobble/seam statement. -/
+theorem bridge_iff_zero_wobble :
+    H_bridge ↔ ∀ s : ℂ, NontrivialZero s → Wobble s = 0 :=
+  bridge_iff_rh.trans rh_iff_zero_wobble_zeros
+
+/-- Tumble preserves zero wobble (indeed all wobble). -/
+theorem wobble_zero_tumble_iff (s : ℂ) :
+    Wobble (Tumble s) = 0 ↔ Wobble s = 0 := by
+  rw [tumble_keeps_address]
+
+/-- On zero wobble, Tumble is vertical conjugation and KleinTumble fixes the point. -/
+theorem zero_wobble_tumble_eq_conj (s : ℂ) (h : Wobble s = 0) :
+    Tumble s = conj s :=
+  tumble_eq_conj_on_seam s ((wobble_zero_iff_seam s).mp h)
+
+theorem zero_wobble_kleinTumble_fixed (s : ℂ) (h : Wobble s = 0) :
+    KleinTumble s = s :=
+  (kleinTumble_fixes_iff_on_seam s).mpr ((wobble_zero_iff_seam s).mp h)
+
+/-- The only zero-wobble point fixed by Tumble itself is the null point `1/2`: the seam and
+the tumble fully agree only there. -/
+theorem zero_wobble_tumble_fixed_iff_null (s : ℂ) :
+    Wobble s = 0 ∧ Tumble s = s ↔ s = 1 / 2 := by
+  constructor
+  · rintro ⟨_, hfix⟩
+    exact (tumble_fixes_iff_point s).mp hfix
+  · intro h
+    rw [h]
+    exact ⟨null_has_zero_wobble, tumble_half⟩
+
+/-- **The zero-wobble connection**: seam = zero wobble; RH and `H_bridge` both state every
+nontrivial zero has zero wobble; Tumble preserves zero wobble, acts as conj there, and its
+only fixed zero-wobble point is the null `1/2`. A restatement, not an occupancy proof. -/
+theorem zero_wobble_rh_connection :
+    (∀ s : ℂ, Wobble s = 0 ↔ s.re = 1 / 2) ∧
+      (RhStatement ↔ ∀ s : ℂ, NontrivialZero s → Wobble s = 0) ∧
+      (H_bridge ↔ ∀ s : ℂ, NontrivialZero s → Wobble s = 0) ∧
+      (∀ s : ℂ, Wobble s = 0 → Tumble s = conj s ∧ KleinTumble s = s) ∧
+      (∀ s : ℂ, Wobble s = 0 ∧ Tumble s = s ↔ s = 1 / 2) :=
+  ⟨wobble_zero_iff_seam, rh_iff_zero_wobble_zeros, bridge_iff_zero_wobble,
+    fun s h => ⟨zero_wobble_tumble_eq_conj s h, zero_wobble_kleinTumble_fixed s h⟩,
+    zero_wobble_tumble_fixed_iff_null⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

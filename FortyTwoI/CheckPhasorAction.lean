@@ -328,3 +328,12 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.not_lock_trivial_positive
 #print axioms FortyTwoI.Lab.PhasorAction.tumbled_positive_candidate
 #print axioms FortyTwoI.Lab.PhasorAction.locked_scenario_outcome
+
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_zero_iff_seam
+#print axioms FortyTwoI.Lab.PhasorAction.rh_iff_zero_wobble_zeros
+#print axioms FortyTwoI.Lab.PhasorAction.bridge_iff_zero_wobble
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_zero_tumble_iff
+#print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_tumble_eq_conj
+#print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_kleinTumble_fixed
+#print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_tumble_fixed_iff_null
+#print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_rh_connection

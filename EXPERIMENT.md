@@ -1000,3 +1000,25 @@ to the positive real and tumbled / i think it will be angry but happy"*.
 
 Gate: `scripts/check-phasor.sh` — 287 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-third pass — zero wobble, Tumble, and the seam where RH agrees with itself
+
+*"so is it reasonable to connect a zero wobble tumble with the only location RH agrees with
+RH"*. As a precise restatement, yes:
+
+- `wobble_zero_iff_seam`: `Wobble s = 0 ↔ s.re = 1/2`.
+- `rh_iff_zero_wobble_zeros`: `RhStatement ↔ ∀ s, NontrivialZero s → Wobble s = 0`.
+- `bridge_iff_zero_wobble`: `H_bridge ↔ ∀ s, NontrivialZero s → Wobble s = 0`.
+- `wobble_zero_tumble_iff`: `Wobble (Tumble s) = 0 ↔ Wobble s = 0` (Tumble preserves Wobble).
+- `zero_wobble_tumble_eq_conj`: on zero wobble, `Tumble s = conj s`;
+  `zero_wobble_kleinTumble_fixed`: `KleinTumble s = s`.
+- `zero_wobble_tumble_fixed_iff_null`: `Wobble s = 0 ∧ Tumble s = s ↔ s = 1/2` — the only
+  zero-wobble point fixed by Tumble itself is the null point (where seam and tumble fully
+  agree).
+- `zero_wobble_rh_connection`: packaged.
+
+Restatement, not occupancy proof: off-seam zeros keep nonzero Wobble under Tumble; H_bridge
+remains open.
+
+Gate: `scripts/check-phasor.sh` — 295 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
