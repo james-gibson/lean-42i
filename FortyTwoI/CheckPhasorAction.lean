@@ -297,3 +297,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.asymmetric_break_not_conjugate
 #print axioms FortyTwoI.Lab.PhasorAction.asymmetric_break_example_half_vs_identity
 #print axioms FortyTwoI.Lab.PhasorAction.asymmetric_break_example_quarter
+
+#print axioms FortyTwoI.Lab.PhasorAction.charged_flip_iff
+#print axioms FortyTwoI.Lab.PhasorAction.charged_flip_iff_neg_one
+#print axioms FortyTwoI.Lab.PhasorAction.charge_sign_same_result
+#print axioms FortyTwoI.Lab.PhasorAction.charged_conjugate_breaks_symmetrically
+#print axioms FortyTwoI.Lab.PhasorAction.charged_asymmetric_break_not_conjugate
+#print axioms FortyTwoI.Lab.PhasorAction.zero_charge_both_signs
+#print axioms FortyTwoI.Lab.PhasorAction.charged_null_zero

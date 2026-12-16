@@ -3792,7 +3792,90 @@ theorem asymmetric_break_example_quarter :
   have hre := congrArg Complex.re h
   simp at hre
 
+/-! ## Pass 38 — Charging zero positive or negative: the sign convention does not change
+the flip or the symmetric/asymmetric break
+
+The reader's question, verbatim: *"does the same result hold if you charge zero positive or
+negative in that tumble"*.
+
+Charge is the signed departure (`Departure s = re s − 1/2`). Choose a charge-sign convention
+`σ = +1` or `σ = −1` (charge zero positive or negative): `ChargedFlipsDeparture σ p :=
+∀ s, σ * Departure (F p s) = −(σ * Departure s)`.
+
+- `charged_flip_iff`: for any nonzero `σ`, `ChargedFlipsDeparture σ p ↔ FlipsDeparture p` —
+  multiplying the charge by a sign convention cancels from both sides of the flip.
+- `charged_flip_iff_neg_one`: hence `ChargedFlipsDeparture σ p ↔ p = −1` for both signs; the
+  half-turn is still the unique flipping phasor.
+- `charge_sign_same_result`: `ChargedFlipsDeparture 1 p ↔ ChargedFlipsDeparture (−1) p` —
+  charging zero positive or negative gives the SAME flip criterion.
+- `charged_conjugate_breaks_symmetrically`: conjugate pairs still break symmetrically under
+  either sign convention.
+- `charged_asymmetric_break_not_conjugate`: an asymmetric break (`σ`-flip on one side, not
+  on the other) still forces `q ≠ conj p`; it is not conjugate either way.
+- `zero_charge_both_signs` / `charged_null_zero`: at charge zero (`Departure = 0`, the null
+  point `1/2`), both conventions give zero; the sign of zero is not a new datum in ℝ (`+0 =
+  −0`), and the null stays fixed.
+
+So the same result holds: sign convention (charging zero positive or negative) is
+invisible to the departure flip and to the symmetry/asymmetry of the break. `H_bridge`
+remains the open hinge.
+-/
+
+/-- Charged departure flip under sign convention `σ`. -/
+def ChargedFlipsDeparture (σ : ℝ) (p : ℂ) : Prop :=
+  ∀ s : ℂ, σ * Departure (F p s) = -(σ * Departure s)
+
+/-- A nonzero charge-sign convention does not change the departure flip. -/
+theorem charged_flip_iff (σ : ℝ) (hσ : σ ≠ 0) (p : ℂ) :
+    ChargedFlipsDeparture σ p ↔ FlipsDeparture p := by
+  constructor
+  · intro h s
+    have hs := h s
+    have h' : σ * Departure (F p s) = σ * (-Departure s) := by
+      rw [hs]; ring
+    exact mul_left_cancel₀ hσ h'
+  · intro h s
+    rw [h s]; ring
+
+/-- Under either charge sign, the departure flip still holds exactly at `p = −1`. -/
+theorem charged_flip_iff_neg_one (σ : ℝ) (hσ : σ ≠ 0) (p : ℂ) :
+    ChargedFlipsDeparture σ p ↔ p = -1 :=
+  (charged_flip_iff σ hσ p).trans (flip_departure_iff_neg_one p)
+
+/-- Charging zero positive or negative gives the SAME flip criterion. -/
+theorem charge_sign_same_result (p : ℂ) :
+    ChargedFlipsDeparture 1 p ↔ ChargedFlipsDeparture (-1) p :=
+  (charged_flip_iff 1 (by norm_num) p).trans
+    ((charged_flip_iff (-1) (by norm_num) p).symm)
+
+/-- Conjugate pairs still break symmetrically under any nonzero sign convention. -/
+theorem charged_conjugate_breaks_symmetrically (σ : ℝ) (hσ : σ ≠ 0) (w : ℂ) :
+    ¬ ChargedFlipsDeparture σ w ↔ ¬ ChargedFlipsDeparture σ (conj w) := by
+  rw [charged_flip_iff σ hσ w, charged_flip_iff σ hσ (conj w)]
+  exact conjugate_pair_breaks_symmetrically w
+
+/-- Asymmetric breaks still abandon conjugacy under any nonzero sign convention. -/
+theorem charged_asymmetric_break_not_conjugate (σ : ℝ) (hσ : σ ≠ 0) (p q : ℂ)
+    (hp : ChargedFlipsDeparture σ p) (hq : ¬ ChargedFlipsDeparture σ q) :
+    q ≠ conj p := by
+  have hpF : FlipsDeparture p := (charged_flip_iff σ hσ p).mp hp
+  have hqF : ¬ FlipsDeparture q := by
+    intro h
+    exact hq ((charged_flip_iff σ hσ q).mpr h)
+  exact asymmetric_break_not_conjugate p q hpF hqF
+
+/-- At charge zero, both sign conventions agree: `+0 = −0 = 0`. -/
+theorem zero_charge_both_signs (s : ℂ) (h : Departure s = 0) :
+    (1 : ℝ) * Departure s = (-1 : ℝ) * Departure s := by
+  rw [h]; norm_num
+
+/-- At the null `1/2` the charged departure vanishes under every sign convention. -/
+theorem charged_null_zero (σ : ℝ) : σ * Departure (1 / 2 : ℂ) = 0 := by
+  unfold Departure
+  norm_num
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

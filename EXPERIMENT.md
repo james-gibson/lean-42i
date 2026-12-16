@@ -886,3 +886,22 @@ remains the open hinge.
 
 Gate: `scripts/check-phasor.sh` — 261 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-eighth pass — charging zero positive or negative: sign convention doesn't change the result
+
+*"does the same result hold if you charge zero positive or negative in that tumble"*. Charge
+is signed departure; choose sign convention `σ = ±1`, `ChargedFlipsDeparture σ p :=
+∀ s, σ * Departure (F p s) = −(σ * Departure s)`:
+
+- `charged_flip_iff`: for any nonzero σ, `ChargedFlipsDeparture σ p ↔ FlipsDeparture p` — the
+  sign convention cancels from both sides.
+- `charged_flip_iff_neg_one`: hence still `↔ p = −1`; `charge_sign_same_result`:
+  `ChargedFlipsDeparture 1 p ↔ ChargedFlipsDeparture (−1) p` — same flip criterion for
+  either sign.
+- `charged_conjugate_breaks_symmetrically`: conjugate pairs still break symmetrically;
+  `charged_asymmetric_break_not_conjugate`: asymmetric break still forces `q ≠ conj p`.
+- `zero_charge_both_signs`: at `Departure = 0`, both conventions give zero (`+0 = −0` in ℝ);
+  `charged_null_zero`: at the null 1/2 the charged departure is 0 for every σ.
+
+Gate: `scripts/check-phasor.sh` — 268 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
