@@ -1533,5 +1533,183 @@ theorem diagonal_seams_produce_tumble (c s : ℂ) :
   have hq : Complex.I * conj Complex.I = 1 := by simp [Complex.conj_I]
   simpa using opposite_seams_produce_tumble c Complex.I s hq
 
+/-! ## Pass 13 — A pair has a pair: the three pairings of a four-orbit
+
+The reader's suspicion, verbatim: *"a question, i suspect that implies a pair has a pair"*.
+
+The quad (Klein four `{id, Tumble, conj, KleinTumble}`) does not pair points once; it pairs
+them THREE ways. For every `s`, the orbit `{s, Tumble s, conj s, KleinTumble s}` is a
+seam-centred rectangle, and each of the three non-identity elements is an involution giving a
+perfect matching (a pair) of that 4-set:
+
+* `quad_pairing_law`: the multiplication table in action — conjugation swaps `Tumble` with
+  `KleinTumble`, `Tumble` swaps `conj` with `KleinTumble`, `KleinTumble` swaps `Tumble` with
+  `conj`. Consequently every pair has a partner pair inside the orbit: conjugation maps the
+  twin pair `{s, Tumble s}` to the twin pair of `conj s`, `{conj s, Tumble (conj s)}`
+  (`conj_maps_twin_pair`). A pair has a pair.
+* `conj_pair_partner_distinct`: off the two seams (`s.im ≠ 0`, `s.re ≠ 1/2`) the partner pair
+  is a distinct pair; the orbit is a genuine 4-set (two twin pairs, two conjugate pairs, two
+  KleinTumble pairs — the three perfect matchings of the rectangle). On the seams the pairings
+  degenerate (`seam_pairings_degenerate`): on the real axis `KleinTumble = Tumble` and `conj`
+  is identity; on the critical line `Tumble = conj` and `KleinTumble` is identity.
+* `conj_pair_midpoint`, `kleinTumble_pair_midpoint`: each pairing's segment midpoint sits on
+  that involution's fixed locus (seam / null point). `(s + Tumble s)/2 = 1/2` is already
+  `paradox_spans_the_null`; `(s + conj s)/2 = ⟨s.re, 0⟩` lies on the real-axis seam fixed by
+  `conj`, and `(s + KleinTumble s)/2 = ⟨1/2, s.im⟩` lies on the critical-line seam fixed by
+  `KleinTumble`. `quad_orbit_centroid_null`: the centroid is
+  `(s + Tumble s + conj s + KleinTumble s)/4 = 1/2`, the null point.
+* `zero_quad_orbit_closed`: if `s` is a non-trivial zero, the whole orbit — the twin pair,
+  the conjugate pair, the KleinTumble pair — is again zeros (`h_zero_symmetry`,
+  `riemannZeta_conj`, `level_invariant_under_kleinTumble`). A zero pair has a zero partner pair.
+-/
+
+theorem conj_tumble_eq_kleinTumble (s : ℂ) : conj (Tumble s) = KleinTumble s := by
+  rw [tumble_eq_twin, kleinTumble_eq_one_sub_conj]
+  simp
+
+theorem tumble_conj_eq_kleinTumble (s : ℂ) : Tumble (conj s) = KleinTumble s := by
+  unfold KleinTumble
+  rfl
+
+theorem conj_kleinTumble_eq_tumble (s : ℂ) : conj (KleinTumble s) = Tumble s := by
+  rw [tumble_eq_twin, kleinTumble_eq_one_sub_conj]
+  simp
+
+theorem tumble_kleinTumble_eq_conj (s : ℂ) : Tumble (KleinTumble s) = conj s := by
+  rw [tumble_eq_twin, kleinTumble_eq_one_sub_conj]
+  ring
+
+theorem kleinTumble_tumble_eq_conj (s : ℂ) : KleinTumble (Tumble s) = conj s := by
+  rw [tumble_eq_twin, kleinTumble_eq_one_sub_conj]
+  simp
+
+theorem kleinTumble_conj_eq_tumble (s : ℂ) : KleinTumble (conj s) = Tumble s := by
+  rw [tumble_eq_twin, kleinTumble_eq_one_sub_conj]
+  simp
+
+/-- **The quad multiplication table in action**: six identities expressing that each of the
+three involutions pairs the orbit in its own way — a pair has a partner pair. -/
+theorem quad_pairing_law (s : ℂ) :
+    conj (Tumble s) = KleinTumble s ∧
+    conj (KleinTumble s) = Tumble s ∧
+    Tumble (conj s) = KleinTumble s ∧
+    Tumble (KleinTumble s) = conj s ∧
+    KleinTumble (Tumble s) = conj s ∧
+    KleinTumble (conj s) = Tumble s :=
+  ⟨conj_tumble_eq_kleinTumble s, conj_kleinTumble_eq_tumble s,
+   tumble_conj_eq_kleinTumble s, tumble_kleinTumble_eq_conj s,
+   kleinTumble_tumble_eq_conj s, kleinTumble_conj_eq_tumble s⟩
+
+/-- **A pair has a pair**: conjugation maps the twin pair of `s` to the twin pair of
+`conj s` — the partner pair in the orbit. -/
+theorem conj_maps_twin_pair (s : ℂ) :
+    conj '' ({s, Tumble s} : Set ℂ) = ({conj s, Tumble (conj s)} : Set ℂ) := by
+  ext x
+  simp only [Set.mem_image, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨y, hy, hxy⟩
+    rw [← hxy]
+    rcases hy with rfl | rfl
+    · exact Or.inl rfl
+    · right
+      rw [conj_tumble_eq_kleinTumble, tumble_conj_eq_kleinTumble]
+  · intro hx
+    rcases hx with rfl | rfl
+    · exact ⟨s, Or.inl rfl, rfl⟩
+    · exact ⟨Tumble s, Or.inr rfl, by
+        rw [conj_tumble_eq_kleinTumble, tumble_conj_eq_kleinTumble]⟩
+
+/-- Off the seams the partner twin pair is a DISTINCT pair: the orbit is a genuine 4-set. -/
+theorem conj_pair_partner_distinct (s : ℂ) (hre : s.re ≠ 1 / 2) (him : s.im ≠ 0) :
+    ({s, Tumble s} : Set ℂ) ≠ ({conj s, Tumble (conj s)} : Set ℂ) := by
+  intro h
+  have hs : s ∈ ({s, Tumble s} : Set ℂ) := by simp
+  rw [h] at hs
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
+  rcases hs with h1 | h1
+  · have him' : s.im = -s.im := by
+      have := congrArg Complex.im h1
+      simpa using this
+    have : s.im = 0 := by linarith
+    exact him this
+  · have hk : KleinTumble s = s := by
+      rw [← tumble_conj_eq_kleinTumble]
+      exact h1.symm
+    exact hre ((kleinTumble_fixes_iff_on_seam s).mp hk)
+
+/-- On the seams the pairings degenerate. -/
+theorem seam_pairings_degenerate (s : ℂ) :
+    (s.im = 0 → KleinTumble s = Tumble s ∧ conj s = s) ∧
+    (s.re = 1 / 2 → Tumble s = conj s ∧ KleinTumble s = s) := by
+  constructor
+  · intro him
+    have hc : conj s = s := by
+      apply Complex.ext
+      · simp [RCLike.conj_re]
+      · simp [RCLike.conj_im, him]
+    refine ⟨?_, hc⟩
+    unfold KleinTumble
+    rw [hc]
+  · intro hre
+    have hk : KleinTumble s = s := (kleinTumble_fixes_iff_on_seam s).mpr hre
+    have ht : Tumble s = conj s := by
+      rw [tumble_eq_twin]
+      apply Complex.ext
+      · simp [Complex.sub_re, RCLike.conj_re, hre]
+        linarith
+      · simp [Complex.sub_im, RCLike.conj_im]
+    exact ⟨ht, hk⟩
+
+/-- Midpoint of the conjugate pair: on the real-axis seam (fixed by `conj`). -/
+theorem conj_pair_midpoint (s : ℂ) :
+    (s + conj s) / 2 = (⟨s.re, 0⟩ : ℂ) := by
+  apply Complex.ext
+  · simp [Complex.add_re]
+  · simp [Complex.add_im]
+
+/-- Midpoint of the KleinTumble pair: on the critical-line seam (fixed by `KleinTumble`). -/
+theorem kleinTumble_pair_midpoint (s : ℂ) :
+    (s + KleinTumble s) / 2 = (⟨1 / 2, s.im⟩ : ℂ) := by
+  rw [kleinTumble_eq_one_sub_conj]
+  have hc : conj s = (⟨s.re, -s.im⟩ : ℂ) := by
+    apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+  rw [hc]
+  apply Complex.ext
+  · simp [Complex.add_re]
+  · simp [Complex.add_im]
+
+/-- The conjugate-pair midpoint is fixed by `conj` (it lies on the seam). -/
+theorem conj_pair_midpoint_fixed (s : ℂ) :
+    conj ((s + conj s) / 2) = (s + conj s) / 2 := by
+  rw [conj_pair_midpoint]
+  apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+
+/-- The KleinTumble-pair midpoint is fixed by `KleinTumble` (it lies on the critical seam). -/
+theorem kleinTumble_pair_midpoint_fixed (s : ℂ) :
+    KleinTumble ((s + KleinTumble s) / 2) = (s + KleinTumble s) / 2 := by
+  rw [kleinTumble_pair_midpoint]
+  exact (kleinTumble_fixes_iff_on_seam _).mpr (by simp)
+
+/-- The centroid of the four-orbit is the null point `1/2`. -/
+theorem quad_orbit_centroid_null (s : ℂ) :
+    (s + Tumble s + conj s + KleinTumble s) / 4 = 1 / 2 := by
+  rw [tumble_eq_twin, kleinTumble_eq_one_sub_conj]
+  have hc : conj s + (1 - conj s) = 1 := by ring
+  have hs : s + (1 - s) + conj s + (1 - conj s) = 2 := by ring
+  -- ring alone should combine; use hs
+  rw [show s + (1 - s) + conj s + (1 - conj s) = (s + (1 - s)) + (conj s + (1 - conj s)) by ring,
+      show s + (1 - s) = 1 by ring, hc]
+  norm_num
+
+/-- A zero's whole four-orbit is zeros: a zero pair has a zero partner pair. -/
+theorem zero_quad_orbit_closed (s : ℂ) (hz : NontrivialZero s) :
+    NontrivialZero (Tumble s) ∧ NontrivialZero (conj s) ∧
+      NontrivialZero (KleinTumble s) := by
+  refine ⟨?_, level_invariant_under_conj s hz,
+    level_invariant_under_kleinTumble s hz⟩
+  rw [tumble_eq_twin]
+  exact h_zero_symmetry s hz
+
 end FortyTwoI.Lab.PhasorAction
+
 

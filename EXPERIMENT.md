@@ -320,3 +320,31 @@ complementary angles between 'both halves'"*. Three layers:
 
 Gate: `scripts/check-phasor.sh` — 97 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirteenth pass — a pair has a pair: the three pairings of a four-orbit
+
+*"a question, i suspect that implies a pair has a pair"*. The Klein four
+`{id, Tumble, conj, KleinTumble}` pairs points three ways; every pair has a partner pair in
+its four-orbit:
+
+- `quad_pairing_law`: six identities of the action table — `conj` swaps `Tumble` with
+  `KleinTumble`, `Tumble` swaps `conj` with `KleinTumble`, `KleinTumble` swaps `Tumble` with
+  `conj` (so the three involutions give three perfect matchings of `{s, Tumble s, conj s,
+  KleinTumble s}`).
+- `conj_maps_twin_pair`: conjugation maps the twin pair `{s, Tumble s}` to the twin pair
+  `{conj s, Tumble (conj s)}` — **the partner pair**.
+- `conj_pair_partner_distinct`: off the seams (`s.re ≠ 1/2`, `s.im ≠ 0`) the partner twin pair
+  is distinct: the orbit is a genuine 4-set. `seam_pairings_degenerate`: on the real axis
+  `KleinTumble = Tumble` and `conj = id`; on the critical line `Tumble = conj` and
+  `KleinTumble = id`.
+- `conj_pair_midpoint`: `(s + conj s)/2 = ⟨s.re, 0⟩` on the real-axis seam;
+  `kleinTumble_pair_midpoint`: `(s + KleinTumble s)/2 = ⟨1/2, s.im⟩` on the critical-line seam
+  (and `conj_pair_midpoint_fixed`, `kleinTumble_pair_midpoint_fixed`: each midpoint is fixed
+  by its involution; `(s + Tumble s)/2 = 1/2` was `paradox_spans_the_null`).
+- `quad_orbit_centroid_null`: the centroid `(s + Tumble s + conj s + KleinTumble s)/4 = 1/2`
+  is the null point.
+- `zero_quad_orbit_closed`: if `s` is a non-trivial zero, the whole orbit (twin pair,
+  conjugate pair, KleinTumble pair) is zeros — a zero pair has a zero partner pair.
+
+Gate: `scripts/check-phasor.sh` — 113 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

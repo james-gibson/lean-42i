@@ -108,3 +108,20 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.opposite_seams_produce_tumble
 #print axioms FortyTwoI.Lab.PhasorAction.axis_seams_produce_tumble
 #print axioms FortyTwoI.Lab.PhasorAction.diagonal_seams_produce_tumble
+
+#print axioms FortyTwoI.Lab.PhasorAction.conj_tumble_eq_kleinTumble
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_conj_eq_kleinTumble
+#print axioms FortyTwoI.Lab.PhasorAction.conj_kleinTumble_eq_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_kleinTumble_eq_conj
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_tumble_eq_conj
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_conj_eq_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.quad_pairing_law
+#print axioms FortyTwoI.Lab.PhasorAction.conj_maps_twin_pair
+#print axioms FortyTwoI.Lab.PhasorAction.conj_pair_partner_distinct
+#print axioms FortyTwoI.Lab.PhasorAction.seam_pairings_degenerate
+#print axioms FortyTwoI.Lab.PhasorAction.conj_pair_midpoint
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_pair_midpoint
+#print axioms FortyTwoI.Lab.PhasorAction.conj_pair_midpoint_fixed
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_pair_midpoint_fixed
+#print axioms FortyTwoI.Lab.PhasorAction.quad_orbit_centroid_null
+#print axioms FortyTwoI.Lab.PhasorAction.zero_quad_orbit_closed
