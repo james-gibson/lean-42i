@@ -1763,3 +1763,33 @@ Gate: `scripts/check-phasor.sh` — 569 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 577 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-eighth pass — abc triples: positive coprime, distinctness, small radicals, and complex-domain correction
+
+*"im looking at examples of triples with small radicals, and i'm not sure thats accurate. we
+are seeking three positive integers that are relatively prime. we consider integers as
+unitless rotations on a plane in this system so far. a b and c need to be distinct. n is
+supposed to be greater than 1 to ensure the numbers dont collapse; therefore, it follows
+that ABC have to be positive, and n needs to be positive, but that leaves the entire complex
+domain. we probably can assume that A and B are both larger than One and Two"*.
+
+- **Definition**: `IsABCTriple a b c` = `0<a ∧ 0<b ∧ c=a+b ∧` pairwise coprime.
+  `abc_triple_of_coprime_ab`: positivity, sum, `Coprime a b` imply pairwise coprime.
+  Distinctness is separate: `(1,1,2)` is coprime positive but not distinct
+  (`abc_1_1_2_not_distinct`); `IsABCTripleDistinct` adds `a≠b`; positivity/sum give `c≠a`,
+  `c≠b` (`abc_distinct_of_pos`). `n_gt_one_pos`: `1<n → 0<n`; n is the exponent parameter,
+  not a domain constraint.
+- **Examples** with local `abcRadical n = n.primeFactors.prod id` (Mathlib `Nat.radical`
+  absent from this import closure; prime factor sets proven directly):
+  `abc_1_8_9` radical 6<9; `abc_1_80_81` radical 30<81; `abc_3_125_128` radical 30<128
+  and large (`1<3`, `2<125`); `abc_5_27_32` radical 30<32 and large. `(1,8,9)`/`(1,80,81)`
+  are excluded by `a>1` (`one_gt_one_excludes_*`); `both_gt_two_implies_large` notes the
+  stricter reading. So A/B assumptions restrict the search, not needed for small radicals.
+- **Complex-domain correction**: `natCast_im_zero`: naturals embed on the real axis;
+  `I_not_natCast`; `quarter_rotation_of_one_noninteger`: `F I 1` has imaginary part 1/2;
+  `quarter_rotation_of_one_not_natCast`. Positive integer triples do not leave/populate the
+  whole complex domain; generic rotations leave ℕ.
+- `abc_triple_observation_graded` packages. No claim of abc or RH; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 596 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

@@ -653,3 +653,23 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.unit_rotation_preserves_null_radius
 #print axioms FortyTwoI.Lab.PhasorAction.exp_rotation_preserves_null_radius
 #print axioms FortyTwoI.Lab.PhasorAction.tumble_circles_around_null
+
+#print axioms FortyTwoI.Lab.PhasorAction.IsABCTriple
+#print axioms FortyTwoI.Lab.PhasorAction.IsABCTripleDistinct
+#print axioms FortyTwoI.Lab.PhasorAction.IsABCTripleLarge
+#print axioms FortyTwoI.Lab.PhasorAction.abc_triple_of_coprime_ab
+#print axioms FortyTwoI.Lab.PhasorAction.abc_distinct_of_pos
+#print axioms FortyTwoI.Lab.PhasorAction.n_gt_one_pos
+#print axioms FortyTwoI.Lab.PhasorAction.abc_1_1_2_not_distinct
+#print axioms FortyTwoI.Lab.PhasorAction.abc_1_8_9
+#print axioms FortyTwoI.Lab.PhasorAction.abc_1_80_81
+#print axioms FortyTwoI.Lab.PhasorAction.abc_3_125_128
+#print axioms FortyTwoI.Lab.PhasorAction.abc_5_27_32
+#print axioms FortyTwoI.Lab.PhasorAction.one_gt_one_excludes_1_8_9
+#print axioms FortyTwoI.Lab.PhasorAction.one_gt_one_excludes_1_80_81
+#print axioms FortyTwoI.Lab.PhasorAction.both_gt_two_implies_large
+#print axioms FortyTwoI.Lab.PhasorAction.natCast_im_zero
+#print axioms FortyTwoI.Lab.PhasorAction.I_not_natCast
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_rotation_of_one_noninteger
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_rotation_of_one_not_natCast
+#print axioms FortyTwoI.Lab.PhasorAction.abc_triple_observation_graded

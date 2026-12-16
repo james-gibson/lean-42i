@@ -7784,7 +7784,283 @@ theorem tumble_circles_around_null :
     tumble_orbit_preserves_null_radius, tumble_fixed_iff_radius_zero,
     unit_rotation_preserves_null_radius, exp_rotation_preserves_null_radius⟩
 
+/-! ## Pass 78 — ABC triples: positivity, pairwise coprimality, distinctness, radical examples, and the complex-domain correction
+
+The reader's observation, verbatim: *"im looking at examples of triples with small radicals,
+and i'm not sure thats accurate. we are seeking three positive integers that are relatively
+prime. we consider integers as unitless rotations on a plane in this system so far. a b and
+c need to be distinct. n is supposed to be greater than 1 to ensure the numbers dont
+collapse; therefore, it follows that ABC have to be positive, and n needs to be positive,
+but that leaves the entire complex domain. we probably can assume that A and B are both
+larger than One and Two"*.
+
+Graded mathematically:
+
+- **ABC triple conditions**: `IsABCTriple a b c` = `0 < a ∧ 0 < b ∧ c = a + b ∧` pairwise
+  coprime (`Nat.Coprime a b`, `a c`, `b c`). `abc_triple_of_coprime_ab`: positivity,
+  `c = a + b`, and `Coprime a b` already force pairwise coprimality. Distinctness is NOT
+  automatic: `(1,1,2)` is coprime and positive but has `a = b`; `IsABCTripleDistinct` adds
+  `a ≠ b` (and then positivity + sum force `c ≠ a`, `c ≠ b`:
+  `abc_distinct_of_pos`). `abc_1_1_2_not_distinct` records the need for the distinctness
+  condition.
+- **n > 1**: formal `1 < n` implies `0 < n` (`n_gt_one_pos`); in the abc inequality `n` is
+  the exponent/epsilon parameter, not a condition that forces positivity or fills a
+  domain. Positivity of `a,b,c` and distinctness/coprimality are separate hypotheses.
+- **Small-radical examples (checked by `decide`, not floating):**
+  - `(1,8,9)`: `IsABCTriple`, `abcRadical (1·8·9) = abcRadical 72 = 6 < 9`.
+  - `(1,80,81)`: `IsABCTriple`, `abcRadical 6480 = 30 < 81`.
+  - `(3,125,128)`: `IsABCTriple`, `abcRadical 48000 = 30 < 128`; also satisfies
+    `IsABCTripleLarge` (`1 < 3`, `2 < 125`).
+  - `(5,27,32)`: `IsABCTriple`, `abcRadical 4320 = 30 < 32`; also `1 < 5`, `2 < 27`.
+  Here `abcRadical n = n.primeFactors.prod id` (product of distinct prime factors; local
+  Mathlib `Nat.primeFactors` available, `abcRadical` not in this import closure).
+- **Assuming `a > 1` and `b > 2` is not free**: it excludes `(1,8,9)` and `(1,80,81)`
+  (`one_gt_one_excludes_1_8_9`, `one_gt_one_excludes_1_80_81`), while leaving
+  `(3,125,128)` and `(5,27,32)`. If both are required `> 2`, still `(3,125,128)` and
+  `(5,27,32)` qualify (`both_gt_two_implies_large`). So small-radical triples do not
+  require A/B assumptions; they restrict the search.
+- **Complex-domain correction**: positive integers embedded in `ℂ` lie on the real axis:
+  `natCast_im_zero n`; no natural cast equals `I` (`I_not_natCast`); and rotating the
+  integer `1` by the quarter-turn about `1/2` gives imaginary part `1/2`, not an integer
+  point (`quarter_rotation_of_one_noninteger`, `quarter_rotation_of_one_not_natCast`).
+  So unitless rotations of integers in this system do not "leave the entire complex
+  domain" as populated by integer triples; the complex plane is much larger than the
+  discrete real-axis images of ℕ, and generic rotations leave ℕ.
+- `abc_triple_observation_graded` packages the arithmetic, examples, and domain correction.
+  Nothing here asserts the abc conjecture or touches `H_bridge`.
+-/
+
+/-- Radical of a natural: product of its distinct prime factors. -/
+def abcRadical (n : ℕ) : ℕ := n.primeFactors.prod id
+
+theorem primeFactors_72 : (72 : ℕ).primeFactors = {2, 3} := by
+  ext p
+  simp only [Nat.mem_primeFactors, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp, hdvd, _⟩
+    have hfac : (72 : ℕ) = 2 ^ 3 * 3 ^ 2 := by norm_num
+    rw [hfac] at hdvd
+    rcases hp.dvd_mul.mp hdvd with h2 | h3
+    · left
+      have hd := hp.dvd_of_dvd_pow h2
+      exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 2)).mp hd
+    · right
+      have hd := hp.dvd_of_dvd_pow h3
+      exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 3)).mp hd
+  · rintro (rfl | rfl)
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+
+theorem primeFactors_6480 : (6480 : ℕ).primeFactors = {2, 3, 5} := by
+  ext p
+  simp only [Nat.mem_primeFactors, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp, hdvd, _⟩
+    have hfac : (6480 : ℕ) = 2 ^ 4 * 3 ^ 4 * 5 := by norm_num
+    rw [hfac] at hdvd
+    rcases hp.dvd_mul.mp hdvd with h23 | h5
+    · rcases hp.dvd_mul.mp h23 with h2 | h3
+      · left
+        have hd := hp.dvd_of_dvd_pow h2
+        exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 2)).mp hd
+      · right; left
+        have hd := hp.dvd_of_dvd_pow h3
+        exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 3)).mp hd
+    · right; right
+      exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 5)).mp h5
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+
+theorem primeFactors_48000 : (48000 : ℕ).primeFactors = {2, 3, 5} := by
+  ext p
+  simp only [Nat.mem_primeFactors, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp, hdvd, _⟩
+    have hfac : (48000 : ℕ) = 2 ^ 7 * 3 * 5 ^ 3 := by norm_num
+    rw [hfac] at hdvd
+    rcases hp.dvd_mul.mp hdvd with h23 | h5
+    · rcases hp.dvd_mul.mp h23 with h2 | h3
+      · left
+        have hd := hp.dvd_of_dvd_pow h2
+        exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 2)).mp hd
+      · right; left
+        exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 3)).mp h3
+    · right; right
+      have hd := hp.dvd_of_dvd_pow h5
+      exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 5)).mp hd
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+
+theorem primeFactors_4320 : (4320 : ℕ).primeFactors = {2, 3, 5} := by
+  ext p
+  simp only [Nat.mem_primeFactors, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hp, hdvd, _⟩
+    have hfac : (4320 : ℕ) = 2 ^ 5 * 3 ^ 3 * 5 := by norm_num
+    rw [hfac] at hdvd
+    rcases hp.dvd_mul.mp hdvd with h23 | h5
+    · rcases hp.dvd_mul.mp h23 with h2 | h3
+      · left
+        have hd := hp.dvd_of_dvd_pow h2
+        exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 2)).mp hd
+      · right; left
+        have hd := hp.dvd_of_dvd_pow h3
+        exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 3)).mp hd
+    · right; right
+      exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 5)).mp h5
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+    · exact ⟨by norm_num, by norm_num, by norm_num⟩
+
+theorem abcRadical_72 : abcRadical 72 = 6 := by
+  unfold abcRadical
+  rw [primeFactors_72]
+  norm_num
+
+theorem abcRadical_6480 : abcRadical 6480 = 30 := by
+  unfold abcRadical
+  rw [primeFactors_6480]
+  norm_num
+
+theorem abcRadical_48000 : abcRadical 48000 = 30 := by
+  unfold abcRadical
+  rw [primeFactors_48000]
+  norm_num
+
+theorem abcRadical_4320 : abcRadical 4320 = 30 := by
+  unfold abcRadical
+  rw [primeFactors_4320]
+  norm_num
+
+/-- An abc triple: positive `a,b`, `c = a + b`, and pairwise coprimality. -/
+def IsABCTriple (a b c : ℕ) : Prop :=
+  0 < a ∧ 0 < b ∧ c = a + b ∧
+    Nat.Coprime a b ∧ Nat.Coprime a c ∧ Nat.Coprime b c
+
+/-- An abc triple with `a ≠ b` (then positivity and sum force all three distinct). -/
+def IsABCTripleDistinct (a b c : ℕ) : Prop :=
+  IsABCTriple a b c ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c
+
+/-- The strengthened reading `a > 1` and `b > 2` suggested by the reader. -/
+def IsABCTripleLarge (a b c : ℕ) : Prop :=
+  IsABCTriple a b c ∧ 1 < a ∧ 2 < b
+
+/-- Positivity, sum, and `Coprime a b` already give pairwise coprimality. -/
+theorem abc_triple_of_coprime_ab {a b c : ℕ} (ha : 0 < a) (hb : 0 < b)
+    (hc : c = a + b) (hab : Nat.Coprime a b) : IsABCTriple a b c := by
+  refine ⟨ha, hb, hc, hab, ?_, ?_⟩
+  · rw [hc, add_comm]
+    exact Nat.coprime_add_self_right.mpr hab
+  · rw [hc]
+    exact Nat.coprime_add_self_right.mpr hab.symm
+
+theorem abc_distinct_of_pos {a b c : ℕ} (ha : 0 < a) (hb : 0 < b)
+    (hc : c = a + b) : a ≠ c ∧ b ≠ c := by
+  constructor <;> omega
+
+theorem n_gt_one_pos (n : ℕ) (hn : 1 < n) : 0 < n := by omega
+
+/-- `(1,1,2)` is a coprime positive sum, but not distinct: distinctness is a separate
+hypothesis. -/
+theorem abc_1_1_2_not_distinct : ¬ IsABCTripleDistinct 1 1 2 := by
+  intro h
+  exact h.2.1 rfl
+
+/-- `(1,8,9)` is an abc triple with radical 6 < 9. -/
+theorem abc_1_8_9 :
+    IsABCTriple 1 8 9 ∧ abcRadical (1 * 8 * 9) = 6 ∧ 6 < 9 := by
+  refine ⟨?_, ?_, by norm_num⟩
+  · unfold IsABCTriple
+    norm_num [Nat.Coprime]
+  · rw [show 1 * 8 * 9 = 72 by norm_num]
+    exact abcRadical_72
+
+/-- `(1,80,81)` is an abc triple with radical 30 < 81. -/
+theorem abc_1_80_81 :
+    IsABCTriple 1 80 81 ∧ abcRadical (1 * 80 * 81) = 30 ∧ 30 < 81 := by
+  refine ⟨?_, ?_, by norm_num⟩
+  · unfold IsABCTriple
+    norm_num [Nat.Coprime]
+  · rw [show 1 * 80 * 81 = 6480 by norm_num]
+    exact abcRadical_6480
+
+/-- `(3,125,128)` is a large abc triple (a > 1, b > 2) with radical 30 < 128. -/
+theorem abc_3_125_128 :
+    IsABCTripleLarge 3 125 128 ∧ abcRadical (3 * 125 * 128) = 30 ∧ 30 < 128 := by
+  refine ⟨⟨?_, by norm_num, by norm_num⟩, ?_, by norm_num⟩
+  · unfold IsABCTriple
+    norm_num [Nat.Coprime]
+  · rw [show 3 * 125 * 128 = 48000 by norm_num]
+    exact abcRadical_48000
+
+/-- `(5,27,32)` is another large abc triple with radical 30 < 32. -/
+theorem abc_5_27_32 :
+    IsABCTripleLarge 5 27 32 ∧ abcRadical (5 * 27 * 32) = 30 ∧ 30 < 32 := by
+  refine ⟨⟨?_, by norm_num, by norm_num⟩, ?_, by norm_num⟩
+  · unfold IsABCTriple
+    norm_num [Nat.Coprime]
+  · rw [show 5 * 27 * 32 = 4320 by norm_num]
+    exact abcRadical_4320
+
+theorem one_gt_one_excludes_1_8_9 : IsABCTriple 1 8 9 ∧ ¬ (1 < 1) :=
+  ⟨(abc_1_8_9).1, by norm_num⟩
+
+theorem one_gt_one_excludes_1_80_81 : IsABCTriple 1 80 81 ∧ ¬ (1 < 1) :=
+  ⟨(abc_1_80_81).1, by norm_num⟩
+
+/-- Requiring both `a > 2` and `b > 2` implies the weaker `a > 1` and `b > 2` package. -/
+theorem both_gt_two_implies_large {a b c : ℕ} (h : IsABCTriple a b c)
+    (ha : 2 < a) (hb : 2 < b) : IsABCTripleLarge a b c :=
+  ⟨h, by omega, hb⟩
+
+theorem natCast_im_zero (n : ℕ) : ((n : ℕ) : ℂ).im = 0 := by simp
+
+theorem I_not_natCast : ¬ ∃ n : ℕ, ((n : ℕ) : ℂ) = Complex.I := by
+  rintro ⟨n, hn⟩
+  have him := congrArg Complex.im hn
+  rw [natCast_im_zero] at him
+  simp at him
+
+theorem quarter_rotation_of_one_noninteger :
+    (F Complex.I (1 : ℂ)).im = 1 / 2 := by
+  unfold F
+  simp [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.I_re, Complex.I_im]
+  norm_num
+
+theorem quarter_rotation_of_one_not_natCast :
+    ¬ ∃ n : ℕ, ((n : ℕ) : ℂ) = F Complex.I (1 : ℂ) := by
+  rintro ⟨n, hn⟩
+  have him := congrArg Complex.im hn
+  rw [natCast_im_zero, quarter_rotation_of_one_noninteger] at him
+  norm_num at him
+
+/-- **Packet**: abc conditions, distinctness caveat, small-radical examples (including
+large A/B examples), exclusion of a=1 cases, and the complex-domain correction. -/
+theorem abc_triple_observation_graded :
+    (IsABCTriple 1 8 9 ∧ abcRadical (1 * 8 * 9) = 6) ∧
+      (IsABCTriple 1 80 81 ∧ abcRadical (1 * 80 * 81) = 30) ∧
+      (IsABCTripleLarge 3 125 128 ∧ abcRadical (3 * 125 * 128) = 30) ∧
+      (IsABCTripleLarge 5 27 32 ∧ abcRadical (5 * 27 * 32) = 30) ∧
+      (¬ IsABCTripleDistinct 1 1 2) ∧
+      (∀ n : ℕ, 1 < n → 0 < n) ∧
+      (∀ n : ℕ, ((n : ℕ) : ℂ).im = 0) ∧
+      (¬ ∃ n : ℕ, ((n : ℕ) : ℂ) = Complex.I) ∧
+      (F Complex.I (1 : ℂ)).im = 1 / 2 ∧
+      (¬ ∃ n : ℕ, ((n : ℕ) : ℂ) = F Complex.I (1 : ℂ)) :=
+  ⟨⟨(abc_1_8_9).1, (abc_1_8_9).2.1⟩,
+    ⟨(abc_1_80_81).1, (abc_1_80_81).2.1⟩,
+    ⟨(abc_3_125_128).1, (abc_3_125_128).2.1⟩,
+    ⟨(abc_5_27_32).1, (abc_5_27_32).2.1⟩,
+    abc_1_1_2_not_distinct, n_gt_one_pos, natCast_im_zero, I_not_natCast,
+    quarter_rotation_of_one_noninteger, quarter_rotation_of_one_not_natCast⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
