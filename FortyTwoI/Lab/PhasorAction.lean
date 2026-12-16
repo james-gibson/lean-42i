@@ -2563,7 +2563,49 @@ theorem exists_offseam_iff_not_rh :
     rcases hnr with ⟨s, hz, hne⟩
     exact ⟨s, hz, hne⟩
 
+/-! ## Pass 25 — An off-seam zero MUST have a pair: `off_seam_zero_must_pair`
+
+The reader's point, verbatim: *"i think thats my point, if there is an off seam zero
+(nontrivial) there MUST be a pair for it"*. Yes — forced by the twin law, unconditionally,
+with no `H_bridge` anywhere in the statement or proof:
+
+`off_seam_zero_must_pair`: given `NontrivialZero s` with `s.re ≠ 1/2`, there exists `t` (the
+forced twin `Tumble s`) with: `NontrivialZero t`, `t ≠ s`, `t.re ≠ 1/2` (the twin is also
+off-seam), `t.re = 1 − s.re` (opposite side of the seam), `Wobble t = Wobble s` (same
+address), `Wobble s ≠ 0`, `Departure t = −Departure s`, `Tumble t = s` and `Tumble s = t`
+(each other's twin: the shadow's shadow returns). The implication is unconditional; it does
+not assert that an off-seam zero exists — that is exactly `¬ RhStatement`
+(`exists_offseam_iff_not_rh`).
+-/
+
+/-- **If there is an off-seam zero, there MUST be a pair for it**: its distinct twin
+`Tumble s`, again off-seam, on the opposite side of the seam, same Wobble, opposite
+Departure, involutive. -/
+theorem off_seam_zero_must_pair (s : ℂ) (hz : NontrivialZero s) (hne : s.re ≠ 1 / 2) :
+    ∃ t : ℂ, NontrivialZero t ∧ t ≠ s ∧ t.re ≠ 1 / 2 ∧
+      t.re = 1 - s.re ∧ Wobble t = Wobble s ∧ Wobble s ≠ 0 ∧
+      Departure t = -Departure s ∧ Tumble t = s ∧ Tumble s = t := by
+  refine ⟨Tumble s, zero_twin_law s hz, ?_, ?_, ?_, tumble_keeps_address s, ?_, ?_,
+    tumble_period_two s, rfl⟩
+  · intro h
+    have hs : s = 1 / 2 := (tumble_fixes_iff_point s).mp h
+    exact hne (by rw [hs]; norm_num)
+  · intro h
+    apply hne
+    rw [tumble_eq_twin] at h
+    have hre : (1 - s).re = 1 - s.re := by simp
+    rw [hre] at h
+    linarith
+  · rw [tumble_eq_twin]
+    simp
+  · unfold Wobble
+    rw [abs_ne_zero]
+    exact sub_ne_zero.mpr hne
+  · rw [tumble_eq_twin]
+    exact twin_flips_departure s
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

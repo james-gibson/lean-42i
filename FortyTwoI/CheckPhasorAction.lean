@@ -200,3 +200,5 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.offseam_zero_not_pi_space
 #print axioms FortyTwoI.Lab.PhasorAction.offseam_zero_package
 #print axioms FortyTwoI.Lab.PhasorAction.exists_offseam_iff_not_rh
+
+#print axioms FortyTwoI.Lab.PhasorAction.off_seam_zero_must_pair

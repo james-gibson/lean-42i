@@ -592,3 +592,18 @@ part of it (`FalseFact`), not outside the nontrivial level.
 
 Gate: `scripts/check-phasor.sh` — 177 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-fifth pass — an off-seam zero MUST have a pair
+
+*"i think thats my point, if there is an off seam zero (nontrivial) there MUST be a pair for
+it"*. Yes — forced by the twin law, unconditionally, no `H_bridge`:
+
+`off_seam_zero_must_pair`: given `NontrivialZero s` with `s.re ≠ 1/2`, there exists `t` (the
+forced twin `Tumble s`) with `NontrivialZero t`, `t ≠ s`, `t.re ≠ 1/2`, `t.re = 1 − s.re`
+(opposite side), `Wobble t = Wobble s` (same address), `Wobble s ≠ 0`, `Departure t = −
+Departure s`, `Tumble t = s`, `Tumble s = t`. The implication is unconditional; it does not
+assert that an off-seam zero exists — that is exactly `¬ RhStatement`
+(`exists_offseam_iff_not_rh`).
+
+Gate: `scripts/check-phasor.sh` — 178 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
