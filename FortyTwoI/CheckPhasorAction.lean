@@ -202,3 +202,13 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.exists_offseam_iff_not_rh
 
 #print axioms FortyTwoI.Lab.PhasorAction.off_seam_zero_must_pair
+
+#print axioms FortyTwoI.Lab.PhasorAction.offseam_iff_halves
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_re_im
+#print axioms FortyTwoI.Lab.PhasorAction.rightHalf_tumble_maps_left
+#print axioms FortyTwoI.Lab.PhasorAction.leftHalf_tumble_maps_right
+#print axioms FortyTwoI.Lab.PhasorAction.leftHalf_tumble_iff_rightHalf
+#print axioms FortyTwoI.Lab.PhasorAction.rightHalf_tumble_iff_leftHalf
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleHalfEquiv
+#print axioms FortyTwoI.Lab.PhasorAction.rightHalf_param
+#print axioms FortyTwoI.Lab.PhasorAction.offseam_pair_param

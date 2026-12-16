@@ -2604,7 +2604,157 @@ theorem off_seam_zero_must_pair (s : ℂ) (hz : NontrivialZero s) (hne : s.re �
   · rw [tumble_eq_twin]
     exact twin_flips_departure s
 
+/-! ## Pass 26 — Mapping the inverse space: Tumble is a bijection of the half-strips
+
+The reader's request, verbatim: *"can we map what that inverse space looks like"*.
+
+The twin/inverse space of the off-seam strip is two halves exchanged by `Tumble`:
+
+- `rightHalf s := 1/2 < s.re ∧ s.re < 1`; `leftHalf s := 0 < s.re ∧ s.re < 1/2`.
+  `offseam_iff_halves`: `inStrip s ∧ s.re ≠ 1/2 ↔ leftHalf s ∨ rightHalf s`.
+- `tumble_re_im`: `(Tumble s).re = 1 − s.re`, `(Tumble s).im = −s.im` — mirror across the
+  seam and flip the height.
+- `rightHalf_tumble_maps_left` / `leftHalf_tumble_maps_right`: `Tumble` maps the right half
+  bijectively onto the left half; `tumbleHalfEquiv` is the equivalence
+  `{s // rightHalf s} ≃ {s // leftHalf s}` with inverse also `Tumble`.
+- `offseam_pair_param`: every overall pair is exactly
+  `{ ⟨1/2 + d, y⟩, ⟨1/2 − d, −y⟩ }` with `d = Wobble` in `(0, 1/2)` and `y = im` any real;
+  `rightHalf_param`: the right-hand representative is `⟨1/2 + d, y⟩` and its twin
+  `⟨1/2 − d, −y⟩`. So the quotient (pair space) is `(0, 1/2) × ℝ`, with
+  `Departure = +Wobble = d` on the right representative and `−d` on the left.
+- `offseam_zero_must_pair` (Pass 25) says a zero in one half forces a zero at the twin point
+  in the other half — the same `(d, y)` pair, both off-seam.
+-/
+
+/-- Right half of the critical strip: between the seam `1/2` and the right edge `1`. -/
+def rightHalf (s : ℂ) : Prop := 1 / 2 < s.re ∧ s.re < 1
+
+/-- Left half of the critical strip: between the left edge `0` and the seam `1/2`. -/
+def leftHalf (s : ℂ) : Prop := 0 < s.re ∧ s.re < 1 / 2
+
+theorem offseam_iff_halves (s : ℂ) :
+    inStrip s ∧ s.re ≠ 1 / 2 ↔ leftHalf s ∨ rightHalf s := by
+  unfold inStrip leftHalf rightHalf
+  constructor
+  · rintro ⟨⟨h0, h1⟩, hne⟩
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · exact Or.inl ⟨h0, hlt⟩
+    · exact Or.inr ⟨hgt, h1⟩
+  · rintro (⟨h0, hlt⟩ | ⟨hgt, h1⟩)
+    · exact ⟨⟨h0, by linarith⟩, by linarith⟩
+    · exact ⟨⟨by linarith, h1⟩, by linarith⟩
+
+theorem tumble_re (s : ℂ) : (Tumble s).re = 1 - s.re := by
+  rw [tumble_eq_twin]
+  simp [Complex.sub_re]
+
+theorem tumble_im (s : ℂ) : (Tumble s).im = -s.im := by
+  rw [tumble_eq_twin]
+  simp [Complex.sub_im]
+
+/-- The twin coordinate formula: `Tumble` reflects the real part across `1/2` and negates
+the imaginary part. -/
+theorem tumble_re_im (s : ℂ) :
+    (Tumble s).re = 1 - s.re ∧ (Tumble s).im = -s.im :=
+  ⟨tumble_re s, tumble_im s⟩
+
+theorem rightHalf_tumble_maps_left (s : ℂ) (hs : rightHalf s) :
+    leftHalf (Tumble s) := by
+  obtain ⟨hre, _⟩ := tumble_re_im s
+  unfold rightHalf at hs
+  unfold leftHalf
+  rw [hre]
+  exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
+
+theorem leftHalf_tumble_maps_right (s : ℂ) (hs : leftHalf s) :
+    rightHalf (Tumble s) := by
+  obtain ⟨hre, _⟩ := tumble_re_im s
+  unfold leftHalf at hs
+  unfold rightHalf
+  rw [hre]
+  exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
+
+theorem leftHalf_tumble_iff_rightHalf (s : ℂ) :
+    leftHalf (Tumble s) ↔ rightHalf s := by
+  constructor
+  · intro h
+    have h' := leftHalf_tumble_maps_right (Tumble s) h
+    rwa [tumble_period_two s] at h'
+  · exact rightHalf_tumble_maps_left s
+
+theorem rightHalf_tumble_iff_leftHalf (s : ℂ) :
+    rightHalf (Tumble s) ↔ leftHalf s := by
+  constructor
+  · intro h
+    have h' := rightHalf_tumble_maps_left (Tumble s) h
+    rwa [tumble_period_two s] at h'
+  · exact leftHalf_tumble_maps_right s
+
+/-- The inverse space equivalence: `Tumble` is a bijection from the right half onto the left
+half, with itself as inverse. -/
+noncomputable def tumbleHalfEquiv : {s : ℂ // rightHalf s} ≃ {s : ℂ // leftHalf s} where
+  toFun := fun ⟨s, hs⟩ => ⟨Tumble s, rightHalf_tumble_maps_left s hs⟩
+  invFun := fun ⟨s, hs⟩ => ⟨Tumble s, leftHalf_tumble_maps_right s hs⟩
+  left_inv := by
+    rintro ⟨s, hs⟩
+    apply Subtype.ext
+    exact tumble_period_two s
+  right_inv := by
+    rintro ⟨s, hs⟩
+    apply Subtype.ext
+    exact tumble_period_two s
+
+/-- Every right-half point is `1/2 + d + iy` and its twin is `1/2 − d − iy`. -/
+theorem rightHalf_param (s : ℂ) (hs : rightHalf s) :
+    s = (⟨1 / 2 + (s.re - 1 / 2), s.im⟩ : ℂ) ∧
+      Tumble s = (⟨1 / 2 - (s.re - 1 / 2), -s.im⟩ : ℂ) := by
+  constructor
+  · apply Complex.ext <;> simp <;> ring
+  · apply Complex.ext
+    · rw [tumble_re]; simp; ring
+    · rw [tumble_im]
+
+/-- **The pair space**: every off-seam pair is `{(1/2 + d, y), (1/2 − d, −y)}` for unique
+`d = Wobble ∈ (0, 1/2)` and `y = im ∈ ℝ`. -/
+theorem offseam_pair_param (d y : ℝ) (hd0 : 0 < d) (hd1 : d < 1 / 2) :
+    let p : ℂ := ⟨1 / 2 + d, y⟩
+    let q : ℂ := ⟨1 / 2 - d, -y⟩
+    Tumble p = q ∧ rightHalf p ∧ leftHalf q ∧
+      Wobble p = d ∧ Wobble q = d ∧
+      Departure p = d ∧ Departure q = -d ∧ p ≠ q := by
+  intro p q
+  have ht : Tumble p = q := by
+    apply Complex.ext
+    · rw [tumble_re]; ring
+    · rw [tumble_im]
+  refine ⟨ht, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold rightHalf
+    change 1 / 2 < (1 / 2 + d : ℝ) ∧ 1 / 2 + d < 1
+    constructor <;> linarith
+  · unfold leftHalf
+    change 0 < (1 / 2 - d : ℝ) ∧ 1 / 2 - d < 1 / 2
+    constructor <;> linarith
+  · unfold Wobble
+    have h : (1 / 2 + d : ℝ) - 1 / 2 = d := by ring
+    change |(1 / 2 + d : ℝ) - 1 / 2| = d
+    rw [h, abs_of_pos hd0]
+  · unfold Wobble
+    have h : (1 / 2 - d : ℝ) - 1 / 2 = -d := by ring
+    change |(1 / 2 - d : ℝ) - 1 / 2| = d
+    rw [h, abs_neg, abs_of_pos hd0]
+  · unfold Departure
+    change (1 / 2 + d : ℝ) - 1 / 2 = d
+    ring
+  · unfold Departure
+    change (1 / 2 - d : ℝ) - 1 / 2 = -d
+    ring
+  · intro h
+    have hre := congrArg Complex.re h
+    simp [p, q] at hre
+    linarith
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

@@ -607,3 +607,28 @@ assert that an off-seam zero exists — that is exactly `¬ RhStatement`
 
 Gate: `scripts/check-phasor.sh` — 178 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-sixth pass — mapping the inverse space: Tumble is a bijection of the half-strips
+
+*"can we map what that inverse space looks like"*. Off-seam strip = two halves exchanged
+by `Tumble`:
+
+- `rightHalf s := 1/2 < s.re ∧ s.re < 1`; `leftHalf s := 0 < s.re ∧ s.re < 1/2`;
+  `offseam_iff_halves`: `inStrip s ∧ s.re ≠ 1/2 ↔ leftHalf s ∨ rightHalf s`.
+- `tumble_re_im` (via `tumble_re`, `tumble_im`): `(Tumble s).re = 1 − s.re`,
+  `(Tumble s).im = −s.im` — mirror across the seam and flip the height.
+- `rightHalf_tumble_maps_left`, `leftHalf_tumble_maps_right`,
+  `leftHalf_tumble_iff_rightHalf`, `rightHalf_tumble_iff_leftHalf`: `Tumble` maps the right
+  half bijectively onto the left half and the left onto the right.
+- `tumbleHalfEquiv : {s // rightHalf s} ≃ {s // leftHalf s}` with inverse also `Tumble`.
+- `rightHalf_param`: a right-half point is `⟨1/2 + d, y⟩` (`d = s.re − 1/2`) and its twin is
+  `⟨1/2 − d, −y⟩`.
+- `offseam_pair_param`: every pair is `{⟨1/2 + d, y⟩, ⟨1/2 − d, −y⟩}` for `d = Wobble ∈
+  (0, 1/2)`, `y = im ∈ ℝ`: Wobble both `d`, Departure `d` and `−d`. Pair space is
+  `(0, 1/2) × ℝ`.
+
+On zeros (`off_seam_zero_must_pair`): a zero in one half forces its twin zero in the other
+half at the same `(d, y)`.
+
+Gate: `scripts/check-phasor.sh` — 187 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
