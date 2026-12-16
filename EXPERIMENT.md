@@ -842,3 +842,23 @@ Gate: `scripts/check-phasor.sh` — 249 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 252 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-sixth pass — move the conjugate pair, watch the bridge break
+
+*"i think i meant the complex pair of its value could be moved to see if the bridge
+breaks"*. Euler's identity fixes the conjugate pair at `−1`; the bridge's departure flip
+requires exactly that phasor:
+
+- `moved_pair_breaks_flip`: any `p ≠ −1` fails `∀ s, Departure (F p s) = −Departure s`.
+- `moved_conjugate_pair_breaks_flip`: moving a conjugate pair `(w, conj w)` from `−1`
+  (`w ≠ −1`) breaks the departure flip for BOTH halves; neither can be the twin phasor.
+- `conjugate_pair_moved_off_real_breaks_flip`: moving off the real axis (`w ≠ conj w`, no
+  agreement) forces `w ≠ −1` and both halves fail the flip.
+- `quarter_pair_breaks_flip`: the pair moved from `−1` to `(I, −I)` (`exp(π i)` to
+  `exp(π/2 i)`) fails the flip on both halves — quarter-turn cannot be the bridge twin.
+
+Euler's identity at `−1` stays true; the bridge's departure-flip/squeeze is what breaks.
+`H_bridge` remains the open hinge.
+
+Gate: `scripts/check-phasor.sh` — 256 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

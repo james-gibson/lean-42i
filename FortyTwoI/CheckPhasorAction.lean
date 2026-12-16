@@ -286,3 +286,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.offseam_pair_model_with_euler
 #print axioms FortyTwoI.Lab.PhasorAction.offseam_refutes_bridge_not_euler
 #print axioms FortyTwoI.Lab.PhasorAction.seam_half_pinned_and_euler_independent
+
+#print axioms FortyTwoI.Lab.PhasorAction.moved_pair_breaks_flip
+#print axioms FortyTwoI.Lab.PhasorAction.moved_conjugate_pair_breaks_flip
+#print axioms FortyTwoI.Lab.PhasorAction.conjugate_pair_moved_off_real_breaks_flip
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_pair_breaks_flip

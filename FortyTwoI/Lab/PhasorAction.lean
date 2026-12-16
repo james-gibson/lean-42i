@@ -3638,7 +3638,82 @@ theorem seam_half_pinned_and_euler_independent :
   intro s ff hb
   exact false_fact_refutes_bridge ff hb
 
+/-! ## Pass 36 — Move the conjugate pair and watch the bridge break
+
+The reader's clarification, verbatim: *"i think i meant the complex pair of its value could be
+moved to see if the bridge breaks"*.
+
+Euler's identity fixes the conjugate pair at the real scalar `−1`
+(`euler_conjugate_pair_agrees`). The bridge's departure flip requires exactly that phasor
+(`flip_departure_forces_halfturn`):
+
+- `moved_pair_breaks_flip`: for any `p ≠ −1`, the departure flip
+  `∀ s, Departure (F p s) = −Departure s` FAILS.
+- `moved_conjugate_pair_breaks_flip`: move a conjugate pair `(w, conj w)` away from `−1`
+  (`w ≠ −1`); then BOTH members fail the departure flip — neither `w` nor `conj w` can be
+  the bridge's twin phasor.
+- `conjugate_pair_moved_off_real_breaks_flip`: moving the pair off the real axis (conjugate
+  agreement fails: `w ≠ conj w`) forces `w ≠ −1` and both halves fail the flip.
+- `quarter_pair_breaks_flip`: the pair moved from `−1` to the quarter-turn pair `(I, −I)`
+  (`exp(π i)` moved to `exp(π/2 i)`) fails the flip on both halves — the quarter-turn cannot
+  be the bridge twin.
+
+So moving the conjugate pair from its agreement at `−1` breaks the bridge's departure-flip
+(and with it the squeeze to the seam); Euler's identity AT `−1` stays true. `H_bridge` remains
+the open hinge (`bridge_iff_rh`).
+-/
+
+/-- Moving the phasor off `−1` breaks the departure flip. -/
+theorem moved_pair_breaks_flip (p : ℂ) (hp : p ≠ -1) :
+    ¬ (∀ s : ℂ, Departure (F p s) = -Departure s) := by
+  intro h
+  exact hp (flip_departure_forces_halfturn p h)
+
+/-- Moving a conjugate pair away from `−1` breaks the departure flip for BOTH halves. -/
+theorem moved_conjugate_pair_breaks_flip (w : ℂ) (hw : w ≠ -1) :
+    ¬ (∀ s : ℂ, Departure (F w s) = -Departure s) ∧
+      ¬ (∀ s : ℂ, Departure (F (conj w) s) = -Departure s) := by
+  constructor
+  · exact moved_pair_breaks_flip w hw
+  · intro h
+    have hc : conj w = -1 := flip_departure_forces_halfturn (conj w) h
+    have hcw : w = -1 := by
+      have := congrArg conj hc
+      rw [conj_conj_eq] at this
+      simpa using this
+    exact hw hcw
+
+/-- Moving the pair off the real axis (so it no longer agrees with its conjugate) forces it
+away from `−1` and breaks the departure flip on both halves. -/
+theorem conjugate_pair_moved_off_real_breaks_flip (w : ℂ) (h : w ≠ conj w) :
+    w ≠ -1 ∧
+      ¬ (∀ s : ℂ, Departure (F w s) = -Departure s) ∧
+      ¬ (∀ s : ℂ, Departure (F (conj w) s) = -Departure s) := by
+  have hw : w ≠ -1 := by
+    intro hneg
+    apply h
+    rw [hneg]
+    apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+  have hpair := moved_conjugate_pair_breaks_flip w hw
+  exact ⟨hw, hpair.1, hpair.2⟩
+
+/-- The pair moved to the quarter-turn `(I, −I)` breaks the departure flip on both halves. -/
+theorem quarter_pair_breaks_flip :
+    Complex.I ≠ -1 ∧
+      ¬ (∀ s : ℂ, Departure (F Complex.I s) = -Departure s) ∧
+      ¬ (∀ s : ℂ, Departure (F (-Complex.I) s) = -Departure s) := by
+  have hI : Complex.I ≠ -1 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+  have hpair := moved_conjugate_pair_breaks_flip Complex.I hI
+  have hconjI : conj Complex.I = -Complex.I := by
+    apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+  refine ⟨hI, hpair.1, ?_⟩
+  simpa [hconjI] using hpair.2
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
