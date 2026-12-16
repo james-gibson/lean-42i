@@ -4365,7 +4365,85 @@ theorem zero_wobble_rh_connection :
     fun s h => ⟨zero_wobble_tumble_eq_conj s h, zero_wobble_kleinTumble_fixed s h⟩,
     zero_wobble_tumble_fixed_iff_null⟩
 
+/-! ## Pass 44 — Zero wobble cannot live somewhere else
+
+The reader's remark, verbatim: *"if RH could survive without RH the zero wobble would exist
+somewhere else"*.
+
+In the formal record, zero wobble has one home: `Wobble s = |re s − 1/2|`, so zero wobble is
+the seam `re = 1/2`. Try to relocate it to `a ≠ 1/2` with `WobbleAt a s := |re s − a|`:
+
+- `wobbleAt_zero_iff_re`: `WobbleAt a s = 0 ↔ s.re = a`.
+- `relocated_nonempty_forces_half`: if every nontrivial zero has zero `WobbleAt a` AND at
+  least one exists, then `a = 1/2` (`only_half_seam_invariant`: the twin sends `re a` to
+  `1 − a`; all zeros on one seam forces `1 − a = a`).
+- `relocated_nonhalf_no_nonvacuity`: for `a ≠ 1/2`, "all zeros have zero `WobbleAt a`"
+  forces the zero set EMPTY (`other_seam_implies_no_zeros`) — it survives only vacuously,
+  as "no nontrivial zeros", not as RH at another seam.
+- `real_reflection_strip_symm_iff`: a real-axis reflection `refl a (−1)` preserves the
+  critical strip iff `a = 1/2`: the strip symmetry also pins the only zero-wobble locus.
+- `WobbleAt_half_eq_Wobble`: the canonical zero wobble (`a = 1/2`) is the record's `Wobble`.
+
+So RH cannot "survive without RH" by moving zero wobble elsewhere: at another seam it either
+breaks the twin closure (nonempty case forces 1/2) or goes empty (vacuous), and the strip
+reflection symmetry only exists at 1/2. `H_bridge` stays the open hinge (`bridge_iff_rh`).
+-/
+
+/-- Wobble about an arbitrary real seam `a`. -/
+noncomputable def WobbleAt (a : ℝ) (s : ℂ) : ℝ := |s.re - a|
+
+theorem wobbleAt_zero_iff_re (a : ℝ) (s : ℂ) :
+    WobbleAt a s = 0 ↔ s.re = a := by
+  unfold WobbleAt
+  rw [abs_eq_zero]
+  constructor <;> intro h <;> linarith
+
+/-- The canonical zero wobble is the `a = 1/2` one. -/
+theorem WobbleAt_half_eq_Wobble : WobbleAt (1 / 2) = Wobble := rfl
+
+/-- If every nontrivial zero has zero `a`-wobble and at least one zero exists, then the seam
+must be `a = 1/2` (twin closure sends `a` to `1 − a`). -/
+theorem relocated_nonempty_forces_half (a : ℝ)
+    (h : ∀ s : ℂ, NontrivialZero s → WobbleAt a s = 0)
+    (hex : ∃ s : ℂ, NontrivialZero s) : a = 1 / 2 := by
+  have hre : ∀ s : ℂ, NontrivialZero s → s.re = a := by
+    intro s hz
+    exact (wobbleAt_zero_iff_re a s).mp (h s hz)
+  rcases hex with ⟨s, hz⟩
+  exact only_half_seam_invariant a hre hz
+
+/-- For `a ≠ 1/2`, "all nontrivial zeros have zero `a`-wobble" is vacuous: it forces the zero
+set to be empty. -/
+theorem relocated_nonhalf_no_nonvacuity (a : ℝ) (ha : a ≠ 1 / 2)
+    (h : ∀ s : ℂ, NontrivialZero s → WobbleAt a s = 0) :
+    ∀ s : ℂ, ¬ NontrivialZero s := by
+  have hre : ∀ s : ℂ, NontrivialZero s → s.re = a := by
+    intro s hz
+    exact (wobbleAt_zero_iff_re a s).mp (h s hz)
+  exact other_seam_implies_no_zeros a ha hre
+
+/-- A real-axis reflection about `a` preserves the critical strip iff `a = 1/2`: the strip
+symmetry pins the seam too. -/
+theorem real_reflection_strip_symm_iff (a : ℝ) :
+    (∀ s : ℂ, inStrip s ↔ inStrip (refl (a : ℂ) (-1) s)) ↔ a = 1 / 2 := by
+  have h := refl_strip_symm_iff ((a : ℂ))
+  simpa using h
+
+/-- **Zero wobble cannot live elsewhere**: nonempty `a`-zero-wobble zeros force `a = 1/2`;
+any `a ≠ 1/2` makes the zero set empty; and strip-reflection symmetry exists only at 1/2. -/
+theorem wobble_cannot_live_elsewhere :
+    (∀ a : ℝ, (∀ s : ℂ, NontrivialZero s → WobbleAt a s = 0) →
+      (∃ s : ℂ, NontrivialZero s) → a = 1 / 2) ∧
+      (∀ a : ℝ, a ≠ 1 / 2 →
+        (∀ s : ℂ, NontrivialZero s → WobbleAt a s = 0) →
+        ∀ s : ℂ, ¬ NontrivialZero s) ∧
+      (∀ a : ℝ, (∀ s : ℂ, inStrip s ↔ inStrip (refl (a : ℂ) (-1) s)) ↔
+        a = 1 / 2) :=
+  ⟨relocated_nonempty_forces_half, relocated_nonhalf_no_nonvacuity,
+    real_reflection_strip_symm_iff⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

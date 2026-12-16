@@ -1022,3 +1022,24 @@ remains open.
 
 Gate: `scripts/check-phasor.sh` — 295 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-fourth pass — zero wobble cannot live somewhere else
+
+*"if RH could survive without RH the zero wobble would exist somewhere else"*. Zero wobble
+is `Wobble s = |re s − 1/2|`; relocate it to `a ≠ 1/2` with `WobbleAt a s := |re s − a|`:
+
+- `wobbleAt_zero_iff_re`: `WobbleAt a s = 0 ↔ s.re = a`; `WobbleAt_half_eq_Wobble` = rfl.
+- `relocated_nonempty_forces_half`: if every nontrivial zero has zero `a`-wobble and at least
+  one exists, then `a = 1/2` (twin closure: `a ↦ 1 − a`; `only_half_seam_invariant`).
+- `relocated_nonhalf_no_nonvacuity`: for `a ≠ 1/2`, "all zeros have zero `a`-wobble" forces
+  the zero set EMPTY (`other_seam_implies_no_zeros`) — vacuous only, not RH at another seam.
+- `real_reflection_strip_symm_iff`: a real-axis reflection `refl a (−1)` preserves the
+  critical strip iff `a = 1/2` (strip symmetry pins the seam too).
+- `wobble_cannot_live_elsewhere`: packaged.
+
+So RH cannot survive by moving zero wobble elsewhere: at any other seam it either breaks
+twin closure (nonempty ⇒ 1/2) or goes empty (vacuous); strip symmetry exists only at 1/2.
+`H_bridge` remains the open hinge.
+
+Gate: `scripts/check-phasor.sh` — 301 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

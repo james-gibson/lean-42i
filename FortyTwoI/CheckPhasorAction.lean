@@ -337,3 +337,10 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_kleinTumble_fixed
 #print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_tumble_fixed_iff_null
 #print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_rh_connection
+
+#print axioms FortyTwoI.Lab.PhasorAction.wobbleAt_zero_iff_re
+#print axioms FortyTwoI.Lab.PhasorAction.WobbleAt_half_eq_Wobble
+#print axioms FortyTwoI.Lab.PhasorAction.relocated_nonempty_forces_half
+#print axioms FortyTwoI.Lab.PhasorAction.relocated_nonhalf_no_nonvacuity
+#print axioms FortyTwoI.Lab.PhasorAction.real_reflection_strip_symm_iff
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_cannot_live_elsewhere
