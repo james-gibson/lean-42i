@@ -1867,7 +1867,62 @@ theorem zero_twin_law_package (s : ℂ) (hz : NontrivialZero s) :
   rw [tumble_eq_twin]
   exact twin_flips_departure s
 
+/-! ## Pass 16 — The reverse tumble is valid: `NontrivialZero (Tumble s) → NontrivialZero s`
+
+The reader's question, verbatim: *"ah yes, so does that make NontrivialZero (Tumble s) ->
+NontrivialZero s a valid tumble?"*
+
+Yes — unconditionally, and it is the *same* tumble, not a new symmetry. `Tumble` is an
+involution (`tumble_period_two : Tumble (Tumble s) = s`), so applying the forward twin law
+`zero_twin_law` to `Tumble s` gives `NontrivialZero (Tumble (Tumble s))`, which is
+`NontrivialZero s`. `zero_twin_law_reverse` states the reverse implication and `zero_twin_iff`
+packages the two as an iff: the non-trivial-zero level is invariant under `Tumble` **both
+ways**. Likewise all four quad elements (`Tumble`, `conj`, `KleinTumble`, identity) act as
+bijections of the zero level (`zero_level_quad_iff`).
+
+Still no `H_bridge`: validity of the reverse tumble is the functional equation symmetry, not a
+position statement — it says the zero set is carried onto itself in both directions, not where
+the pairs sit.
+-/
+
+/-- The reverse tumble is valid: if the twin of `s` is a non-trivial zero then so is `s`. -/
+theorem zero_twin_law_reverse (s : ℂ) (h : NontrivialZero (Tumble s)) :
+    NontrivialZero s := by
+  have h' := zero_twin_law (Tumble s) h
+  rwa [tumble_period_two s] at h'
+
+/-- The non-trivial-zero level is invariant under `Tumble` in **both** directions. -/
+theorem zero_twin_iff (s : ℂ) :
+    NontrivialZero (Tumble s) ↔ NontrivialZero s :=
+  ⟨zero_twin_law_reverse s, zero_twin_law s⟩
+
+theorem zero_conj_iff (s : ℂ) :
+    NontrivialZero (conj s) ↔ NontrivialZero s := by
+  constructor
+  · intro h
+    have h' := level_invariant_under_conj (conj s) h
+    have hcc : conj (conj s) = s := by
+      apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+    rwa [hcc] at h'
+  · exact level_invariant_under_conj s
+
+theorem zero_kleinTumble_iff (s : ℂ) :
+    NontrivialZero (KleinTumble s) ↔ NontrivialZero s := by
+  constructor
+  · intro h
+    have h' := level_invariant_under_kleinTumble (KleinTumble s) h
+    rwa [kleinTumble_involutive s] at h'
+  · exact level_invariant_under_kleinTumble s
+
+/-- All three non-identity quad elements are valid tumbles of the zero level, both ways. -/
+theorem zero_level_quad_iff (s : ℂ) :
+    (NontrivialZero s ↔ NontrivialZero (Tumble s)) ∧
+    (NontrivialZero s ↔ NontrivialZero (conj s)) ∧
+    (NontrivialZero s ↔ NontrivialZero (KleinTumble s)) :=
+  ⟨(zero_twin_iff s).symm, (zero_conj_iff s).symm, (zero_kleinTumble_iff s).symm⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

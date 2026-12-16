@@ -393,3 +393,21 @@ Gate: `scripts/check-phasor.sh` — 123 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 127 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixteenth pass — the reverse tumble is valid: NontrivialZero (Tumble s) → NontrivialZero s
+
+*"ah yes, so does that make NontrivialZero (Tumble s) -> NontrivialZero s a valid tumble?"*
+Yes, unconditionally. `Tumble` is an involution (`tumble_period_two`), so applying the
+forward twin law `zero_twin_law` to `Tumble s` gives `NontrivialZero (Tumble (Tumble s))`,
+which is `NontrivialZero s`:
+
+- `zero_twin_law_reverse`: `NontrivialZero (Tumble s) → NontrivialZero s`.
+- `zero_twin_iff`: `NontrivialZero (Tumble s) ↔ NontrivialZero s` (both directions — the
+  zero level is invariant under the tumble as a bijection).
+- `zero_conj_iff`, `zero_kleinTumble_iff`, `zero_level_quad_iff`: the other quad elements
+  likewise act as valid tumbles of the zero level both ways.
+
+Still no `H_bridge`: the reverse tumble is symmetry, not a position claim.
+
+Gate: `scripts/check-phasor.sh` — 132 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

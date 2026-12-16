@@ -141,3 +141,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.bridge_iff_rh
 #print axioms FortyTwoI.Lab.PhasorAction.twin_pairs_plus_bridge_iff_rh
 #print axioms FortyTwoI.Lab.PhasorAction.zero_twin_law_package
+
+#print axioms FortyTwoI.Lab.PhasorAction.zero_twin_law_reverse
+#print axioms FortyTwoI.Lab.PhasorAction.zero_twin_iff
+#print axioms FortyTwoI.Lab.PhasorAction.zero_conj_iff
+#print axioms FortyTwoI.Lab.PhasorAction.zero_kleinTumble_iff
+#print axioms FortyTwoI.Lab.PhasorAction.zero_level_quad_iff
