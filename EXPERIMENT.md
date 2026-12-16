@@ -503,3 +503,21 @@ claim (`bridge_iff_rh` unchanged).
 
 Gate: `scripts/check-phasor.sh` — 154 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-first pass — Euler's false twin: not dismissed; impossible is empty, not a paradox orbit
+
+*"no no, please dont dismiss my math. i know its false. paradoxically thats imposible.
+wink wink"*. Fair — the formula was the **false twin** of Euler's identity on purpose: same
+shape, content impossible. Recorded as a twin pair, not as a slip:
+
+- `euler_true_vs_false_twin`: `exp(π i) + 1 = 0` AND `π^e + 1 ≠ 0` together.
+- `euler_false_twin_positive`: `0 < π^e + 1` — positivity, no zero to inhabit.
+- `contradiction_is_empty`: `¬ (s.re > 1/2 ∧ s.re < 1/2)` — Pass 4 taxonomy: a contradiction
+  is EMPTY (no point on both faces at once); a paradox (`FalseFact`) is not a contradiction
+  but an orbit with two faces and a twin shadow (`straddle`, `orbit_member_false`). The false
+  twin is the empty extreme of the shape/content cut: true identity = the unit circle's
+  `−1`; false twin = shape matched, content impossible, no inhabitant — a shape-shadow, not
+  a content `FalseFact`.
+
+Gate: `scripts/check-phasor.sh` — 157 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

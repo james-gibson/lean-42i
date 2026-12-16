@@ -173,3 +173,7 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.pi_pow_e_plus_one_ne_zero
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_is_exp_pi_div_two
 #print axioms FortyTwoI.Lab.PhasorAction.twin_pair_sum_one
+
+#print axioms FortyTwoI.Lab.PhasorAction.euler_true_vs_false_twin
+#print axioms FortyTwoI.Lab.PhasorAction.euler_false_twin_positive
+#print axioms FortyTwoI.Lab.PhasorAction.contradiction_is_empty
