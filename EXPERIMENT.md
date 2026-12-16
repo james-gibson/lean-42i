@@ -801,3 +801,23 @@ No content claim; `H_bridge` / `bridge_iff_rh` untouched.
 
 Gate: `scripts/check-phasor.sh` — 242 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-fourth pass — Euler's identity is a conjugate pair that agrees in every plane
+
+*"eulers identity is a complex conjugate pair that makes a lot of agreements to exist in ALL
+planes"*.
+
+- `euler_neg_twin`: `exp(−π i) = −1`; `conj_pi_I`: `conj(π i) = −π i`;
+  `euler_pair_conjugate`: `conj(exp(π i)) = exp(−π i)` (via `Complex.exp_conj`).
+- `euler_conjugate_pair_agrees`: the pair is conjugate, equal (both `−1`); the pair is real
+  and agrees with itself: `euler_agreement_is_real` (`exp(π i) = conj(exp(π i))`, `im = 0`).
+- `euler_pair_product_one`: `exp(π i) · exp(−π i) = 1` (the pair's product is the one; with
+  additive Euler `exp(π i) + 1 = 0` the pair cancels).
+- `euler_agrees_in_every_plane`: in EVERY complex module `V` and every `v : V`,
+  `exp(π i) • v = −v = exp(−π i) • v` — real scalars are central, so the conjugate pair's
+  agreement exists in all ℂ-planes at once.
+
+Scope: scalar/linear algebra; `H_bridge` / `bridge_iff_rh` untouched.
+
+Gate: `scripts/check-phasor.sh` — 249 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

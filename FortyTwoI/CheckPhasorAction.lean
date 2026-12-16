@@ -274,3 +274,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.tan_allows_both
 #print axioms FortyTwoI.Lab.PhasorAction.tan_one_iff_sin_eq_cos
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_meets_at_one
+
+#print axioms FortyTwoI.Lab.PhasorAction.euler_neg_twin
+#print axioms FortyTwoI.Lab.PhasorAction.conj_pi_I
+#print axioms FortyTwoI.Lab.PhasorAction.euler_pair_conjugate
+#print axioms FortyTwoI.Lab.PhasorAction.euler_conjugate_pair_agrees
+#print axioms FortyTwoI.Lab.PhasorAction.euler_agreement_is_real
+#print axioms FortyTwoI.Lab.PhasorAction.euler_pair_product_one
+#print axioms FortyTwoI.Lab.PhasorAction.euler_agrees_in_every_plane
