@@ -3712,7 +3712,88 @@ theorem quarter_pair_breaks_flip :
   refine ⟨hI, hpair.1, ?_⟩
   simpa [hconjI] using hpair.2
 
+/-! ## Pass 37 — Does the bridge break symmetrically? Conjugate breaks symmetric;
+asymmetric breaking abandons conjugacy
+
+The reader's question, verbatim: *"the bridge breaks, but does it break symetrically if we
+break eulers identiry differently on either side"*.
+
+The bridge's departure flip is the predicate `FlipsDeparture p := ∀ s, Departure (F p s) =
+−Departure s`. By Pass 32 it holds exactly at `p = −1`:
+
+- `flip_departure_iff_neg_one`: `FlipsDeparture p ↔ p = −1`.
+- **Conjugate pair ⇒ symmetric break** (`conjugate_pair_breaks_symmetrically`):
+  `¬ FlipsDeparture w ↔ ¬ FlipsDeparture (conj w)` — a conjugate pair moved off `−1` (or off
+  the real axis) breaks the flip on both halves together; it cannot break one half only.
+- **Breaking differently on either side ⇒ asymmetric break** (`asymmetric_break_not_conjugate`):
+  if `FlipsDeparture p` holds while `¬ FlipsDeparture q`, then `q ≠ conj p` — asymmetric break
+  necessarily abandons conjugacy. Example `asymmetric_break_example_half_vs_identity`:
+  `FlipsDeparture (−1)` holds (the half-turn flips), `¬ FlipsDeparture 1` (the identity
+  does not).
+- `asymmetric_break_example_quarter`: `FlipsDeparture (−1)` holds while
+  `¬ FlipsDeparture I` (quarter-turn moved off −1 fails).
+
+So: moving an actual conjugate pair breaks symmetrically (both halves fail); to break Euler
+differently on the two sides (one side still `−1`, the other moved) gives an ASYMMETRIC
+break — and such a pair is no longer conjugate. The bridge squeeze needs the twin flip; one
+side alone does not carry it. `H_bridge` remains open (`bridge_iff_rh`).
+-/
+
+/-- A phasor rotation flips `Departure` everywhere. -/
+def FlipsDeparture (p : ℂ) : Prop := ∀ s : ℂ, Departure (F p s) = -Departure s
+
+/-- The departure flip holds exactly at the half-turn phasor `p = −1`. -/
+theorem flip_departure_iff_neg_one (p : ℂ) :
+    FlipsDeparture p ↔ p = -1 := by
+  constructor
+  · exact flip_departure_forces_halfturn p
+  · intro hp s
+    rw [hp, twin_is_phasor]
+    exact twin_flips_departure s
+
+/-- A conjugate pair breaks symmetrically: the flip fails on `w` iff it fails on `conj w`. -/
+theorem conjugate_pair_breaks_symmetrically (w : ℂ) :
+    ¬ FlipsDeparture w ↔ ¬ FlipsDeparture (conj w) := by
+  have hconj : conj w = -1 ↔ w = -1 := by
+    constructor
+    · intro h
+      have := congrArg conj h
+      rw [conj_conj_eq] at this
+      simpa using this
+    · intro h
+      rw [h]
+      apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+  rw [flip_departure_iff_neg_one w, flip_departure_iff_neg_one (conj w), hconj]
+
+/-- Asymmetric break abandons conjugacy: if `p` flips and `q` does not, then `q ≠ conj p`. -/
+theorem asymmetric_break_not_conjugate (p q : ℂ)
+    (hp : FlipsDeparture p) (hq : ¬ FlipsDeparture q) : q ≠ conj p := by
+  intro h
+  have hp1 : p = -1 := (flip_departure_iff_neg_one p).mp hp
+  have hq1 : q = -1 := by
+    rw [h, hp1]
+    apply Complex.ext <;> simp [RCLike.conj_re, RCLike.conj_im]
+  exact hq ((flip_departure_iff_neg_one q).mpr hq1)
+
+/-- Explicit asymmetric break: the half-turn `−1` still flips; the identity `1` does not. -/
+theorem asymmetric_break_example_half_vs_identity :
+    FlipsDeparture (-1) ∧ ¬ FlipsDeparture 1 := by
+  refine ⟨(flip_departure_iff_neg_one (-1)).mpr rfl, ?_⟩
+  rw [flip_departure_iff_neg_one]
+  norm_num
+
+/-- Explicit asymmetric break: `−1` flips; the quarter-turn `I` (Euler's value moved to
+`exp(π/2 i)`) does not. -/
+theorem asymmetric_break_example_quarter :
+    FlipsDeparture (-1) ∧ ¬ FlipsDeparture Complex.I := by
+  refine ⟨(flip_departure_iff_neg_one (-1)).mpr rfl, ?_⟩
+  rw [flip_departure_iff_neg_one]
+  intro h
+  have hre := congrArg Complex.re h
+  simp at hre
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

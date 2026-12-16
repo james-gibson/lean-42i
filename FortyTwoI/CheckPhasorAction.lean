@@ -291,3 +291,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.moved_conjugate_pair_breaks_flip
 #print axioms FortyTwoI.Lab.PhasorAction.conjugate_pair_moved_off_real_breaks_flip
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_pair_breaks_flip
+
+#print axioms FortyTwoI.Lab.PhasorAction.flip_departure_iff_neg_one
+#print axioms FortyTwoI.Lab.PhasorAction.conjugate_pair_breaks_symmetrically
+#print axioms FortyTwoI.Lab.PhasorAction.asymmetric_break_not_conjugate
+#print axioms FortyTwoI.Lab.PhasorAction.asymmetric_break_example_half_vs_identity
+#print axioms FortyTwoI.Lab.PhasorAction.asymmetric_break_example_quarter

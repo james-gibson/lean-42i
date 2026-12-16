@@ -862,3 +862,27 @@ Euler's identity at `−1` stays true; the bridge's departure-flip/squeeze is wh
 
 Gate: `scripts/check-phasor.sh` — 256 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-seventh pass — does the bridge break symmetrically? Conjugate break symmetric;
+asymmetric break abandons conjugacy
+
+*"the bridge breaks, but does it break symetrically if we break eulers identiry differently
+on either side"*. Define `FlipsDeparture p := ∀ s, Departure (F p s) = −Departure s`.
+
+- `flip_departure_iff_neg_one`: `FlipsDeparture p ↔ p = −1`.
+- `conjugate_pair_breaks_symmetrically`: `¬ FlipsDeparture w ↔ ¬ FlipsDeparture (conj w)` —
+  a conjugate pair moved off `−1` breaks the flip on both halves together; cannot break one
+  half only.
+- `asymmetric_break_not_conjugate`: if `FlipsDeparture p` and `¬ FlipsDeparture q`, then
+  `q ≠ conj p` — asymmetric break necessarily abandons conjugacy.
+- `asymmetric_break_example_half_vs_identity`: `FlipsDeparture (−1)` holds,
+  `¬ FlipsDeparture 1`.
+- `asymmetric_break_example_quarter`: `FlipsDeparture (−1)` holds, `¬ FlipsDeparture I`.
+
+So conjugate pairs break symmetrically; breaking Euler differently on the two sides (one
+side `−1`, the other moved) is an asymmetric break and is no longer a conjugate pair. The
+squeeze needs the twin flip on the closure; one side alone does not carry it. `H_bridge`
+remains the open hinge.
+
+Gate: `scripts/check-phasor.sh` — 261 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
