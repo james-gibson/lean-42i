@@ -475,3 +475,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.three_seven_null
 #print axioms FortyTwoI.Lab.PhasorAction.null_21_shared_zero_ring
 #print axioms FortyTwoI.Lab.PhasorAction.sort_fold_three_seven
+
+#print axioms FortyTwoI.Lab.PhasorAction.rh_over_infinite_wobbles
+#print axioms FortyTwoI.Lab.PhasorAction.infinite_positive_wobbles
+#print axioms FortyTwoI.Lab.PhasorAction.seam_height_free
+#print axioms FortyTwoI.Lab.PhasorAction.rh_split_tree

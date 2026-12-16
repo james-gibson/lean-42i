@@ -1396,3 +1396,23 @@ Gate: `scripts/check-phasor.sh` — 408 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 415 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-second pass — how many splits does RH need? One off-seam branch, infinitely many wobbles
+
+*"how m any times would you need to split the possibility trees if RH wasnt dependant on RH /
+i.e. there is some value or magniture that RH respects"*.
+
+- **Sign/face splits collapse to one branch**: left and right of the seam are Tumble twins
+  with same Wobble (`straddle`, `off_seam_zero_must_pair`), so RH excludes one off-seam branch,
+  not independent left/right branches (`parts_are_twins`).
+- **Magnitude splits are infinite**: `rh_over_infinite_wobbles`: `RhStatement ↔ ∀ d > 0,
+  ¬ Occupancy d`; `infinite_positive_wobbles`: `(Set.Ioi 0).Infinite`. One branch per positive
+  Wobble — no finite number of splits; no 2/3-branch finite tree.
+- **Each occupied d is paired**: `occupancy_multiplicity` — if `Occupancy d` with d>0, two
+  distinct zeros have same Wobble d (witness + twin, opposite sides).
+- **The value RH respects is Wobble/Departure zero, not height**: `seam_height_free`: for every
+  y, `⟨1/2,y⟩` has `Wobble=0`, `Departure=0`, real part 1/2; height is unrestricted
+  (`vertical_pairing_survives`). `rh_split_tree` packages.
+
+Gate: `scripts/check-phasor.sh` — 419 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

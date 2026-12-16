@@ -5783,7 +5783,72 @@ theorem sort_fold_three_seven :
   ⟨three_prime_facts, three_seven_null, seven_tumbles_eq_tumble,
     seven_tumbles_fixed_iff_null, null_21_shared_zero_ring⟩
 
+/-! ## Pass 62 — How many splits does RH need? One off-seam branch, infinitely many wobbles
+
+The reader's question, verbatim: *"how m any times would you need to split the possibility
+trees if RH wasnt dependant on RH / i.e. there is some value or magniture that RH respects"*.
+
+Formal answer:
+
+- **Sign/face splits collapse to one off-seam branch.** `parts_are_twins` (H_bridge ↔ the
+  mirror claim) and `straddle`/`off_seam_zero_must_pair`: left and right of the seam are
+  Tumble twins with the same Wobble, not independent branches. RH excludes the single
+  off-seam branch; splitting left/right does not reduce it.
+- **Magnitude splits are infinite.** `rh_over_infinite_wobbles`:
+  `RhStatement ↔ ∀ d : ℝ, d > 0 → ¬ Occupancy d` — RH is the empty-support statement for
+  the occupancy function on `d > 0`. `(Set.Ioi (0 : ℝ)).Infinite` (infinite possible positive
+  Wobble values). So no finite number of case splits suffices; there is no "2" or "3"
+  branches: one branch per positive d, infinitely many.
+- **Each occupied d is a pair anyway.** `occupancy_multiplicity` (already proved): if
+  `Occupancy d` for `d > 0`, there are two distinct zeros with the same Wobble d (witness and
+  twin, opposite sides); one address, two places — the left/right split is paired, not two
+  independent possibilities.
+- **The value RH respects is Wobble/Departure zero, not height.** `seam_height_free`: for
+  every height `y`, the point `⟨1/2, y⟩` has `Wobble = 0`, `Departure = 0`, real part `1/2` —
+  RH constrains only the real-part address (`Wobble = 0`), never `im` (`vertical_pairing_survives`:
+  on-seam zeros with `im ≠ 0` still tumble to distinct vertical partners).
+- `rh_split_tree` packages: RH ↔ empty support on infinite positive Wobbles; occupied d is
+  paired; infinitely many d>0; every seam height is respected (Wobble 0). No RH discharge;
+  `H_bridge` remains open.
+-/
+
+/-- **RH is empty support on the infinite positive-Wobble line**:
+`RhStatement ↔ ∀ d > 0, ¬ Occupancy d`. -/
+theorem rh_over_infinite_wobbles :
+    RhStatement ↔ ∀ d : ℝ, d > 0 → ¬ Occupancy d := by
+  unfold RhStatement
+  exact bridge_via_occupancy.symm
+
+/-- There are infinitely many positive possible Wobble magnitudes. -/
+theorem infinite_positive_wobbles : (Set.Ioi (0 : ℝ)).Infinite :=
+  Set.Ioi_infinite 0
+
+/-- The only magnitude RH respects is zero Wobble; any height on the seam is respected. -/
+theorem seam_height_free (y : ℝ) :
+    Wobble (⟨(1 / 2 : ℝ), y⟩ : ℂ) = 0 ∧
+      Departure (⟨(1 / 2 : ℝ), y⟩ : ℂ) = 0 ∧
+      (⟨(1 / 2 : ℝ), y⟩ : ℂ).re = 1 / 2 := by
+  refine ⟨?_, ?_, by simp⟩
+  · unfold Wobble
+    simp
+  · unfold Departure
+    simp
+
+/-- **The split-tree count**: RH = no occupied positive Wobble (infinitely many d>0); any
+occupied d comes with a distinct same-Wobble twin; and seam height is free. -/
+theorem rh_split_tree :
+    (RhStatement ↔ ∀ d : ℝ, d > 0 → ¬ Occupancy d) ∧
+      (Set.Ioi (0 : ℝ)).Infinite ∧
+      (∀ d : ℝ, d > 0 → Occupancy d →
+        ∃ s t : ℂ, NontrivialZero s ∧ NontrivialZero t ∧ s ≠ t ∧
+          Wobble s = d ∧ Wobble t = d) ∧
+      (∀ y : ℝ, Wobble (⟨(1 / 2 : ℝ), y⟩ : ℂ) = 0 ∧
+        Departure (⟨(1 / 2 : ℝ), y⟩ : ℂ) = 0) :=
+  ⟨rh_over_infinite_wobbles, infinite_positive_wobbles, occupancy_multiplicity,
+    fun y => ⟨(seam_height_free y).1, (seam_height_free y).2.1⟩⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
