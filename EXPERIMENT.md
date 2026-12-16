@@ -1541,3 +1541,25 @@ Gate: `scripts/check-phasor.sh` — 469 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 475 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-eighth pass — `t.re = 42`: horizontal shift out of strip vs `42 = 0` in ZMod 42
+
+*"the last message said rh changes if you t.re !=0 i th ink; well t.re = 42"*.
+
+- **In ℂ/ℝ:** `(42 : ℂ).re = 42 ≠ 0` (`complex_42_re`). Seam point `s.re = 1/2` shifts to
+  `85/2`: `seam_point_add_42_re`, `seam_point_add_42_off_seam`; Wobble = 42
+  (`wobble_seam_point_add_42`), Departure = 42 (`departure_seam_point_add_42`);
+  `translate_42_seam_not_preserved`. `translate_42_leaves_strip`: `(0,1)` shifts to
+  `(42,43)` outside the strip. `translation_by_42_no_zeros`: `+42`-closure forces no
+  nontrivial zeros; `rh_vacuous_under_translation_42`: RH then holds vacuously with empty
+  zero set — no occupancy. If a zero is also assumed, assumptions are inconsistent;
+  `translation_by_42_refutes_rh` / `translation_by_42_refutes_rhDouble` record the Pass 66
+  formal implication, but the substantive fact is emptiness. Contrast small shifts
+  `0 < |t.re| < 1/2` which leave zeros in strip off the seam (genuine violation).
+- **In ZMod 42:** `(42 : ZMod 42) = 0` (`seed_ring_zero`), so translation by 42 is identity
+  (`zmod42_add_42_identity`): period-42 address quotient, not a horizontal ℂ movement; ring
+  has no `1/2` (`no_half_in_ZMod42`).
+- `t_re_42_two_contexts` packages both contexts. No RH discharge; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 488 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

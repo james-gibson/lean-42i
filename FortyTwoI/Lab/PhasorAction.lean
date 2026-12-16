@@ -6541,7 +6541,141 @@ theorem forty_two_zero_choices_package :
       (forty_two_zero_decomposes_zmod).2.2.2.2.2.2.2.2.2.2,
       (forty_two_zero_decomposes_zmod).2.2.1⟩⟩
 
+/-! ## Pass 68 — `t.re = 42`: horizontal shift out of the strip; `42 = 0` lives in `ZMod 42`
+
+The reader's reply, verbatim: *"the last message said rh changes if you t.re !=0 i th ink;
+well t.re = 42"*.
+
+`t.re = 42` has two readings, and they must not be mixed:
+
+1. **In ℂ/ℝ, `(42 : ℂ).re = 42 ≠ 0`** — still a horizontal translation, and a large one.
+   A seam point `s.re = 1/2` moves to `(s + 42).re = 85/2`:
+   `seam_point_add_42_re`, `seam_point_add_42_off_seam`; its Wobble becomes `42`
+   (`wobble_seam_point_add_42`, `departure_seam_point_add_42`). Every strip point
+   `0 < re < 1` shifts to `42 < re < 43`, outside the strip (`translate_42_leaves_strip`).
+   Therefore a nontrivial zero closed under `s ↦ s + 42` cannot exist
+   (`translation_by_42_no_zeros`) — invariance under `+42` forces the nontrivial zero set to
+   be EMPTY (`rh_vacuous_under_translation_42`): `RhStatement` is then vacuously true, but
+   there is no zero occupancy to point to. If one also asserts a zero exists (`hex`), the
+   assumptions are inconsistent; `translation_by_42_refutes_rh` and
+   `translation_by_42_refutes_rhDouble` record that under the Pass 66 horizontal-shift
+   theorem, but the substantive content is the emptiness: the zero does not merely fall off
+   the seam — it leaves the strip entirely (unlike a small shift `0 < |t.re| < 1/2`, which
+   leaves a zero in the strip off the seam and genuinely violates RH).
+2. **In `ZMod 42`, `(42 : ZMod 42) = 0`** (`seed_ring_zero`), so translation by 42 is the
+   identity on the address ring: `zmod42_add_42_identity x : x + 42 = x`. That is the period
+   42 quotient (Pass 45: periods exactly `42ℤ`), not a horizontal movement in ℂ, and the
+   ring still has no `1/2` (`no_half_in_ZMod42`). So `t.re = 42` cannot serve both as a
+   nonzero real shift and as zero in the same plane.
+
+`t_re_42_two_contexts` packages both contexts. Nothing here proves or discharges RH;
+`H_bridge` remains open.
+-/
+
+/-- In ℂ, `42` has real part 42. -/
+theorem complex_42_re : ((42 : ℂ).re) = 42 := by norm_num
+
+/-- A seam point shifted by 42 lands at real part `85/2`. -/
+theorem seam_point_add_42_re (s : ℂ) (hs : s.re = 1 / 2) :
+    (s + (42 : ℂ)).re = 85 / 2 := by
+  simp [Complex.add_re, hs]
+  norm_num
+
+theorem seam_point_add_42_off_seam (s : ℂ) (hs : s.re = 1 / 2) :
+    (s + (42 : ℂ)).re ≠ 1 / 2 := by
+  rw [seam_point_add_42_re s hs]
+  norm_num
+
+/-- Seam points shifted by 42 have Wobble 42. -/
+theorem wobble_seam_point_add_42 (s : ℂ) (hs : s.re = 1 / 2) :
+    Wobble (s + (42 : ℂ)) = 42 := by
+  unfold Wobble
+  rw [seam_point_add_42_re s hs]
+  norm_num
+
+/-- Seam points shifted by 42 have signed departure 42. -/
+theorem departure_seam_point_add_42 (s : ℂ) (hs : s.re = 1 / 2) :
+    Departure (s + (42 : ℂ)) = 42 := by
+  unfold Departure
+  rw [seam_point_add_42_re s hs]
+  norm_num
+
+/-- Translation by 42 does not preserve the seam. -/
+theorem translate_42_seam_not_preserved :
+    ¬ (∀ s : ℂ, s.re = 1 / 2 → (s + (42 : ℂ)).re = 1 / 2) := by
+  intro h
+  have h0 := h (1 / 2 : ℂ) (by norm_num)
+  rw [seam_point_add_42_re _ (by norm_num)] at h0
+  norm_num at h0
+
+/-- Translation by 42 takes the strip `(0,1)` to `(42,43)`, outside the strip. -/
+theorem translate_42_leaves_strip (s : ℂ) (hs : inStrip s) :
+    ¬ inStrip (s + (42 : ℂ)) := by
+  rintro ⟨h0, h1⟩
+  unfold inStrip at hs
+  simp [Complex.add_re] at h0 h1
+  linarith
+
+/-- **Translation by 42 cannot keep nontrivial zeros in the strip**: if the level were
+closed under `s ↦ s + 42`, it would be empty. -/
+theorem translation_by_42_no_zeros
+    (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + (42 : ℂ))) :
+    ∀ s : ℂ, ¬ NontrivialZero s := by
+  intro s hz
+  have hzt := hinv s hz
+  obtain ⟨_, _, hpos, hlt⟩ := hz
+  obtain ⟨_, _, hpos2, hlt2⟩ := hzt
+  simp [Complex.add_re] at hpos2 hlt2
+  linarith
+
+/-- Closure under `+42` makes `RhStatement` vacuously true while killing every zero. -/
+theorem rh_vacuous_under_translation_42
+    (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + (42 : ℂ))) :
+    RhStatement ∧ ∀ s : ℂ, ¬ NontrivialZero s := by
+  refine ⟨?_, translation_by_42_no_zeros hinv⟩
+  intro s hz
+  exact False.elim ((translation_by_42_no_zeros hinv s) hz)
+
+/-- If a zero exists, `+42`-closure refutes RH (inconsistent assumptions; the substantive
+fact is `translation_by_42_no_zeros`). -/
+theorem translation_by_42_refutes_rh
+    (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + (42 : ℂ)))
+    (hex : ∃ s : ℂ, NontrivialZero s) : ¬ RhStatement :=
+  horizontal_translation_refutes_rh (42 : ℂ) (by norm_num) hinv hex
+
+theorem translation_by_42_refutes_rhDouble
+    (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + (42 : ℂ)))
+    (hex : ∃ s : ℂ, NontrivialZero s) : ¬ RhDouble :=
+  horizontal_translation_refutes_rhDouble (42 : ℂ) (by norm_num) hinv hex
+
+/-- In `ZMod 42`, translation by `42 = 0` is the identity. -/
+theorem zmod42_add_42_identity (x : ZMod 42) :
+    x + (42 : ZMod 42) = x := by
+  rw [seed_ring_zero, add_zero]
+
+/-- **The two contexts of `t.re = 42`**: in ℂ it is a nonzero horizontal shift that moves
+seam points to `85/2`, gives Wobble 42, leaves the strip and forbids nonzero translation-
+invariant zeros; in `ZMod 42`, `42 = 0` so translation by 42 is the identity on the address
+ring, and the ring still has no `1/2`. -/
+theorem t_re_42_two_contexts :
+    ((42 : ℝ) ≠ 0) ∧
+      (((42 : ℂ).re) = 42) ∧
+      (∀ s : ℂ, s.re = 1 / 2 → (s + (42 : ℂ)).re = 85 / 2) ∧
+      (∀ s : ℂ, s.re = 1 / 2 → Wobble (s + (42 : ℂ)) = 42) ∧
+      (∀ s : ℂ, s.re = 1 / 2 → Departure (s + (42 : ℂ)) = 42) ∧
+      (∀ s : ℂ, inStrip s → ¬ inStrip (s + (42 : ℂ))) ∧
+      (∀ (hinv : ∀ s : ℂ, NontrivialZero s → NontrivialZero (s + (42 : ℂ))),
+        (∀ s : ℂ, ¬ NontrivialZero s) ∧ RhStatement) ∧
+      ((42 : ZMod 42) = 0) ∧
+      (∀ x : ZMod 42, x + (42 : ZMod 42) = x) ∧
+      (¬ ∃ x : ZMod 42, (2 : ZMod 42) * x = 1) :=
+  ⟨by norm_num, complex_42_re, seam_point_add_42_re, wobble_seam_point_add_42,
+    departure_seam_point_add_42, translate_42_leaves_strip,
+    fun hinv => ⟨translation_by_42_no_zeros hinv, (rh_vacuous_under_translation_42 hinv).1⟩,
+    seed_ring_zero, zmod42_add_42_identity, no_half_in_ZMod42⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

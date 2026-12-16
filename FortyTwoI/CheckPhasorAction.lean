@@ -541,3 +541,17 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.forty_two_zero_field_iff
 #print axioms FortyTwoI.Lab.PhasorAction.forty_two_zero_decomposes_zmod
 #print axioms FortyTwoI.Lab.PhasorAction.forty_two_zero_choices_package
+
+#print axioms FortyTwoI.Lab.PhasorAction.complex_42_re
+#print axioms FortyTwoI.Lab.PhasorAction.seam_point_add_42_re
+#print axioms FortyTwoI.Lab.PhasorAction.seam_point_add_42_off_seam
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_seam_point_add_42
+#print axioms FortyTwoI.Lab.PhasorAction.departure_seam_point_add_42
+#print axioms FortyTwoI.Lab.PhasorAction.translate_42_seam_not_preserved
+#print axioms FortyTwoI.Lab.PhasorAction.translate_42_leaves_strip
+#print axioms FortyTwoI.Lab.PhasorAction.translation_by_42_no_zeros
+#print axioms FortyTwoI.Lab.PhasorAction.rh_vacuous_under_translation_42
+#print axioms FortyTwoI.Lab.PhasorAction.translation_by_42_refutes_rh
+#print axioms FortyTwoI.Lab.PhasorAction.translation_by_42_refutes_rhDouble
+#print axioms FortyTwoI.Lab.PhasorAction.zmod42_add_42_identity
+#print axioms FortyTwoI.Lab.PhasorAction.t_re_42_two_contexts
