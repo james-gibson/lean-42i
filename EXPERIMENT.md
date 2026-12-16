@@ -1695,3 +1695,26 @@ Gate: `scripts/check-phasor.sh` — 536 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 544 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-fifth pass — translating by `2` loses RH structure; `1/2` is location, not a shift exception
+
+*"i think my observation is that translate any of it by 2 and it loses RH'structure unless
+you 1/2"*.
+
+- `seamAt a := {s | s.re = a}`; `seamAt_eq_iff`; `seam_point_translate_two_re`:
+  `(s+2).re = s.re+2`; `seamAt_add_two_ne_self`: no seam fixed by `+2`. Critical seam
+  `1/2 → 5/2` and outside strip (`translate_two_critical_point_leaves_strip`), matching
+  `translate_two_leaves_strip` (Pass 66).
+- If `1/2` meant as translation amount: `translate_half_critical_point_boundary` moves seam
+  to boundary `re=1` (not in open strip); `translate_half_critical_seam_not_preserved` also
+  loses seam. Only `t.re=0` preserves seam (`translate_seam_preserves_iff` in package);
+  `1/2` is the pinned seam/null location, not a nonzero exception.
+- Rotation center `1/2+2=5/2` fails strip symmetry (`translate_center_two_not_strip_symm`,
+  via `rot_half_strip_symm_iff`).
+- 42i zero law: `translate_two_not_period_zero42`: `¬ IsPeriod42Law 2`; periods are multiples
+  of 42 (`isPeriod_iff_dvd`). Even-wave zeros are `+2`-invariant only as parity zero lattice
+  with sign flip, not RH seam structure.
+- `translate_two_loses_rh_structure` packages. `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 554 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

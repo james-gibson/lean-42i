@@ -617,3 +617,14 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.phase_rh_link_same_truth
 #print axioms FortyTwoI.Lab.PhasorAction.phase_rh_link_inherits_faces
 #print axioms FortyTwoI.Lab.PhasorAction.phase_rh_relation_graded
+
+#print axioms FortyTwoI.Lab.PhasorAction.seamAt
+#print axioms FortyTwoI.Lab.PhasorAction.seamAt_eq_iff
+#print axioms FortyTwoI.Lab.PhasorAction.seam_point_translate_two_re
+#print axioms FortyTwoI.Lab.PhasorAction.seamAt_add_two_ne_self
+#print axioms FortyTwoI.Lab.PhasorAction.translate_two_critical_point_leaves_strip
+#print axioms FortyTwoI.Lab.PhasorAction.translate_half_critical_point_boundary
+#print axioms FortyTwoI.Lab.PhasorAction.translate_half_critical_seam_not_preserved
+#print axioms FortyTwoI.Lab.PhasorAction.translate_center_two_not_strip_symm
+#print axioms FortyTwoI.Lab.PhasorAction.translate_two_not_period_zero42
+#print axioms FortyTwoI.Lab.PhasorAction.translate_two_loses_rh_structure

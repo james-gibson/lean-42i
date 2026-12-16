@@ -7418,7 +7418,121 @@ theorem phase_rh_relation_graded :
   ⟨phase_rh_link_iff_bridge_link, phase_rh_double_link_iff,
     phase_rh_link_transfers, phase_rh_link_same_truth, phase_rh_link_inherits_faces⟩
 
+/-! ## Pass 75 — Translate by 2 and RH's structure is lost; `1/2` is the seam, not an exception
+
+The reader's observation, verbatim: *"i think my observation is that translate any of it by
+2 and it loses RH'structure unless you 1/2"*.
+
+Graded exactly:
+
+- **Seam parameter shifts by 2.** Define `seamAt a = {s : ℂ | s.re = a}`. Translating by
+  `2` sends real part `a` to `a + 2`: `seam_point_translate_two_re`. Seam sets are equal iff
+  their parameters are equal (`seamAt_eq_iff`), so no seam is fixed by the real translation
+  `+2`: `seamAt_add_two_ne_self`. For the critical seam `a = 1/2`, a seam point
+  `s.re = 1/2` moves to `(s + 2).re = 5/2` and leaves the strip:
+  `translate_two_critical_point_leaves_strip`. The whole strip `(0,1)` maps to `(2,3)`:
+  `translate_two_leaves_strip` (Pass 66), and `translate_strip_invariant_iff (2 : ℂ)` fails.
+- **"Unless you 1/2" — pinned as location, not translation amount.** `1/2` is the seam
+  coordinate where the RH structure lives (`wobble_zero_iff_seam`, `only_half_seam_invariant`,
+  `real_reflection_strip_symm_iff`). If instead one tries the smaller translation `+1/2`, a
+  seam point moves to the boundary `re = 1`, still outside the open strip:
+  `translate_half_critical_point_boundary`, `translate_half_critical_seam_not_preserved`.
+  Only translations with zero real part preserve seam/strip (`translate_seam_preserves_iff`,
+  `translate_strip_invariant_iff`). So there is no nonzero real shift — not `2`, not `1/2`
+  — that keeps the RH structure; "unless you 1/2" is true only in that the seam/null
+  parameter must remain `1/2` (vertical shifts only).
+- **Rotation center shifts too**: center `1/2 + 2 = 5/2` does not give strip symmetry:
+  `translate_center_two_not_strip_symm` (from `rot_half_strip_symm_iff`, which requires
+  `c.re = 1/2`).
+- **42i zero law**: `IsPeriod42Law 2` is false (`translate_two_not_period_zero42`): only
+  multiples of 42 are periods (`isPeriod_iff_dvd`). The even-wave zero lattice is preserved
+  by `+2` (`evenWave_zero_shift_two_iff`) but only as parity structure with a sign flip, not
+  as RH seam structure.
+- `translate_two_loses_rh_structure` packages. `H_bridge` unchanged and open.
+-/
+
+/-- The vertical seam at real coordinate `a`. -/
+def seamAt (a : ℝ) : Set ℂ := {s : ℂ | s.re = a}
+
+theorem seamAt_eq_iff (a b : ℝ) : seamAt a = seamAt b ↔ a = b := by
+  constructor
+  · intro h
+    have hm : (⟨a, 0⟩ : ℂ) ∈ seamAt a := by
+      simp [seamAt]
+    rw [h] at hm
+    simpa [seamAt] using hm
+  · intro h
+    rw [h]
+
+theorem seam_point_translate_two_re (s : ℂ) : (s + 2).re = s.re + 2 := by
+  simp [Complex.add_re]
+
+theorem seamAt_add_two_ne_self (a : ℝ) : seamAt (a + 2) ≠ seamAt a := by
+  rw [ne_eq, seamAt_eq_iff]
+  linarith
+
+theorem translate_two_critical_point_leaves_strip (s : ℂ) (hs : s.re = 1 / 2) :
+    (s + 2).re = 5 / 2 ∧ ¬ inStrip (s + 2) := by
+  have hre : (s + 2).re = 5 / 2 := by
+    rw [seam_point_translate_two_re, hs]
+    norm_num
+  refine ⟨hre, ?_⟩
+  unfold inStrip
+  rw [hre]
+  norm_num
+
+theorem translate_half_critical_point_boundary (s : ℂ) (hs : s.re = 1 / 2) :
+    (s + (1 / 2 : ℂ)).re = 1 ∧ ¬ inStrip (s + (1 / 2 : ℂ)) := by
+  have hre : (s + (1 / 2 : ℂ)).re = 1 := by
+    simp [Complex.add_re, hs]
+    norm_num
+  refine ⟨hre, ?_⟩
+  unfold inStrip
+  rw [hre]
+  norm_num
+
+theorem translate_half_critical_seam_not_preserved :
+    ¬ (∀ s : ℂ, s.re = 1 / 2 → (s + (1 / 2 : ℂ)).re = 1 / 2) := by
+  intro h
+  have h0 := h (1 / 2 : ℂ) (by norm_num)
+  have hre : ((1 / 2 : ℂ) + (1 / 2 : ℂ)).re = 1 := by
+    simp [Complex.add_re]
+    norm_num
+  rw [hre] at h0
+  norm_num at h0
+
+theorem translate_center_two_not_strip_symm :
+    ¬ (∀ s : ℂ, inStrip s ↔
+      inStrip (rot (((1 / 2 + 2 : ℝ) : ℂ)) (-1) s)) := by
+  intro h
+  have hc := (rot_half_strip_symm_iff (((1 / 2 + 2 : ℝ) : ℂ))).mp h
+  norm_num at hc
+
+theorem translate_two_not_period_zero42 : ¬ IsPeriod42Law 2 := by
+  intro h
+  have hd : (42 : ℤ) ∣ 2 := (isPeriod_iff_dvd 2).mp h
+  norm_num at hd
+
+/-- **Packet**: `+2` moves seam `a` to `a+2`, critical seam `1/2` to `5/2` and out of the
+strip; `+1/2` moves it to boundary `1` (also out); center `1/2+2` fails strip symmetry;
+`+2` is not a period of the 42i zero law; only `t.re = 0` preserves the seam. -/
+theorem translate_two_loses_rh_structure :
+    (∀ a : ℝ, seamAt (a + 2) ≠ seamAt a) ∧
+      (∀ s : ℂ, s.re = 1 / 2 → (s + 2).re = 5 / 2 ∧ ¬ inStrip (s + 2)) ∧
+      (∀ s : ℂ, s.re = 1 / 2 →
+        (s + (1 / 2 : ℂ)).re = 1 ∧ ¬ inStrip (s + (1 / 2 : ℂ))) ∧
+      (¬ (∀ s : ℂ, s.re = 1 / 2 → (s + (1 / 2 : ℂ)).re = 1 / 2)) ∧
+      (¬ (∀ s : ℂ, inStrip s ↔
+        inStrip (rot (((1 / 2 + 2 : ℝ) : ℂ)) (-1) s))) ∧
+      (¬ IsPeriod42Law 2) ∧
+      (∀ t : ℂ, (∀ s : ℂ, s.re = 1 / 2 → (s + t).re = 1 / 2) ↔ t.re = 0) :=
+  ⟨seamAt_add_two_ne_self, translate_two_critical_point_leaves_strip,
+    translate_half_critical_point_boundary, translate_half_critical_seam_not_preserved,
+    translate_center_two_not_strip_symm, translate_two_not_period_zero42,
+    translate_seam_preserves_iff⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
