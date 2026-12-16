@@ -294,3 +294,29 @@ not an accident of `1/2`. Two maps: `rot c p s = c + p (s − c)` and
 
 Gate: `scripts/check-phasor.sh` — 82 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twelfth pass — can the seam be 7/13? Free as geometry, pinned at 1/2 by the strip
+
+*"cant the seam claim to not be 1/2? could it claim 7/13? i think the seam ends up being
+complementary angles between 'both halves'"*. Three layers:
+
+- **Geometric seam position is free.** `refl_seam_at_any`: for every real `a`, `refl a (−1)`
+  fixes exactly the vertical line `s.re = a`; `seam_at_7_13` — the reflection about `7/13` fixes
+  exactly `s.re = 7/13`; `tumbleAt_7_13_fixes`: the half-turn about `7/13` fixes only that
+  point. Nothing in plane geometry privileges `1/2`.
+- **The strip pins `1/2`.** `strip_symm_of_re_formula`: a map with `(f s).re = 2a − s.re`
+  preserves the critical strip `(0,1)` iff `a = 1/2`. Instances `refl_strip_symm_iff` and
+  `rot_half_strip_symm_iff`: `refl c (−1)` or `rot c (−1)` maps the strip to itself iff
+  `c.re = 1/2`. `seam_7_13_not_strip_symm`; concrete witness `seam_7_13_leaves_strip`: 1/100
+  maps to real part 1387/1300 > 1. The seam is the midpoint of the duality pair `(L, R)` — for
+  ζ, Λ(s)=Λ(1−s), `(L,R)=(0,1)` hence `1/2`; `7/13` would need `L + R = 14/13`, a different
+  level.
+- **The angle content is complementary seams.** `refl_comp`: composing two reflections
+  multiplies phasors `q₁ * conj q₂`. `opposite_seams_produce_tumble`: the perpendicular seams
+  `q` and `−q` compose to the half-turn tumble `rot c (−1)`; explicitly
+  `axis_seams_produce_tumble` (horizontal ∘ vertical) and `diagonal_seams_produce_tumble`
+  (slope +1 ∘ slope −1). The two halves' seams meet at 90° and compose to the 180° reversal;
+  the seam's *position* is the midpoint of the pair, not an angle.
+
+Gate: `scripts/check-phasor.sh` — 97 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

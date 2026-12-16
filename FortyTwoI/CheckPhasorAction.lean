@@ -92,3 +92,19 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.refl_one_seam_is_conj
 #print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_fixes_iff_centre
 #print axioms FortyTwoI.Lab.PhasorAction.rot_half_is_tumble
+
+#print axioms FortyTwoI.Lab.PhasorAction.refl_neg_one_re
+#print axioms FortyTwoI.Lab.PhasorAction.rot_neg_one_eq
+#print axioms FortyTwoI.Lab.PhasorAction.rot_neg_one_re
+#print axioms FortyTwoI.Lab.PhasorAction.refl_seam_at_any
+#print axioms FortyTwoI.Lab.PhasorAction.seam_at_7_13
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_7_13_fixes
+#print axioms FortyTwoI.Lab.PhasorAction.strip_symm_of_re_formula
+#print axioms FortyTwoI.Lab.PhasorAction.refl_strip_symm_iff
+#print axioms FortyTwoI.Lab.PhasorAction.rot_half_strip_symm_iff
+#print axioms FortyTwoI.Lab.PhasorAction.seam_7_13_not_strip_symm
+#print axioms FortyTwoI.Lab.PhasorAction.seam_7_13_leaves_strip
+#print axioms FortyTwoI.Lab.PhasorAction.refl_comp
+#print axioms FortyTwoI.Lab.PhasorAction.opposite_seams_produce_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.axis_seams_produce_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.diagonal_seams_produce_tumble

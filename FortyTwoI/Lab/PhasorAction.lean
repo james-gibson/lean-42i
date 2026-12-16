@@ -1355,4 +1355,183 @@ theorem rot_half_is_tumble (s : ℂ) : rot (1 / 2) (-1) s = Tumble s := by
   rw [tumble_eq_twin, rot_seam_eq_F, twin_is_phasor]
 
 
+/-! ## Pass 12 — Can the seam be 7/13? The geometry lets any value; the strip pins 1/2
+
+The reader's question, verbatim: *"cant the seam claim to not be 1/2? could it claim 7/13?
+i think the seam ends up being complementary angles between 'both halves'"*.
+
+Three layers:
+
+1. **The geometric seam position is free.** For every real `a`, `refl a (−1)` is an involution
+   whose fixed seam is exactly the vertical line `s.re = a`: `refl_seam_at_any`. In particular
+   `seam_at_7_13`: the reflection about `7/13` fixes exactly `re = 7/13` (and
+   `tumbleAt_7_13_fixes`: the half-turn about `7/13` fixes only that point). Nothing in plane
+   geometry privileges `1/2`.
+2. **The strip symmetry pins `1/2`.** `strip_symm_of_re_formula` computes the condition for any
+   map whose real part is `2a − Re(s)`; `refl_strip_symm_iff` and `rot_half_strip_symm_iff`
+   instantiate: the conjugate-tumble `refl c (−1)` or half-turn `rot c (−1)` maps the critical
+   strip `(0,1)` to itself (both ways) iff `c.re = 1/2`. For `a = 7/13` the reflection pushes
+   the left edge of the strip out: `seam_7_13_leaves_strip` (1/100 ↦ 1387/1300 > 1) and
+   `seam_7_13_not_strip_symm`. The reason is the arithmetic of the duality pair, not an angle:
+   the twin is `s ↦ L + R − s`; its centre is `(L + R)/2`. For ζ, Λ(s) = Λ(1 − s) has
+   `L = 0, R = 1`, so the seam is `1/2`; `7/13` would be the midpoint of a pair with
+   `L + R = 14/13` — a different level.
+3. **What the angles do give: complementary seams.** `refl_comp`: composing two reflections
+   multiplies phasors, `q₁ * conj q₂`; `opposite_seams_produce_tumble`: the pair of seams
+   `q` and `−q` (perpendicular in the quad) composes to the half-turn tumble `rot c (−1)`. In
+   particular the horizontal and vertical seams (`axis_seams_produce_tumble`) and the two
+   diagonal seams (`diagonal_seams_produce_tumble`) are the complementary (90°) pairs whose
+   product is the 180° tumble. The two halves meet at a right angle; the seam's *position* is
+   the midpoint of the duality pair, not an angle.
+-/
+
+/-- Real part of the conjugate-tumble about `c`: `Re(refl c (−1) s) = 2 Re(c) − Re(s)`. -/
+theorem refl_neg_one_re (c s : ℂ) : (refl c (-1) s).re = 2 * c.re - s.re := by
+  unfold refl
+  simp [Complex.mul_re, Complex.mul_im, Complex.sub_re] <;> ring
+
+/-- The half-turn about `c` is `2c − s`. -/
+theorem rot_neg_one_eq (c s : ℂ) : rot c (-1) s = 2 * c - s := by
+  unfold rot; ring
+
+theorem rot_neg_one_re (c s : ℂ) : (rot c (-1) s).re = 2 * c.re - s.re := by
+  rw [rot_neg_one_eq]
+  simp [Complex.mul_re, Complex.sub_re] <;> ring
+
+/-- **Any real seam is a fixed seam of some reflection**: `refl a (−1)` fixes exactly the
+vertical line `s.re = a`, for every `a : ℝ`. -/
+theorem refl_seam_at_any (a : ℝ) (s : ℂ) :
+    refl (a : ℂ) (-1) s = s ↔ s.re = a := by
+  rw [refl_neg_one_fixes_iff]
+  simp
+
+/-- Could the seam claim `7/13`? Geometrically yes: `refl (7/13) (−1)` fixes exactly
+`s.re = 7/13`. -/
+theorem seam_at_7_13 (s : ℂ) :
+    refl ((7 / 13 : ℝ) : ℂ) (-1) s = s ↔ s.re = 7 / 13 :=
+  refl_seam_at_any (7 / 13) s
+
+theorem tumbleAt_7_13_fixes (s : ℂ) :
+    TumbleAt ((7 / 13 : ℝ) : ℂ) s = s ↔ s = ((7 / 13 : ℝ) : ℂ) :=
+  tumbleAt_fixes_iff_centre _ s
+
+/-- **Which `a` preserves the critical strip?** If `(f s).re = 2a − s.re`, then `f` maps the
+strip `(0,1)` to itself iff `a = 1/2`. -/
+theorem strip_symm_of_re_formula (f : ℂ → ℂ) (a : ℝ)
+    (hf : ∀ s : ℂ, (f s).re = 2 * a - s.re) :
+    (∀ s : ℂ, inStrip s ↔ inStrip (f s)) ↔ a = 1 / 2 := by
+  constructor
+  · intro h
+    have hmain : ∀ x : ℝ, (0 < x ∧ x < 1) ↔ (0 < 2 * a - x ∧ 2 * a - x < 1) := by
+      intro x
+      have hs := h ⟨x, 0⟩
+      have h1 : inStrip (⟨x, 0⟩ : ℂ) ↔ (0 < x ∧ x < 1) := by
+        unfold inStrip; simp
+      have h2 : inStrip (f ⟨x, 0⟩) ↔ (0 < 2 * a - x ∧ 2 * a - x < 1) := by
+        unfold inStrip
+        rw [hf ⟨x, 0⟩]
+      rw [← h1, ← h2]
+      exact hs
+    have hle : a ≤ 1 / 2 := by
+      by_contra hlt
+      push_neg at hlt
+      have hR : ∀ x : ℝ, 0 < x → x < 1 → 2 * a - x < 1 := by
+        intro x hx0 hx1
+        exact ((hmain x).mp ⟨hx0, hx1⟩).2
+      rcases lt_or_ge a 1 with ha1 | ha1
+      · have hx : 0 < 2 * a - 1 ∧ 2 * a - 1 < 1 := by constructor <;> linarith
+        have hR' := hR (2 * a - 1) hx.1 hx.2
+        linarith
+      · have hx : (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 := by norm_num
+        have hR' := hR (1 / 2) hx.1 hx.2
+        linarith
+    have hge : 1 / 2 ≤ a := by
+      by_contra hlt
+      push_neg at hlt
+      have hL : ∀ x : ℝ, 0 < x → x < 1 → 0 < 2 * a - x := by
+        intro x hx0 hx1
+        exact ((hmain x).mp ⟨hx0, hx1⟩).1
+      rcases lt_or_ge a 0 with ha0 | ha0
+      · have hx : (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 := by norm_num
+        have hL' := hL (1 / 2) hx.1 hx.2
+        linarith
+      · rcases eq_or_lt_of_le ha0 with h0 | hpos
+        · rw [← h0] at hL
+          have hx : (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 := by norm_num
+          have hL' := hL (1 / 2) hx.1 hx.2
+          linarith
+        · have hx : 0 < 2 * a ∧ 2 * a < 1 := by constructor <;> linarith
+          have hL' := hL (2 * a) hx.1 hx.2
+          linarith
+    linarith
+  · intro ha s
+    unfold inStrip
+    rw [hf s, ha]
+    constructor <;> intro hs <;> constructor <;> linarith [hs.1, hs.2]
+
+/-- The conjugate-tumble about `c` preserves the critical strip iff `c.re = 1/2`. -/
+theorem refl_strip_symm_iff (c : ℂ) :
+    (∀ s : ℂ, inStrip s ↔ inStrip (refl c (-1) s)) ↔ c.re = 1 / 2 :=
+  strip_symm_of_re_formula (refl c (-1)) c.re (fun s => refl_neg_one_re c s)
+
+/-- The half-turn about `c` preserves the critical strip iff `c.re = 1/2`. -/
+theorem rot_half_strip_symm_iff (c : ℂ) :
+    (∀ s : ℂ, inStrip s ↔ inStrip (rot c (-1) s)) ↔ c.re = 1 / 2 :=
+  strip_symm_of_re_formula (rot c (-1)) c.re (fun s => rot_neg_one_re c s)
+
+/-- The seam `7/13` is NOT a symmetry of the critical strip. -/
+theorem seam_7_13_not_strip_symm :
+    ¬ (∀ s : ℂ, inStrip s ↔ inStrip (refl ((7 / 13 : ℝ) : ℂ) (-1) s)) := by
+  intro h
+  have hcraw := (refl_strip_symm_iff ((7 / 13 : ℝ) : ℂ)).mp h
+  have hc : (7 / 13 : ℝ) = 1 / 2 := by simpa using hcraw
+  have hne : (7 / 13 : ℝ) ≠ 1 / 2 := by norm_num
+  exact hne hc
+
+/-- Concrete witness: the strip-symmetry at `7/13` sends `1/100` (inside `(0,1)`) to real part
+`1387/1300 > 1`, which leaves the strip. -/
+theorem seam_7_13_leaves_strip :
+    inStrip (⟨1 / 100, 0⟩ : ℂ) ∧
+      ¬ inStrip (refl ((7 / 13 : ℝ) : ℂ) (-1) ⟨1 / 100, 0⟩) := by
+  constructor
+  · unfold inStrip; norm_num
+  · unfold inStrip
+    rw [refl_neg_one_re]
+    simp
+    norm_num
+
+/-- **Composition of two reflections** is the rotation by `q₁ * conj q₂`. -/
+theorem refl_comp (c q₁ q₂ s : ℂ) :
+    refl c q₁ (refl c q₂ s) = rot c (q₁ * conj q₂) s := by
+  unfold refl rot
+  have h1 : c + q₂ * conj (s - c) - c = q₂ * conj (s - c) := by ring
+  rw [h1]
+  have h2 : conj (q₂ * conj (s - c)) = conj q₂ * (s - c) := by
+    rw [map_mul]; simp
+  rw [h2]
+  ring
+
+/-- **Complementary seams compose to the tumble**: the two perpendicular reflection seams
+`q` and `−q` (for `q * conj q = 1`) multiply to the half-turn `rot c (−1)`. -/
+theorem opposite_seams_produce_tumble (c q s : ℂ) (hq : q * conj q = 1) :
+    refl c q (refl c (-q) s) = rot c (-1) s := by
+  rw [refl_comp]
+  have h1 : q * conj (-q) = -1 := by
+    have hneg : conj (-q) = -(conj q) := by simp
+    rw [hneg, mul_neg, hq]
+  rw [h1]
+
+/-- The horizontal and vertical seams (a right-angle pair) compose to the tumble. -/
+theorem axis_seams_produce_tumble (c s : ℂ) :
+    refl c 1 (refl c (-1) s) = rot c (-1) s := by
+  have hq : (1 : ℂ) * conj 1 = 1 := by simp
+  simpa using opposite_seams_produce_tumble c 1 s hq
+
+/-- The two diagonal seams (a right-angle pair) compose to the tumble. -/
+theorem diagonal_seams_produce_tumble (c s : ℂ) :
+    refl c Complex.I (refl c (-Complex.I) s) = rot c (-1) s := by
+  have hq : Complex.I * conj Complex.I = 1 := by simp [Complex.conj_I]
+  simpa using opposite_seams_produce_tumble c Complex.I s hq
+
 end FortyTwoI.Lab.PhasorAction
+
