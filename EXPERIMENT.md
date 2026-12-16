@@ -757,3 +757,27 @@ rotation of a null singularity every"*. Formalized in the phasor dynamics
 
 Gate: `scripts/check-phasor.sh` — 231 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-second pass — the bridge collapses if the null rotates or the period collapses
+
+*"i think i am trying to state that the bridge collapses if the null point rotates OR the
+period collapses"*. Formalized as the two load-bearing facts behind `bridge_sharpens` and
+their failure models:
+
+- `flip_departure_forces_halfturn`: if a phasor rotation `F p` flips `Departure` everywhere,
+  then `p = −1` — it MUST be the half-turn (period 2), not the identity or any other phasor.
+- `half_turn_about_c_flips_departure_iff`: a half-turn about `c` flips `Departure` everywhere
+  iff `c.re = 1/2` — the twin's fixed point must keep real part on the seam.
+- `bridge_fails_if_null_rotates`: toy model with the centre moved to `c = 3/4`: `S =
+  {13/20, 17/20}` is closed under the half-turn about `c`, every point satisfies the
+  one-sided bridge `0 ≤ Departure`, and every point is off the seam — the implication
+  one-sided + twin-closed ⇒ RH fails.
+- `bridge_fails_if_period_collapses`: toy model with the twirl collapsed to identity
+  (`p = 1`, period 1): `S = {3/4}` is closed under it, satisfies `0 ≤ Departure`, off seam —
+  no squeeze.
+
+So the bridge-equivalence is conditioned on both: twin fixed point on the seam (`re = 1/2`)
+AND twin phasor `−1` (period 2). With both, `bridge_iff_rh` holds; `H_bridge` stays open.
+
+Gate: `scripts/check-phasor.sh` — 235 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

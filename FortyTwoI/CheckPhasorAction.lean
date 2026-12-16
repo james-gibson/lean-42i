@@ -261,3 +261,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.null_no_rotation
 #print axioms FortyTwoI.Lab.PhasorAction.null_all_iterates
 #print axioms FortyTwoI.Lab.PhasorAction.nontrivial_rotation_fixes_only_null
+
+#print axioms FortyTwoI.Lab.PhasorAction.flip_departure_forces_halfturn
+#print axioms FortyTwoI.Lab.PhasorAction.half_turn_about_c_flips_departure_iff
+#print axioms FortyTwoI.Lab.PhasorAction.bridge_fails_if_null_rotates
+#print axioms FortyTwoI.Lab.PhasorAction.bridge_fails_if_period_collapses

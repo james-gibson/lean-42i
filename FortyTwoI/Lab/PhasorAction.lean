@@ -3266,7 +3266,143 @@ theorem nontrivial_rotation_fixes_only_null (p : ℂ) (hp : p ≠ 1) (s : ℂ) :
     rw [hs]
     exact null_no_rotation p
 
+/-! ## Pass 32 — The bridge collapses if the null rotates or the period collapses
+
+The reader's statement, verbatim: *"i think i am trying to state that the bridge collapses if
+the null point rotates OR the period collapses"*.
+
+Formalized as the two load-bearing facts behind `bridge_sharpens` (one-sided `H_bridge` plus
+twin symmetry squeezes to `Departure = 0`), and their failure models:
+
+- `flip_departure_forces_halfturn`: if a phasor rotation `F p` flips `Departure` at every
+  point, then `p = −1` — the phasor MUST be the half-turn (order 2). The period cannot
+  collapse to the identity (period 1) or any other phasor and still perform the squeeze.
+- `half_turn_about_c_flips_departure_iff`: a half-turn about centre `c` (`rot c (−1)`) flips
+  `Departure` for every point iff `c.re = 1/2` — the twin's fixed point must lie with real
+  part on the seam. If the null rotates off the seam (`c.re ≠ 1/2`), the flip identity fails.
+- `bridge_fails_if_null_rotates`: explicit toy model with the centre moved to `c = 3/4`: the
+  set `{13/20, 17/20}` is closed under the half-turn about `c`, every point satisfies the
+  one-sided bridge `0 ≤ Departure`, and every point is off the seam — the implication
+  "one-sided + twin-closed ⇒ RH" fails. (A pure vertical shift `c = (1/2, b)` keeps
+  `c.re = 1/2`; the re-squeeze only cares about the real part.)
+- `bridge_fails_if_period_collapses`: explicit toy model with the twirl collapsed to the
+  identity (`p = 1`, period 1): the set `{3/4}` is closed under it, satisfies
+  `0 ≤ Departure`, and is off the seam — no squeeze.
+
+So the bridge-equivalence is conditioned on both: the twin's fixed point keeps real part
+`1/2` (the null does not rotate off the seam) AND the twin phasor is `−1` (period 2 does not
+collapse). With those in force, `bridge_iff_rh` holds and `H_bridge` is the sole open hinge.
+-/
+
+/-- A phasor rotation that flips `Departure` everywhere must be the half-turn `p = −1`
+(period 2, not the identity). -/
+theorem flip_departure_forces_halfturn (p : ℂ)
+    (h : ∀ s : ℂ, Departure (F p s) = -Departure s) : p = -1 := by
+  have hre : p.re = -1 := by
+    have h0 := h 0
+    unfold Departure F at h0
+    simp [Complex.add_re, Complex.mul_re, Complex.mul_im] at h0
+    linarith
+  have him : p.im = 0 := by
+    have h1 := h (⟨1 / 2, 1⟩ : ℂ)
+    unfold Departure F at h1
+    simp [Complex.add_re, Complex.mul_re, Complex.mul_im] at h1
+    linarith
+  apply Complex.ext
+  · simp [hre]
+  · simp [him]
+
+/-- A half-turn about `c` flips `Departure` for every point iff `c.re = 1/2`: the null's real
+coordinate must stay on the seam. -/
+theorem half_turn_about_c_flips_departure_iff (c : ℂ) :
+    (∀ s : ℂ, Departure (rot c (-1) s) = -Departure s) ↔ c.re = 1 / 2 := by
+  constructor
+  · intro h
+    have h0 := h 0
+    rw [rot_neg_one_eq] at h0
+    unfold Departure at h0
+    simp [Complex.sub_re, Complex.mul_re] at h0
+    linarith
+  · intro hc s
+    rw [rot_neg_one_eq]
+    unfold Departure
+    have hre : (2 * c - s).re = 2 * c.re - s.re := by
+      simp [Complex.sub_re, Complex.mul_re]
+    rw [hre, hc]
+    ring
+
+/-- **If the null rotates off the seam**, the squeeze fails: with centre `c = 3/4`, a
+half-turn-closed toy set satisfies the one-sided bridge `0 ≤ Departure` everywhere yet is
+entirely off the seam. -/
+theorem bridge_fails_if_null_rotates :
+    ∃ (c : ℂ) (S : Set ℂ),
+      c.re ≠ 1 / 2 ∧
+        (∀ s ∈ S, 0 ≤ Departure s) ∧
+        (∀ s ∈ S, rot c (-1) s ∈ S) ∧
+        ∃ s ∈ S, s.re ≠ 1 / 2 := by
+  let c : ℂ := ⟨3 / 4, 0⟩
+  let s1 : ℂ := ⟨13 / 20, 0⟩
+  let s2 : ℂ := ⟨17 / 20, 0⟩
+  refine ⟨c, {s1, s2}, ?_, ?_, ?_, ?_⟩
+  · dsimp [c]
+    norm_num
+  · intro s hs
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
+    rcases hs with rfl | rfl
+    · dsimp [s1]
+      unfold Departure
+      norm_num
+    · dsimp [s2]
+      unfold Departure
+      norm_num
+  · intro s hs
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
+    rcases hs with rfl | rfl
+    · have h12 : rot c (-1) s1 = s2 := by
+        rw [rot_neg_one_eq]
+        apply Complex.ext <;> simp [c, s1, s2] <;> norm_num
+      rw [h12]
+      simp
+    · have h21 : rot c (-1) s2 = s1 := by
+        rw [rot_neg_one_eq]
+        apply Complex.ext <;> simp [c, s1, s2] <;> norm_num
+      rw [h21]
+      simp
+  · refine ⟨s1, ?_, ?_⟩
+    · simp
+    · dsimp [s1]
+      norm_num
+
+/-- **If the period collapses to 1** (the twin becomes the identity), the squeeze fails: a
+toy singleton satisfies the one-sided bridge and is off the seam; the identity pairs nothing. -/
+theorem bridge_fails_if_period_collapses :
+    ∃ (S : Set ℂ),
+      (∀ s ∈ S, 0 ≤ Departure s) ∧
+        (∀ s ∈ S, rot (1 / 2) 1 s ∈ S) ∧
+        ∃ s ∈ S, s.re ≠ 1 / 2 := by
+  let s : ℂ := ⟨3 / 4, 0⟩
+  refine ⟨{s}, ?_, ?_, ?_⟩
+  · intro x hx
+    simp only [Set.mem_singleton_iff] at hx
+    subst x
+    dsimp [s]
+    unfold Departure
+    norm_num
+  · intro x hx
+    simp only [Set.mem_singleton_iff] at hx
+    subst x
+    have hid : rot (1 / 2) 1 s = s := by
+      unfold rot
+      ring
+    rw [hid]
+    simp
+  · refine ⟨s, ?_, ?_⟩
+    · simp
+    · dsimp [s]
+      norm_num
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
