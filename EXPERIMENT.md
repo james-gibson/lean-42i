@@ -545,3 +545,27 @@ the real strip is where it costs a bridge.
 
 Gate: `scripts/check-phasor.sh` — 164 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-third pass — near-identical with the trivial zeros: explicit, known, no twin
+
+*"yeah and so cant we do something near identical with the trivial zeros"*. Yes, and the
+contrast is exact:
+
+- `trivialZero n = −2(n + 1)`; `riemannZeta_trivialZero`: `ζ(trivialZero n) = 0` (Mathlib's
+  `riemannZeta_neg_two_mul_nat_add_one`). `trivialZero_re` / `trivialZero_im_zero`:
+  real part `−2(n+1)`, imaginary part `0` — on the real axis, not the seam.
+- `trivialZero_not_in_strip`: `re < 0` so outside `0 < re < 1`;
+  `trivialZero_not_nontrivial`: not `NontrivialZero` — the levels are disjoint.
+- `tumble_trivialZero_re`: twin re `2(n+1)+1 ≥ 3 > 1`; `tumble_trivialZero_not_in_strip`;
+  `trivialZero_twin_not_zero`: `ζ(Tumble (trivialZero n)) ≠ 0` (zero-free half-plane re > 1,
+  `riemannZeta_ne_zero_of_one_lt_re`). `trivial_zero_no_twin`: a trivial zero has NO zero
+  twin — the twin law (`zero_twin_law`) holds for the contested level, not for the trivial
+  zeros. They are the mirrorless zeros; their reflection is a nonzero.
+
+Compare the empty twin strip: trivial zeros are explicit and provable (like vacuous truth,
+no bridge needed) yet inhabited and located, not vacuous. Contested zeros are twin-closed
+(`zero_twin_iff`) with occupancy open (`RhStatement ↔ H_bridge`); trivial zeros have
+location explicit and the twin law fails (`trivialZero_twin_not_zero`).
+
+Gate: `scripts/check-phasor.sh` — 173 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

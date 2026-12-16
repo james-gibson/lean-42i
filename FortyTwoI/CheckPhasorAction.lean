@@ -185,3 +185,13 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.twin_strip_rh_vacuous
 #print axioms FortyTwoI.Lab.PhasorAction.real_strip_inhabited
 #print axioms FortyTwoI.Lab.PhasorAction.real_strip_offseam_inhabited
+
+#print axioms FortyTwoI.Lab.PhasorAction.riemannZeta_trivialZero
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZero_re
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZero_im_zero
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZero_not_in_strip
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZero_not_nontrivial
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_trivialZero_re
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_trivialZero_not_in_strip
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZero_twin_not_zero
+#print axioms FortyTwoI.Lab.PhasorAction.trivial_zero_no_twin
