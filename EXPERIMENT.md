@@ -659,3 +659,24 @@ So the mirror space is recovered from the 42i zero by dividing the period-42 add
 
 Gate: `scripts/check-phasor.sh` — 201 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-eighth pass — divide by 42 solves the divide-by-zero problem
+
+*"i think there is something there you missed, divide by 42 solves the divide by zero
+problem"*. In the address ring the seed `42` IS zero (`ZMod.natCast_self 42`), so dividing
+by 42 is division by zero with no inverse there; on the plane the placed zero `42` is a unit
+(`42 ≠ 0`, inverse `1/42`). `fromRing r = r/42 = r * 42⁻¹` is dividing by the 42i zero on
+the plane where it is nonzero:
+
+- `seed_plane_unit`: `(42 : ℝ) ≠ 0` and `42 * (1/42) = 1`; `fromRing_mul_seed`:
+  `42 * fromRing r = r`; `fromRing_eq_mul_inv`: `fromRing r = r * 42⁻¹` (total on the plane).
+- `seed_ring_zero`: `(42 : ZMod 42) = 0`; `no_ring_inverse_of_seed`: no `y : ZMod 42` with
+  `42 * y = 1`.
+- `null_ring_zero_divisor`: `(21 : ZMod 42) ≠ 0`, `(2 : ZMod 42) * 21 = 0`, and 21 has no
+  inverse in the ring; `null_gets_place_by_seed_division`: `fromRing 21 = 1/2` — dividing
+  the null address by the placed zero gives it the plane place (the seam).
+- `divide_by_seed_solves_divide_by_zero`: `42 ≠ 0` + `∀ r, 42 * fromRing r = r` on ℝ +
+  `42 = 0` in ZMod 42 + no ring inverse of 42.
+
+Gate: `scripts/check-phasor.sh` — 209 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

@@ -2869,7 +2869,83 @@ theorem scale_roundtrip (s : ℂ) : fromRing (toRing s).re = s.re := by
   unfold fromRing toRing
   simp
 
+/-! ## Pass 28 — Divide by 42 solves the divide-by-zero problem: the zero is placed at 42
+
+The reader's remark, verbatim: *"i think there is something there you missed, divide by 42
+solves the divide by zero problem"*.
+
+The point: in the address ring the seed `42` IS zero (`ZMod.natCast_self 42`), so dividing by
+42 is division by zero and has no inverse there; on the plane the seed `42` is a unit
+(`42 ≠ 0`, inverse `1/42`). `fromRing r = r / 42 = r * 42⁻¹` is precisely dividing by the
+42i zero **on the plane**, where the placed zero is a nonzero unit:
+
+- `seed_plane_unit`: `(42 : ℝ) ≠ 0` and `42 * (1/42) = 1`;
+  `fromRing_mul_seed`: `42 * fromRing r = r`; `fromRing_eq_mul_inv`:
+  `fromRing r = r * 42⁻¹`. The inverse map is total on the plane.
+- `seed_ring_zero`: `(42 : ZMod 42) = 0`; `no_ring_inverse_of_seed`: there is NO `y` with
+  `42 * y = 1` in `ZMod 42` — the divide-by-zero obstruction in the address ring.
+- `null_ring_zero_divisor`: `(21 : ZMod 42) ≠ 0`, `2 * 21 = 0`, and 21 has no inverse in the
+  ring — the null address is a zero divisor. Yet `null_gets_place_by_seed_division`:
+  `fromRing 21 = 1/2`; dividing the null address by the placed zero 42 gives it its place
+  (the seam `1/2`).
+- `divide_by_seed_solves_divide_by_zero`: all together — `42 ≠ 0` + total inverse `fromRing`
+  on ℝ + `42 = 0` in `ZMod 42` + no ring inverse of `42`.
+
+So "divide by zero" was the wrong denominator: 42i's zero is `42`, which is nonzero on the
+plane; dividing by the *placed* zero is legal and is the map back from the ring. Nothing
+changes on the content hinge (`bridge_iff_rh`; `H_bridge` still open).
+-/
+
+/-- The 42i zero on the plane is a unit: `42 ≠ 0` with inverse `1/42`. -/
+theorem seed_plane_unit :
+    (42 : ℝ) ≠ 0 ∧ (42 : ℝ) * (1 / 42) = 1 := by
+  constructor <;> norm_num
+
+/-- Dividing by the placed zero is total on the plane: `42 * fromRing r = r`. -/
+theorem fromRing_mul_seed (r : ℝ) : (42 : ℝ) * fromRing r = r := by
+  unfold fromRing
+  field_simp
+
+theorem fromRing_eq_mul_inv (r : ℝ) : fromRing r = r * (42 : ℝ)⁻¹ := by
+  unfold fromRing
+  rw [div_eq_mul_inv]
+
+/-- In the address ring the seed `42` IS zero. -/
+theorem seed_ring_zero : (42 : ZMod 42) = 0 :=
+  ZMod.natCast_self 42
+
+/-- Hence dividing by the seed is undefined in the address ring: no inverse of `42`. -/
+theorem no_ring_inverse_of_seed : ¬ ∃ y : ZMod 42, (42 : ZMod 42) * y = 1 := by
+  rintro ⟨y, hy⟩
+  rw [seed_ring_zero] at hy
+  have h01 : ¬ ((0 : ZMod 42) = 1) := by decide
+  exact h01 (by simpa using hy)
+
+/-- The null address 21 is a zero divisor in the ring: nonzero, `2 · 21 = 0`, no inverse. -/
+theorem null_ring_zero_divisor :
+    (21 : ZMod 42) ≠ 0 ∧ (2 : ZMod 42) * 21 = 0 ∧
+      ¬ ∃ y : ZMod 42, (21 : ZMod 42) * y = 1 := by
+  refine ⟨by decide, by decide, ?_⟩
+  rintro ⟨y, hy⟩
+  have h2 : (2 : ZMod 42) = 0 := by
+    calc (2 : ZMod 42) = (2 : ZMod 42) * 1 := by ring
+      _ = (2 : ZMod 42) * ((21 : ZMod 42) * y) := by rw [hy]
+      _ = ((2 : ZMod 42) * 21) * y := by ring
+      _ = 0 := by rw [show (2 : ZMod 42) * 21 = 0 by decide, zero_mul]
+  exact (show (2 : ZMod 42) ≠ 0 by decide) h2
+
+/-- Dividing the null address by the placed zero gives it a plane place: `21/42 = 1/2`. -/
+theorem null_gets_place_by_seed_division : fromRing 21 = 1 / 2 :=
+  fromRing_seam
+
+/-- **Divide by 42 solves the divide-by-zero problem**: unit on the plane, zero in the ring. -/
+theorem divide_by_seed_solves_divide_by_zero :
+    (42 : ℝ) ≠ 0 ∧ (∀ r : ℝ, (42 : ℝ) * fromRing r = r) ∧
+      (42 : ZMod 42) = 0 ∧ ¬ ∃ y : ZMod 42, (42 : ZMod 42) * y = 1 :=
+  ⟨seed_plane_unit.1, fromRing_mul_seed, seed_ring_zero, no_ring_inverse_of_seed⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

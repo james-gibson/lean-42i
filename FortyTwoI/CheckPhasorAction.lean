@@ -227,3 +227,12 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.ring_departure
 #print axioms FortyTwoI.Lab.PhasorAction.ring_wobble
 #print axioms FortyTwoI.Lab.PhasorAction.scale_roundtrip
+
+#print axioms FortyTwoI.Lab.PhasorAction.seed_plane_unit
+#print axioms FortyTwoI.Lab.PhasorAction.fromRing_mul_seed
+#print axioms FortyTwoI.Lab.PhasorAction.fromRing_eq_mul_inv
+#print axioms FortyTwoI.Lab.PhasorAction.seed_ring_zero
+#print axioms FortyTwoI.Lab.PhasorAction.no_ring_inverse_of_seed
+#print axioms FortyTwoI.Lab.PhasorAction.null_ring_zero_divisor
+#print axioms FortyTwoI.Lab.PhasorAction.null_gets_place_by_seed_division
+#print axioms FortyTwoI.Lab.PhasorAction.divide_by_seed_solves_divide_by_zero
