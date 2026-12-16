@@ -75,3 +75,20 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.rh_to_untumbled
 #print axioms FortyTwoI.Lab.PhasorAction.tumble_untumbled_iff_single_point
 #print axioms FortyTwoI.Lab.PhasorAction.level_invariant_under_kleinTumble
+
+#print axioms FortyTwoI.Lab.PhasorAction.rot_fixes_iff_centre
+#print axioms FortyTwoI.Lab.PhasorAction.rot_comp
+#print axioms FortyTwoI.Lab.PhasorAction.rot_involutive_iff
+#print axioms FortyTwoI.Lab.PhasorAction.rot_quarter_sq_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.rot_quarter_fourth
+#print axioms FortyTwoI.Lab.PhasorAction.refl_involutive
+#print axioms FortyTwoI.Lab.PhasorAction.refl_one_fixes_iff
+#print axioms FortyTwoI.Lab.PhasorAction.refl_neg_one_fixes_iff
+#print axioms FortyTwoI.Lab.PhasorAction.refl_I_fixes_iff
+#print axioms FortyTwoI.Lab.PhasorAction.refl_neg_I_fixes_iff
+#print axioms FortyTwoI.Lab.PhasorAction.rot_conj_refl
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_rotates_axis_to_critical_seam
+#print axioms FortyTwoI.Lab.PhasorAction.refl_neg_one_seam_is_kleinTumble
+#print axioms FortyTwoI.Lab.PhasorAction.refl_one_seam_is_conj
+#print axioms FortyTwoI.Lab.PhasorAction.tumbleAt_fixes_iff_centre
+#print axioms FortyTwoI.Lab.PhasorAction.rot_half_is_tumble

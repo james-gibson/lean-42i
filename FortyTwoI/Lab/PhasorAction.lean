@@ -1092,4 +1092,267 @@ theorem level_invariant_under_kleinTumble (s : ℂ) (hz : NontrivialZero s) :
   unfold KleinTumble
   exact level_invariant_under_halfturn _ (level_invariant_under_conj s hz)
 
+/-! ## Pass 11 — Fixed seams of the quad: one rotation per plane is a tumble, rooted in the quarter
+
+The reader's observation, verbatim: *"fixed seams. we can prove that cant we? one rotation in
+every plane is a tumble that can be rotated for in the quad"*.
+
+The fixed loci of the symmetry group are not accidents of the single centre `1/2`; they are the
+geometry of the *quad* (the quarter-turn family) about ANY centre `c`. Two general maps:
+
+* `rot c p s = c + p (s − c)` — rotation/phasor `p` about centre `c`;
+* `refl c q s = c + q conj (s − c)` — conjugate-rotation (reflection) about `c` for
+  `q * conj q = 1`.
+
+What the theorems say — fixed seams are provable and exact:
+
+1. `rot_fixes_iff_centre` — ANY non-trivial rotation (`p ≠ 1`), about ANY centre `c`, has NO
+   seam: its fixed locus is the single centre point. A rotation cannot fix a line.
+2. `rot_comp`, `rot_involutive_iff` — rotations compose by multiplying phasors, and the only
+   rotations that are involutions ("tumbles") are `p = 1` (identity) and `p = −1` (half-turn):
+   **one rotation — the half-turn — is the tumble**. `rot_quarter_sq_tumble`: it is the square
+   of the quarter-turn (`I² = −1`), the tumble can be rotated for in the quad;
+   `rot_quarter_fourth`: four quarter-turns return.
+3. `refl_involutive` — every `refl c q` with `q * conj q = 1` is an involution (a tumble), and
+   its fixed locus is a SEAM (line through `c`), one per element of the quad `{1, I, −1, −I}`:
+   - `refl_one_fixes_iff` — `q = 1`: horizontal seam `s.im = c.im` (at `c = 1/2`: the real
+     axis, the `conj` seam);
+   - `refl_neg_one_fixes_iff` — `q = −1`: vertical seam `s.re = c.re` (at `c = 1/2`: the
+     critical line — `kleinTumble_fixes_iff_on_seam` recovered);
+   - `refl_I_fixes_iff` — `q = I`: diagonal seam `s.re − c.re = s.im − c.im`;
+   - `refl_neg_I_fixes_iff` — `q = −I`: anti-diagonal seam `s.re − c.re = −(s.im − c.im)`.
+   So the quad has FOUR fixed seams through any centre (0°, 45°, 90°, 135°) while its rotations
+   have only the centre point.
+4. `rot_conj_refl` — conjugation by a rotation rotates the reflection parameter `q ↦ p² q`,
+   so the quad's seams rotate for each other; `quarter_rotates_axis_to_critical_seam` sends
+   the horizontal seam to the vertical one.
+5. `rot_half_is_tumble`, `kleinTumbleAt_fixes_iff_seam` — at `c = 1/2`, `rot c (−1)` is
+   `Tumble` and `refl c (−1)` is `KleinTumble`; `tumbleAt_fixes_iff_centre` finishes Pass 8's
+   centre-map theorem: `TumbleAt c` fixes exactly `c`.
+-/
+
+/-- Rotation by phasor `p` about centre `c`. -/
+noncomputable def rot (c p s : ℂ) : ℂ := c + p * (s - c)
+
+/-- Conjugate-rotation (reflection when `q * conj q = 1`) about centre `c`. -/
+noncomputable def refl (c q s : ℂ) : ℂ := c + q * conj (s - c)
+
+theorem rot_seam_eq_F (p s : ℂ) : rot (1 / 2) p s = F p s := rfl
+
+/-- **A non-trivial rotation fixes only its centre** — in every plane, about every centre:
+no rotation has a fixed seam. -/
+theorem rot_fixes_iff_centre (c p s : ℂ) (hp : p ≠ 1) :
+    rot c p s = s ↔ s = c := by
+  unfold rot
+  constructor
+  · intro h
+    have h3 : p * (s - c) = s - c := by
+      have := congrArg (fun z : ℂ => z - c) h
+      simpa using this
+    have h4 : (1 - p) * (s - c) = 0 := by
+      rw [sub_mul, one_mul, h3, sub_self]
+    rcases mul_eq_zero.mp h4 with h5 | h5
+    · exact absurd (sub_eq_zero.mp h5).symm hp
+    · exact sub_eq_zero.mp h5
+  · intro h
+    rw [h]; ring
+
+/-- Rotations compose by multiplying phasors. -/
+theorem rot_comp (c p p' s : ℂ) : rot c p (rot c p' s) = rot c (p * p') s := by
+  unfold rot; ring
+
+/-- The only rotations that are involutions (tumbles) are the identity and the half-turn. -/
+theorem rot_involutive_iff (c p : ℂ) :
+    (∀ s : ℂ, rot c p (rot c p s) = s) ↔ p = 1 ∨ p = -1 := by
+  constructor
+  · intro h
+    have h1 := h (c + 1)
+    rw [rot_comp] at h1
+    by_cases hpp : p * p = 1
+    · exact mul_self_eq_one_iff.mp hpp
+    · have hc : c + 1 = c := (rot_fixes_iff_centre c (p * p) (c + 1) hpp).mp h1
+      have h10 : (1 : ℂ) = 0 := by
+        have := congrArg (fun z : ℂ => z - c) hc
+        simpa using this
+      exact absurd h10 one_ne_zero
+  · intro hp s
+    rw [rot_comp]
+    have hpp : p * p = 1 := by
+      rcases hp with rfl | rfl <;> ring
+    rw [hpp]; unfold rot; ring
+
+/-- The tumble (half-turn) is the square of the quarter-turn: `I² = −1`. It can be rotated
+for in the quad. -/
+theorem rot_quarter_sq_tumble (c s : ℂ) :
+    rot c Complex.I (rot c Complex.I s) = rot c (-1) s := by
+  rw [rot_comp]
+  simp [Complex.I_mul_I]
+
+/-- Four quarter-turns return: the quad has order four. -/
+theorem rot_quarter_fourth (c s : ℂ) :
+    rot c Complex.I (rot c Complex.I (rot c Complex.I (rot c Complex.I s))) = s := by
+  rw [rot_comp, rot_comp, rot_comp]
+  have h : (((Complex.I * Complex.I) * Complex.I) * Complex.I) = (1 : ℂ) := by
+    simp [Complex.I_mul_I]
+  rw [h]
+  unfold rot; ring
+
+/-- `refl c q s = s` iff `q * conj (s − c) = s − c`. -/
+theorem refl_eq_iff_mul_conj_eq (c q s : ℂ) :
+    refl c q s = s ↔ q * conj (s - c) = s - c := by
+  unfold refl
+  constructor
+  · intro h
+    have := congrArg (fun z : ℂ => z - c) h
+    simpa using this
+  · intro h; rw [h]; ring
+
+/-- Every conjugate-rotation with `q * conj q = 1` is an involution (a tumble). -/
+theorem refl_involutive (c q s : ℂ) (hq : q * conj q = 1) :
+    refl c q (refl c q s) = s := by
+  unfold refl
+  have hsub : c + q * conj (s - c) - c = q * conj (s - c) := by ring
+  rw [hsub]
+  have hconj : conj (q * conj (s - c)) = conj q * (s - c) := by
+    rw [map_mul]
+    simp
+  rw [hconj]
+  have hmul : q * (conj q * (s - c)) = (q * conj q) * (s - c) := by ring
+  rw [hmul, hq, one_mul]
+  ring
+
+theorem one_mul_conj_eq_iff_im (w : ℂ) : (1 : ℂ) * conj w = w ↔ w.im = 0 := by
+  rw [one_mul]
+  constructor
+  · intro h
+    have him := congrArg Complex.im h
+    simp [RCLike.conj_im] at him
+    linarith
+  · intro h
+    apply Complex.ext
+    · simp [RCLike.conj_re]
+    · simp [RCLike.conj_im, h]
+
+theorem neg_one_mul_conj_eq_iff_re (w : ℂ) :
+    (-1 : ℂ) * conj w = w ↔ w.re = 0 := by
+  constructor
+  · intro h
+    have hre := congrArg Complex.re h
+    simp [Complex.mul_re, Complex.mul_im, RCLike.conj_re, RCLike.conj_im] at hre
+    linarith
+  · intro h
+    apply Complex.ext
+    · simp [Complex.mul_re, Complex.mul_im, RCLike.conj_re, RCLike.conj_im, h]
+    · simp [Complex.mul_re, Complex.mul_im, RCLike.conj_re, RCLike.conj_im]
+
+theorem I_mul_conj_eq_iff_re_eq_im (w : ℂ) :
+    Complex.I * conj w = w ↔ w.re = w.im := by
+  constructor
+  · intro h
+    have hre := congrArg Complex.re h
+    have him := congrArg Complex.im h
+    simp [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+      RCLike.conj_re, RCLike.conj_im] at hre him
+    linarith
+  · intro h
+    apply Complex.ext
+    · simp [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        RCLike.conj_re, RCLike.conj_im]
+      linarith
+    · simp [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        RCLike.conj_re, RCLike.conj_im, h]
+
+theorem neg_I_mul_conj_eq_iff_re_eq_neg_im (w : ℂ) :
+    (-Complex.I) * conj w = w ↔ w.re = -w.im := by
+  constructor
+  · intro h
+    have hre := congrArg Complex.re h
+    have him := congrArg Complex.im h
+    simp [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+      RCLike.conj_re, RCLike.conj_im] at hre him
+    linarith
+  · intro h
+    apply Complex.ext
+    · simp [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        RCLike.conj_re, RCLike.conj_im]
+      linarith
+    · simp [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        RCLike.conj_re, RCLike.conj_im, h]
+
+/-- Fixed seam of `refl c 1`: the horizontal line through `c` (at `c = 1/2`, the real axis
+— the `conj` seam). -/
+theorem refl_one_fixes_iff (c s : ℂ) : refl c 1 s = s ↔ s.im = c.im := by
+  rw [refl_eq_iff_mul_conj_eq, one_mul_conj_eq_iff_im]
+  rw [Complex.sub_im, sub_eq_zero]
+
+/-- Fixed seam of `refl c (−1)`: the vertical line through `c` (at `c = 1/2`, the critical
+line — `kleinTumble_fixes_iff_on_seam` recovered). -/
+theorem refl_neg_one_fixes_iff (c s : ℂ) :
+    refl c (-1) s = s ↔ s.re = c.re := by
+  rw [refl_eq_iff_mul_conj_eq, neg_one_mul_conj_eq_iff_re]
+  rw [Complex.sub_re, sub_eq_zero]
+
+/-- Fixed seam of `refl c I`: the 45° diagonal through `c`. -/
+theorem refl_I_fixes_iff (c s : ℂ) :
+    refl c Complex.I s = s ↔ s.re - c.re = s.im - c.im := by
+  rw [refl_eq_iff_mul_conj_eq, I_mul_conj_eq_iff_re_eq_im]
+  rw [Complex.sub_re, Complex.sub_im]
+
+/-- Fixed seam of `refl c (−I)`: the 135° anti-diagonal through `c`. -/
+theorem refl_neg_I_fixes_iff (c s : ℂ) :
+    refl c (-Complex.I) s = s ↔ s.re - c.re = -(s.im - c.im) := by
+  rw [refl_eq_iff_mul_conj_eq, neg_I_mul_conj_eq_iff_re_eq_neg_im]
+  rw [Complex.sub_re, Complex.sub_im]
+
+/-- Conjugation by a rotation rotates the reflection parameter: `q ↦ p² q`. The quad's seams
+rotate for each other. -/
+theorem rot_conj_refl (c p q s : ℂ) :
+    rot c p (refl c q (rot c (conj p) s)) = refl c (p * p * q) s := by
+  unfold rot refl
+  have h1 : c + conj p * (s - c) - c = conj p * (s - c) := by ring
+  rw [h1]
+  have h2 : conj (conj p * (s - c)) = p * conj (s - c) := by
+    rw [map_mul]
+    simp
+  rw [h2]
+  ring
+
+/-- The quarter-turn rotates the horizontal seam into the vertical (critical) seam:
+conjugation by `I` sends `q = 1` to `q = I² · 1 = −1`. -/
+theorem quarter_rotates_axis_to_critical_seam (c s : ℂ) :
+    rot c Complex.I (refl c 1 (rot c (-Complex.I) s)) = refl c (-1) s := by
+  have := rot_conj_refl c Complex.I 1 s
+  simpa [Complex.conj_I] using this
+
+/-- At `c = 1/2`, the reflection `refl c (−1)` is `KleinTumble` (and `refl c 1` is `conj`). -/
+theorem refl_neg_one_seam_is_kleinTumble (s : ℂ) :
+    refl (1 / 2) (-1) s = KleinTumble s := by
+  unfold refl KleinTumble Tumble F
+  have hc : conj (s - 1 / 2) = conj s - 1 / 2 := by
+    have h12 : conj (1 / 2 : ℂ) = 1 / 2 := by
+      apply Complex.ext <;> simp
+    rw [map_sub, h12]
+  rw [hc]
+
+theorem refl_one_seam_is_conj (s : ℂ) : refl (1 / 2) 1 s = conj s := by
+  unfold refl
+  have hc : conj (s - 1 / 2) = conj s - 1 / 2 := by
+    have h12 : conj (1 / 2 : ℂ) = 1 / 2 := by
+      apply Complex.ext <;> simp
+    rw [map_sub, h12]
+  rw [hc]; ring
+
+/-- The half-turn about `c` is `TumbleAt c`, and fixes exactly `c` (Pass 8's centre map). -/
+theorem rot_half_is_tumbleAt (c s : ℂ) : rot c (-1) s = TumbleAt c s := by
+  unfold rot TumbleAt; ring
+
+theorem tumbleAt_fixes_iff_centre (c s : ℂ) : TumbleAt c s = s ↔ s = c := by
+  rw [← rot_half_is_tumbleAt]
+  exact rot_fixes_iff_centre c (-1) s (by norm_num)
+
+/-- At `c = 1/2`, `rot c (−1)` is the twin/tumble. -/
+theorem rot_half_is_tumble (s : ℂ) : rot (1 / 2) (-1) s = Tumble s := by
+  rw [tumble_eq_twin, rot_seam_eq_F, twin_is_phasor]
+
+
 end FortyTwoI.Lab.PhasorAction

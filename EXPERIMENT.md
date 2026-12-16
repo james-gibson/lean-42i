@@ -263,3 +263,34 @@ definition mentions no `H_bridge`, no `NontrivialZero`, no upstream definition �
 
 Gate: `scripts/check-phasor.sh` — 66 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eleventh pass — fixed seams of the quad: one rotation per plane is a tumble
+
+*"fixed seams. we can prove that cant we? one rotation in every plane is a tumble that can be
+rotated for in the quad"*. The fixed loci are the geometry of the quad about ANY centre `c`,
+not an accident of `1/2`. Two maps: `rot c p s = c + p (s − c)` and
+`refl c q s = c + q conj (s − c)`. Proven:
+
+- `rot_fixes_iff_centre`: any non-trivial rotation (`p ≠ 1`) about any centre fixes ONLY the
+  centre — a rotation has a point, never a seam.
+- `rot_comp`, `rot_involutive_iff`: rotations multiply phasors; the only involutive rotations
+  ("tumbles") are `p = 1` and `p = −1` — one non-identity tumble, the half-turn.
+- `rot_quarter_sq_tumble` (`I² = −1`, the tumble is the square of the quarter-turn — rotated
+  for in the quad) and `rot_quarter_fourth` (four quarter-turns return).
+- `refl_involutive`: every `refl c q` with `q * conj q = 1` is an involution (a tumble).
+- Four fixed seams, one per quad element `q ∈ {1, I, −1, −I}`:
+  `refl_one_fixes_iff` (horizontal `s.im = c.im`; at `c = 1/2` the real axis / `conj` seam),
+  `refl_neg_one_fixes_iff` (vertical `s.re = c.re`; at `c = 1/2` the critical line),
+  `refl_I_fixes_iff` (diagonal `s.re − c.re = s.im − c.im`),
+  `refl_neg_I_fixes_iff` (anti-diagonal `s.re − c.re = −(s.im − c.im)`).
+- `rot_conj_refl`: conjugation by a rotation rotates the reflection parameter `q ↦ p² q`;
+  `quarter_rotates_axis_to_critical_seam`: the quarter-turn sends the horizontal seam to the
+  vertical (critical) seam.
+- `refl_neg_one_seam_is_kleinTumble`, `refl_one_seam_is_conj`: at `c = 1/2` the two strip
+  seams are `KleinTumble` and `conj`.
+- `rot_half_is_tumbleAt`, `tumbleAt_fixes_iff_centre`, `rot_half_is_tumble`: `TumbleAt c` is
+  `rot c (−1)` and fixes exactly `c` (finishes Pass 8's centre-map theorem), and at `c = 1/2`
+  `rot c (−1)` is `Tumble`.
+
+Gate: `scripts/check-phasor.sh` — 82 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
