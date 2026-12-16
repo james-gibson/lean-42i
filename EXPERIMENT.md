@@ -1656,3 +1656,24 @@ Gate: `scripts/check-phasor.sh` — 518 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 529 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-third pass — `4 − 3 = 1` and the phase of ONE at `tan(π^e)`
+
+*"yes but 4 requires one to be defined as 4-3 = 1; and so i'm suggesting that the phase
+where ONE exists as a unique value, is tan(pi^e)"*.
+
+- **`4 − 3 = 1`**: `four_sub_three_eq_one_ring` holds in every ring; concretely ℕ, ℤ, ℝ,
+  and `ZMod 42` (`4-3=1`, `1≠0`). So `4` is `3+1`; arithmetic only.
+- **Phase of value 1 under tan**: `Real.tan (π/4) = 1`; `tan_add_pi_eq`: `tan (x+π)=tan x`
+  (`Real.tan_add_int_mul_pi`); `tan_one_phase_periodic`: any tan=1 phase returns every π;
+  `tan_one_phase_not_unique`: `π/4` and `π/4+π` are distinct and both have tan=1. So value
+  1 has a π-lattice of phases, not a unique real phase; uniqueness only modulo π.
+- **If `tan(π^e)=1` (not proved)**: `tan_pi_pow_e_phase_all_shifts`: all `π^e + nπ` have
+  tan=1; `tan_pi_pow_e_phase_shift_if_one`: `π^e + π` also has tan=1 and differs from
+  `π^e`. Exact criterion from Pass 72 remains: `tan(π^e)=1 → sin(π^e)=cos(π^e) ∧
+  cos(π^e)≠0`.
+- `tan_pi_pow_e_phase_claim` packages. The claim that ONE's unique phase is `tan(π^e)` is
+  not established; H_bridge open.
+
+Gate: `scripts/check-phasor.sh` — 536 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

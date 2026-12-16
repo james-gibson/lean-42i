@@ -7211,7 +7211,102 @@ theorem tan_pi_pow_e_comment :
     pi_pow_e_plus_one_ne_zero, Real.tan_pi_div_four, tan_pi_pow_e_eq_one_implies,
     tan_pi_pow_e_eq_one_iff_of_cos_ne_zero⟩
 
+/-! ## Pass 73 — `4 − 3 = 1` and the phase of ONE at `tan(π^e)`
+
+The reader's suggestion, verbatim: *"yes but 4 requires one to be defined as 4-3 = 1; and
+so i'm suggesting that the phase where ONE exists as a unique value, is tan(pi^e)"*.
+
+Graded exactly:
+
+- **`4 − 3 = 1`**: true by ring arithmetic in every ring
+  (`four_sub_three_eq_one_ring`) and concretely in ℕ, ℤ, ℝ, ℂ, and `ZMod 42` (where still
+  `1 ≠ 0`). So `4` is `3 + 1`; the subtraction identifies the unit `1`. This is arithmetic,
+  not a definition of a new phase.
+- **`tan(π/4) = 1` is the proved phase** (`Real.tan_pi_div_four`), and `tan` is
+  `π`-periodic (`tan_add_pi_eq`): `tan (x + π) = tan x`. Therefore the value `1` does NOT
+  have a unique phase on ℝ: `tan_one_phase_not_unique` exhibits two distinct phases
+  `π/4` and `π/4 + π`; `tan_one_phase_periodic`: any tan=1 phase recurs every `π`.
+  "Unique" can only mean unique modulo `π` (one residue class), not unique as a real number.
+- **If `tan(π^e) = 1` were assumed** (not proved here; Pass 72), periodicity would give
+  infinitely many phases `π^e + nπ` for all `n : ℤ`
+  (`tan_pi_pow_e_phase_all_shifts`), in particular `π^e + π` also has tan = 1 and differs
+  from `π^e` (`tan_pi_pow_e_phase_shift_if_one`). Earlier exact criterion still applies:
+  `tan(π^e)=1 → sin(π^e)=cos(π^e) ∧ cos(π^e)≠0` (`tan_pi_pow_e_eq_one_implies`).
+- So the suggestion that ONE's unique phase is `tan(π^e)` is NOT established; what is
+  proved is: `4−3=1`, `tan(π/4)=1`, tan has period π so value-1 phases are a whole
+  `π`-lattice, and under the unproved hypothesis `tan(π^e)=1` that phase would repeat at
+  `π^e + nπ` rather than be unique. `tan_pi_pow_e_phase_claim` packages. `H_bridge` open.
+-/
+
+/-- In every ring, `4 − 3 = 1`. -/
+theorem four_sub_three_eq_one_ring (R : Type*) [Ring R] :
+    (4 : R) - 3 = 1 := by
+  norm_num
+
+/-- `tan` has period π. -/
+theorem tan_add_pi_eq (x : ℝ) : Real.tan (x + Real.pi) = Real.tan x := by
+  simpa using Real.tan_add_int_mul_pi x 1
+
+/-- If `tan x = 1`, then `tan (x + π) = 1`. -/
+theorem tan_one_phase_periodic (x : ℝ) (h : Real.tan x = 1) :
+    Real.tan (x + Real.pi) = 1 := by
+  rw [tan_add_pi_eq, h]
+
+/-- The value `1` does not have a unique phase on ℝ: `π/4` and `π/4 + π` are distinct and
+both have tangent 1. -/
+theorem tan_one_phase_not_unique :
+    ∃ x y : ℝ, x ≠ y ∧ Real.tan x = 1 ∧ Real.tan y = 1 := by
+  refine ⟨Real.pi / 4, Real.pi / 4 + Real.pi, ?_, Real.tan_pi_div_four, ?_⟩
+  · intro h
+    have hpi : Real.pi = 0 := by linarith
+    exact Real.pi_pos.ne' hpi
+  · rw [tan_add_pi_eq, Real.tan_pi_div_four]
+
+/-- If `tan(π^e) = 1`, every integer π-shift also has tangent 1. -/
+theorem tan_pi_pow_e_phase_all_shifts
+    (h : Real.tan (Real.pi ^ Real.exp 1) = 1) (n : ℤ) :
+    Real.tan (Real.pi ^ Real.exp 1 + (n : ℝ) * Real.pi) = 1 := by
+  simpa using (Real.tan_add_int_mul_pi (Real.pi ^ Real.exp 1) n).trans h
+
+/-- Under the unproved hypothesis `tan(π^e) = 1`, the next π-shift is also a phase and is
+distinct from `π^e`. -/
+theorem tan_pi_pow_e_phase_shift_if_one
+    (h : Real.tan (Real.pi ^ Real.exp 1) = 1) :
+    Real.tan (Real.pi ^ Real.exp 1 + Real.pi) = 1 ∧
+      Real.pi ^ Real.exp 1 + Real.pi ≠ Real.pi ^ Real.exp 1 := by
+  refine ⟨tan_one_phase_periodic _ h, ?_⟩
+  intro he
+  have hpi : Real.pi = 0 := by linarith
+  exact Real.pi_pos.ne' hpi
+
+/-- **Phase suggestion graded**: `4 − 3 = 1` in rings; `tan(π/4) = 1`; tan has period π and
+value 1 has at least two distinct phases; if `tan(π^e)=1` (not proved), then all
+`π^e + nπ` phases also equal 1 and `π^e + π ≠ π^e`. Value ONE's phases are a lattice, not a
+unique real phase. -/
+theorem tan_pi_pow_e_phase_claim :
+    (∀ (R : Type*) [Ring R], (4 : R) - 3 = 1) ∧
+      ((4 : ℕ) - 3 = 1 ∧ (4 : ℤ) - 3 = 1 ∧ (4 : ℝ) - 3 = 1) ∧
+      ((4 : ZMod 42) - 3 = 1 ∧ (1 : ZMod 42) ≠ 0) ∧
+      (Real.tan (Real.pi / 4) = 1) ∧
+      (∃ x y : ℝ, x ≠ y ∧ Real.tan x = 1 ∧ Real.tan y = 1) ∧
+      (∀ x : ℝ, Real.tan x = 1 → Real.tan (x + Real.pi) = 1) ∧
+      (Real.tan (Real.pi ^ Real.exp 1) = 1 →
+        (∀ n : ℤ, Real.tan (Real.pi ^ Real.exp 1 + (n : ℝ) * Real.pi) = 1) ∧
+          Real.tan (Real.pi ^ Real.exp 1 + Real.pi) = 1 ∧
+          Real.pi ^ Real.exp 1 + Real.pi ≠ Real.pi ^ Real.exp 1) ∧
+      (Real.tan (Real.pi ^ Real.exp 1) = 1 →
+        Real.sin (Real.pi ^ Real.exp 1) = Real.cos (Real.pi ^ Real.exp 1) ∧
+          Real.cos (Real.pi ^ Real.exp 1) ≠ 0) := by
+  refine ⟨four_sub_three_eq_one_ring, ⟨by norm_num, by norm_num, by norm_num⟩,
+    ⟨by decide, by decide⟩, Real.tan_pi_div_four, tan_one_phase_not_unique,
+    tan_one_phase_periodic, ?_, ?_⟩
+  · intro h
+    exact ⟨tan_pi_pow_e_phase_all_shifts h, tan_pi_pow_e_phase_shift_if_one h⟩
+  · intro h
+    exact tan_pi_pow_e_eq_one_implies h
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

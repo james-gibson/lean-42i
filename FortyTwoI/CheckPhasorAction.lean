@@ -600,3 +600,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_eq_one_implies
 #print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_eq_one_iff_of_cos_ne_zero
 #print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_comment
+
+#print axioms FortyTwoI.Lab.PhasorAction.four_sub_three_eq_one_ring
+#print axioms FortyTwoI.Lab.PhasorAction.tan_add_pi_eq
+#print axioms FortyTwoI.Lab.PhasorAction.tan_one_phase_periodic
+#print axioms FortyTwoI.Lab.PhasorAction.tan_one_phase_not_unique
+#print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_phase_all_shifts
+#print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_phase_shift_if_one
+#print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_phase_claim
