@@ -4914,7 +4914,66 @@ theorem half_plane_and_circle_vs_ring :
   refine ⟨⟨1 / 2, by norm_num⟩, ⟨two_pi_radius_eq_one, two_radius_eq_inv_pi,
     radius_eq_inv_pi_div_two⟩, no_half_in_ZMod42⟩
 
+/-! ## Pass 52 — Vector to move, vector to rotate, plane to exist in, spot on the plane
+
+The reader's remark, verbatim: *"well it makes me think [2,3,7] = 42 assigned the zero
+partially for amusement. but [2, pi, e ^ i] = 0 might / you need a vector to move forward in.
+a vector to rotate in. a plane to exist in. and a spot on that plane"*.
+
+Reading `[2, π, e^i] = 0` as a pointer to the Euler/rotation geometry (not as a literal
+identity — the exact zero relation is `e^{iπ} + 1 = 0`, or with 2, `2 e^{iπ} + 2 = 0`; the
+bare `e^i` with 2 and π alone has no zero relation):
+
+- **Vector to move forward in**: a nonzero direction `1 : ℂ`; translation `x ↦ x + a` moves.
+- **Vector to rotate in**: `I : ℂ`, `I ≠ 0`, `I^2 = −1`, and `exp((π/2) i) = I` (the
+  quarter-turn); full turn `exp(π i) = −1`; `2` is the order/twin factor (`Tumble` period 2).
+- **Plane to exist in**: `ℂ` as 2-dimensional real plane — every `z = z.re + z.im · I`
+  (`1, I` span it; `a + b I = 0 → a = b = 0`, linear independence), so 2 = the two real
+  dimensions.
+- **Spot on that plane**: the null `1/2 : ℂ` (and the origin `0`): `1/2 ≠ 0`, fixed by
+  `Tumble` (`tumble_half`), the unique full fixed point of the quad (`all_views_fixed_iff_null`).
+
+`motion_geometry_roles` packages these; `two_euler_zero` records `e^{iπ}+1=0`,
+`2 e^{iπ}+2=0`. The 42 seed's choice (`[2,3,7]=42`) remains an assigned placement; the
+geometry is exact but does not discharge occupancy; `H_bridge` stays open.
+-/
+
+/-- Euler's zero relation doubled: `e^{iπ}+1=0` and `2 e^{iπ}+2=0`. -/
+theorem two_euler_zero :
+    Complex.exp (Real.pi * Complex.I) + 1 = 0 ∧
+      2 * Complex.exp (Real.pi * Complex.I) + 2 = 0 := by
+  constructor
+  · exact euler_identity
+  · rw [Complex.exp_pi_mul_I]
+    norm_num
+
+/-- **The four roles**: nonzero forward direction, rotation vector `I` (square −1, quarter-turn
+exp(π/2 i)), the real 2-plane spanned by `1, I` with linear independence, and the null spot
+`1/2` on it. -/
+theorem motion_geometry_roles :
+    ((1 : ℂ) ≠ 0 ∧ (2 : ℂ) ≠ 0) ∧
+      (Complex.I ≠ 0 ∧ Complex.I ^ 2 = -1 ∧
+        Complex.exp (Real.pi / 2 * Complex.I) = Complex.I) ∧
+      ((∀ z : ℂ, z = (z.re : ℂ) + (z.im : ℂ) * Complex.I) ∧
+        (∀ a b : ℝ, (a : ℂ) + (b : ℂ) * Complex.I = 0 → a = 0 ∧ b = 0)) ∧
+      ((1 / 2 : ℂ) ≠ 0 ∧ Tumble (1 / 2) = 1 / 2) := by
+  refine ⟨⟨by norm_num, by norm_num⟩, ⟨?_, ?_, quarter_turn_is_exp_pi_div_two⟩, ?_, ?_⟩
+  · intro h
+    have := congrArg Complex.im h
+    simp at this
+  · rw [pow_two, Complex.I_mul_I]
+  · constructor
+    · intro z
+      apply Complex.ext <;> simp
+    · intro a b h
+      have hre := congrArg Complex.re h
+      have him := congrArg Complex.im h
+      simp at hre him
+      exact ⟨hre, him⟩
+  · exact ⟨by norm_num, tumble_half⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

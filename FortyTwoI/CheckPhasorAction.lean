@@ -387,3 +387,6 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.two_radius_eq_inv_pi
 #print axioms FortyTwoI.Lab.PhasorAction.radius_eq_inv_pi_div_two
 #print axioms FortyTwoI.Lab.PhasorAction.half_plane_and_circle_vs_ring
+
+#print axioms FortyTwoI.Lab.PhasorAction.two_euler_zero
+#print axioms FortyTwoI.Lab.PhasorAction.motion_geometry_roles
