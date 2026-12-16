@@ -1636,3 +1636,23 @@ Gate: `scripts/check-phasor.sh` — 506 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 518 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventy-second pass — `tan(π^e)` comment: exact criteria, no placement of 1 proved
+
+*"a comment, i think this places the real value one at tan(pi^e)"*.
+
+- **Known inequalities of `π^e`**: `pi_pow_e_pos`, `pi_pow_e_ne_zero`,
+  `pi_lt_pi_pow_e` (`π < π^e` since `π > 1`, `e = exp 1 > 1`), and
+  `pi_pow_e_gt_pi_div_four` (`π/4 < π^e`), hence `pi_pow_e_ne_pi_div_four` and
+  `pi_pow_e_plus_one_ne_zero` (Pass 20).
+- **Where `tan = 1` is proved**: `quarter_turn_meets_at_one` / `Real.tan_pi_div_four` puts
+  `tan(π/4) = 1`; that is `π/4`, not `π^e` (`π^e ≠ π/4`).
+- **Exact criterion for `tan(π^e)=1`**: `tan_eq_one_imp_cos_ne_zero`;
+  `tan_pi_pow_e_eq_one_implies`: `tan(π^e)=1 → sin(π^e)=cos(π^e) ∧ cos(π^e)≠0`;
+  `tan_pi_pow_e_eq_one_iff_of_cos_ne_zero`: when `cos(π^e)≠0`, `tan(π^e)=1 ↔
+  sin(π^e)=cos(π^e)`. Neither `tan(π^e)=1` nor its negation is established here; a
+  floating approximation (~0.505) is not a ledger proof.
+- `tan_pi_pow_e_comment` packages. No bridge touched; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 529 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

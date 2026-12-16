@@ -7116,7 +7116,103 @@ theorem singletons_three_ties_package :
     norm_num
   · exact ⟨by apply Complex.ext <;> simp, by unfold rhCoord; norm_num⟩
 
+/-! ## Pass 72 — `tan(π^e)`: exact criteria, not a placement of 1 without proof
+
+The reader's comment, verbatim: *"a comment, i think this places the real value one at
+tan(pi^e)"*.
+
+Graded precisely:
+
+- **Known positivity/inequalities of `π^e`:** `pi_pow_e_pos`: `0 < π^e`; `pi_pow_e_ne_zero`;
+  `pi_lt_pi_pow_e`: `π < π^e` (because `π > 1` and `e = exp 1 > 1`); hence
+  `pi_pow_e_gt_pi_div_four`: `π / 4 < π^e`, so `π^e ≠ π/4` and `π^e + 1 ≠ 0`
+  (`pi_pow_e_plus_one_ne_zero` from Pass 20).
+- **Where `tan = 1` is proved:** `quarter_turn_meets_at_one` puts `tan (π/4) = 1` (and
+  `sin = cos = √2/2`). That is at `π/4`, not at `π^e`; `π^e ≠ π/4` by the inequality above.
+- **Criterion for `tan(π^e) = 1`:** `tan_pi_pow_e_eq_one_implies`:
+  `tan(π^e) = 1 → sin(π^e) = cos(π^e) ∧ cos(π^e) ≠ 0`; and conversely when
+  `cos(π^e) ≠ 0`: `tan_pi_pow_e_eq_one_iff_of_cos_ne_zero`:
+  `tan(π^e) = 1 ↔ sin(π^e) = cos(π^e)`. Equivalently it would place `π^e` at a `π/4`
+  offset modulo `π`; none of that is proved here. `tan(π^e) = 1` is NOT established by the
+  receipts, and not refuted here either (a numerical approximation is not a ledger proof).
+- `tan_pi_pow_e_comment` packages the proven positivity/inequality facts, the known
+  `tan(π/4) = 1`, and the exact criterion. Nothing touches `H_bridge`; RH stays open.
+-/
+
+theorem one_lt_pi : (1 : ℝ) < Real.pi := by
+  have h := Real.pi_gt_three
+  linarith
+
+theorem one_lt_real_exp_one : (1 : ℝ) < Real.exp 1 := by
+  rw [Real.one_lt_exp_iff]
+  norm_num
+
+theorem pi_pow_e_pos : (0 : ℝ) < Real.pi ^ Real.exp 1 :=
+  Real.rpow_pos_of_pos Real.pi_pos _
+
+theorem pi_pow_e_ne_zero : (Real.pi ^ Real.exp 1 : ℝ) ≠ 0 :=
+  pi_pow_e_pos.ne'
+
+/-- Since `π > 1` and `e = exp 1 > 1`, `π < π^e`. -/
+theorem pi_lt_pi_pow_e : Real.pi < Real.pi ^ Real.exp 1 := by
+  have h := Real.rpow_lt_rpow_of_exponent_lt one_lt_pi one_lt_real_exp_one
+  simpa using h
+
+theorem pi_pow_e_gt_pi_div_four : Real.pi / 4 < Real.pi ^ Real.exp 1 := by
+  have h1 : Real.pi / 4 < Real.pi := by linarith [Real.pi_pos]
+  exact lt_trans h1 pi_lt_pi_pow_e
+
+theorem pi_pow_e_ne_pi_div_four :
+    Real.pi ^ Real.exp 1 ≠ Real.pi / 4 := by
+  intro h
+  linarith [pi_pow_e_gt_pi_div_four]
+
+/-- If `tan x = 1`, then `cos x ≠ 0`. -/
+theorem tan_eq_one_imp_cos_ne_zero (x : ℝ) (h : Real.tan x = 1) :
+    Real.cos x ≠ 0 := by
+  intro hc
+  rw [Real.tan_eq_sin_div_cos, hc, div_zero] at h
+  norm_num at h
+
+/-- If `tan(π^e) = 1`, then `sin(π^e) = cos(π^e)` and `cos(π^e) ≠ 0`. -/
+theorem tan_pi_pow_e_eq_one_implies :
+    Real.tan (Real.pi ^ Real.exp 1) = 1 →
+      Real.sin (Real.pi ^ Real.exp 1) = Real.cos (Real.pi ^ Real.exp 1) ∧
+        Real.cos (Real.pi ^ Real.exp 1) ≠ 0 := by
+  intro h
+  have hc := tan_eq_one_imp_cos_ne_zero _ h
+  exact ⟨(tan_one_iff_sin_eq_cos _ hc).mp h, hc⟩
+
+/-- When `cos(π^e) ≠ 0`, `tan(π^e) = 1` is exactly `sin(π^e) = cos(π^e)`. -/
+theorem tan_pi_pow_e_eq_one_iff_of_cos_ne_zero
+    (hcos : Real.cos (Real.pi ^ Real.exp 1) ≠ 0) :
+    Real.tan (Real.pi ^ Real.exp 1) = 1 ↔
+      Real.sin (Real.pi ^ Real.exp 1) = Real.cos (Real.pi ^ Real.exp 1) :=
+  tan_one_iff_sin_eq_cos _ hcos
+
+/-- **Comment graded**: `π^e > 0`, `π^e ≠ 0`, `π < π^e`, `π^e ≠ π/4`, `π^e + 1 ≠ 0`;
+`tan(π/4) = 1` is proved at `π/4`, not at `π^e`; `tan(π^e)=1` would force
+`sin(π^e)=cos(π^e)` and nonzero cosine, and conversely under nonzero cosine. No proof of
+`tan(π^e)=1`; no bridge touched. -/
+theorem tan_pi_pow_e_comment :
+    (0 < Real.pi ^ Real.exp 1) ∧
+      (Real.pi ^ Real.exp 1 ≠ 0) ∧
+      (Real.pi < Real.pi ^ Real.exp 1) ∧
+      (Real.pi ^ Real.exp 1 ≠ Real.pi / 4) ∧
+      ((Real.pi : ℝ) ^ (Real.exp 1) + 1 ≠ 0) ∧
+      (Real.tan (Real.pi / 4) = 1) ∧
+      (Real.tan (Real.pi ^ Real.exp 1) = 1 →
+        Real.sin (Real.pi ^ Real.exp 1) = Real.cos (Real.pi ^ Real.exp 1) ∧
+          Real.cos (Real.pi ^ Real.exp 1) ≠ 0) ∧
+      (Real.cos (Real.pi ^ Real.exp 1) ≠ 0 →
+        (Real.tan (Real.pi ^ Real.exp 1) = 1 ↔
+          Real.sin (Real.pi ^ Real.exp 1) = Real.cos (Real.pi ^ Real.exp 1))) :=
+  ⟨pi_pow_e_pos, pi_pow_e_ne_zero, pi_lt_pi_pow_e, pi_pow_e_ne_pi_div_four,
+    pi_pow_e_plus_one_ne_zero, Real.tan_pi_div_four, tan_pi_pow_e_eq_one_implies,
+    tan_pi_pow_e_eq_one_iff_of_cos_ne_zero⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

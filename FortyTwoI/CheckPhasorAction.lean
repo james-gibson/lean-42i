@@ -588,3 +588,15 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.rh_ties_to_e
 #print axioms FortyTwoI.Lab.PhasorAction.forty_two_i_has_null
 #print axioms FortyTwoI.Lab.PhasorAction.singletons_three_ties_package
+
+#print axioms FortyTwoI.Lab.PhasorAction.one_lt_pi
+#print axioms FortyTwoI.Lab.PhasorAction.one_lt_real_exp_one
+#print axioms FortyTwoI.Lab.PhasorAction.pi_pow_e_pos
+#print axioms FortyTwoI.Lab.PhasorAction.pi_pow_e_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.pi_lt_pi_pow_e
+#print axioms FortyTwoI.Lab.PhasorAction.pi_pow_e_gt_pi_div_four
+#print axioms FortyTwoI.Lab.PhasorAction.pi_pow_e_ne_pi_div_four
+#print axioms FortyTwoI.Lab.PhasorAction.tan_eq_one_imp_cos_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_eq_one_implies
+#print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_eq_one_iff_of_cos_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.tan_pi_pow_e_comment
