@@ -67,3 +67,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.grh_tumble_transports_zero
 #print axioms FortyTwoI.Lab.PhasorAction.grh_quadratic_tumble_self
 #print axioms FortyTwoI.Lab.PhasorAction.chi7_is_odd_character
+
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_eq_one_sub_conj
+#print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_untumbled_iff_seam_set
+#print axioms FortyTwoI.Lab.PhasorAction.untumbled_iff_rh
+#print axioms FortyTwoI.Lab.PhasorAction.untumbled_to_rh
+#print axioms FortyTwoI.Lab.PhasorAction.rh_to_untumbled
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_untumbled_iff_single_point
+#print axioms FortyTwoI.Lab.PhasorAction.level_invariant_under_kleinTumble

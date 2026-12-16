@@ -235,3 +235,31 @@ functional equation (`DirichletCharacter.IsPrimitive.completedLFunction_one_sub`
   `tumbleMod7` (`χ₇(−d) = −χ₇(d)` — the tumble flips the character sign, activating `I` in
   `rootNumber`), and with zero sum over the week (`∑ χ₇ = 0`, the exact cancellation
   hypothesis in Mathlib's proof of `completedLFunction_one_sub`).
+
+## Tenth pass — the direct link: KleinTumble ↔ RhStatement, no bridge, no upstream definition
+
+*"can we link klein tumbles to RhStatement? i think theres something to say that our h bridge
+may or may not match upstream definitions, but these tumbles dont use either"*.
+
+The 0.42.0 chain routed through `H_bridge` in the middle (`H_bridge ↔ untumbled`,
+`H_bridge ↔ RhStatement`). But `KleinTumble s = 1 − conj s` is a bare map on ℂ — its
+definition mentions no `H_bridge`, no `NontrivialZero`, no upstream definition — and
+`kleinTumble_fixes_iff_on_seam` is pointwise, so the equivalence closes directly:
+
+- `kleinTumble_eq_one_sub_conj` — the definition, displayed.
+- `kleinTumble_untumbled_iff_seam_set` — for ANY set `S` of complex points (no zeros, no ζ,
+  no RH): `(∀ s ∈ S, KleinTumble s = s) ↔ (∀ s ∈ S, s.re = 1/2)`.
+- `untumbled_iff_rh` — setting `S := {s | NontrivialZero s}`:
+  `(∀ s, NontrivialZero s → KleinTumble s = s) ↔ RhStatement`, **unconditionally**, where
+  `RhStatement` is the ledger's statement, verbatim (`∀ s, NontrivialZero s → s.re = 1/2`;
+  same text as `FortyTwoI.Reduction.RhStatement`, 0.36.0). No `H_bridge` in statement or
+  proof and no upstream statement (`RiemannHypothesis`, `StripRH`) anywhere in the argument.
+- `untumbled_to_rh` / `rh_to_untumbled` — the two implications, named.
+- `tumble_untumbled_iff_single_point` — contrast: the pure `Tumble` fixes only `(1/2, 0)`,
+  so "every zero is Tumble-fixed" says every zero is the null point — NOT RhStatement. Only
+  the composite `KleinTumble` (fixed line) makes the fixed-point statement equivalent to RH.
+- `level_invariant_under_kleinTumble` — the level is closed under the composite,
+  unconditionally (conjugation via `riemannZeta_conj`, then `h_zero_symmetry`).
+
+Gate: `scripts/check-phasor.sh` — 66 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

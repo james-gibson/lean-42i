@@ -991,4 +991,105 @@ theorem chi7_is_odd_character :
     weekDays.all (fun a => weekDays.all (fun b => chi7 (a * b) == chi7 a * chi7 b)) = true := by
   decide
 
+/-! ## Pass 10 — KleinTumble linked directly to `RhStatement`, no bridge and no upstream definition
+
+The reader's observation (skillz `docs/ocd/shadow/README.md`, "KleinTumble to RhStatement
+directly"), verbatim: *"can we link klein tumbles to RhStatement? i think theres something
+to say that our h bridge may or may not match upstream definitions, but these tumbles dont
+use either"*.
+
+The 0.42.0 chain went through `H_bridge` in the middle:
+`H_bridge ↔ (every zero is KleinTumble-fixed)` (`h_bridge_iff_untumbled`) and
+`H_bridge ↔ RhStatement` (0.36.0 `bridge_iff_rh`). But `H_bridge` is a *formalization-layer*
+hypothesis (folded-charge agreement in `Departure`), and "our `H_bridge`" may or may not
+match the upstream statements (`RiemannHypothesis` / `StripRH`). The tumbles do not touch
+any of that: `Tumble s = 1 − s` and `KleinTumble s = 1 − conj s` are bare maps on ℂ —
+their definitions mention no `H_bridge`, no `NontrivialZero`, no upstream definition, not
+even `Departure`. So the link is a single pointwise algebra fact
+(`kleinTumble_fixes_iff_on_seam`: `KleinTumble s = s ↔ s.re = 1/2`) applied to the zero set:
+
+- `kleinTumble_untumbled_iff_seam_set` — for ANY set `S` of complex points (nothing in the
+  hypothesis refers to zeros, ζ, or any definition): `(∀ s ∈ S, KleinTumble s = s) ↔
+  (∀ s ∈ S, s.re = 1/2)`.
+- `untumbled_iff_rh` — setting `S := {s | NontrivialZero s}`:
+  `(∀ s, NontrivialZero s → KleinTumble s = s) ↔ RhStatement` **unconditionally**,
+  with `RhStatement := ∀ s, NontrivialZero s → s.re = 1/2` — the ledger's statement (same
+  text as `FortyTwoI.Reduction.RhStatement`, branch 42i-verified-reduction-0.36.0; restated
+  here because that branch's `Reduction.lean` is not in this branch's import closure).
+  The proof unfolds `RhStatement` and applies the pointwise iff in each direction; no
+  `H_bridge` appears in statement or proof (print axioms: the standard trio only).
+- `tumble_untumbled_iff_single_point` — contrast, to show WHY the composite is the right
+  statement: the pure `Tumble` (`s ↦ 1 − s`) fixes only the single point `(1/2, 0)`, so
+  "every zero is Tumble-fixed" says every zero is `1/2` (i.e. the level is just the null
+  point) — *not* RhStatement. The composite `KleinTumble = Tumble ∘ conj` fixes the whole
+  critical line, and that is exactly what makes "every zero is KleinTumble-fixed" equivalent
+  to `RhStatement`.
+- `level_invariant_under_kleinTumble` — the level is closed under the composite
+  (unconditional: conjugation via `riemannZeta_conj`, then Tumble via `h_zero_symmetry`):
+  the zero set is a union of KleinTumble orbits — fixed points on the seam, 2-cycles off it.
+
+So: **the tumble statement and `RhStatement` are the same statement, provable with no
+bridge and no upstream definition in play**; any bridge-recension (ours or upstream's) is a
+separate layer, and translating between definitions is a pointwise identity here.
+-/
+
+/-- The ledger's Riemann Hypothesis statement, verbatim (`∀ s, NontrivialZero s → s.re = 1/2`,
+the text of `FortyTwoI.Reduction.RhStatement`, 0.36.0), restated where it is needed because
+this branch's import closure does not carry `Reduction.lean`. -/
+def RhStatement : Prop := ∀ s : ℂ, NontrivialZero s → s.re = 1 / 2
+
+/-- `KleinTumble` is the bare complex map `s ↦ 1 − conj s` — nothing in its definition (or
+the next statement's) mentions `H_bridge`, `NontrivialZero`, `Departure`, or any upstream
+definition. -/
+theorem kleinTumble_eq_one_sub_conj (s : ℂ) : KleinTumble s = 1 - conj s := by
+  unfold KleinTumble
+  rw [tumble_eq_twin]
+
+/-- The pointwise algebra, lifted to ANY set of complex points: `KleinTumble` fixes exactly
+the critical line. This needs no zeros, no ζ, no RH — only the map `1 − conj s`. -/
+theorem kleinTumble_untumbled_iff_seam_set (S : Set ℂ) :
+    (∀ s ∈ S, KleinTumble s = s) ↔ ∀ s ∈ S, s.re = 1 / 2 := by
+  constructor <;> intro h s hs
+  · exact (kleinTumble_fixes_iff_on_seam s).mp (h s hs)
+  · exact (kleinTumble_fixes_iff_on_seam s).mpr (h s hs)
+
+/-- **The direct link**: "every non-trivial zero is un-tumbled (fixed by `KleinTumble`)" IS
+`RhStatement` — unconditionally, with no `H_bridge` in statement or proof and no upstream
+definition (`RiemannHypothesis`, `StripRH`) anywhere in the argument. Any relation to a bridge
+or to another formalization's RH is a separate layer; the tumble statement and RhStatement
+are the same statement of pure complex algebra applied to the zero set. -/
+theorem untumbled_iff_rh :
+    (∀ s : ℂ, NontrivialZero s → KleinTumble s = s) ↔ RhStatement := by
+  unfold RhStatement
+  constructor <;> intro h s hz
+  · exact (kleinTumble_fixes_iff_on_seam s).mp (h s hz)
+  · exact (kleinTumble_fixes_iff_on_seam s).mpr (h s hz)
+
+/-- Both directions, stated as implications — the forever-useful pair. -/
+theorem untumbled_to_rh
+    (hu : ∀ s : ℂ, NontrivialZero s → KleinTumble s = s) : RhStatement :=
+  untumbled_iff_rh.mp hu
+
+theorem rh_to_untumbled (hrh : RhStatement) :
+    ∀ s : ℂ, NontrivialZero s → KleinTumble s = s :=
+  untumbled_iff_rh.mpr hrh
+
+/-- Contrast: the pure `Tumble` (`s ↦ 1 − s`) fixes only the single point `(1/2, 0)`, so
+"every zero is Tumble-fixed" says every zero equals `(1/2, 0)` — NOT RhStatement. Only the
+composite `KleinTumble` (fixed line) makes the fixed-point statement equivalent to RH. -/
+theorem tumble_untumbled_iff_single_point :
+    (∀ s : ℂ, NontrivialZero s → Tumble s = s) ↔
+      ∀ s : ℂ, NontrivialZero s → s = 1 / 2 := by
+  constructor <;> intro h s hz
+  · exact (tumble_fixes_iff_point s).mp (h s hz)
+  · exact (tumble_fixes_iff_point s).mpr (h s hz)
+
+/-- The level is closed under `KleinTumble` (unconditional): conjugation via
+`riemannZeta_conj`, then the functional equation via `h_zero_symmetry`. So the zero set is a
+union of `KleinTumble` orbits — points on the seam (fixed) and pairs off it. -/
+theorem level_invariant_under_kleinTumble (s : ℂ) (hz : NontrivialZero s) :
+    NontrivialZero (KleinTumble s) := by
+  unfold KleinTumble
+  exact level_invariant_under_halfturn _ (level_invariant_under_conj s hz)
+
 end FortyTwoI.Lab.PhasorAction
