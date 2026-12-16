@@ -3065,7 +3065,100 @@ theorem four_d_null_point_stuck :
   · rw [conj_half, orbitVec_null]
   · rw [kleinTumble_half, orbitVec_null]
 
+/-! ## Pass 30 — Rotate the shtuka first: phase and distance are view coordinates
+
+The reader's point after the blog (an unreleased, unverified external claim; not a receipt):
+*"you need a 'rotation' of the shtuka before you had 'phase' or distance"*.
+
+In the formal orbit picture the shtuka-level object is the 4-view vector
+`orbitVec s = (s, Tumble s, conj s, KleinTumble s)` (Pass 29), on which the quad acts as the
+three double transpositions. The coordinate numbers `re(s)` and `im(s)` are only the view
+after a rotation; the signed quantities become coordinates of a rotated view:
+
+- `shtuka_rotation_invariants`: Wobble and `|im|` are rotation-invariant —
+  `Wobble (g s) = Wobble s` and `|(g s).im| = |s.im|` for every quad element `g`.
+- `shtuka_signs_relative`: signed distance (`Departure = re − 1/2`) and signed phase
+  (`im`) change sign under rotations: `Tumble` flips both; `conj` keeps distance, flips
+  phase; `KleinTumble` flips distance, keeps phase. Only after choosing a view (a rotation)
+  do phase and signed distance acquire their signs.
+- `shtuka_views_coordinates`: the four rotated views are
+  `s = (1/2 + δ, y)`, `Tumble s = (1/2 − δ, −y)`, `conj s = (1/2 + δ, −y)`,
+  `KleinTumble s = (1/2 − δ, y)` with `δ = Departure s`, `y = im s` — a rectangle in
+  (distance, phase) coordinates.
+- `shtuka_diag_has_no_phase_distance`: on the diagonal 4d null point
+  (`orbitVec s = quadNullPoint`), `s = 1/2` and `Departure = 0`, `im = 0`, `Wobble = 0`:
+  no rotation produces a nonzero phase or distance from the absolute null shtuka.
+
+So: rotation (view choice) comes first; phase and distance are coordinates of the rotated
+views; their magnitudes are the shtuka invariants; the null is the unique rotation-fixed
+diagonal with neither. No claim about the external "absolute shtuka"; `H_bridge` remains the
+open hinge in the 42i ledger (`bridge_iff_rh`).
+-/
+
+/-- Rotation-invariant quantities of the shtuka orbit: Wobble and absolute phase `|im|`. -/
+theorem shtuka_rotation_invariants (s : ℂ) :
+    (Wobble (Tumble s) = Wobble s ∧ Wobble (conj s) = Wobble s ∧
+      Wobble (KleinTumble s) = Wobble s) ∧
+    (|(Tumble s).im| = |s.im| ∧ |(conj s).im| = |s.im| ∧
+      |(KleinTumble s).im| = |s.im|) := by
+  constructor
+  · refine ⟨tumble_keeps_address s, ?_, (kleinTumble_flips_departure s).2⟩
+    unfold Wobble
+    simp [RCLike.conj_re]
+  · refine ⟨?_, ?_, ?_⟩
+    · rw [tumble_im, abs_neg]
+    · have hc : (conj s).im = -s.im := by simp [RCLike.conj_im]
+      rw [hc, abs_neg]
+    · rw [(kleinTumble_re_im s).2]
+
+/-- Signed distance (`Departure`) and signed phase (`im`) are relative to the chosen quad
+rotation. -/
+theorem shtuka_signs_relative (s : ℂ) :
+    Departure (Tumble s) = -Departure s ∧ (Tumble s).im = -s.im ∧
+      Departure (conj s) = Departure s ∧ (conj s).im = -s.im ∧
+      Departure (KleinTumble s) = -Departure s ∧ (KleinTumble s).im = s.im := by
+  refine ⟨?_, tumble_im s, ?_, ?_, (kleinTumble_flips_departure s).1,
+    (kleinTumble_re_im s).2⟩
+  · rw [tumble_eq_twin]
+    unfold Departure
+    have h : (1 - s).re = 1 - s.re := by simp
+    rw [h]; ring
+  · unfold Departure
+    simp [RCLike.conj_re]
+  · simp [RCLike.conj_im]
+
+/-- The four rotated views of the shtuka are the rectangle `(1/2 ± δ, ± y)` in (distance,
+phase) coordinates. -/
+theorem shtuka_views_coordinates (s : ℂ) :
+    s = (⟨1 / 2 + Departure s, s.im⟩ : ℂ) ∧
+      Tumble s = (⟨1 / 2 - Departure s, -s.im⟩ : ℂ) ∧
+      conj s = (⟨1 / 2 + Departure s, -s.im⟩ : ℂ) ∧
+      KleinTumble s = (⟨1 / 2 - Departure s, s.im⟩ : ℂ) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · apply Complex.ext
+    · simp [Departure]
+    · simp
+  · apply Complex.ext
+    · rw [tumble_re]; simp [Departure]; ring
+    · rw [tumble_im]
+  · apply Complex.ext
+    · simp [Departure, RCLike.conj_re]
+    · simp [RCLike.conj_im]
+  · rw [kleinTumble_eq_one_sub_conj]
+    apply Complex.ext <;> simp [Departure, RCLike.conj_re, RCLike.conj_im] <;> ring
+
+/-- The diagonal 4d null shtuka has neither phase nor distance: every rotation leaves it at
+`(1/2, 0)` with zero Departure and zero Wobble. -/
+theorem shtuka_diag_has_no_phase_distance (s : ℂ) (h : orbitVec s = quadNullPoint) :
+    s = 1 / 2 ∧ Departure s = 0 ∧ s.im = 0 ∧ Wobble s = 0 := by
+  have hs : s = 1 / 2 := (orbitVec_diag_iff_null s).mp h
+  refine ⟨hs, ?_, ?_, ?_⟩
+  · rw [hs]; unfold Departure; norm_num
+  · rw [hs]; simp
+  · rw [hs]; exact null_has_zero_wobble
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

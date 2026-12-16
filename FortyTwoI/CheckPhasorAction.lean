@@ -248,3 +248,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.orbitVec_diag_iff_null
 #print axioms FortyTwoI.Lab.PhasorAction.orbitVec_stuck_iff_null
 #print axioms FortyTwoI.Lab.PhasorAction.four_d_null_point_stuck
+
+#print axioms FortyTwoI.Lab.PhasorAction.shtuka_rotation_invariants
+#print axioms FortyTwoI.Lab.PhasorAction.shtuka_signs_relative
+#print axioms FortyTwoI.Lab.PhasorAction.shtuka_views_coordinates
+#print axioms FortyTwoI.Lab.PhasorAction.shtuka_diag_has_no_phase_distance

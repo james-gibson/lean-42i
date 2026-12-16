@@ -708,3 +708,29 @@ open).
 
 Gate: `scripts/check-phasor.sh` — 220 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirtieth pass — Rotate the shtuka first: phase and distance are view coordinates
+
+External pointer read (MindStudio blog on an unreleased, unverified "absolute shtuka" claim;
+not treated as ledger content). The structural point: *"you need a 'rotation' of the shtuka
+before you had 'phase' or distance"*. Formalized in the orbit picture:
+
+- The shtuka-level object is the 4-view vector `orbitVec s = (s, Tumble s, conj s,
+  KleinTumble s)` (Pass 29); quad elements act as three double transpositions. `re`/`im` are
+  a view after a rotation.
+- `shtuka_rotation_invariants`: `Wobble` and `|im|` are invariant under all quad rotations:
+  `Wobble (g s) = Wobble s` and `|(g s).im| = |s.im|`.
+- `shtuka_signs_relative`: signed distance (`Departure`) and signed phase (`im`) are view
+  coordinates: `Tumble` flips both; `conj` keeps distance, flips phase; `KleinTumble` flips
+  distance, keeps phase.
+- `shtuka_views_coordinates`: the four rotated views are
+  `(1/2+δ, y)`, `(1/2−δ, −y)`, `(1/2+δ, −y)`, `(1/2−δ, y)` with `δ = Departure s`,
+  `y = im s` — a rectangle in (distance, phase) coordinates.
+- `shtuka_diag_has_no_phase_distance`: on the diagonal 4d null point (`orbitVec s =
+  quadNullPoint`), `s = 1/2`, `Departure = 0`, `im = 0`, `Wobble = 0`: no rotation produces
+  nonzero phase or distance from the absolute null shtuka.
+
+No claim about the external object; `H_bridge` remains the open hinge (`bridge_iff_rh`).
+
+Gate: `scripts/check-phasor.sh` — 224 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
