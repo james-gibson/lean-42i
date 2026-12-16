@@ -305,3 +305,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.charged_asymmetric_break_not_conjugate
 #print axioms FortyTwoI.Lab.PhasorAction.zero_charge_both_signs
 #print axioms FortyTwoI.Lab.PhasorAction.charged_null_zero
+
+#print axioms FortyTwoI.Lab.PhasorAction.prime_negative_charge_factor
+#print axioms FortyTwoI.Lab.PhasorAction.chargedFactor_ratio
+#print axioms FortyTwoI.Lab.PhasorAction.chargedEulerProduct_tprod
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_of_halfplane_not_halfplane

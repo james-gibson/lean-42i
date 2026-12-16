@@ -3874,7 +3874,130 @@ theorem charged_null_zero (σ : ℝ) : σ * Departure (1 / 2 : ℂ) = 0 := by
   unfold Departure
   norm_num
 
+/-! ## Pass 39 — Negatively charge the primes by Euler's −1: ζ(2s)/ζ(s) and the limits of the tumble
+
+The reader's comment, verbatim: *"negatively charge the primes via the quad rotation tumble
+over into the nontrivials and trace the change with eulers identity accross the presumed
+bridge"*.
+
+Formalized on the convergent side only (Re s > 1), where Mathlib's Euler product holds:
+
+- `eulerFactor s p = (1 − p^{-s})⁻¹`; `chargedEulerFactor s p = (1 + p^{-s})⁻¹`.
+- `prime_negative_charge_factor`: charging a prime negatively WITH Euler's identity means
+  multiplying its phasor by `exp(π i) = −1`:
+  `(1 − exp(π i) * p^{-s})⁻¹ = (1 + p^{-s})⁻¹` — the Euler value turns the local factor's
+  minus into a plus.
+- `chargedFactor_ratio`: locally `(1 + x)⁻¹ = (1 − x²)⁻¹ / (1 − x)⁻¹`.
+- `chargedEulerProduct_tprod`: for `Re s > 1`,
+  `∏' p, (1 + p^{-s})⁻¹ = ζ(2s) / ζ(s)` — the negatively charged prime product is the ratio
+  ζ(2s)/ζ(s) (via `HasProd.div` on Mathlib's Euler products at s and 2s). On analytic
+  continuation the denominator's zeros are the nontrivial zeros (poles of the charged
+  product), the numerator's zeros are half of ζ's zeros — the "change" traced algebraically.
+- `tumble_of_halfplane_not_halfplane`: the tumble `Tumble s = 1 − s` sends `Re s > 1` to
+  `Re < 0`. The Euler product does NOT converge on the tumbled side; crossing from primes to
+  nontrivial zeros is analytic continuation / the presumed bridge, not a termwise tumble.
+  Nothing here discharges `H_bridge` (`bridge_iff_rh` still the open hinge); no zero position
+  is claimed.
+-/
+
+/-- The Euler factor at a prime. -/
+noncomputable def eulerFactor (s : ℂ) (p : Nat.Primes) : ℂ :=
+  (1 - (p : ℂ) ^ (-s))⁻¹
+
+/-- The Euler factor with the prime negatively charged (phasor multiplied by Euler's `−1`). -/
+noncomputable def chargedEulerFactor (s : ℂ) (p : Nat.Primes) : ℂ :=
+  (1 + (p : ℂ) ^ (-s))⁻¹
+
+/-- **Negative prime charge is Euler's identity**: `(1 − exp(π i) p^{-s})⁻¹ = (1 + p^{-s})⁻¹`. -/
+theorem prime_negative_charge_factor (s : ℂ) (p : Nat.Primes) :
+    (1 - Complex.exp (Real.pi * Complex.I) * (p : ℂ) ^ (-s))⁻¹ =
+      chargedEulerFactor s p := by
+  unfold chargedEulerFactor
+  rw [Complex.exp_pi_mul_I]
+  congr 1
+  ring
+
+/-- Local charged-factor ratio: `(1 + x)⁻¹ = (1 − x²)⁻¹ / (1 − x)⁻¹`. -/
+theorem chargedFactor_ratio (x : ℂ) (h1 : 1 - x ≠ 0) (h2 : 1 - x ^ 2 ≠ 0) :
+    (1 + x)⁻¹ = (1 - x ^ 2)⁻¹ / (1 - x)⁻¹ := by
+  have h3 : 1 + x ≠ 0 := by
+    intro h
+    apply h2
+    rw [show 1 - x ^ 2 = (1 - x) * (1 + x) by ring, h, mul_zero]
+  field_simp [h1, h2, h3]
+  ring
+
+set_option maxHeartbeats 1600000 in
+/-- **The negatively charged prime product is `ζ(2s)/ζ(s)`** for `Re s > 1`. -/
+theorem eulerFactor_ratio_eq_charged {s : ℂ} (hs : 1 < s.re) (p : Nat.Primes) :
+    eulerFactor (2 * s) p / eulerFactor s p = chargedEulerFactor s p := by
+  set x : ℂ := (p : ℂ) ^ (-s) with hx
+  have hpC : (p : ℂ) ≠ 0 := by
+    have hp0 : (p : ℕ) ≠ 0 := p.2.ne_zero
+    exact_mod_cast hp0
+  have hx2 : (p : ℂ) ^ (-(2 * s)) = x ^ 2 := by
+    rw [show -(2 * s) = (-s) + (-s) by ring, Complex.cpow_add _ _ hpC, hx]
+    ring
+  have hp1 : (1 : ℝ) < (p : ℝ) := by
+    have hp2 : 2 ≤ (p : ℕ) := p.2.two_le
+    have h1' : (1 : ℝ) < ((p : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 < (p : ℕ))
+    simpa using h1'
+  have hp0R : (0 : ℝ) < (p : ℝ) := by linarith
+  have hnorm : ‖x‖ < 1 := by
+    have hcast : (p : ℂ) = ((p : ℝ) : ℂ) := by simp
+    rw [hx, hcast, Complex.norm_cpow_eq_rpow_re_of_pos hp0R]
+    have hre : (-s).re = -s.re := by simp
+    rw [hre]
+    exact Real.rpow_lt_one_of_one_lt_of_neg hp1 (by linarith)
+  have h1 : 1 - x ≠ 0 := by
+    intro h
+    have hx1 : x = 1 := (sub_eq_zero.mp h).symm
+    rw [hx1] at hnorm
+    simp at hnorm
+  have h2 : 1 - x ^ 2 ≠ 0 := by
+    intro h
+    have hx2' : x ^ 2 = 1 := (sub_eq_zero.mp h).symm
+    have hn2 : ‖x ^ 2‖ = 1 := by rw [hx2']; simp
+    rw [norm_pow] at hn2
+    nlinarith [norm_nonneg x, hnorm]
+  unfold eulerFactor chargedEulerFactor
+  rw [hx2]
+  exact (chargedFactor_ratio x h1 h2).symm
+
+set_option maxHeartbeats 1600000 in
+/-- **The negatively charged prime product is `ζ(2s)/ζ(s)`** for `Re s > 1`. -/
+theorem chargedEulerProduct_tprod {s : ℂ} (hs : 1 < s.re) :
+    ∏' p : Nat.Primes, chargedEulerFactor s p =
+      riemannZeta (2 * s) / riemannZeta s := by
+  have hF : HasProd (eulerFactor s) (riemannZeta s) :=
+    riemannZeta_eulerProduct_hasProd hs
+  have hs2 : 1 < (2 * s).re := by
+    have hre : (2 * s).re = 2 * s.re := by
+      simp [Complex.mul_re]
+    linarith
+  have hG : HasProd (eulerFactor (2 * s)) (riemannZeta (2 * s)) :=
+    riemannZeta_eulerProduct_hasProd hs2
+  have hDiv : HasProd (fun p : Nat.Primes => eulerFactor (2 * s) p / eulerFactor s p)
+      (riemannZeta (2 * s) / riemannZeta s) :=
+    hG.div₀ hF (riemannZeta_ne_zero_of_one_lt_re hs)
+  have hfun : (fun p : Nat.Primes => eulerFactor (2 * s) p / eulerFactor s p) =
+      chargedEulerFactor s := by
+    funext p
+    exact eulerFactor_ratio_eq_charged hs p
+  rw [hfun] at hDiv
+  exact hDiv.tprod_eq
+
+/-- The tumble of the convergence half-plane is NOT in it: `Re s > 1 ⟹ Re (Tumble s) < 0`.
+The Euler product cannot be tumbled termwise across the seam; the bridge is not discharged. -/
+theorem tumble_of_halfplane_not_halfplane {s : ℂ} (hs : 1 < s.re) :
+    (Tumble s).re < 0 := by
+  rw [tumble_eq_twin]
+  have h : (1 - s).re = 1 - s.re := by simp
+  rw [h]
+  linarith
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

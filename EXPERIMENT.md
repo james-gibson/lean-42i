@@ -905,3 +905,25 @@ is signed departure; choose sign convention `σ = ±1`, `ChargedFlipsDeparture �
 
 Gate: `scripts/check-phasor.sh` — 268 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Thirty-ninth pass — negatively charge the primes with Euler's −1: ζ(2s)/ζ(s), and where the tumble stops
+
+*"ah, a comment. negatively charge the primes via the quad rotation tumble over into the
+nontrivials and trace the change with eulers identity accross the presumed bridge"*.
+Formalized on the convergent side (`Re s > 1`) only:
+
+- `eulerFactor s p = (1 − p^{-s})⁻¹`; `chargedEulerFactor s p = (1 + p^{-s})⁻¹`.
+- `prime_negative_charge_factor`: multiplying a prime phasor by Euler's `−1 = exp(π i)`
+  turns the local factor's minus to plus: `(1 − exp(πi) p^{-s})⁻¹ = (1 + p^{-s})⁻¹`.
+- `chargedFactor_ratio`: locally `(1 + x)⁻¹ = (1 − x²)⁻¹ / (1 − x)⁻¹`.
+- `chargedEulerProduct_tprod` (via Mathlib Euler products + `HasProd.div₀`): for `Re s > 1`,
+  `∏' p, (1 + p^{-s})⁻¹ = ζ(2s) / ζ(s)`. The negatively charged prime product is the ratio
+  `ζ(2s)/ζ(s)`: on continuation its poles sit at zeros of ζ(s) (the nontrivial zeros) and its
+  zeros at zeros of ζ(2s) — the algebraic change traced by the charge.
+- `tumble_of_halfplane_not_halfplane`: `Re s > 1 ⟹ Re (Tumble s) < 0`. The tumble leaves the
+  Euler-product convergence half-plane; the product cannot be tumbled termwise across the
+  seam. Crossing to the nontrivial zeros is analytic continuation / the presumed bridge, not
+  a termwise step; no zero position or discharge of `H_bridge` is claimed.
+
+Gate: `scripts/check-phasor.sh` — 272 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
