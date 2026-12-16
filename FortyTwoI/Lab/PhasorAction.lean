@@ -5539,7 +5539,96 @@ theorem quarter_turn_comparison :
   ⟨quarter_turn_re_im, quarter_turn_seam_point, counter_quarter_turn_trivialZero,
     quarter_turn_seam_eq_trivial_iff, opposite_quarters_never_coincide⟩
 
+/-! ## Pass 59 — The two rotations meet at the null; a zero meeting elsewhere is a paradox
+
+The reader's remark, verbatim: *"i think in my mind those two rotations meet up via paradox"*.
+
+The rotated loci are perpendicular:
+
+- `quarter_turn_seam_point` (+90° on the seam): real axis `im = 0`;
+- `counter_quarter_turn_trivialZero` (−90° on trivial zeros): critical line `re = 1/2`.
+
+- `rotated_axes_meet_at_null`: a point on both (real axis and seam) is exactly the null `1/2`.
+  So the two rotations meet geometrically at `(1/2, 0)`.
+- `rotated_seam_zero_meets_as_paradox`: if the +90° image of a seam point
+  `1/2 + i y → 1/2 − y` is itself a nontrivial zero, then either:
+  - `y = 0`: the image is the null `1/2`, so `NontrivialZero (1/2)` — the kernel-at-null
+    condition (`resolution_iff_kernel_at_null`, open: ζ(1/2) = 0 not proved); or
+  - `y ≠ 0`: the image is a **real zero off the seam**, a `FalseFact` (paradox), with its
+    Tumble twin also a `FalseFact`: the straddling pair about the null. `rotated_seam_zero_offnull_refutes_bridge`:
+    that paradox refutes `H_bridge`.
+- `two_rotations_meet_via_paradox` packages: the rotated loci meet at null; a zero there
+  is either the null (kernel, unresolved) or a paradox pair off-seam that refutes the bridge.
+
+So "meet up via paradox" is exact: meeting at null without paradox is the kernel-at-null
+occupancy (unproved); meeting as a zero away from null is a paradox — a false fact with a
+real twin pair, and `H_bridge` dies. No RH content claim.
+-/
+
+/-- The rotated loci (real axis from +90 seam, critical line from −90 trivials) intersect
+only at the null `1/2`. -/
+theorem rotated_axes_meet_at_null (z : ℂ) (hreal : z.im = 0) (hseam : z.re = 1 / 2) :
+    z = 1 / 2 := by
+  apply Complex.ext
+  · simp [hseam]
+  · simp [hreal]
+
+/-- If the +90° image of a seam point is a nontrivial zero, then it is either the null
+(kernel-at-null) or a paradox `FalseFact` with a paradoxical Tumble twin. -/
+theorem rotated_seam_zero_meets_as_paradox (y : ℝ)
+    (hz : NontrivialZero (F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ))) :
+    (y = 0 ∧ NontrivialZero (1 / 2 : ℂ)) ∨
+      (y ≠ 0 ∧ FalseFact (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ) ∧
+        FalseFact (Tumble (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ))) := by
+  have hz' : NontrivialZero (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ) := by
+    rw [quarter_turn_seam_point y] at hz
+    exact hz
+  by_cases hy : y = 0
+  · left
+    refine ⟨hy, ?_⟩
+    have hpt : (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ) = 1 / 2 := by
+      rw [hy]
+      apply Complex.ext <;> simp
+    rwa [hpt] at hz'
+  · right
+    have hre : (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ).re ≠ 1 / 2 := by
+      simp
+      intro h
+      apply hy
+      linarith
+    have ff : FalseFact (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ) := ⟨hz', hre⟩
+    exact ⟨hy, ff, orbit_member_false ff⟩
+
+/-- A rotated seam zero off the null refutes `H_bridge`. -/
+theorem rotated_seam_zero_offnull_refutes_bridge (y : ℝ) (hy : y ≠ 0)
+    (hz : NontrivialZero (F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ))) :
+    ¬ H_bridge := by
+  have hz' : NontrivialZero (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ) := by
+    rw [quarter_turn_seam_point y] at hz
+    exact hz
+  have hre : (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ).re ≠ 1 / 2 := by
+    simp
+    intro h
+    apply hy
+    linarith
+  exact fun hb => false_fact_refutes_bridge ⟨hz', hre⟩ hb
+
+/-- **The rotations meet via paradox**: the real-axis and seam images intersect at null; a
+zero at the +90° image is either the null (kernel-at-null, unresolved) or a paradox pair
+(`FalseFact` + twin), and off-null it refutes `H_bridge`. -/
+theorem two_rotations_meet_via_paradox :
+    (∀ z : ℂ, z.im = 0 → z.re = 1 / 2 → z = 1 / 2) ∧
+      (∀ y : ℝ, NontrivialZero (F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ)) →
+        (y = 0 ∧ NontrivialZero (1 / 2 : ℂ)) ∨
+          (y ≠ 0 ∧ FalseFact (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ) ∧
+            FalseFact (Tumble (⟨(1 / 2 : ℝ) - y, 0⟩ : ℂ)))) ∧
+      (∀ y : ℝ, y ≠ 0 →
+        NontrivialZero (F Complex.I (⟨(1 / 2 : ℝ), y⟩ : ℂ)) → ¬ H_bridge) :=
+  ⟨rotated_axes_meet_at_null, rotated_seam_zero_meets_as_paradox,
+    rotated_seam_zero_offnull_refutes_bridge⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

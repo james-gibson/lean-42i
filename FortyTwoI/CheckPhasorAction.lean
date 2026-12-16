@@ -454,3 +454,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.opposite_quarters_never_coincide
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_seam_outside_strip
 #print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_comparison
+
+#print axioms FortyTwoI.Lab.PhasorAction.rotated_axes_meet_at_null
+#print axioms FortyTwoI.Lab.PhasorAction.rotated_seam_zero_meets_as_paradox
+#print axioms FortyTwoI.Lab.PhasorAction.rotated_seam_zero_offnull_refutes_bridge
+#print axioms FortyTwoI.Lab.PhasorAction.two_rotations_meet_via_paradox

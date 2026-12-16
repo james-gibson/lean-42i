@@ -1330,3 +1330,22 @@ In the phasor action `F p s = 1/2 + p(s − 1/2)`:
 
 Gate: `scripts/check-phasor.sh` — 397 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifty-ninth pass — the two rotations meet at the null; a zero meeting elsewhere is a paradox
+
+*"i think in my mind those two rotations meet up via paradox"*. The rotated loci are the real
+axis (+90° on the seam) and the critical line (−90° on trivial zeros), perpendicular:
+
+- `rotated_axes_meet_at_null`: a point on both (`im = 0`, `re = 1/2`) is exactly the null
+  `1/2`.
+- `rotated_seam_zero_meets_as_paradox`: if the +90° image `1/2 − y` of a seam point is a
+  nontrivial zero, then either
+  - `y = 0`: the image is the null `1/2`, i.e. `NontrivialZero (1/2)` — the kernel-at-null
+    condition (`resolution_iff_kernel_at_null`, unresolved: ζ(1/2)=0 unproved); or
+  - `y ≠ 0`: the image is a real zero off the seam, a `FalseFact` (paradox), with its
+    Tumble twin also a `FalseFact` — a straddling pair.
+- `rotated_seam_zero_offnull_refutes_bridge`: the off-null paradox refutes `H_bridge`.
+- `two_rotations_meet_via_paradox`: packaged.
+
+Gate: `scripts/check-phasor.sh` — 401 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
