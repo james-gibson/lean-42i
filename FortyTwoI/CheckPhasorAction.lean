@@ -125,3 +125,14 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.kleinTumble_pair_midpoint_fixed
 #print axioms FortyTwoI.Lab.PhasorAction.quad_orbit_centroid_null
 #print axioms FortyTwoI.Lab.PhasorAction.zero_quad_orbit_closed
+
+#print axioms FortyTwoI.Lab.PhasorAction.any_thing_has_a_pair
+#print axioms FortyTwoI.Lab.PhasorAction.one_has_pair
+#print axioms FortyTwoI.Lab.PhasorAction.two_has_pair
+#print axioms FortyTwoI.Lab.PhasorAction.number_has_twin
+#print axioms FortyTwoI.Lab.PhasorAction.intTwin_involutive
+#print axioms FortyTwoI.Lab.PhasorAction.intTwin_ne_self
+#print axioms FortyTwoI.Lab.PhasorAction.int_twin_one
+#print axioms FortyTwoI.Lab.PhasorAction.int_twin_two
+#print axioms FortyTwoI.Lab.PhasorAction.every_int_has_twin
+#print axioms FortyTwoI.Lab.PhasorAction.paradox_has_twin_shadow

@@ -1710,6 +1710,96 @@ theorem zero_quad_orbit_closed (s : ℂ) (hz : NontrivialZero s) :
   rw [tumble_eq_twin]
   exact h_zero_symmetry s hz
 
+/-! ## Pass 14 — Any thing has a pair: numbers have twins, paradoxes have twin shadows
+
+The reader's correction, verbatim: *"i think i mean any thing has a pair. the number one has a
+pair. the number two has a pair. or said differently numbers have twins or paradoxes have twin
+shadows"*.
+
+`any_thing_has_a_pair`: the universal law of an involution `f` on any type — every `x` is
+either its own twin (fixed: the null) or has a DISTINCT twin `y = f x` with `f y = x`. Nothing
+about zeros or ℂ is used; a pair is what an involution does to anything.
+
+Instances:
+
+* **Numbers have twins.** On ℂ the twin is `Tumble x = 1 − x` (`tumble_eq_twin`):
+  - `number_has_twin`: every `x ≠ 1/2` has a distinct twin of the same `Wobble`
+    (`tumble_keeps_address`); only the null `1/2` is self-paired (`tumble_fixes_iff_point`).
+  - `one_has_pair`: `Tumble 1 = 0` and `Tumble 0 = 1` — the number one's pair is zero.
+  - `two_has_pair`: `Tumble 2 = −1` and `Tumble (−1) = 2` — the number two's pair is minus one.
+  - On ℤ (`intTwin n = 1 − n`): `intTwin_involutive`, `intTwin_ne_self` (no null in ℤ: 1/2 is
+    not an integer), `int_twin_one`, `int_twin_two`, `every_int_has_twin` — every integer has
+    a distinct twin.
+* **Paradoxes have twin shadows.** `paradox_has_twin_shadow`: a false fact (zero off the
+  seam) has its twin shadow `Tumble s`, again a false fact (`orbit_member_false`), distinct
+  (`orbit_no_settle`), same `Wobble` (`tumble_keeps_address`), opposite signed departure
+  (`twin_flips_departure`), and the shadow's shadow is the paradox (`tumble_period_two`).
+-/
+
+/-- **Any thing has a pair**: every involution pairs every element of any type — either it is
+its own twin (fixed point, the null) or it has a distinct twin `y = f x` with `f y = x`. -/
+theorem any_thing_has_a_pair {α : Type*} (f : α → α) (hf : ∀ x, f (f x) = x) (x : α) :
+    f x = x ∨ ∃ y : α, y ≠ x ∧ f x = y ∧ f y = x := by
+  by_cases h : f x = x
+  · exact Or.inl h
+  · exact Or.inr ⟨f x, h, rfl, hf x⟩
+
+/-- The number one has a pair: its twin is zero. -/
+theorem one_has_pair :
+    Tumble (1 : ℂ) = 0 ∧ Tumble (0 : ℂ) = 1 ∧ (0 : ℂ) ≠ 1 := by
+  refine ⟨?_, ?_, by norm_num⟩
+  · rw [tumble_eq_twin]; norm_num
+  · rw [tumble_eq_twin]; norm_num
+
+/-- The number two has a pair: its twin is minus one. -/
+theorem two_has_pair :
+    Tumble (2 : ℂ) = -1 ∧ Tumble (-1 : ℂ) = 2 ∧ (-1 : ℂ) ≠ 2 := by
+  refine ⟨?_, ?_, by norm_num⟩
+  · rw [tumble_eq_twin]; norm_num
+  · rw [tumble_eq_twin]; norm_num
+
+/-- Every complex number other than the null has a distinct twin of the same address (Wobble):
+numbers have twins. -/
+theorem number_has_twin (x : ℂ) (hx : x ≠ 1 / 2) :
+    ∃ y : ℂ, y ≠ x ∧ Tumble x = y ∧ Tumble y = x ∧ Wobble y = Wobble x := by
+  refine ⟨Tumble x, ?_, rfl, tumble_period_two x, tumble_keeps_address x⟩
+  intro h
+  exact hx ((tumble_fixes_iff_point x).mp h)
+
+/-- The twin law on the integers: `n ↦ 1 − n`. -/
+def intTwin (n : ℤ) : ℤ := 1 - n
+
+theorem intTwin_involutive (n : ℤ) : intTwin (intTwin n) = n := by
+  unfold intTwin; ring
+
+/-- No integer is self-paired: the null `1/2` does not exist in ℤ. -/
+theorem intTwin_ne_self (n : ℤ) : intTwin n ≠ n := by
+  unfold intTwin
+  intro h
+  omega
+
+theorem int_twin_one : intTwin 1 = 0 := by
+  unfold intTwin; norm_num
+
+theorem int_twin_two : intTwin 2 = -1 := by
+  unfold intTwin; norm_num
+
+/-- Every integer has a distinct twin. -/
+theorem every_int_has_twin (n : ℤ) :
+    ∃ y : ℤ, y ≠ n ∧ intTwin y = n ∧ intTwin n = y :=
+  ⟨intTwin n, intTwin_ne_self n, intTwin_involutive n, rfl⟩
+
+/-- A paradox has a twin shadow: a false fact off the seam, its twin again a false fact,
+distinct, same Wobble, opposite signed departure, and shadow of shadow is the paradox. -/
+theorem paradox_has_twin_shadow (s : ℂ) (ff : FalseFact s) :
+    FalseFact (Tumble s) ∧ Tumble s ≠ s ∧ Tumble (Tumble s) = s ∧
+      Wobble (Tumble s) = Wobble s ∧ Departure (Tumble s) = -Departure s := by
+  refine ⟨orbit_member_false ff, orbit_no_settle ff, tumble_period_two s,
+    tumble_keeps_address s, ?_⟩
+  rw [tumble_eq_twin]
+  exact twin_flips_departure s
+
 end FortyTwoI.Lab.PhasorAction
+
 
 

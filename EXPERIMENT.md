@@ -348,3 +348,28 @@ its four-orbit:
 
 Gate: `scripts/check-phasor.sh` — 113 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fourteenth pass — any thing has a pair: numbers have twins, paradoxes have twin shadows
+
+*"i think i mean any thing has a pair. the number one has a pair. the number two has a pair.
+or said differently numbers have twins or paradoxes have twin shadows"*. The universal law of
+an involution, and its instances:
+
+- `any_thing_has_a_pair`: for any type `α` and any involution `f` (`∀ x, f (f x) = x`), every
+  `x` is either its own twin (fixed point — the null) or has a distinct twin `y = f x` with
+  `f y = x`. No zeros or ℂ involved: a pair is what an involution does to anything.
+- **Numbers have twins** (ℂ, twin `Tumble x = 1 − x`):
+  - `one_has_pair`: `Tumble 1 = 0` and `Tumble 0 = 1` (zero and one are twins);
+  - `two_has_pair`: `Tumble 2 = −1` and `Tumble (−1) = 2` (two and minus one are twins);
+  - `number_has_twin`: every `x ≠ 1/2` has a distinct twin of the same Wobble
+    (`tumble_keeps_address`); only the null `1/2` is self-paired (`tumble_fixes_iff_point`);
+  - on ℤ (`intTwin n = 1 − n`): `intTwin_involutive`, `intTwin_ne_self` (no integer is
+    self-paired: 1/2 ∉ ℤ), `int_twin_one`, `int_twin_two`, `every_int_has_twin` — every
+    integer has a distinct twin.
+- **Paradoxes have twin shadows** (`paradox_has_twin_shadow`): a false fact `s` off the seam
+  has twin shadow `Tumble s`, again a false fact (`orbit_member_false`), distinct
+  (`orbit_no_settle`), same `Wobble` (`tumble_keeps_address`), opposite signed departure
+  (`twin_flips_departure`), and the shadow's shadow is the paradox (`tumble_period_two`).
+
+Gate: `scripts/check-phasor.sh` — 123 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
