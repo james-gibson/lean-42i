@@ -376,3 +376,9 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.rhCoord_of_two_mul
 #print axioms FortyTwoI.Lab.PhasorAction.rhCoord_true_facts
 #print axioms FortyTwoI.Lab.PhasorAction.rhCoord_with_euler
+
+#print axioms FortyTwoI.Lab.PhasorAction.half_minus_42_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.half_ne_42_real
+#print axioms FortyTwoI.Lab.PhasorAction.half_eq_42_collapses_one_zero
+#print axioms FortyTwoI.Lab.PhasorAction.no_half_in_ZMod42
+#print axioms FortyTwoI.Lab.PhasorAction.half_minus_42_not_doable_as_fact

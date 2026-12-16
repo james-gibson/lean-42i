@@ -1147,3 +1147,20 @@ true about RHCoord"*. Yes — arithmetic, geometry, trig, all about the coordina
 
 Gate: `scripts/check-phasor.sh` — 328 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fiftieth pass — is `1/2 − 42 = 0` doable? Not as a fact; only as a collapsing model
+
+*"are you sure? because set of 1/2 - 42 = 0 seems doable"*.
+
+- `half_minus_42_ne_zero`: over ℝ, `(1/2 : ℝ) − 42 ≠ 0`; `half_ne_42_real`: `1/2 ≠ 42`.
+- `half_eq_42_collapses_one_zero`: if `1/2 = 42` in ℝ then `1 = 0` — in a field the equation
+  collapses the field (nonzero difference is a unit; quotient is trivial).
+- `no_half_in_ZMod42`: in `ZMod 42`, `2x = 1` has no solution: multiply by 21 gives
+  `21 = 42x = 0`, contradicting `21 ≠ 0`. `1/2` does not exist in the address ring.
+- `half_minus_42_not_doable_as_fact`: packaged.
+- Doable only by changing the model (a setoid/quotient or an axiom); changing ℝ/ζ
+  invalidates the target, an axiom is inconsistent and rejected by gate. The true pieces
+  remain separate: `fromRing 21 = 1/2` (plane seam) and `42 ≡ 0` (seed address in ring).
+
+Gate: `scripts/check-phasor.sh` — 333 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
