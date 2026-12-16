@@ -467,3 +467,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.zero_gt_one_false
 #print axioms FortyTwoI.Lab.PhasorAction.no_order_with_42_zero
 #print axioms FortyTwoI.Lab.PhasorAction.rh_self_or_complement
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_iterate_two
+#print axioms FortyTwoI.Lab.PhasorAction.seven_tumbles_eq_tumble
+#print axioms FortyTwoI.Lab.PhasorAction.seven_tumbles_fixed_iff_null
+#print axioms FortyTwoI.Lab.PhasorAction.three_prime_facts
+#print axioms FortyTwoI.Lab.PhasorAction.three_seven_null
+#print axioms FortyTwoI.Lab.PhasorAction.null_21_shared_zero_ring
+#print axioms FortyTwoI.Lab.PhasorAction.sort_fold_three_seven

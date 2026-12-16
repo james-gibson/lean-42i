@@ -5714,7 +5714,77 @@ theorem rh_self_or_complement :
       ((∃ s : ℂ, NontrivialZero s ∧ s.re ≠ 1 / 2) ↔ ¬ RhStatement) :=
   ⟨bridge_iff_rh.symm, exists_offseam_iff_not_rh⟩
 
+/-! ## Pass 61 — Sorting a fold: three facts, seven tumbles, the shared null 21
+
+The reader's remark, verbatim: *"to sort a fold, you need three facts, tumbled seven times.
+or you have no shared zero"*.
+
+The 42 arithmetic matches exactly:
+
+- **Three facts**: `three_prime_facts`: `2, 3, 7` are the three prime factors and
+  `2 · 3 · 7 = 42` — a fold (composite, Pass 60) sorted into three prime facts.
+- **Tumbled seven times**: `tumble_iterate_two`: `(Tumble^[2]) s = s`; so
+  `seven_tumbles_eq_tumble`: `(Tumble^[7]) s = Tumble s` (7 is odd; tumbling seven times is
+  one tumble). Hence `seven_tumbles_fixed_iff_null`: `(Tumble^[7]) s = s ↔ s = 1/2` — seven
+  tumbles fix only the null.
+- **The shared zero**: `3 · 7 = 21` (`three_seven_null`), and `21/42 = 1/2` (the null
+  address); in `ZMod 42`, `21` is a nonzero idempotent zero-divisor:
+  `21 · 21 = 21`, `2 · 21 = 0`, `21 ≠ 0` (`null_21_shared_zero_ring`). So the three-fold
+  product (3) times seven tumbles (7) lands on the null address 21 = shared zero divisor —
+  without the 3·7 combination there is no shared null address 21.
+- `sort_fold_three_seven` packages: three primes → 42; 3·7 = 21; 21/42 = 1/2; seven tumbles =
+  one tumble; seven tumbles fixed iff null; 21 nonzero idempotent zero-divisor in ZMod 42.
+
+Scope: exact arithmetic/geometry; not an occupancy claim. `H_bridge` remains open.
+-/
+
+/-- Tumble has period 2: two tumbles return. -/
+theorem tumble_iterate_two (s : ℂ) : (Tumble^[2]) s = s := by
+  rw [show (2 : ℕ) = 1 + 1 by norm_num, Function.iterate_add_apply]
+  simp [tumble_period_two]
+
+/-- Seven tumbles equal one tumble (7 odd). -/
+theorem seven_tumbles_eq_tumble (s : ℂ) : (Tumble^[7]) s = Tumble s := by
+  rw [show (7 : ℕ) = 2 + (2 + (2 + 1)) by norm_num]
+  rw [Function.iterate_add_apply, Function.iterate_add_apply, Function.iterate_add_apply]
+  simp [tumble_iterate_two]
+
+/-- Seven tumbles fix exactly the null `1/2`. -/
+theorem seven_tumbles_fixed_iff_null (s : ℂ) :
+    (Tumble^[7]) s = s ↔ s = 1 / 2 := by
+  rw [seven_tumbles_eq_tumble, tumble_fixes_iff_point]
+
+/-- The three prime facts of 42 and the 3·7 = 21 half-period. -/
+theorem three_prime_facts :
+    Nat.Prime 2 ∧ Nat.Prime 3 ∧ Nat.Prime 7 ∧ (2 * 3 * 7 : ℕ) = 42 := by
+  norm_num
+
+theorem three_seven_null :
+    (3 : ℕ) * 7 = 21 ∧ (21 : ℝ) / 42 = 1 / 2 := by
+  constructor <;> norm_num
+
+/-- The null address 21 is a nonzero idempotent zero-divisor in `ZMod 42`:
+`21·21 = 21`, `2·21 = 0`, `21 ≠ 0`. -/
+theorem null_21_shared_zero_ring :
+    (21 : ZMod 42) * 21 = 21 ∧ (2 : ZMod 42) * 21 = 0 ∧ (21 : ZMod 42) ≠ 0 := by
+  refine ⟨by decide, ?_, null_ring_zero_divisor.1⟩
+  exact null_ring_zero_divisor.2.1
+
+/-- **Sorting a fold: three facts, tumbled seven times, shared zero 21**: three primes
+multiply to 42; 3·7 = 21 = 21/42 seam; seven tumbles = one tumble; seven tumbles fix only
+null; 21 is the nonzero idempotent zero-divisor. -/
+theorem sort_fold_three_seven :
+    (Nat.Prime 2 ∧ Nat.Prime 3 ∧ Nat.Prime 7 ∧ (2 * 3 * 7 : ℕ) = 42) ∧
+      ((3 : ℕ) * 7 = 21 ∧ (21 : ℝ) / 42 = 1 / 2) ∧
+      (∀ s : ℂ, (Tumble^[7]) s = Tumble s) ∧
+      (∀ s : ℂ, (Tumble^[7]) s = s ↔ s = 1 / 2) ∧
+      ((21 : ZMod 42) * 21 = 21 ∧ (2 : ZMod 42) * 21 = 0 ∧
+        (21 : ZMod 42) ≠ 0) :=
+  ⟨three_prime_facts, three_seven_null, seven_tumbles_eq_tumble,
+    seven_tumbles_fixed_iff_null, null_21_shared_zero_ring⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

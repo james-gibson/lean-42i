@@ -1378,3 +1378,21 @@ and "RH is RH because RH or because it's the numbers that didn't fit into the se
 
 Gate: `scripts/check-phasor.sh` — 408 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-first pass — sorting a fold: three facts, seven tumbles, the shared zero 21
+
+*"to sort a fold, you need three facts, tumbled seven times. or you have no shared zero"*.
+
+- **Three facts**: `three_prime_facts`: `2, 3, 7` prime, `2·3·7 = 42` — a fold sorted into
+  three prime factors.
+- **Seven tumbles**: `tumble_iterate_two`: `(Tumble^[2]) s = s`; `seven_tumbles_eq_tumble`:
+  `(Tumble^[7]) s = Tumble s` (7 odd); `seven_tumbles_fixed_iff_null`:
+  `(Tumble^[7]) s = s ↔ s = 1/2` — seven tumbles fix only null.
+- **Shared zero**: `three_seven_null`: `3·7 = 21`, `21/42 = 1/2`;
+  `null_21_shared_zero_ring`: in ZMod 42, `21·21 = 21`, `2·21 = 0`, `21 ≠ 0` — the null
+  address 21 is a nonzero idempotent zero-divisor; without the 3·7=21 combination there is
+  no shared null address.
+- `sort_fold_three_seven` packages all.
+
+Gate: `scripts/check-phasor.sh` — 415 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
