@@ -212,3 +212,18 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.tumbleHalfEquiv
 #print axioms FortyTwoI.Lab.PhasorAction.rightHalf_param
 #print axioms FortyTwoI.Lab.PhasorAction.offseam_pair_param
+
+#print axioms FortyTwoI.Lab.PhasorAction.seam_to_half_period
+#print axioms FortyTwoI.Lab.PhasorAction.fromRing_seam
+#print axioms FortyTwoI.Lab.PhasorAction.fromRing_boundary
+#print axioms FortyTwoI.Lab.PhasorAction.twin_to_ring_mirror
+#print axioms FortyTwoI.Lab.PhasorAction.fromRing_mirror
+#print axioms FortyTwoI.Lab.PhasorAction.ring_mirror_frac
+#print axioms FortyTwoI.Lab.PhasorAction.ring_seed_and_null
+#print axioms FortyTwoI.Lab.PhasorAction.ring_mirror_fixed
+#print axioms FortyTwoI.Lab.PhasorAction.ring_mirror_offseam_no_fixed
+#print axioms FortyTwoI.Lab.PhasorAction.ring_offseam_count
+#print axioms FortyTwoI.Lab.PhasorAction.ring_mirror_involutive_on_ring
+#print axioms FortyTwoI.Lab.PhasorAction.ring_departure
+#print axioms FortyTwoI.Lab.PhasorAction.ring_wobble
+#print axioms FortyTwoI.Lab.PhasorAction.scale_roundtrip

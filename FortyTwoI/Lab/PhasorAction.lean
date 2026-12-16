@@ -2753,7 +2753,124 @@ theorem offseam_pair_param (d y : ℝ) (hd0 : 0 < d) (hd1 : d < 1 / 2) :
     simp [p, q] at hre
     linarith
 
+/-! ## Pass 27 — From the 42i zero back to the mirror: scale by 42, seam = half-period 21
+
+The reader's question, verbatim: *"ah but a question, that mirror still relates to the 42i
+zero. can we map it from there back"*.
+
+Yes — the map from the 42i zero law back to the strip mirror is just the seed scale 42,
+taken in address coordinates:
+
+- **The 42i zero law**: period/seed 42 in both directions; the seed zero has address
+  `42 % 42 = 0`; the half-period is 21 (`2 * 21 = 42`); the null address is 21 — the unique
+  nonzero self-antipodal address under the mirror `r ↦ (42 − r) % 42 = (−r) % 42`
+  (`ring_seed_and_null`, `ring_mirror_fixed`).
+- **Scale**: `toRing s = 42 s`, `fromRing r = r / 42`. `seam_to_half_period`:
+  `toRing (1/2) = 21`; `fromRing_seam`: `fromRing 21 = 1/2`. The mirror `r ↦ 42 − r` on the
+  ring is negation mod 42; in plane coordinates it is `Tumble`:
+  `twin_to_ring_mirror`: `toRing (Tumble s) = 42 − toRing s`;
+  `fromRing_mirror`: `fromRing (42 − r) = 1 − fromRing r`;
+  `ring_mirror_frac`: for canonical off-seam integers `0 < r < 42`, the real coordinate of
+  the twin is `1 − fromRing r`.
+- **Fixed addresses**: `ring_mirror_fixed`: the mirror on the full ring `0..41` fixes exactly
+  `[0, 21]`: `0` is the seed/boundary (`fromRing 0 = 0`, `fromRing 42 = 1`, the 42i zero at
+  the period boundary) and `21` is the null = seam (`fromRing 21 = 1/2`). Off-seam addresses
+  are paired without fixed points: `ring_mirror_offseam_no_fixed`,
+  `ring_offseam_count` (40 = 20 pairs), `ring_mirror_involutive_on_ring`.
+- **Pair coordinates from ring back to plane**: `ring_departure`: `fromRing r − 1/2 =
+  (r − 21)/42`; `ring_wobble`: `|fromRing r − 1/2| = |r − 21|/42`; the sign flips under the
+  mirror (`fromRing (42−r) − 1/2 = −(fromRing r − 1/2)`), matching Departure ±d and Wobble
+  d from Pass 26. `scale_roundtrip`: `fromRing (toRing s).re = s.re`.
+
+So the mirror space is recovered from the 42i zero: divide the period-42 address by 42;
+the null address 21 becomes the seam 1/2, the seed/boundary 0/42 becomes 0 and 1, and the
+ring negation becomes `Tumble`. It adds nothing to the occupancy claim: `H_bridge` remains
+the open hinge (`bridge_iff_rh`).
+-/
+
+/-- The 42i zero law's period/seed coordinate scale: address = 42 × plane coordinate. -/
+noncomputable def toRing (s : ℂ) : ℂ := 42 * s
+
+/-- Back from the 42i address ring: plane fraction = address / 42. -/
+noncomputable def fromRing (r : ℝ) : ℝ := r / 42
+
+/-- The canonical 42-ring addresses `0, …, 41`. -/
+def ring42 : List ℤ := List.range 42
+
+/-- `42 × 1/2 = 21`: the seam is the half-period address. -/
+theorem seam_to_half_period : toRing (1 / 2 : ℂ) = 21 := by
+  unfold toRing
+  norm_num
+
+/-- `21 / 42 = 1/2`: the half-period address reads back as the seam. -/
+theorem fromRing_seam : fromRing 21 = 1 / 2 := by
+  unfold fromRing
+  norm_num
+
+/-- The 42i zero's boundary: `0/42 = 0`, `42/42 = 1` (seed address `0`). -/
+theorem fromRing_boundary : fromRing 0 = 0 ∧ fromRing 42 = 1 := by
+  constructor <;> unfold fromRing <;> norm_num
+
+/-- The mirror in ring coordinates is `Tumble`: `42 · Tumble s = 42 − 42 · s`. -/
+theorem twin_to_ring_mirror (s : ℂ) :
+    toRing (Tumble s) = 42 - toRing s := by
+  unfold toRing
+  rw [tumble_eq_twin]
+  ring
+
+theorem fromRing_mirror (r : ℝ) : fromRing (42 - r) = 1 - fromRing r := by
+  unfold fromRing
+  ring
+
+theorem ring_mirror_frac (r : ℤ) (hr0 : 0 < r) (hr1 : r < 42) :
+    fromRing ((42 - r : ℤ) : ℝ) = 1 - fromRing (r : ℝ) := by
+  unfold fromRing
+  push_cast
+  ring
+
+theorem ring_seed_and_null :
+    (42 : ℤ) % 42 = 0 ∧ (2 * 21 : ℤ) % 42 = 0 ∧ (21 : ℤ) % 42 ≠ 0 ∧
+      (42 - 21 : ℤ) % 42 = 21 := by
+  decide
+
+theorem ring_mirror_fixed :
+    (ring42.filter fun r => (42 - r) % 42 == r) = [0, 21] := by
+  decide
+
+theorem ring_mirror_offseam_no_fixed :
+    (ring42.filter fun r => r != 0 && r != 21).all
+      (fun r => ((42 - r) % 42) != r &&
+        (((42 - r) % 42) != 0) && (((42 - r) % 42) != 21)) = true := by
+  decide
+
+theorem ring_offseam_count :
+    (ring42.filter fun r => r != 0 && r != 21).length = 40 := by
+  decide
+
+theorem ring_mirror_involutive_on_ring :
+    ring42.all (fun r => (42 - ((42 - r) % 42)) % 42 == r) = true := by
+  decide
+
+/-- Departure from the 42i address: `r/42 − 1/2 = (r − 21)/42`. -/
+theorem ring_departure (r : ℤ) :
+    fromRing (r : ℝ) - 1 / 2 = ((r : ℝ) - 21) / 42 := by
+  unfold fromRing
+  ring
+
+/-- Wobble from the 42i address: `|r/42 − 1/2| = |r − 21|/42`. -/
+theorem ring_wobble (r : ℤ) :
+    |fromRing (r : ℝ) - 1 / 2| = |(r : ℝ) - 21| / 42 := by
+  rw [ring_departure]
+  rw [abs_div]
+  norm_num
+
+/-- Reading the ring back into the plane and scaling again returns the plane coordinate. -/
+theorem scale_roundtrip (s : ℂ) : fromRing (toRing s).re = s.re := by
+  unfold fromRing toRing
+  simp
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

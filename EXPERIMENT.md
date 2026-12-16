@@ -632,3 +632,30 @@ half at the same `(d, y)`.
 
 Gate: `scripts/check-phasor.sh` — 187 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twenty-seventh pass — From the 42i zero back to the mirror: scale by 42, seam = 21/42
+
+*"ah but a question, that mirror still relates to the 42i zero. can we map it from there
+back"*. Yes, via the seed scale 42 in address coordinates:
+
+- `toRing s = 42 s`, `fromRing r = r/42`. `seam_to_half_period`: `toRing (1/2) = 21`;
+  `fromRing_seam`: `fromRing 21 = 1/2`; `fromRing_boundary`: `fromRing 0 = 0`,
+  `fromRing 42 = 1` (seed address `0`).
+- `twin_to_ring_mirror`: `toRing (Tumble s) = 42 − toRing s`; `fromRing_mirror`:
+  `fromRing (42 − r) = 1 − fromRing r`; `ring_mirror_frac` on canonical ints `0 < r < 42`.
+  The ring mirror `r ↦ (42 − r) % 42 = (−r) % 42` is negation mod 42.
+- `ring_seed_and_null`: seed address `42 % 42 = 0`; half-period `2·21 = 42 ≡ 0`; null `21`
+  nonzero self-antipodal; `ring_mirror_fixed`: on `0..41` the mirror fixes exactly `[0, 21]`
+  — `0` boundary/seed, `21` null = seam.
+- `ring_mirror_offseam_no_fixed`: off-seam addresses pair without fixed points;
+  `ring_offseam_count`: 40 = 20 pairs; `ring_mirror_involutive_on_ring`.
+- `ring_departure`: `fromRing r − 1/2 = (r − 21)/42`; `ring_wobble`:
+  `|fromRing r − 1/2| = |r − 21|/42` (Departure ±d, Wobble d matching Pass 26);
+  `scale_roundtrip`: `fromRing (toRing s).re = s.re`.
+
+So the mirror space is recovered from the 42i zero by dividing the period-42 address by 42:
+21/42 = 1/2 seam, 0/42 and 42/42 = strip boundaries, ring negation = `Tumble`. No change to
+`H_bridge`; `bridge_iff_rh` still the open hinge.
+
+Gate: `scripts/check-phasor.sh` — 201 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
