@@ -136,3 +136,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.int_twin_two
 #print axioms FortyTwoI.Lab.PhasorAction.every_int_has_twin
 #print axioms FortyTwoI.Lab.PhasorAction.paradox_has_twin_shadow
+
+#print axioms FortyTwoI.Lab.PhasorAction.zero_twin_law
+#print axioms FortyTwoI.Lab.PhasorAction.bridge_iff_rh
+#print axioms FortyTwoI.Lab.PhasorAction.twin_pairs_plus_bridge_iff_rh
+#print axioms FortyTwoI.Lab.PhasorAction.zero_twin_law_package

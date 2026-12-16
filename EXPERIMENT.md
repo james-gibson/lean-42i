@@ -373,3 +373,23 @@ an involution, and its instances:
 
 Gate: `scripts/check-phasor.sh` — 123 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifteenth pass — it's H_bridge again: the twin law is unconditional, the one-sided ask is the bridge
+
+*"its h bridge again"*. Splitting "any thing has a pair" at the zero level:
+
+- `ZeroTwinLaw := ∀ s, NontrivialZero s → NontrivialZero (Tumble s)`.
+  `zero_twin_law` proves it **unconditionally** from the functional equation
+  (`h_zero_symmetry`; no `H_bridge` in the type or proof). `zero_twin_law_package`: the twin
+  of any zero is a zero, involutive, same Wobble, opposite Departure, unconditionally.
+- The one-sided statement is `H_bridge` (`∀ zeros, 0 ≤ Departure s`); pairing it with the
+  twin law collapses it: `bridge_sharpens` gives `s.re = 1/2` for every zero. Conversely RH
+  trivially implies `H_bridge`. On this branch that is the equivalence
+  `bridge_iff_rh : H_bridge ↔ RhStatement` (recomputed from the local `RhStatement` of Pass 10
+  and `bridge_sharpens`), and packaged with the unconditional twin law:
+  `twin_pairs_plus_bridge_iff_rh : (ZeroTwinLaw ∧ H_bridge) ↔ RhStatement`.
+- So the pair law is free of the bridge; the bridge is exactly the one-sided slot that turns
+  twin pairing into RH. The target's sole open lemma is still `H_bridge`.
+
+Gate: `scripts/check-phasor.sh` — 127 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

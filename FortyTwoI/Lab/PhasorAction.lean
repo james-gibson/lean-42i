@@ -1799,7 +1799,76 @@ theorem paradox_has_twin_shadow (s : ℂ) (ff : FalseFact s) :
   rw [tumble_eq_twin]
   exact twin_flips_departure s
 
+/-! ## Pass 15 — It's H_bridge again: the twin law is unconditional; the one-sided ask is the bridge
+
+The reader's correction, verbatim: *"its h bridge again"*.
+
+Splitting the two halves of "any thing has a pair" at the zero level:
+
+* `ZeroTwinLaw := ∀ s, NontrivialZero s → NontrivialZero (Tumble s)`.
+  `zero_twin_law` proves it **unconditionally** (from the functional equation
+  `h_zero_symmetry`; no `H_bridge` in the type or proof). The functional-equation symmetry
+  pairs every zero with a twin; the full quad orbit is closed (`zero_quad_orbit_closed`). The
+  pairing is a theorem about symmetry, not a statement about place.
+* What the pairing does NOT say is which side a pair sits on. The one-sided statement is
+  `H_bridge` (`∀ zeros, 0 ≤ Departure s`), and pairing it with the twin law collapses it:
+  `bridge_sharpens` (H_bridge + `Tumble` symmetry ⇒ `s.re = 1/2` for every zero). Conversely
+  RH trivially implies `H_bridge`. On this branch that is now the equivalence
+  `bridge_iff_rh : H_bridge ↔ RhStatement` (the 0.36.0 `bridge_iff_rh` recomputed from the
+  local `RhStatement` of Pass 10 and `bridge_sharpens`), and packaged with the unconditional
+  twin law: `twin_pairs_plus_bridge_iff_rh : (ZeroTwinLaw ∧ H_bridge) ↔ RhStatement`.
+* So "it's H_bridge again": the twin law is free of the bridge; the bridge is exactly the
+  one-sided slot that converts twin pairing into RH. No pass about seams, pairings, or
+  quad orbits changes that open hinge — the target's sole open lemma is still `H_bridge`.
+  (And a false fact + `H_bridge` is already `false_fact_refutes_bridge`: the twin shadow
+  kills the bridge exactly when the bridge forces the shadow's side.)
+-/
+
+/-- The zero-level instance of "any thing has a pair": every non-trivial zero has its
+`Tumble` twin, again a non-trivial zero. -/
+def ZeroTwinLaw : Prop := ∀ s : ℂ, NontrivialZero s → NontrivialZero (Tumble s)
+
+/-- The twin law on the zeros is **unconditional** — the functional equation symmetry, with
+no `H_bridge` anywhere in the statement or proof. -/
+theorem zero_twin_law : ZeroTwinLaw := by
+  intro s hz
+  rw [tumble_eq_twin]
+  exact h_zero_symmetry s hz
+
+/-- **It's H_bridge again**: the bridge is exactly equivalent to `RhStatement` on this
+branch — `H_bridge →` every zero on the seam by `bridge_sharpens` (the twin law does the
+squeezing), and RH trivially implies `0 ≤ Departure`. -/
+theorem bridge_iff_rh : H_bridge ↔ RhStatement := by
+  unfold RhStatement
+  constructor
+  · intro hb s hz
+    exact bridge_sharpens hb s hz
+  · intro hrh s hz
+    have h := hrh s hz
+    unfold Departure
+    linarith
+
+/-- Packaged: the unconditional twin law plus the one-sided bridge is RH. The twin law alone
+is free; it is the one-sided slot (`H_bridge`) that is the open hinge. -/
+theorem twin_pairs_plus_bridge_iff_rh :
+    (ZeroTwinLaw ∧ H_bridge) ↔ RhStatement := by
+  constructor
+  · rintro ⟨_, hb⟩
+    exact bridge_iff_rh.mp hb
+  · intro hrh
+    exact ⟨zero_twin_law, bridge_iff_rh.mpr hrh⟩
+
+/-- The twin of any zero is a zero with the same Wobble and opposite Departure,
+unconditionally — no bridge in the statement. -/
+theorem zero_twin_law_package (s : ℂ) (hz : NontrivialZero s) :
+    NontrivialZero (Tumble s) ∧ Tumble (Tumble s) = s ∧
+      Wobble (Tumble s) = Wobble s ∧ Departure (Tumble s) = -Departure s := by
+  refine ⟨zero_twin_law s hz, tumble_period_two s, tumble_keeps_address s, ?_⟩
+  rw [tumble_eq_twin]
+  exact twin_flips_departure s
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
