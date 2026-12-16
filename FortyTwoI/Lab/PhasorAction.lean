@@ -8634,7 +8634,152 @@ theorem abc_rotation_wobble_grading_package :
     fun p k hp hk => scaled_prime_not_prime p k hp hk,
     fun a b c k h hk => abc_triple_scale_not_coprime h hk⟩
 
+/-! ## Pass 83 — If the line is perfect: seam projection distortion, and prime formulas only filter
+
+The reader's remark, verbatim: *"the observation that started this question was if the line
+is perfect, what is its projection distorion against the other zeros? as in what if the
+definition of primes was impacted by a formula like this"*.
+
+Graded:
+
+- **Orthogonal projection onto the perfect seam**: `seamProject s = 1/2 + i·s.im` is the
+  vertical projection of `s` onto the critical line `re = 1/2`. The residual is purely real:
+  `s − seamProject s = s.re − 1/2` (`sub_seamProject`), and its norm equals Wobble:
+  `seamDistortion s = ‖s − seamProject s‖ = Wobble s` (`seamDistortion_eq_wobble`).
+  `seamProject_fixes_iff`: projection fixes `s` iff `s.re = 1/2`; `seamDistortion_zero_iff`:
+  distortion is zero iff on the seam; `seamProject_idempotent`.
+- **Distortion against zeros**: `rh_iff_seamDistortion_zero`: RH is exactly "every
+  nontrivial zero has zero seam-projection distortion." A FalseFact/off-seam zero has
+  strictly positive distortion (`false_fact_seamDistortion_pos`); Tumble twins have equal
+  distortion (`seamDistortion_twin`, since Wobble is preserved and departure sign flips);
+  seam points with different heights remain distinct — projection does not collapse height.
+  No occupancy is proved; `H_bridge` unchanged.
+- **Formula and primes**: `FormulaPrime f P n := Nat.Prime n ∧ P (f n)` for any real formula
+  `f` and condition `P`. `formulaPrime_imp_natPrime`: such a formula can only select a
+  subset of the ordinary primes; it cannot create a prime that is not `Nat.Prime`.
+  `formulaPrime_iff_natPrime_of_total`: if `P (f n)` holds for every `n`, the filtered notion
+  is exactly `Nat.Prime`. Thus a projection/formula weighting primes is a filter/measure, not
+  a new definition of primality. In particular:
+  - `seamProject_natCast`: every natural embedded in ℂ projects onto the same point
+    `1/2`; projection alone collapses all integers (primes included) to the null point and
+    therefore cannot encode divisibility/primality.
+  - `prime_projection_distortion`: for a prime `p ≥ 2`, its distance from the seam is
+    `p − 1/2` (`Wobble ((p : ℕ) : ℂ) = p − 1/2`), a size, not a factorization test.
+  - A formula that scales values (Pass 82) preserves prime divisors but can destroy
+    primality of the scaled value and coprimality of an abc triple; it still does not change
+    `Nat.Prime` of the original integer.
+- `perfect_line_projection_grading_package` packages. No RH/abc proof; `H_bridge` open.
+-/
+
+/-- Orthogonal projection onto the critical seam `re = 1/2`, preserving height. -/
+noncomputable def seamProject (s : ℂ) : ℂ := ⟨1 / 2, s.im⟩
+
+/-- Euclidean distance from `s` to the seam projection: the seam-projection distortion. -/
+noncomputable def seamDistortion (s : ℂ) : ℝ := ‖s - seamProject s‖
+
+theorem seamProject_re (s : ℂ) : (seamProject s).re = 1 / 2 := rfl
+
+theorem seamProject_im (s : ℂ) : (seamProject s).im = s.im := rfl
+
+theorem seamProject_idempotent (s : ℂ) :
+    seamProject (seamProject s) = seamProject s := by
+  apply Complex.ext <;> simp [seamProject]
+
+theorem seamProject_fixes_iff (s : ℂ) : seamProject s = s ↔ s.re = 1 / 2 := by
+  constructor
+  · intro h
+    have hre := congrArg Complex.re h
+    simpa [seamProject] using hre.symm
+  · intro hs
+    apply Complex.ext <;> simp [seamProject, hs]
+
+theorem sub_seamProject (s : ℂ) :
+    s - seamProject s = ((s.re - 1 / 2 : ℝ) : ℂ) := by
+  apply Complex.ext <;> simp [seamProject]
+
+theorem seamDistortion_eq_wobble (s : ℂ) :
+    seamDistortion s = Wobble s := by
+  unfold seamDistortion Wobble
+  rw [sub_seamProject, Complex.norm_real, Real.norm_eq_abs]
+
+theorem seamDistortion_zero_iff (s : ℂ) :
+    seamDistortion s = 0 ↔ s.re = 1 / 2 := by
+  rw [seamDistortion_eq_wobble, wobble_zero_iff_seam]
+
+/-- RH is exactly zero seam-projection distortion at every nontrivial zero. -/
+theorem rh_iff_seamDistortion_zero :
+    RhStatement ↔ ∀ s : ℂ, NontrivialZero s → seamDistortion s = 0 := by
+  rw [rh_iff_zero_wobble_zeros]
+  constructor <;> intro h s hz
+  · rw [seamDistortion_eq_wobble]
+    exact h s hz
+  · rw [← seamDistortion_eq_wobble s]
+    exact h s hz
+
+/-- Off-seam zeros (FalseFacts) have strictly positive projection distortion. -/
+theorem false_fact_seamDistortion_pos (s : ℂ) (ff : FalseFact s) :
+    0 < seamDistortion s := by
+  rw [seamDistortion_eq_wobble]
+  unfold Wobble
+  rw [abs_pos]
+  intro h
+  exact ff.2 (by linarith)
+
+/-- Tumble twins have the same seam-projection distortion. -/
+theorem seamDistortion_twin (s : ℂ) :
+    seamDistortion (Tumble s) = seamDistortion s := by
+  rw [seamDistortion_eq_wobble, seamDistortion_eq_wobble]
+  exact tumble_keeps_address s
+
+/-- Every natural embedded in ℂ projects onto the same null point `1/2`. -/
+theorem seamProject_natCast (n : ℕ) :
+    seamProject ((n : ℕ) : ℂ) = 1 / 2 := by
+  apply Complex.ext <;> simp [seamProject]
+
+theorem wobble_natCast_prime (p : ℕ) (hp : p.Prime) :
+    Wobble ((p : ℕ) : ℂ) = (p : ℝ) - 1 / 2 := by
+  unfold Wobble
+  have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
+  have hnonneg : 0 ≤ (p : ℝ) - 1 / 2 := by linarith
+  rw [show ((p : ℕ) : ℂ).re - 1 / 2 = (p : ℝ) - 1 / 2 by simp]
+  exact abs_of_nonneg hnonneg
+
+/-- A formula-filtered prime notion: arithmetic primality conjoined with any real condition
+on a formula `f`. -/
+def FormulaPrime (f : ℕ → ℝ) (P : ℝ → Prop) (n : ℕ) : Prop :=
+  Nat.Prime n ∧ P (f n)
+
+theorem formulaPrime_imp_natPrime (f : ℕ → ℝ) (P : ℝ → Prop) (n : ℕ) :
+    FormulaPrime f P n → Nat.Prime n := fun h => h.1
+
+theorem formulaPrime_iff_natPrime_of_total (f : ℕ → ℝ) (P : ℝ → Prop)
+    (hP : ∀ n : ℕ, P (f n)) (n : ℕ) :
+    FormulaPrime f P n ↔ Nat.Prime n := by
+  constructor
+  · exact fun h => h.1
+  · intro hp
+    exact ⟨hp, hP n⟩
+
+/-- **Packet**: seam projection distortion equals Wobble; RH iff distortion zero on every
+zero; off-seam zeros positive, twins equal; every natural projects to `1/2`; prime formula
+filters only narrow `Nat.Prime`, and trivial condition recovers it. -/
+theorem perfect_line_projection_grading_package :
+    (∀ s : ℂ, seamDistortion s = Wobble s) ∧
+      (∀ s : ℂ, seamDistortion s = 0 ↔ s.re = 1 / 2) ∧
+      (RhStatement ↔ ∀ s : ℂ, NontrivialZero s → seamDistortion s = 0) ∧
+      (∀ s : ℂ, FalseFact s → 0 < seamDistortion s) ∧
+      (∀ s : ℂ, seamDistortion (Tumble s) = seamDistortion s) ∧
+      (∀ n : ℕ, seamProject ((n : ℕ) : ℂ) = 1 / 2) ∧
+      (∀ (f : ℕ → ℝ) (P : ℝ → Prop) (n : ℕ),
+        FormulaPrime f P n → Nat.Prime n) ∧
+      (∀ (f : ℕ → ℝ) (P : ℝ → Prop), (∀ n : ℕ, P (f n)) →
+        ∀ n : ℕ, FormulaPrime f P n ↔ Nat.Prime n) :=
+  ⟨seamDistortion_eq_wobble, seamDistortion_zero_iff, rh_iff_seamDistortion_zero,
+    false_fact_seamDistortion_pos, seamDistortion_twin, seamProject_natCast,
+    formulaPrime_imp_natPrime, formulaPrime_iff_natPrime_of_total⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

@@ -1887,3 +1887,28 @@ need to survive everywhere at everyscale"*.
 
 Gate: `scripts/check-phasor.sh` — 642 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-third pass — Perfect line: seam projection distortion; prime formulas only filter
+
+*"the observation that started this question was if the line is perfect, what is its
+projection distorion against the other zeros? as in what if the definition of primes was
+impacted by a formula like this"*.
+
+- **Seam projection `seamProject s = 1/2 + i·s.im`**: `sub_seamProject` shows residual
+  `s − seamProject s = s.re − 1/2` real; `seamDistortion s = ‖s − seamProject s‖ =
+  Wobble s` (`seamDistortion_eq_wobble`). `seamProject_idempotent`,
+  `seamProject_fixes_iff` (fixes iff `re=1/2`), `seamDistortion_zero_iff`.
+- **Distortion against zeros**: `rh_iff_seamDistortion_zero`: RH ↔ every nontrivial zero has
+  zero seam distortion. `false_fact_seamDistortion_pos`: off-seam zero has positive
+  distortion. `seamDistortion_twin`: Tumble twin same distortion (same Wobble, opposite
+  signed departure). Heights preserved, so distinct seam heights remain distinct.
+- **Prime formulas**: `FormulaPrime f P n := Nat.Prime n ∧ P (f n)`;
+  `formulaPrime_imp_natPrime` (only filters); `formulaPrime_iff_natPrime_of_total` (if
+  `P(f n)` always holds, exactly Nat.Prime). `seamProject_natCast`: every natural projects to
+  the same point `1/2`, so projection alone loses all divisibility; `wobble_natCast_prime`:
+  prime p distortion is p−1/2, a size not factorization. Scaling formulas (Pass 82) can
+  change primality of scaled values/coprimality but not `Nat.Prime` of originals.
+- `perfect_line_projection_grading_package` packages. No RH/abc discharge; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 660 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

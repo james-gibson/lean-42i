@@ -723,3 +723,22 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.scaled_prime_not_prime
 #print axioms FortyTwoI.Lab.PhasorAction.abc_triple_scale_not_coprime
 #print axioms FortyTwoI.Lab.PhasorAction.abc_rotation_wobble_grading_package
+
+#print axioms FortyTwoI.Lab.PhasorAction.seamProject
+#print axioms FortyTwoI.Lab.PhasorAction.seamDistortion
+#print axioms FortyTwoI.Lab.PhasorAction.seamProject_re
+#print axioms FortyTwoI.Lab.PhasorAction.seamProject_im
+#print axioms FortyTwoI.Lab.PhasorAction.seamProject_idempotent
+#print axioms FortyTwoI.Lab.PhasorAction.seamProject_fixes_iff
+#print axioms FortyTwoI.Lab.PhasorAction.sub_seamProject
+#print axioms FortyTwoI.Lab.PhasorAction.seamDistortion_eq_wobble
+#print axioms FortyTwoI.Lab.PhasorAction.seamDistortion_zero_iff
+#print axioms FortyTwoI.Lab.PhasorAction.rh_iff_seamDistortion_zero
+#print axioms FortyTwoI.Lab.PhasorAction.false_fact_seamDistortion_pos
+#print axioms FortyTwoI.Lab.PhasorAction.seamDistortion_twin
+#print axioms FortyTwoI.Lab.PhasorAction.seamProject_natCast
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_natCast_prime
+#print axioms FortyTwoI.Lab.PhasorAction.FormulaPrime
+#print axioms FortyTwoI.Lab.PhasorAction.formulaPrime_imp_natPrime
+#print axioms FortyTwoI.Lab.PhasorAction.formulaPrime_iff_natPrime_of_total
+#print axioms FortyTwoI.Lab.PhasorAction.perfect_line_projection_grading_package
