@@ -366,3 +366,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.even_divisors_42
 #print axioms FortyTwoI.Lab.PhasorAction.odd_nonprime_divisors_42
 #print axioms FortyTwoI.Lab.PhasorAction.null_address_factor
+
+#print axioms FortyTwoI.Lab.PhasorAction.isEvenBit_two
+#print axioms FortyTwoI.Lab.PhasorAction.two_mul_rhCoord_eq_one
+#print axioms FortyTwoI.Lab.PhasorAction.null_at_two_rh_isEven_one
+#print axioms FortyTwoI.Lab.PhasorAction.null_is_at_rhCoord

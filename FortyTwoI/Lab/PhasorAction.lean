@@ -4659,7 +4659,74 @@ theorem odd_nonprime_divisors_42 :
 theorem null_address_factor : (21 : ℕ) = 3 * 7 := by
   norm_num
 
+/-! ## Pass 48 — The numeric shadow of `2 * RH = isEven = 1`: null at 1/2
+
+The reader's suggestion, verbatim: *"i mean you could tell lean that null is at
+`2 * RH = isEven = 1`"*.
+
+Lean's typing first: `RhStatement` is a `Prop`, so `2 * RhStatement` does not typecheck, and
+`isEven` is a predicate (`ℕ → Prop`) unless coded as a bit. We can formalize the numeric
+reading (NOT assert RH as an axiom):
+
+- `isEvenBit n := if n % 2 = 0 then 1 else 0` (truth bit of evenness); `isEvenBit 2 = 1`.
+- `rhCoord : ℝ := 1 / 2` — a *coordinate* value, the real-part location the ledger names;
+  `2 * rhCoord = 1`, hence `2 * rhCoord = isEvenBit 2` (both 1).
+- `null_at_two_rh_isEven_one`: `2 * rhCoord = 1`, `isEvenBit 2 = 1`, their cast equality,
+  and `(1/2 : ℂ).re = rhCoord`: the null point's real coordinate is this `rhCoord`; pointwise
+  the null `1/2` is the unique fixed point of the quad (`all_views_fixed_iff_null`,
+  `orbitVec_null` / `quadNullPoint`).
+
+So `2 * RH = isEven = 1` reads arithmetically as `2 * (1/2) = 1` with the evenness bit 1 —
+the location 1/2 of the null, not a proof of `RhStatement`. `RhStatement` remains a Prop
+equivalent to `H_bridge` (`bridge_iff_rh`); no axiom is added.
+-/
+
+/-- Truth bit of evenness: 1 if even, else 0. -/
+def isEvenBit (n : ℕ) : ℕ := if n % 2 = 0 then 1 else 0
+
+/-- The numeric real-part coordinate named `RH` in the equation `2 * RH = 1`: 1/2. -/
+noncomputable def rhCoord : ℝ := 1 / 2
+
+theorem isEvenBit_two : isEvenBit 2 = 1 := by
+  unfold isEvenBit
+  norm_num
+
+theorem two_mul_rhCoord_eq_one : 2 * rhCoord = 1 := by
+  unfold rhCoord
+  norm_num
+
+/-- **`2 * RH = isEven = 1` numerically**: both sides are the bit 1 at `rhCoord = 1/2`. -/
+theorem null_at_two_rh_isEven_one :
+    (2 : ℝ) * rhCoord = 1 ∧ isEvenBit 2 = 1 ∧
+      ((2 : ℝ) * rhCoord) = (isEvenBit 2 : ℝ) ∧
+      (⟨(1 / 2 : ℝ), 0⟩ : ℂ).re = rhCoord := by
+  refine ⟨two_mul_rhCoord_eq_one, isEvenBit_two, ?_, ?_⟩
+  · rw [two_mul_rhCoord_eq_one, isEvenBit_two]
+    norm_num
+  · unfold rhCoord
+    norm_num
+
+/-- The null point's real coordinate is `rhCoord` and it is the unique full fixed point of
+the quad. -/
+theorem null_is_at_rhCoord :
+    (⟨rhCoord, 0⟩ : ℂ) = 1 / 2 ∧
+      (Tumble (⟨rhCoord, 0⟩ : ℂ) = ⟨rhCoord, 0⟩ ∧ conj (⟨rhCoord, 0⟩ : ℂ) = ⟨rhCoord, 0⟩) := by
+  constructor
+  · unfold rhCoord
+    apply Complex.ext <;> simp
+  · unfold rhCoord
+    constructor
+    · have h : (⟨(1 / 2 : ℝ), 0⟩ : ℂ) = 1 / 2 := by
+        apply Complex.ext <;> simp
+      rw [h]
+      exact tumble_half
+    · have h : (⟨(1 / 2 : ℝ), 0⟩ : ℂ) = 1 / 2 := by
+        apply Complex.ext <;> simp
+      rw [h]
+      exact conj_half
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

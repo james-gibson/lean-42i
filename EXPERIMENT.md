@@ -1109,3 +1109,23 @@ divisor lattice of 42 it holds with 21 = null and 1 = unit. H_bridge open.
 
 Gate: `scripts/check-phasor.sh` — 320 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Forty-eighth pass — the numeric shadow of `2 * RH = isEven = 1`: null at 1/2
+
+*"i mean you could tell lean that null is at `2 * RH = isEven = 1`"*. Typing: `RhStatement` is
+a Prop; `2 * RhStatement` doesn't typecheck; `isEven` is a predicate unless coded as a bit.
+Formalized the numeric reading (no axiom asserting RH):
+
+- `isEvenBit n := if n % 2 = 0 then 1 else 0`; `isEvenBit_two : isEvenBit 2 = 1`.
+- `rhCoord : ℝ := 1/2`; `two_mul_rhCoord_eq_one : 2 * rhCoord = 1`.
+- `null_at_two_rh_isEven_one`: `2 * rhCoord = 1`, `isEvenBit 2 = 1`, cast equality
+  `2*rhCoord = isEvenBit 2`, and the null point's real coordinate equals `rhCoord`.
+- `null_is_at_rhCoord`: `⟨rhCoord,0⟩ = 1/2`, fixed by `Tumble` and `conj` (the unique full
+  fixed point of the quad, Pass 39/43).
+
+So `2 * RH = isEven = 1` is the arithmetic shadow `2*(1/2)=1` with evenness bit 1 — the
+location 1/2 of the null, not a proof of `RhStatement` (which remains a Prop equivalent to
+`H_bridge`, open).
+
+Gate: `scripts/check-phasor.sh` — 324 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
