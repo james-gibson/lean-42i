@@ -482,3 +482,24 @@ that survives ALL rotations"*. What is proved, and where the hinge remains:
 
 Gate: `scripts/check-phasor.sh` — 150 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Twentieth pass — Euler check: e^{iπ} + 1 = 0, not π^e + 1 = 0
+
+*"i bet its closer to like pi ^ e + 1 = 0 or something"*. Two readings, settled:
+
+- Literally `π ^ e + 1 = 0` is false: `π^e > 0`, so `π^e + 1 ≠ 0`
+  (`pi_pow_e_plus_one_ne_zero`; numerically π^e ≈ 22.46).
+- Euler's identity is the right shape and is already the π link: `euler_identity`:
+  `exp(π i) + 1 = 0` (`Complex.exp_pi_mul_I`). That is exactly the twin: `twin_is_pi_turn`
+  makes `Tumble` rotation by `exp(π i)` about the seam, and `only_pi_survives` says `1` and
+  `exp(π i)` are the only unit phasors preserving the strip. `twin_pair_sum_one`:
+  `s + Tumble s = 1`, midpoint `1/2` (`paradox_spans_the_null`).
+- `quarter_turn_is_exp_pi_div_two`: `exp((π/2) i) = I`; the quarter-turn s-space forbids
+  (`quarter_shatters_the_strip`) and value/character space carries for odd χ (rootNumber's
+  `I` factor, Pass 9). The quad is the four π/2 steps `1, I, −1, −I`.
+
+Nothing here touches `H_bridge`: spelling of the symmetry constant, not the occupancy
+claim (`bridge_iff_rh` unchanged).
+
+Gate: `scripts/check-phasor.sh` — 154 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

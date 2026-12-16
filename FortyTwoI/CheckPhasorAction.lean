@@ -168,3 +168,8 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.frameless_no_dynamics_no_paradox
 #print axioms FortyTwoI.Lab.PhasorAction.only_half_fixed_by_twin
 #print axioms FortyTwoI.Lab.PhasorAction.seam_setwise_invariant
+
+#print axioms FortyTwoI.Lab.PhasorAction.euler_identity
+#print axioms FortyTwoI.Lab.PhasorAction.pi_pow_e_plus_one_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_is_exp_pi_div_two
+#print axioms FortyTwoI.Lab.PhasorAction.twin_pair_sum_one

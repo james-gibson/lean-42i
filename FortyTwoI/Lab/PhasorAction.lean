@@ -2226,7 +2226,56 @@ theorem seam_setwise_invariant (s : ℂ) (h : s.re = 1 / 2) :
     rw [hre, hcre, h]
     norm_num
 
+/-! ## Pass 20 — Euler check: `e^{iπ} + 1 = 0`, not `π^e + 1 = 0`
+
+The reader's guess, verbatim: *"i bet its closer to like pi ^ e + 1 = 0 or something"*.
+
+Two readings, settled exactly:
+
+1. **Literally `π ^ e + 1 = 0` is false** — `π ^ e ≈ 22.46`, positive, so the sum is
+   nonzero: `pi_pow_e_plus_one_ne_zero`. The constant `e` is not an exponent here.
+2. **Euler's identity is the right shape, and it is already the π link**:
+   `euler_identity`: `Complex.exp (Real.pi * Complex.I) + 1 = 0`, i.e. `exp(π i) = −1`
+   (`Complex.exp_pi_mul_I`). That is exactly the twin: `twin_is_pi_turn` makes `Tumble` the
+   rotation by `exp(π i)` about the seam, and `only_pi_survives` says the identity and
+   `exp(π i)` are the ONLY unit phasors that preserve the critical strip. The pair sum is
+   the same constant: `twin_pair_sum_one`: `s + Tumble s = 1` (and its midpoint is `1/2`,
+   `paradox_spans_the_null`).
+3. **The other π/2 factor**: `quarter_turn_is_exp_pi_div_two`:
+   `exp((π/2) i) = I`. That quarter-turn is the one s-space forbids
+   (`quarter_shatters_the_strip`) and value/character space carries for odd χ
+   (`rootNumber`'s `I` factor, Pass 9). The full quad is the four π/2 steps of `exp`:
+   `1, I, −1, −I`.
+
+Nothing here touches `H_bridge`: this is the spelling of the symmetry constant, not the
+occupancy claim. `RhStatement` still hangs on `H_bridge` (`bridge_iff_rh`).
+-/
+
+/-- Euler's identity in additive form: `exp(iπ) + 1 = 0`. This is the twin's constant. -/
+theorem euler_identity : Complex.exp (Real.pi * Complex.I) + 1 = 0 := by
+  rw [Complex.exp_pi_mul_I]
+  ring
+
+/-- The literal guess `π^e + 1 = 0` is false: `π^e > 0`, so `π^e + 1 ≠ 0`. -/
+theorem pi_pow_e_plus_one_ne_zero : (Real.pi : ℝ) ^ (Real.exp 1) + 1 ≠ 0 := by
+  have hpos : (0 : ℝ) < (Real.pi : ℝ) ^ (Real.exp 1) :=
+    Real.rpow_pos_of_pos Real.pi_pos _
+  linarith
+
+/-- The quarter-turn is `exp((π/2) i)`: the form s-space forbids
+(`quarter_shatters_the_strip`) and value/character space carries for odd χ. -/
+theorem quarter_turn_is_exp_pi_div_two :
+    Complex.exp (Real.pi / 2 * Complex.I) = Complex.I :=
+  Complex.exp_pi_div_two_mul_I
+
+/-- The twin pair sums to one: `s + Tumble s = 1`, matching `exp(π i) = −1`; the midpoint
+is the seam `1/2`. -/
+theorem twin_pair_sum_one (s : ℂ) : s + Tumble s = 1 := by
+  rw [tumble_eq_twin]
+  ring
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
