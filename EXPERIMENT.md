@@ -1416,3 +1416,25 @@ i.e. there is some value or magniture that RH respects"*.
 
 Gate: `scripts/check-phasor.sh` — 419 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Sixty-third pass — zero wobble/departure need a perspective; rotate the view and the zero moves
+
+*"wait, you just said something. RH isnt self dependent when you remove a vectored direction.
+Zero wobble or z ero departure requires a perspective on the line of zeros chosen"*.
+
+- `departure_quarter_turn`: `Departure (F I s) = −s.im`; `wobble_quarter_turn`:
+  `Wobble (F I s) = |s.im|` — in the 90°-rotated view, departure/wobble measure the original
+  HEIGHT, not original real-part departure.
+- `wobble_zero_quarter_turn_iff`, `departure_zero_quarter_turn_iff`: zero in the rotated
+  view ⇔ `s.im = 0` (original real axis); original `wobble_zero_iff_seam`: zero wobble ⇔
+  `s.re = 1/2` (seam).
+- `quarter_turn_seam_condition_iff`: `(F I s).re = 1/2 ↔ s.im = 0` — the seam condition
+  rotates into the real-axis condition.
+- `zero_wobble_is_perspective_relative` packages: signed/absolute departure and the seam
+  condition are perspective-relative; removing the vectored direction removes the distance.
+- The functional equation/quad/strip fixes the perspective: `only_half_seam_invariant`,
+  `real_reflection_strip_symm_iff` pin `re=1/2`. RH is not self-dependent once that line is
+  fixed; geometry doesn't prove occupancy; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 425 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

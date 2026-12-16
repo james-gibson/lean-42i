@@ -5847,7 +5847,71 @@ theorem rh_split_tree :
   ⟨rh_over_infinite_wobbles, infinite_positive_wobbles, occupancy_multiplicity,
     fun y => ⟨(seam_height_free y).1, (seam_height_free y).2.1⟩⟩
 
+/-! ## Pass 63 — Zero wobble/departure need a perspective; rotate the view and the zero condition moves
+
+The reader's remark, verbatim: *"wait, you just said something. RH isnt self dependent when
+you remove a vectored direction. Zero wobble or z ero departure requires a perspective on
+the line of zeros chosen"*.
+
+Exact perspective dependence:
+
+- `departure_quarter_turn`: `Departure (F I s) = −s.im`; `wobble_quarter_turn`:
+  `Wobble (F I s) = |s.im|`. In the 90°-rotated view, the same signed distance and absolute
+  distance measure the ORIGINAL HEIGHT, not the original real-part departure.
+- `departure_zero_quarter_turn_iff` and `wobble_zero_quarter_turn_iff`: zero departure/wobble
+  in the rotated view ⇔ `s.im = 0` (real axis in the original view), whereas in the original
+  view `wobble_zero_iff_seam`: `Wobble s = 0 ↔ s.re = 1/2` (seam).
+- `quarter_turn_seam_condition_iff`: `(F I s).re = 1/2 ↔ s.im = 0` — the seam condition
+  itself rotates into the real-axis condition.
+- So zero wobble/zero departure are relative to the chosen line/perspective; remove the
+  vectored direction and there is no distinguished distance. The functional equation / quad
+  and the strip fix the perspective: only `re = 1/2` is invariant under the twin and strip
+  (`wobble_zero_iff_seam`, `only_half_seam_invariant`, `real_reflection_strip_symm_iff`).
+- `zero_wobble_is_perspective_relative` packages the transformations. RH is not self-dependent
+  once that perspective (the line) is fixed by the geometry; the geometry does not prove
+  occupancy; `H_bridge` remains open.
+-/
+
+theorem departure_quarter_turn (s : ℂ) :
+    Departure (F Complex.I s) = -s.im := by
+  unfold Departure
+  rw [(quarter_turn_re_im s).1]
+  ring
+
+theorem wobble_quarter_turn (s : ℂ) :
+    Wobble (F Complex.I s) = |s.im| := by
+  rw [wobble_eq_abs_departure, departure_quarter_turn, abs_neg]
+
+theorem wobble_zero_quarter_turn_iff (s : ℂ) :
+    Wobble (F Complex.I s) = 0 ↔ s.im = 0 := by
+  rw [wobble_quarter_turn, abs_eq_zero]
+
+theorem departure_zero_quarter_turn_iff (s : ℂ) :
+    Departure (F Complex.I s) = 0 ↔ s.im = 0 := by
+  rw [departure_quarter_turn]
+  constructor <;> intro h <;> linarith
+
+/-- The seam condition in the 90°-rotated view is the real-axis condition in the original
+view. -/
+theorem quarter_turn_seam_condition_iff (s : ℂ) :
+    (F Complex.I s).re = 1 / 2 ↔ s.im = 0 := by
+  rw [(quarter_turn_re_im s).1]
+  constructor <;> intro h <;> linarith
+
+/-- **Zero wobble/departure is perspective-relative**: original view zero is the seam
+`re = 1/2`; 90° rotated view zero is the real axis `im = 0`. -/
+theorem zero_wobble_is_perspective_relative :
+    (∀ s : ℂ, Departure (F Complex.I s) = -s.im) ∧
+      (∀ s : ℂ, Wobble (F Complex.I s) = |s.im|) ∧
+      (∀ s : ℂ, Wobble (F Complex.I s) = 0 ↔ s.im = 0) ∧
+      (∀ s : ℂ, Departure (F Complex.I s) = 0 ↔ s.im = 0) ∧
+      (∀ s : ℂ, (F Complex.I s).re = 1 / 2 ↔ s.im = 0) ∧
+      (∀ s : ℂ, Wobble s = 0 ↔ s.re = 1 / 2) :=
+  ⟨departure_quarter_turn, wobble_quarter_turn, wobble_zero_quarter_turn_iff,
+    departure_zero_quarter_turn_iff, quarter_turn_seam_condition_iff, wobble_zero_iff_seam⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

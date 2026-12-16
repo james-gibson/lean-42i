@@ -480,3 +480,10 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.infinite_positive_wobbles
 #print axioms FortyTwoI.Lab.PhasorAction.seam_height_free
 #print axioms FortyTwoI.Lab.PhasorAction.rh_split_tree
+
+#print axioms FortyTwoI.Lab.PhasorAction.departure_quarter_turn
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_quarter_turn
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_zero_quarter_turn_iff
+#print axioms FortyTwoI.Lab.PhasorAction.departure_zero_quarter_turn_iff
+#print axioms FortyTwoI.Lab.PhasorAction.quarter_turn_seam_condition_iff
+#print axioms FortyTwoI.Lab.PhasorAction.zero_wobble_is_perspective_relative
