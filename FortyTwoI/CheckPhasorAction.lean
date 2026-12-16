@@ -390,3 +390,13 @@ import FortyTwoI.Lab.PhasorAction
 
 #print axioms FortyTwoI.Lab.PhasorAction.two_euler_zero
 #print axioms FortyTwoI.Lab.PhasorAction.motion_geometry_roles
+
+#print axioms FortyTwoI.Lab.PhasorAction.neg_zero_eq_zero_real
+#print axioms FortyTwoI.Lab.PhasorAction.neg_zero_eq_zero_complex
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_zero
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_one
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_null_fixed
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_neg_one
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_two
+#print axioms FortyTwoI.Lab.PhasorAction.euler_value_twin_two
+#print axioms FortyTwoI.Lab.PhasorAction.euler_through_tumble

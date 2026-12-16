@@ -1206,3 +1206,24 @@ an assigned placement; geometry exact, occupancy open (`H_bridge`).
 
 Gate: `scripts/check-phasor.sh` — 339 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifty-third pass — `[e^i, π, 2] = −0` through a tumble? Zero is not fixed; −1 ↔ 2; null 1/2 is
+
+*"so [e^i, pi, 2] = -0 should hold through a tumble"*.
+
+- In ℝ/ℂ `-0 = 0` (`neg_zero_eq_zero_real`, `neg_zero_eq_zero_complex`); no signed-zero
+  distinction here.
+- `Tumble` is the point map `s ↦ 1 − s`, not a homomorphism of zero relations:
+  `tumble_zero`: `Tumble 0 = 1`; `tumble_one`: `Tumble 1 = 0`;
+  `tumble_null_fixed`: `Tumble (1/2) = 1/2` (the only fixed value). So a value at zero does
+  not "hold through a tumble" — it moves to 1; only null 1/2 stays.
+- `tumble_neg_one`: `Tumble (−1) = 2`; `tumble_two`: `Tumble 2 = −1`. Since the Euler value
+  is `exp(πi) = −1`, `euler_value_twin_two`: the Euler value's Tumble twin is `2`, not `−0`;
+  the pair `{−1, 2}` sums to 1 (midpoint 1/2). Bare `e^i` with π, 2 alone has no zero
+  relation; the true Euler relation is `e^{iπ} + 1 = 0`.
+- `euler_through_tumble` packages: `-0=0`, `0↔1`, `exp(πi)=−1↔2`, null fixed.
+
+No RH content claim; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 348 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

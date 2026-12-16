@@ -4972,7 +4972,71 @@ theorem motion_geometry_roles :
       exact ⟨hre, him⟩
   · exact ⟨by norm_num, tumble_half⟩
 
+/-! ## Pass 53 — `[e^i, π, 2] = −0` through a tumble? Zero is not fixed; −1 ↔ 2; null 1/2 is
+
+The reader's question, verbatim: *"so [e^i, pi, 2] = -0 should hold through a tumble"*.
+
+Checks in the actual structures:
+
+- In `ℝ`/`ℂ`, `-0 = 0` (`neg_zero_eq_zero_real`, `neg_zero_eq_zero_complex`); there is no
+  signed zero here (signed zero was a Float/record matter). A scalar equality has no extra
+  `−` sign to carry.
+- `Tumble` is the point map `s ↦ 1 − s`, not a homomorphism of "zero relations":
+  `tumble_zero`: `Tumble 0 = 1` (not 0 and not −0); `tumble_one`: `Tumble 1 = 0`;
+  `tumble_null_fixed`: `Tumble (1/2) = 1/2` — the only fixed value is the null 1/2.
+  So a value at 0 does NOT "hold through a tumble": it moves to 1; only 1/2 stays.
+- `tumble_neg_one`: `Tumble (−1) = 2`; `tumble_two`: `Tumble 2 = −1`. Since Euler's value is
+  `exp(iπ) = −1` (`Complex.exp_pi_mul_I`), `euler_value_twin_two`: the Tumble pair of the
+  Euler value is `(−1, 2)`, not `(−0)`; their sum is 1, midpoint the null 1/2. The bare
+  `e^i` (without π in the exponent) has no such zero relation; the literal `[e^i, π, 2] = 0`
+  has no standard scalar meaning; the true zero relation is `e^{iπ} + 1 = 0`.
+- `euler_through_tumble`: `e^{iπ}+1=0` gives value −1; tumbling the value sends −1 to 2 and
+  0 to 1; there is no −0 fixed point. If one tumbles a zero-valued quantity, it becomes 1.
+
+No RH content claim; `H_bridge` remains the open hinge.
+-/
+
+theorem neg_zero_eq_zero_real : (-0 : ℝ) = 0 := by norm_num
+
+theorem neg_zero_eq_zero_complex : (-0 : ℂ) = 0 := by norm_num
+
+theorem tumble_zero : Tumble (0 : ℂ) = 1 := by
+  rw [tumble_eq_twin]
+  ring
+
+theorem tumble_one : Tumble (1 : ℂ) = 0 := by
+  rw [tumble_eq_twin]
+  ring
+
+theorem tumble_null_fixed : Tumble (1 / 2 : ℂ) = 1 / 2 := tumble_half
+
+theorem tumble_neg_one : Tumble (-1 : ℂ) = 2 := by
+  rw [tumble_eq_twin]
+  ring
+
+theorem tumble_two : Tumble (2 : ℂ) = -1 := by
+  rw [tumble_eq_twin]
+  ring
+
+/-- The Euler value's Tumble twin is 2, not −0: `exp(πi) = −1 ↔ 2`. -/
+theorem euler_value_twin_two :
+    Tumble (Complex.exp (Real.pi * Complex.I)) = 2 ∧
+      Tumble (2 : ℂ) = Complex.exp (Real.pi * Complex.I) := by
+  rw [Complex.exp_pi_mul_I]
+  exact ⟨tumble_neg_one, tumble_two⟩
+
+/-- Tumbling a value does not preserve zero: 0 ↦ 1, 1 ↦ 0; −1 (Euler's value) ↦ 2 and back;
+only the null 1/2 is fixed. `−0` is just `0` in ℝ/ℂ. -/
+theorem euler_through_tumble :
+    (-0 : ℂ) = 0 ∧ Tumble (0 : ℂ) = 1 ∧ Tumble (1 : ℂ) = 0 ∧
+      Tumble (Complex.exp (Real.pi * Complex.I)) = 2 ∧
+      Tumble (2 : ℂ) = Complex.exp (Real.pi * Complex.I) ∧
+      Tumble (1 / 2 : ℂ) = 1 / 2 :=
+  ⟨neg_zero_eq_zero_complex, tumble_zero, tumble_one,
+    euler_value_twin_two.1, euler_value_twin_two.2, tumble_null_fixed⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
