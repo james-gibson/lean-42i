@@ -6797,7 +6797,107 @@ theorem safe_42_plane_package :
   · intro α _ _ _ h01 hgt
     exact no_preorder_with_zero_lt_one_and_zero_gt_one h01 hgt
 
+/-! ## Pass 70 — Is RH a singleton to rotate around? The null point is, the seam line is not
+
+The reader's remark, verbatim: *"i thnk my observation is RH becomes a singleton to rotate
+around"*.
+
+Graded precisely:
+
+- **A proposition's proofs are a subsingleton, trivially.** `rh_truth_proof_subsingleton :
+  Subsingleton RhStatement` holds by proof irrelevance — as for EVERY `Prop`. That says
+  nothing about whether `RhStatement` is true, and nothing about geometry.
+- **RH's geometric content is a LINE, not a singleton point.** `RhStatement := ∀ s,
+  NontrivialZero s → s.re = 1/2`: it constrains only the real coordinate; the height `im`
+  is free (`seam_height_free`). `seam_line_has_non_null_points` exhibits
+  `s = 1/2 + i` with `s.re = 1/2`, `Wobble s = 0`, and `s ≠ 1/2`. Generic form:
+  `line_statement_not_singleton_statement` — there is a predicate `Z` all of whose members
+  have `re = 1/2` but not all equal `1/2`; so "all on the seam" does NOT imply "all equal
+  the null point". RH does not become the singleton `{1/2}`.
+- **What is singleton is the fixed point of the rotation, not RH**: `tumble_fixes_iff_point`:
+  Tumble fixes exactly `s = 1/2`; `all_views_fixed_iff_null`: fixed by both Tumble and
+  conjugation iff `s = 1/2`; `safe_null_plane_rotation`: every rotation about `1/2` fixes
+  `1/2`. Meanwhile `tumble_seam_height`: `Tumble (1/2 + iy) = 1/2 − iy`, so
+  `seam_height_pair_off_null` shows for `y ≠ 0` a seam point and its distinct twin are both
+  zero-Wobble and swapped by the half-turn about the null — a pair on a line, not a
+  singleton. Only `y = 0` is fixed by that rotation.
+- So: the singleton to rotate around is the **null point** `1/2` (fixed by all rotations
+  about itself, and by the twin map), while RH asks zeros to occupy the **line** through it
+  (heights free). If the zero set were singleton `{1/2}`, rotations would fix it, but that
+  is not RH (and `NontrivialZero (1/2)` is not proved). No discharge; `H_bridge` stays open.
+-/
+
+/-- Tumble sends a seam point `1/2 + iy` to `1/2 − iy`. -/
+theorem tumble_seam_height (y : ℝ) :
+    Tumble (⟨(1 / 2 : ℝ), y⟩ : ℂ) = ⟨(1 / 2 : ℝ), -y⟩ := by
+  rw [tumble_eq_twin]
+  apply Complex.ext <;> simp <;> norm_num
+
+/-- On the seam, the half-turn about the null pairs distinct heights: `y` and `−y` are both
+zero-Wobble and are swapped, distinct when `y ≠ 0`. -/
+theorem seam_height_pair_off_null (y : ℝ) (hy : y ≠ 0) :
+    Wobble (⟨(1 / 2 : ℝ), y⟩ : ℂ) = 0 ∧
+      Wobble (⟨(1 / 2 : ℝ), -y⟩ : ℂ) = 0 ∧
+      Tumble (⟨(1 / 2 : ℝ), y⟩ : ℂ) = ⟨(1 / 2 : ℝ), -y⟩ ∧
+      (⟨(1 / 2 : ℝ), y⟩ : ℂ) ≠ ⟨(1 / 2 : ℝ), -y⟩ := by
+  refine ⟨(seam_height_free y).1, (seam_height_free (-y)).1, tumble_seam_height y, ?_⟩
+  intro h
+  have him := congrArg Complex.im h
+  simp at him
+  apply hy
+  linarith
+
+/-- The seam has non-null points: the zero-Wobble locus is a line, not the singleton null. -/
+theorem seam_line_has_non_null_points :
+    Wobble (⟨(1 / 2 : ℝ), 1⟩ : ℂ) = 0 ∧
+      (⟨(1 / 2 : ℝ), 1⟩ : ℂ).re = 1 / 2 ∧
+      (⟨(1 / 2 : ℝ), 1⟩ : ℂ) ≠ (1 / 2 : ℂ) := by
+  refine ⟨(seam_height_free 1).1, (seam_height_free 1).2.2, ?_⟩
+  intro h
+  have him := congrArg Complex.im h
+  simp at him
+
+/-- Proof irrelevance: the proofs of `RhStatement` form a subsingleton — true of every
+proposition, and no statement about truth or geometry. -/
+theorem rh_truth_proof_subsingleton : Subsingleton RhStatement :=
+  inferInstance
+
+/-- The line-form statement ("all Z-points have `re = 1/2`") does not imply the singleton
+form ("all Z-points equal `1/2`"): witness `Z = {1/2 + i}`. So RH's geometric content is a
+seam line, not a point. -/
+theorem line_statement_not_singleton_statement :
+    ∃ Z : ℂ → Prop,
+      (∀ s : ℂ, Z s → s.re = 1 / 2) ∧
+        ¬ (∀ s : ℂ, Z s → s = 1 / 2) := by
+  refine ⟨fun s => s = ⟨(1 / 2 : ℝ), 1⟩, ?_, ?_⟩
+  · intro s hs
+    rw [hs]
+  · intro h
+    have h0 := h ⟨(1 / 2 : ℝ), 1⟩ rfl
+    have him := congrArg Complex.im h0
+    simp at him
+
+/-- **Graded observation**: proofs of `RhStatement` are trivial subsingletons; RH's
+geometric content is the seam line with free height (non-null zero-Wobble points exist); the
+singleton fixed by the half-turn/both views is the null point `1/2`; seam points at nonzero
+height form distinct twin pairs. -/
+theorem rh_singleton_observation_graded :
+    (Wobble (⟨(1 / 2 : ℝ), 1⟩ : ℂ) = 0 ∧
+      (⟨(1 / 2 : ℝ), 1⟩ : ℂ).re = 1 / 2 ∧
+      (⟨(1 / 2 : ℝ), 1⟩ : ℂ) ≠ (1 / 2 : ℂ)) ∧
+      (∀ s : ℂ, Tumble s = s ↔ s = 1 / 2) ∧
+      (∀ s : ℂ, (Tumble s = s ∧ conj s = s) ↔ s = 1 / 2) ∧
+      (∀ p : ℂ, rot (1 / 2) p (1 / 2) = 1 / 2) ∧
+      (∀ y : ℝ, Tumble (⟨(1 / 2 : ℝ), y⟩ : ℂ) = ⟨(1 / 2 : ℝ), -y⟩) ∧
+      (Subsingleton RhStatement) ∧
+      (∃ Z : ℂ → Prop,
+        (∀ s : ℂ, Z s → s.re = 1 / 2) ∧ ¬ (∀ s : ℂ, Z s → s = 1 / 2)) :=
+  ⟨seam_line_has_non_null_points, tumble_fixes_iff_point, all_views_fixed_iff_null,
+    fun p => safe_null_plane_rotation p (1 / 2) rfl, tumble_seam_height,
+    rh_truth_proof_subsingleton, line_statement_not_singleton_statement⟩
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 

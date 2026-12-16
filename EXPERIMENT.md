@@ -1587,3 +1587,25 @@ the null axis and change nothing"*.
 
 Gate: `scripts/check-phasor.sh` — 500 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Seventieth pass — RH is not a singleton; the null is the rotation singleton, the seam is a line
+
+*"i thnk my observation is RH becomes a singleton to rotate around"*.
+
+- **Proof irrelevance is trivial for every Prop**: `rh_truth_proof_subsingleton :
+  Subsingleton RhStatement` holds, but says nothing about truth or geometry.
+- **RH's geometric content is the seam LINE with height free**: `RhStatement` constrains only
+  `s.re = 1/2`. `seam_line_has_non_null_points`: `s = 1/2 + i` has `re = 1/2`, `Wobble = 0`,
+  and `s ≠ 1/2`. `line_statement_not_singleton_statement`: some predicate `Z` has all members
+  on `re = 1/2` but not all equal `1/2`; line-form does not imply singleton-form.
+- **Singleton fixed point is the null, not RH**: `tumble_fixes_iff_point`: Tumble fixes only
+  `1/2`; `all_views_fixed_iff_null`: fixed by Tumble and conjugation iff `1/2`;
+  `safe_null_plane_rotation`: rotations about `1/2` fix `1/2`. `tumble_seam_height`:
+  `Tumble (1/2 + iy) = 1/2 − iy`; `seam_height_pair_off_null`: for `y ≠ 0` distinct seam
+  points `y, −y` both have zero Wobble and are swapped by the half-turn. Only `y = 0` is
+  fixed by that rotation.
+- `rh_singleton_observation_graded` packages. Restricting to singleton `{1/2}` would be
+  trivial but is not RH; `NontrivialZero (1/2)` is unproved, `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 506 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

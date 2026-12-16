@@ -568,3 +568,10 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.safe_rotation_identity
 #print axioms FortyTwoI.Lab.PhasorAction.nontrivial_rotation_changes_off_null
 #print axioms FortyTwoI.Lab.PhasorAction.safe_42_plane_package
+
+#print axioms FortyTwoI.Lab.PhasorAction.tumble_seam_height
+#print axioms FortyTwoI.Lab.PhasorAction.seam_height_pair_off_null
+#print axioms FortyTwoI.Lab.PhasorAction.seam_line_has_non_null_points
+#print axioms FortyTwoI.Lab.PhasorAction.rh_truth_proof_subsingleton
+#print axioms FortyTwoI.Lab.PhasorAction.line_statement_not_singleton_statement
+#print axioms FortyTwoI.Lab.PhasorAction.rh_singleton_observation_graded
