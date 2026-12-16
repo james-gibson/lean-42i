@@ -1287,3 +1287,21 @@ have 1/2 without e"*.
 
 Gate: `scripts/check-phasor.sh` — 378 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Fifty-seventh pass — 0, 1, 2 quantified against the null
+
+*"zero one and two assert zero positions. they are quantifiable against null"*.
+
+1. **Positions quantified against null 1/2:**
+   - `wobble_eq_abs_departure`: `Wobble s = |Departure s|`.
+   - `departure_zero/one/two`: `−1/2, +1/2, +3/2`; `wobble_zero'/one'/two'`: `1/2, 1/2, 3/2`.
+   - `zero_one_midpoint_null`: `(0+1)/2 = 1/2`; Tumble pairs `0↔1`, `2↔−1`.
+   - `quantified_012_against_null` packages the table.
+2. **As zero positions, none of 0,1,2 is a nontrivial zero:**
+   - `zero_one_two_not_nontrivial`: 0 and 1 fail `0 < re < 1` at the strip boundaries, 2
+     fails `re < 1`; `riemannZeta_two_ne_zero` (Re 2 > 1).
+   - So 0,1,2 are exact values/positions quantifiable against null, but not occupied by
+     nontrivial zeros; `H_bridge` remains open.
+
+Gate: `scripts/check-phasor.sh` — 389 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

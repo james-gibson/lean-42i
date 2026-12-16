@@ -433,3 +433,15 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.false_fact_42_model
 #print axioms FortyTwoI.Lab.PhasorAction.half_via_e_and_pi
 #print axioms FortyTwoI.Lab.PhasorAction.one_and_half_via_e_pi
+
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_eq_abs_departure
+#print axioms FortyTwoI.Lab.PhasorAction.departure_zero
+#print axioms FortyTwoI.Lab.PhasorAction.departure_one
+#print axioms FortyTwoI.Lab.PhasorAction.departure_two
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_zero'
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_one'
+#print axioms FortyTwoI.Lab.PhasorAction.wobble_two'
+#print axioms FortyTwoI.Lab.PhasorAction.zero_one_midpoint_null
+#print axioms FortyTwoI.Lab.PhasorAction.quantified_012_against_null
+#print axioms FortyTwoI.Lab.PhasorAction.riemannZeta_two_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.zero_one_two_not_nontrivial

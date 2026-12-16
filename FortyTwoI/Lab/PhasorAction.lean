@@ -5325,7 +5325,97 @@ theorem one_and_half_via_e_pi :
         Complex.exp (-(((Real.pi / 3 : ℝ) : ℂ) * Complex.I))) / 2 = (1 / 2 : ℂ) :=
   ⟨euler_identity, half_via_e_and_pi⟩
 
+/-! ## Pass 57 — 0, 1, 2 quantified against the null
+
+The reader's remark, verbatim: *"zero one and two assert zero positions. they are quantifiable
+against null"*.
+
+Two distinct readings, both recorded:
+
+1. **As positions quantified against the null `1/2`:**
+   - `wobble_eq_abs_departure`: `Wobble s = |Departure s|` (distance from the null is the
+     absolute signed departure).
+   - `Departure` at `0, 1, 2` is `−1/2, +1/2, +3/2`; `Wobble` is `1/2, 1/2, 3/2`.
+   - `Tumble` pairs `0 ↔ 1` (midpoint `(0+1)/2 = 1/2`, the null) and `2 ↔ −1`; so `0` and
+     `1` are the equal-distance pair about null, `2` is farther (`3/2`).
+   - `quantified_012_against_null` packages the table.
+2. **As zero positions (`NontrivialZero`): none of 0, 1, 2 is one.**
+   - `zero_one_two_not_nontrivial`: `NontrivialZero 0`, `NontrivialZero 1`,
+     `NontrivialZero 2` are all false — 0 and 1 are the strip boundaries (`0 < re < 1`
+     fails), 2 is outside the strip; and `riemannZeta_two_ne_zero` (`Re = 2 > 1`).
+   - So the numbers 0, 1, 2 are exact positions/values quantifiable against null, but they
+     do not assert occupation by a nontrivial zero. `H_bridge` remains the open hinge.
+-/
+
+theorem wobble_eq_abs_departure (s : ℂ) : Wobble s = |Departure s| := by
+  unfold Wobble Departure
+  rfl
+
+theorem departure_zero : Departure (0 : ℂ) = -1 / 2 := by
+  unfold Departure
+  norm_num
+
+theorem departure_one : Departure (1 : ℂ) = 1 / 2 := by
+  unfold Departure
+  norm_num
+
+theorem departure_two : Departure (2 : ℂ) = 3 / 2 := by
+  unfold Departure
+  norm_num
+
+theorem wobble_zero' : Wobble (0 : ℂ) = 1 / 2 := by
+  rw [wobble_eq_abs_departure, departure_zero]
+  norm_num
+
+theorem wobble_one' : Wobble (1 : ℂ) = 1 / 2 := by
+  rw [wobble_eq_abs_departure, departure_one]
+  norm_num
+
+theorem wobble_two' : Wobble (2 : ℂ) = 3 / 2 := by
+  rw [wobble_eq_abs_departure, departure_two]
+  norm_num
+
+theorem zero_one_midpoint_null : (((0 : ℂ) + 1) / 2) = 1 / 2 := by
+  norm_num
+
+/-- The quantification table of `0, 1, 2` against the null `1/2`: departures
+`−1/2, +1/2, +3/2`, wobbles `1/2, 1/2, 3/2`, pairings `0↔1` about `1/2`, `2↔−1`. -/
+theorem quantified_012_against_null :
+    Wobble (0 : ℂ) = |Departure 0| ∧ Wobble (1 : ℂ) = |Departure 1| ∧
+      Wobble (2 : ℂ) = |Departure 2| ∧
+      Departure (0 : ℂ) = -1 / 2 ∧ Departure (1 : ℂ) = 1 / 2 ∧
+      Departure (2 : ℂ) = 3 / 2 ∧
+      Wobble (0 : ℂ) = 1 / 2 ∧ Wobble (1 : ℂ) = 1 / 2 ∧
+      Wobble (2 : ℂ) = 3 / 2 ∧
+      (((0 : ℂ) + 1) / 2) = 1 / 2 ∧
+      Tumble (0 : ℂ) = 1 ∧ Tumble (1 : ℂ) = 0 ∧ Tumble (2 : ℂ) = -1 :=
+  ⟨wobble_eq_abs_departure 0, wobble_eq_abs_departure 1, wobble_eq_abs_departure 2,
+    departure_zero, departure_one, departure_two, wobble_zero', wobble_one', wobble_two',
+    zero_one_midpoint_null, tumble_zero, tumble_one, tumble_two⟩
+
+/-- `ζ(2) ≠ 0` (Re 2 > 1, zero-free half-plane). -/
+theorem riemannZeta_two_ne_zero : riemannZeta (2 : ℂ) ≠ 0 := by
+  apply riemannZeta_ne_zero_of_one_lt_re
+  norm_num
+
+/-- **As zero positions, 0, 1, 2 are not nontrivial zeros**: 0 and 1 are the strip
+boundaries, 2 is outside the strip. -/
+theorem zero_one_two_not_nontrivial :
+    ¬ NontrivialZero (0 : ℂ) ∧ ¬ NontrivialZero (1 : ℂ) ∧
+      ¬ NontrivialZero (2 : ℂ) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    obtain ⟨_, _, hpos, _⟩ := h
+    norm_num at hpos
+  · intro h
+    obtain ⟨_, _, _, hlt⟩ := h
+    norm_num at hlt
+  · intro h
+    obtain ⟨_, _, _, hlt⟩ := h
+    norm_num at hlt
+
 end FortyTwoI.Lab.PhasorAction
+
 
 
 
