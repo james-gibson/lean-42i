@@ -6,6 +6,8 @@ name: e-c5 witness audit (openai/math)
 # artifact and never turns an upstream proof into a local axiom.
 
 on:
+  push:
+    branches: [e-c5-witness-audit]
   workflow_dispatch:
     inputs:
       upstream_sha:
@@ -27,7 +29,7 @@ jobs:
         run: |
           git clone --filter=blob:none https://github.com/openai/math.git upstream
           cd upstream
-          git checkout "${{ inputs.upstream_sha }}"
+          git checkout "${{ inputs.upstream_sha || 'main' }}"
           echo "UPSTREAM_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Install elan (toolchain comes from the upstream pin)
