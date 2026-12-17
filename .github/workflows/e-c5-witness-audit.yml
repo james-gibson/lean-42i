@@ -1,0 +1,120 @@
+name: e-c5 witness audit (openai/math)
+
+# Out-of-tree audit of openai/math's Beal/abc Lean artifacts against the
+# four-point witness gate: upstream toolchain pin, sorry/axiom/native_decide
+# scan, real build, statement hashes. Read-only: it produces a receipt
+# artifact and never turns an upstream proof into a local axiom.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_sha:
+        description: openai/math commit to audit (branch name or SHA)
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout upstream at the requested commit
+        run: |
+          git clone --filter=blob:none https://github.com/openai/math.git upstream
+          cd upstream
+          git checkout "${{ inputs.upstream_sha }}"
+          echo "UPSTREAM_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Install elan (toolchain comes from the upstream pin)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Locate the Lake project
+        run: |
+          dir="$(dirname "$(find upstream -maxdepth 3 -name lean-toolchain | head -1)")"
+          echo "LAKE_DIR=$dir" >> "$GITHUB_ENV"
+          echo "lake project: $dir"
+          echo "toolchain: $(cat "$dir/lean-toolchain")"
+
+      - name: Fetch Mathlib cache
+        working-directory: ${{ env.LAKE_DIR }}
+        run: |
+          set +e
+          lake exe cache get
+          echo "CACHE_EXIT=$?" >> "$GITHUB_ENV"
+
+      - name: Build the Beal/abc module closure
+        working-directory: ${{ env.LAKE_DIR }}
+        run: |
+          mods="$(find OAI/NumberTheory/Beal OAI/NumberTheory/ABC -name '*.lean' 2>/dev/null \
+            | sed 's|/|.|g; s|\.lean$||' | tr '\n' ' ')"
+          echo "MODULES=$mods" >> "$GITHUB_ENV"
+          echo "modules: $mods"
+          set +e
+          lake build $mods > build.log 2>&1
+          echo "BUILD_EXIT=$?" >> "$GITHUB_ENV"
+          tail -60 build.log
+
+      - name: Scan for sorry / axiom / native_decide
+        working-directory: ${{ env.LAKE_DIR }}
+        run: |
+          dirs="OAI/NumberTheory/Beal"
+          if [ -d OAI/NumberTheory/ABC ]; then dirs="$dirs OAI/NumberTheory/ABC"; fi
+          {
+            echo "=== sorry ==="
+            grep -rn --include='*.lean' '\bsorry\b' $dirs || true
+            echo "=== axiom ==="
+            grep -rn --include='*.lean' -E '^[[:space:]]*axiom ' $dirs || true
+            echo "=== native_decide ==="
+            grep -rn --include='*.lean' 'native_decide' $dirs || true
+          } | tee scan.log
+          echo "SORRY_COUNT=$(grep -rn --include='*.lean' '\bsorry\b' $dirs | wc -l | tr -d ' ')" >> "$GITHUB_ENV"
+          echo "AXIOM_COUNT=$(grep -rn --include='*.lean' -E '^[[:space:]]*axiom ' $dirs | wc -l | tr -d ' ')" >> "$GITHUB_ENV"
+          echo "NATIVE_COUNT=$(grep -rn --include='*.lean' 'native_decide' $dirs | wc -l | tr -d ' ')" >> "$GITHUB_ENV"
+
+      - name: Write the candidate witness receipt
+        if: always()
+        working-directory: ${{ env.LAKE_DIR }}
+        run: |
+          dirs="OAI/NumberTheory/Beal"
+          if [ -d OAI/NumberTheory/ABC ]; then dirs="$dirs OAI/NumberTheory/ABC"; fi
+          {
+            echo "{"
+            echo "  \"target\": \"openai/math\","
+            echo "  \"upstream_sha\": \"$UPSTREAM_SHA\","
+            echo "  \"toolchain\": \"$(cat lean-toolchain)\","
+            echo "  \"lake_project\": \"$LAKE_DIR\","
+            echo "  \"modules\": \"$MODULES\","
+            echo "  \"cache_exit\": \"${CACHE_EXIT:-none}\","
+            echo "  \"build_exit\": \"${BUILD_EXIT:-none}\","
+            echo "  \"scan\": {\"sorry\": \"${SORRY_COUNT:-none}\", \"axiom\": \"${AXIOM_COUNT:-none}\", \"native_decide\": \"${NATIVE_COUNT:-none}\"},"
+            echo "  \"verdict\": \"$([ \"${BUILD_EXIT:-1}\" = 0 ] && [ \"${SORRY_COUNT:-1}\" = 0 ] && [ \"${AXIOM_COUNT:-1}\" = 0 ] && echo pass || echo review)\","
+            echo "  \"checked_at\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\","
+            echo "  \"statement_hashes\": {"
+            first=1
+            for f in $(find $dirs -name '*.lean'); do
+              [ $first = 1 ] || echo ","
+              first=0
+              printf '    "%s": "%s"' "$f" "$(sha256sum "$f" | cut -d' ' -f1)"
+            done
+            echo ""
+            echo "  }"
+            echo "}"
+          } | tee receipt.json
+
+      - name: Upload the receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e-c5-witness-receipt
+          path: |
+            upstream/**/receipt.json
+            upstream/**/scan.log
+            upstream/**/build.log
+          if-no-files-found: warn
