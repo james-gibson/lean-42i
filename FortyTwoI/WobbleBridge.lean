@@ -5102,20 +5102,20 @@ set_option maxHeartbeats 1000000 in
     equally spaced heights cannot all be close to one of at most `N` zeros. -/
 theorem exists_good_height :
     ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T → ∀ S : Finset ℂ,
-      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ |ρ.im - T| ≤ 1) →
+      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ |ρ.im - (T + 1/2)| ≤ 1) →
       ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
-        ∀ ρ ∈ S, 1 / (8 * (K * (Real.log T + 1) + 1)) ≤ |t - ρ.im| := by
+        ∀ ρ ∈ S, 1 / (8 * (K * (Real.log (T + 1/2) + 1) + 1)) ≤ |t - ρ.im| := by
   obtain ⟨K, hK, hK'⟩ := exists_nontrivialZero_count_le
   refine ⟨K, hK, fun T hT S hS => ?_⟩
-  set C : ℝ := K * (Real.log T + 1) with hC
+  set C : ℝ := K * (Real.log (T + 1/2) + 1) with hC
   have hC0 : (0:ℝ) < C := by
-    have : (0:ℝ) < Real.log T + 1 := by
-      linarith [Real.log_nonneg (by linarith : (1:ℝ) ≤ T)]
+    have : (0:ℝ) < Real.log (T + 1/2) + 1 := by
+      linarith [Real.log_nonneg (by linarith : (1:ℝ) ≤ T + 1/2)]
     positivity
   have hC1 : (0:ℝ) ≤ C := hC0.le
   set N : ℕ := ⌈C⌉₊ with hN
   have hcard : S.card ≤ N := by
-    have h1 : (S.card : ℝ) ≤ C := hK' T hT S hS
+    have h1 : (S.card : ℝ) ≤ C := hK' (T + 1/2) (by linarith) S hS
     have h2 : C ≤ (N : ℝ) := Nat.le_ceil C
     exact_mod_cast (h1.trans h2)
   set δ : ℝ := 1 / (8 * (C + 1)) with hδ
