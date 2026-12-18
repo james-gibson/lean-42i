@@ -6119,6 +6119,17 @@ theorem abs_departure_lt_half_of_nontrivialZero {s : ℂ}
   unfold FortyTwoI.Analytic.Departure
   exact h
 
+/-- One half of the strip suffices: an off-line zero above the reference line iff
+    one below it, by the mirror. So the scan does not need the full strip. -/
+theorem nontrivialZero_nonempty_above_iff_below :
+    Nonempty {s : ℂ // FortyTwoI.Analytic.NontrivialZero s ∧ 1/2 < s.re} ↔
+      Nonempty {s : ℂ // FortyTwoI.Analytic.NontrivialZero s ∧ s.re < 1/2} := by
+  constructor
+  · rintro ⟨x⟩
+    exact ⟨nontrivialZeroAboveEquivBelow x⟩
+  · rintro ⟨x⟩
+    exact ⟨nontrivialZeroAboveEquivBelow.symm x⟩
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
