@@ -1,5 +1,6 @@
 import FortyTwoI.Analytic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
+import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
 import FortyTwoI.WobbleChain
 import FortyTwoI.WobbleWavePipeline
 
@@ -4198,6 +4199,245 @@ theorem norm_riemannZeta_le_of_stripG {D : ℝ}
     rw [show D * (27 * |s.im| ^ 3) / |s.im| = D * (27 * |s.im| ^ 3 / |s.im|) by ring, h4]
     ring]
 
+
+section StripGrowth
+
+open Filter Asymptotics Bornology Complex
+open scoped Topology
+
+set_option maxHeartbeats 1000000 in
+/-- A priori growth of the strip function in the strip `-1 < re s < 2`: bounded `Λ₀`
+    and a lower Stirling bound for `1/Γ` give `exp`-of-norm growth, the hypothesis of
+    Phragmén-Lindelöf. -/
+theorem exists_stripG_growth :
+    ∃ A B : ℝ, stripG =O[cobounded ℂ ⊓ 𝓟 (Complex.re ⁻¹' Set.Ioo (-1) 2)]
+      (fun w => Real.exp (B * ‖w‖ ^ A)) := by
+  obtain ⟨c₁, c₂, T, hc1, hc2, hΓ⟩ := exists_norm_Gamma_bounds (1/2) 2 (by norm_num)
+  set T' : ℝ := max T 1 with hT'
+  have hT'1 : (1:ℝ) ≤ T' := le_max_right _ _
+  have hT'T : T ≤ T' := le_max_left _ _
+  refine ⟨1, Real.pi / 4 + 1, ?_⟩
+  refine Asymptotics.IsBigO.of_bound (4 * ((2 / Real.pi + 5 / 6) + 1) * (Real.pi / (2 * c₁))) ?_
+  have ht : Tendsto (fun w : ℂ => ‖w‖) (cobounded ℂ ⊓ 𝓟 (Complex.re ⁻¹' Set.Ioo (-1) 2)) atTop :=
+    tendsto_norm_cobounded_atTop.mono_left inf_le_left
+  filter_upwards [ht.eventually (eventually_ge_atTop (2 * T' + 2)),
+    (eventually_mem_principal (Complex.re ⁻¹' Set.Ioo (-1) 2)).filter_mono
+      (inf_le_right : _ ⊓ 𝓟 (Complex.re ⁻¹' Set.Ioo (-1) 2) ≤ _)]
+    with w hwN hw
+  have hw1 : -1 < w.re := hw.1
+  have hw2 : w.re < 2 := hw.2
+  have him : 2 * T' ≤ |w.im| := by
+    have h := Complex.norm_le_abs_re_add_abs_im w
+    have hre : |w.re| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+    linarith [abs_nonneg w.im]
+  -- the Gamma argument
+  set z : ℂ := w / 2 + 1 with hz
+  have hzre : z.re = w.re / 2 + 1 := by simp [hz]
+  have hzim : |z.im| = |w.im| / 2 := by simp [hz, abs_div]
+  have hzre1 : (1/2 : ℝ) ≤ z.re := by rw [hzre]; linarith
+  have hzre2 : z.re ≤ 2 := by rw [hzre]; linarith
+  have hzimT : T ≤ |z.im| := by
+    rw [hzim]
+    have : T ≤ 2 * T' := by linarith
+    linarith
+  have hzim1 : (1:ℝ) ≤ |z.im| := by
+    rw [hzim]
+    have : (1:ℝ) ≤ 2 * T' := by linarith
+    linarith
+  have hGz := (hΓ z ⟨hzre1, hzre2⟩ hzimT).1
+  have hpow1 : (1:ℝ) ≤ |z.im| ^ (z.re - 1/2) := Real.one_le_rpow hzim1 (by linarith)
+  have hGz' : c₁ * Real.exp (-(Real.pi * |w.im| / 4)) ≤ ‖Complex.Gamma (w / 2 + 1)‖ := by
+    have hEq : Real.exp (-(Real.pi * |z.im| / 2)) = Real.exp (-(Real.pi * |w.im| / 4)) := by
+      rw [hzim]; ring_nf
+    rw [← hEq, ← hz]
+    calc c₁ * Real.exp (-(Real.pi * |z.im| / 2))
+        = c₁ * 1 * Real.exp (-(Real.pi * |z.im| / 2)) := by ring
+      _ ≤ c₁ * |z.im| ^ (z.re - 1/2) * Real.exp (-(Real.pi * |z.im| / 2)) := by
+          gcongr
+      _ ≤ ‖Complex.Gamma z‖ := hGz
+  -- the pi power
+  have hpi : (Real.pi : ℝ)⁻¹ ≤ ‖(Real.pi : ℂ) ^ (-w / 2)‖ := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos]
+    have h : (-w / 2).re = -w.re / 2 := by simp
+    rw [h]
+    have h1 : (-1:ℝ) ≤ -w.re / 2 := by linarith
+    have h2 : Real.pi ^ (-1:ℝ) ≤ Real.pi ^ (-w.re / 2) :=
+      Real.rpow_le_rpow_of_exponent_le (by linarith [Real.pi_gt_three]) h1
+    rwa [Real.rpow_neg_one] at h2
+  -- denominator lower bound
+  have hden : 2 * (Real.pi : ℝ)⁻¹ * (c₁ * Real.exp (-(Real.pi * |w.im| / 4))) ≤
+      ‖2 * (Real.pi : ℂ) ^ (-w / 2) * Complex.Gamma (w / 2 + 1)‖ := by
+    rw [norm_mul, norm_mul]
+    have h2 : ‖(2:ℂ)‖ = 2 := by norm_num
+    rw [h2]
+    exact mul_le_mul (mul_le_mul_of_nonneg_left hpi (by norm_num)) hGz'
+      (by positivity) (by positivity)
+  -- numerator bound
+  have hΛ : ‖completedRiemannZeta₀ w‖ ≤ 2 / Real.pi + 5 / 6 :=
+    norm_completedRiemannZeta₀_le_on_strip (by linarith) (by linarith)
+  set R : ℝ := ‖w‖ + 2 with hR
+  have hR0 : (0:ℝ) ≤ R := by rw [hR]; positivity
+  have hR1 : (1:ℝ) ≤ R := by rw [hR]; linarith [norm_nonneg w]
+  have hw1' : ‖w - 1‖ ≤ R := by
+    rw [hR]
+    calc ‖w - 1‖ ≤ ‖w‖ + ‖(1:ℂ)‖ := norm_sub_le _ _
+      _ = ‖w‖ + 1 := by norm_num
+      _ ≤ ‖w‖ + 2 := by linarith
+  have hw' : ‖w‖ ≤ R := by rw [hR]; linarith
+  have hnum : ‖(w - 1) * w * completedRiemannZeta₀ w - (w - 1) + w‖ ≤
+      (2 / Real.pi + 5 / 6) * R ^ 2 + 1 := by
+    have hres : (w - 1) * w * completedRiemannZeta₀ w - (w - 1) + w =
+        (w - 1) * w * completedRiemannZeta₀ w + 1 := by ring
+    rw [hres]
+    calc ‖(w - 1) * w * completedRiemannZeta₀ w + 1‖
+        ≤ ‖(w - 1) * w * completedRiemannZeta₀ w‖ + ‖(1:ℂ)‖ := norm_add_le _ _
+      _ = ‖w - 1‖ * ‖w‖ * ‖completedRiemannZeta₀ w‖ + 1 := by
+          rw [norm_mul, norm_mul]; norm_num
+      _ ≤ R * R * (2 / Real.pi + 5 / 6) + 1 := by
+          have hM0 : (0:ℝ) ≤ 2 / Real.pi + 5 / 6 := by positivity
+          have := mul_le_mul (mul_le_mul hw1' hw' (norm_nonneg _) hR0) hΛ (norm_nonneg _) (by positivity)
+          linarith
+      _ = (2 / Real.pi + 5 / 6) * R ^ 2 + 1 := by ring
+  -- pointwise bound on stripG
+  have hzetaSub : zetaSubMul w =
+      ((w - 1) * w * completedRiemannZeta₀ w - (w - 1) + w) /
+        (2 * (Real.pi : ℂ) ^ (-w / 2) * Complex.Gamma (w / 2 + 1)) := rfl
+  have hdenpos : (0:ℝ) < 2 * (Real.pi : ℝ)⁻¹ * (c₁ * Real.exp (-(Real.pi * |w.im| / 4))) := by
+    have : (0:ℝ) < (Real.pi : ℝ)⁻¹ := by positivity
+    positivity
+  have hden0 : (0:ℝ) ≤ 2 * (Real.pi : ℝ)⁻¹ * (c₁ * Real.exp (-(Real.pi * |w.im| / 4))) := hdenpos.le
+  have hzsm : ‖zetaSubMul w‖ ≤
+      ((2 / Real.pi + 5 / 6) * R ^ 2 + 1) * (Real.pi / (2 * c₁)) *
+        Real.exp (Real.pi * |w.im| / 4) := by
+    rw [hzetaSub, norm_div]
+    have hdiv : ‖(w - 1) * w * completedRiemannZeta₀ w - (w - 1) + w‖ /
+        ‖2 * (Real.pi : ℂ) ^ (-w / 2) * Complex.Gamma (w / 2 + 1)‖ ≤
+        ((2 / Real.pi + 5 / 6) * R ^ 2 + 1) /
+          (2 * (Real.pi : ℝ)⁻¹ * (c₁ * Real.exp (-(Real.pi * |w.im| / 4)))) := by
+      rw [div_le_div_iff₀ (norm_pos_iff.mpr (zen_den_ne (le_of_lt hw1))) hdenpos]
+      calc ‖(w - 1) * w * completedRiemannZeta₀ w - (w - 1) + w‖ *
+            (2 * (Real.pi : ℝ)⁻¹ * (c₁ * Real.exp (-(Real.pi * |w.im| / 4))))
+          ≤ ((2 / Real.pi + 5 / 6) * R ^ 2 + 1) *
+            (2 * (Real.pi : ℝ)⁻¹ * (c₁ * Real.exp (-(Real.pi * |w.im| / 4)))) := by
+            gcongr
+        _ ≤ ((2 / Real.pi + 5 / 6) * R ^ 2 + 1) *
+            ‖2 * (Real.pi : ℂ) ^ (-w / 2) * Complex.Gamma (w / 2 + 1)‖ := by
+            gcongr
+    refine hdiv.trans (le_of_eq ?_)
+    field_simp
+    rw [← Real.exp_add, show -(Real.pi * |w.im| / 4) + Real.pi * |w.im| / 4 = 0 by ring,
+      Real.exp_zero]
+  have hden3 : (1:ℝ) ≤ ‖w + 2‖ ^ 3 := by
+    have h : (1:ℝ) ≤ ‖w + 2‖ := by
+      have h' := Complex.re_le_norm (w + 2)
+      have hre : (w + 2).re = w.re + 2 := by simp
+      rw [hre] at h'
+      linarith
+    calc (1:ℝ) = 1 ^ 3 := by norm_num
+      _ ≤ ‖w + 2‖ ^ 3 := by gcongr
+  have hstrip : ‖stripG w‖ ≤
+      ((2 / Real.pi + 5 / 6) * R ^ 2 + 1) * (Real.pi / (2 * c₁)) *
+        Real.exp (Real.pi * |w.im| / 4) := by
+    have hunfold : stripG w = zetaSubMul w / (w + 2) ^ 3 := rfl
+    rw [hunfold, norm_div, norm_pow]
+    refine (div_le_self (by positivity) hden3).trans hzsm
+  -- absorb the polynomial factor into exp
+  set u : ℝ := ‖w‖ with hu
+  have hu0 : (0:ℝ) ≤ u := by rw [hu]; positivity
+  have hpoly : (2 / Real.pi + 5 / 6) * R ^ 2 + 1 ≤ 4 * ((2 / Real.pi + 5 / 6) + 1) * Real.exp u := by
+    have hM0 : (0:ℝ) ≤ 2 / Real.pi + 5 / 6 := by positivity
+    have hR2 : R ^ 2 = (u + 2) ^ 2 := by rw [hR, hu]
+    have hexp : (u + 2) ^ 2 ≤ 4 * Real.exp u := by
+      have hsum := Real.sum_le_exp_of_nonneg hu0 4
+      simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial] at hsum
+      norm_num at hsum
+      nlinarith [sq_nonneg u, sq_nonneg (u - 2)]
+    have h1 : (2 / Real.pi + 5 / 6) * R ^ 2 + 1 ≤
+        ((2 / Real.pi + 5 / 6) + 1) * R ^ 2 := by
+      have : (1:ℝ) ≤ R ^ 2 := by nlinarith
+      nlinarith
+    calc (2 / Real.pi + 5 / 6) * R ^ 2 + 1
+        ≤ ((2 / Real.pi + 5 / 6) + 1) * R ^ 2 := h1
+      _ ≤ ((2 / Real.pi + 5 / 6) + 1) * (4 * Real.exp u) := by
+          gcongr
+      _ = 4 * ((2 / Real.pi + 5 / 6) + 1) * Real.exp u := by ring
+  have habs : |w.im| ≤ u := by rw [hu]; exact Complex.abs_im_le_norm w
+  have hexpim : Real.exp (Real.pi * |w.im| / 4) ≤ Real.exp (Real.pi * u / 4) := by
+    apply Real.exp_le_exp.mpr
+    have hpi4 : (0:ℝ) ≤ Real.pi / 4 := by positivity
+    have h := mul_le_mul_of_nonneg_left habs hpi4
+    rw [show Real.pi * |w.im| / 4 = Real.pi / 4 * |w.im| by ring,
+      show Real.pi * u / 4 = Real.pi / 4 * u by ring]
+    exact h
+  have hfinal : ((2 / Real.pi + 5 / 6) * R ^ 2 + 1) * (Real.pi / (2 * c₁)) *
+        Real.exp (Real.pi * |w.im| / 4) ≤
+      4 * ((2 / Real.pi + 5 / 6) + 1) * (Real.pi / (2 * c₁)) *
+        Real.exp ((Real.pi / 4 + 1) * u) := by
+    have hc : (0:ℝ) < Real.pi / (2 * c₁) := by positivity
+    calc ((2 / Real.pi + 5 / 6) * R ^ 2 + 1) * (Real.pi / (2 * c₁)) *
+          Real.exp (Real.pi * |w.im| / 4)
+        ≤ (4 * ((2 / Real.pi + 5 / 6) + 1) * Real.exp u) * (Real.pi / (2 * c₁)) *
+          Real.exp (Real.pi * u / 4) := by
+          gcongr
+      _ = 4 * ((2 / Real.pi + 5 / 6) + 1) * (Real.pi / (2 * c₁)) *
+          Real.exp ((Real.pi / 4 + 1) * u) := by
+          have hrew : 4 * ((2 / Real.pi + 5 / 6) + 1) * Real.exp u * (Real.pi / (2 * c₁)) *
+                Real.exp (Real.pi * u / 4) =
+              4 * ((2 / Real.pi + 5 / 6) + 1) * (Real.pi / (2 * c₁)) *
+                (Real.exp u * Real.exp (Real.pi * u / 4)) := by ring
+          rw [hrew, ← Real.exp_add]
+          congr 1
+          ring
+  refine hstrip.trans ?_
+  rw [Real.norm_eq_abs, Real.abs_exp, Real.rpow_one]
+  exact hfinal
+
+set_option maxHeartbeats 1000000 in
+/-- Phragmén-Lindelöf fills the strip: the two edge bounds for `stripG` (`re = 2` and
+    `re = -1`) and its a priori growth give a uniform bound on `-1 ≤ re s ≤ 2`. -/
+theorem exists_norm_stripG_le_on_closed_strip :
+    ∃ D : ℝ, 0 < D ∧ ∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 → ‖stripG s‖ ≤ D := by
+  obtain ⟨D, hDpos, hD⟩ := exists_norm_stripG_le_on_re_neg_one
+  obtain ⟨A, B, hg⟩ := exists_stripG_growth
+  have hcl : closure (Complex.re ⁻¹' Set.Ioo (-1:ℝ) 2) ⊆ Complex.re ⁻¹' Set.Icc (-1) 2 := by
+    intro z hz
+    have h1 : z.re ∈ Complex.re '' closure (Complex.re ⁻¹' Set.Ioo (-1:ℝ) 2) := ⟨z, hz, rfl⟩
+    have h2 : Complex.re '' closure (Complex.re ⁻¹' Set.Ioo (-1:ℝ) 2) ⊆
+        closure (Complex.re '' (Complex.re ⁻¹' Set.Ioo (-1:ℝ) 2)) :=
+      image_closure_subset_closure_image continuous_re
+    have h3 : Complex.re '' (Complex.re ⁻¹' Set.Ioo (-1:ℝ) 2) = Set.Ioo (-1:ℝ) 2 :=
+      Set.image_preimage_eq _ Complex.re_surjective
+    rw [h3, closure_Ioo (by norm_num)] at h2
+    exact h2 h1
+  have hderiv : ∀ z : ℂ, -1 ≤ z.re → DifferentiableAt ℂ stripG z := by
+    intro z hz
+    have hden : (z + 2) ^ 3 ≠ 0 := by
+      apply pow_ne_zero
+      intro h
+      have := congrArg Complex.re h
+      simp at this
+      linarith
+    exact (differentiableAt_zetaSubMul hz).div
+      ((differentiableAt_id.add (differentiableAt_const _)).pow 3) hden
+  have hdiff : DiffContOnCl ℂ stripG (Complex.re ⁻¹' Set.Ioo (-1:ℝ) 2) := by
+    refine ⟨fun z hz => (hderiv z (le_of_lt hz.1)).differentiableWithinAt, fun z hz => ?_⟩
+    exact (hderiv z (hcl hz).1).continuousAt.continuousWithinAt
+  refine ⟨max D (3/8), lt_max_of_lt_left hDpos, fun s h1 h2 => ?_⟩
+  exact TauCeti.PhragmenLindelof.vertical_strip_of_isBigO_exp_rpow (by norm_num) hdiff ⟨A, B, hg⟩
+    (fun w hw => (hD w hw).trans (le_max_left _ _))
+    (fun w hw => (norm_stripG_le_on_re_two hw).trans (le_max_right _ _))
+    ⟨h1, h2⟩
+
+/-- The strip bound on `ζ` itself: on `-1 ≤ re s ≤ 2` and `|im s| ≥ 2`, the
+    polynomial bound inherited from `stripG`. -/
+theorem exists_norm_riemannZeta_le_on_strip :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 → 2 ≤ |s.im| →
+      ‖riemannZeta s‖ ≤ C * |s.im| ^ 2 := by
+  obtain ⟨D, hDpos, hD⟩ := exists_norm_stripG_le_on_closed_strip
+  exact ⟨27 * D, by positivity, fun s h1 h2 ht => by
+    simpa using norm_riemannZeta_le_of_stripG hD h1 h2 ht⟩
+
+end StripGrowth
 
 /-! ## The requirements of `H_bridge`
 

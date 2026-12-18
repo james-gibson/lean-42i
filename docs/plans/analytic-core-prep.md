@@ -372,3 +372,24 @@ assembly; the Γ asymptotics are no longer missing.
 `‖cos‖ ≤ exp |im|` cancelling `Γ`'s exponential, and the compact range covered
 by continuity. Together with `‖ζ‖ ≤ 2` on `re ≥ 2`, this gives the two
 boundary bounds of a Phragmén-Lindelöf strip for `ζ`.
+
+### X2: the strip function and its Phragmén-Lindelöf bound
+
+`stripG s = (s - 1) ζ s / (s + 2)³` is the function the strip argument applies
+to: the `(s + 2)³` clears the growth near `re = -2` and `s = 1` is removable. The
+two edge bounds are `norm_stripG_le_on_re_two` (`‖stripG‖ ≤ 3/8` on `re = 2`,
+from `‖ζ‖ ≤ 2`) and `exists_norm_stripG_le_on_re_neg_one` (a constant on
+`re = -1`, from the ζ left-edge bound).
+
+`exists_stripG_growth` supplies the a priori hypothesis of
+`TauCeti.PhragmenLindelof.vertical_strip_of_isBigO_exp_rpow`: in `-1 < re < 2`,
+`stripG` grows at most like `exp (B ‖s‖)`. The proof bounds `Λ₀` on the strip
+(`norm_completedRiemannZeta₀_le_on_strip`), bounds the denominator below with
+Stirling at `Γ (s/2 + 1)` (`exists_norm_Gamma_bounds` on `[1/2, 2]`) and
+`‖π^{-s/2}‖ ≥ π⁻¹`, and absorbs the polynomial factor into `exp`.
+
+`exists_norm_stripG_le_on_closed_strip` : `stripG` is uniformly bounded on
+`-1 ≤ re s ≤ 2` by Phragmén-Lindelöf. Feeding that bound to
+`norm_riemannZeta_le_of_stripG` gives `exists_norm_riemannZeta_le_on_strip` :
+`‖ζ s‖ ≤ C |im s|²` on the strip, away from the real axis. That is the
+convexity bound for ζ, with no remaining growth input.
