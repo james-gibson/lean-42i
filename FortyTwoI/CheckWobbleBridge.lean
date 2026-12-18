@@ -100,6 +100,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.riemannXi_eq_zero_of_nontrivialZero
   have _ := @FortyTwoI.WobbleBridge.riemannXi_divisor_le
   have _ := @FortyTwoI.WobbleBridge.exists_height_avoiding_border
+  have _ := @FortyTwoI.WobbleBridge.exists_analyticAt_logDeriv_sub
   have _ := @FortyTwoI.WobbleBridge.zeroCount_le_of_xi_growth
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.rpow_mul_exp_neg_le
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.exists_kernel_bound

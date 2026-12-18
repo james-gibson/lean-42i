@@ -5534,6 +5534,65 @@ theorem exists_height_avoiding_border {T : ℝ} (hT : 5 ≤ T) (Z : Finset ℂ)
       linarith
     · linarith
 
+set_option maxHeartbeats 1000000 in
+/-- **The principal part of `ζ'/ζ` at a zero.** If `ρ ≠ 1` and `ζ ρ = 0`, then
+    `ζ'/ζ - m/(s-ρ)` extends analytically at `ρ`, where `m` is the order of the
+    zero. This is the local bookkeeping of the contour shift. -/
+theorem exists_analyticAt_logDeriv_sub {ρ : ℂ} (hρ : riemannZeta ρ = 0) (hρ1 : ρ ≠ 1) :
+    ∃ h : ℂ → ℂ, AnalyticAt ℂ h ρ ∧
+      (fun s => logDeriv riemannZeta s -
+        (analyticOrderNatAt riemannZeta ρ : ℂ) / (s - ρ)) =ᶠ[𝓝[≠] ρ] h := by
+  have hana : AnalyticAt ℂ riemannZeta ρ := analyticOn_riemannZeta ρ (by simpa using hρ1)
+  have htop : analyticOrderAt riemannZeta ρ ≠ ⊤ := by
+    intro h
+    rw [analyticOrderAt_eq_top] at h
+    exact false_of_frequently_zero hρ1 (h.filter_mono nhdsWithin_le_nhds).frequently
+  set m : ℕ := analyticOrderNatAt riemannZeta ρ with hm
+  have hm_cast : ((m : ℕ∞)) = analyticOrderAt riemannZeta ρ := Nat.cast_analyticOrderNatAt htop
+  have horder_ne0 : analyticOrderAt riemannZeta ρ ≠ 0 := analyticOrderAt_ne_zero.mpr ⟨hana, hρ⟩
+  have hm0 : m ≠ 0 := by
+    intro h
+    exact horder_ne0 (by rw [← hm_cast, h]; rfl)
+  obtain ⟨g, hgan, hgne, hgfac⟩ :=
+    (hana.analyticOrderAt_eq_natCast (n := m)).mp hm_cast.symm
+  -- on the punctured neighbourhood
+  have hfac' : ∀ᶠ z in 𝓝[≠] ρ, riemannZeta z = (z - ρ) ^ m * g z := by
+    filter_upwards [hgfac.filter_mono nhdsWithin_le_nhds] with z hz
+    simpa [smul_eq_mul] using hz
+  have hzne : ∀ᶠ z in 𝓝[≠] ρ, z - ρ ≠ 0 := by
+    filter_upwards [self_mem_nhdsWithin] with z hz
+    exact sub_ne_zero.mpr hz
+  have hgne' : ∀ᶠ z in 𝓝[≠] ρ, g z ≠ 0 := by
+    filter_upwards [hgan.continuousAt.eventually (isOpen_ne.mem_nhds hgne) |>.filter_mono
+      nhdsWithin_le_nhds] with z hz
+    exact hz
+  have hfunlog : logDeriv riemannZeta =ᶠ[𝓝[≠] ρ]
+      logDeriv (fun z => (z - ρ) ^ m * g z) :=
+    logDeriv_congr_nhdsNE (by filter_upwards [hfac'] with w hw; exact hw)
+  have hgdiff : ∀ᶠ z in 𝓝[≠] ρ, DifferentiableAt ℂ g z := by
+    filter_upwards [hgan.eventually_analyticAt.filter_mono nhdsWithin_le_nhds] with z hz
+    exact hz.differentiableAt
+  have hprincipal : ∀ᶠ z in 𝓝[≠] ρ,
+      logDeriv riemannZeta z - (m : ℂ) / (z - ρ) = logDeriv g z := by
+    filter_upwards [hfunlog, hzne, hgne', hgdiff] with z hzlog hz0 hg0 hgd
+    rw [hzlog]
+    have hzp : (z - ρ) ^ m ≠ 0 := pow_ne_zero m hz0
+    rw [show (fun z => (z - ρ) ^ m * g z) = ((fun z => (z - ρ) ^ m) * g) from rfl]
+    rw [logDeriv_mul z hzp hg0 (by fun_prop) hgd]
+    rw [logDeriv_fun_pow (by fun_prop : DifferentiableAt ℂ (fun z : ℂ => z - ρ) z) m]
+    have hsub : logDeriv (fun z : ℂ => z - ρ) z = 1 / (z - ρ) := by
+      rw [logDeriv_apply]
+      simp
+    rw [hsub]
+    have hmC : (m : ℂ) ≠ 0 := by exact_mod_cast hm0
+    field_simp
+    ring
+  refine ⟨logDeriv g, ?_, hprincipal⟩
+  have hdg : AnalyticAt ℂ (deriv g) ρ := hgan.deriv
+  have hdiv : AnalyticAt ℂ (fun z => deriv g z / g z) ρ := hdg.div hgan hgne
+  change AnalyticAt ℂ (fun z => deriv g z / g z) ρ
+  exact hdiv
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

@@ -551,3 +551,16 @@ of `Perron.rectangleIntegral_multiset_sum_inv_sub_add_mul`, the rectangle residu
 theorem already in the repo. So the height selection is now wired to the shift;
 what is still missing for the explicit formula is the principal-part bookkeeping
 of `ζ'/ζ` and the horizontal-segment estimate.
+
+### X2: the principal part of `ζ'/ζ` at a zero
+
+`exists_analyticAt_logDeriv_sub` : if `ρ ≠ 1` and `ζ ρ = 0`, then
+
+`ζ'/ζ - m/(s - ρ)` extends analytically at `ρ`, where `m = analyticOrderNatAt ζ ρ`.
+
+The factorization `ζ z = (z - ρ)^m · g z` with `g` analytic and `g ρ ≠ 0` comes
+from `AnalyticAt.analyticOrderAt_eq_natCast`; splitting `logDeriv` across the
+product (`logDeriv_mul`, `logDeriv_fun_pow`) leaves `m/(z-ρ) + (logDeriv g) z`,
+and `logDeriv g` is analytic at `ρ` because `g ρ ≠ 0`. This is the local
+bookkeeping the contour shift needs at every zero: the pole of `ζ'/ζ` is exactly
+the divisor term, with no remainder.
