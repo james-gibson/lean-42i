@@ -758,11 +758,11 @@ structure ExplicitFormulaWithError (M : PrimeResonanceModel) where
   /-- The truncated zero sum `Σ_{‖ρ‖ ≤ T} x^ρ / ρ` (abstract). -/
   zeroSum : ℝ → ℝ → ℝ
   /-- Truncation error of the explicit formula. -/
-  err : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → ∀ T : ℝ, 1 ≤ T →
+  err : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → ∀ T : ℝ, 1 ≤ T → T ≤ x →
     |M.psiError x + zeroSum x T| ≤ C * x * (Real.log x) ^ 2 / T
   /-- The zero sum is von-Koch sized once the zeros have zero wobble. -/
   zeroSum_bound : (∀ s : ℂ, M.isNontrivialZero s → Wobble s = 0) →
-    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → ∀ T : ℝ, 1 ≤ T →
+    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → ∀ T : ℝ, 1 ≤ T → T ≤ x →
       |zeroSum x T| ≤ C * Real.sqrt x * (Real.log T) ^ 2
 
 /-- The classical endgame: truncating at `T = √x`, the error `x log²x/T` becomes
@@ -778,8 +778,11 @@ theorem primeSideVonKochBound_of_explicitFormulaWithError {M : PrimeResonanceMod
   have hx1 : (1:ℝ) ≤ x := by linarith
   have hx0 : (0:ℝ) < x := by linarith
   have hT : (1:ℝ) ≤ Real.sqrt x := Real.one_le_sqrt.mpr hx1
-  have e1 := h1 x hx1 (Real.sqrt x) hT
-  have e2 := h2 x hx1 (Real.sqrt x) hT
+  have hTx : Real.sqrt x ≤ x := by
+    have h0 : (0:ℝ) ≤ Real.sqrt x := Real.sqrt_nonneg x
+    nlinarith [Real.sq_sqrt hx0.le, hx1, h0]
+  have e1 := h1 x hx1 (Real.sqrt x) hT hTx
+  have e2 := h2 x hx1 (Real.sqrt x) hT hTx
   have hlog : Real.log (Real.sqrt x) = Real.log x / 2 := Real.log_sqrt hx0.le
   rw [hlog] at e2
   have hsq : Real.sqrt x * Real.sqrt x = x := by rw [← pow_two, Real.sq_sqrt hx0.le]

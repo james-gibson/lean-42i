@@ -1,3 +1,8 @@
+> **Status note.** This is an append-only log. Later sections supersede earlier
+> ones; in particular see "CORRECTION: the Z2 count is for `Λ₀`, not for `ξ`" and
+> "CORRECTIONS (review pass)" at the end. The route board and §6 below predate
+> the Phragmén-Lindelöf and residue work and are kept for history only.
+
 ---
 title: 42i prep plan — analytic core: explicit formula, zero counting, Li converse, Robin
 status: prepped (no ledger version published)
@@ -521,3 +526,12 @@ The correct object is `ξ s = 1/2 + 1/2 s (s-1) Λ₀ s = 1/2 s (s-1) Λ s`
 Also: `‖ζ‖ ≤ C |im s|²` is a polynomial strip bound, not the convexity exponent;
 the good-height margin is `δ = 1/(8(C+1))` with `N+1 ≤ 2(C+1)`, i.e. the
 `1/(4(N+1))` argument with slack.
+
+### CORRECTIONS (review pass)
+
+- **The Li split label.** `trivialLiCoeff` is the sum of `liTerm (-2(k+1)) n + liTerm (1 + 2(k+1)) n`. The point `1 + 2(k+1)` is *not* a zero of `ζ` (the trivial zeros are `-2, -4, …`), so this is not "the trivial-zero part of Li's sum" as line 171 says: Li's `λₙ` sums over non-trivial zeros only. The pair is closed under `s ↦ 1 - s`. If the term is an archimedean/explicit part of the arithmetic formula for `λₙ`, it must be named as that, not as a trivial-zero contribution.
+- **The explicit-formula interface.** `ExplicitFormulaWithError.err` and `zeroSum_bound` were quantified over all `T ≥ 1`, which is false for `T ≫ x` (Montgomery–Vaughan has a `min(1, x/(T⟨x⟩))` term; Koukoulopoulos carries `log²(xT)/T + log x`). Both fields now require `T ≤ x`; the only use is `T = √x`.
+- **The good height in use.** `exists_good_height` avoids only the zeros in `S`. When applying it, `S` must contain every zero with `|im ρ - T| ≤ 1 + δ`; the count should be taken centered at `T + 1/2`.
+- **The θ-route constants are not results.** `exp (½ R log R + 2.2)` came from a numerical scan and is unproved. What is formalized is the ported bound with existential `A, B`; the θ-route paragraph is superseded.
+- **`‖ζ‖ ≤ C |im s|²` is a polynomial strip bound**, not the convexity exponent.
+- **Dependency pins** for the current build: Mathlib `fc4f59e5`, TauCeti `d91980bd`, PrimeNumberTheoremAnd `471f10c8`. The `nicholasbulka` port is Apache-2.0 and its notice must be retained.
