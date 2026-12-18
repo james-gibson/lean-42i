@@ -323,3 +323,18 @@ None of these are dependencies of this repo (different Mathlib pins).
 theta kernel, ported from `nicholasbulka/li-criterion-rh-equivalence-lean`,
 Apache-2.0) feeding `zeroCount_le_of_xi_growth`. No ζ strip bound and no
 Phragmén-Lindelöf case split is used.
+
+### X2: TauCeti's change-of-height bound
+
+TauCeti PR #49279 (merged, Mathlib b19a33db, one Lean release ahead of this
+repo) proves the change-of-height bound for the sharp Perron zero sum:
+moving the cutoff from `T` to `H ∈ [T, T+1]` changes `Σ zetaZeroMult(ρ) x^ρ/ρ`
+by at most `C x log(T+2) / T`, with no requirement that the endpoints avoid
+zero ordinates. It rests on a local zero count with multiplicity,
+`O(log T)` zeros in a disc of radius 4 about `2 + iT`, from Jensen plus
+`ζ'/ζ` bounds near `Re = 2`.
+
+What this repo lacks for it: the local count `N(T+1) - N(T) = O(log T)`
+(Z2 gives the global `N(T) = O(T log T)` only), `zetaZeroMult`, and the
+`ζ'/ζ` window estimates. The PR is a blueprint, not a portable file, at our
+Mathlib pin.
