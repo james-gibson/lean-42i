@@ -6057,6 +6057,26 @@ theorem zeroOscillator_conj_pair (x : ℝ) (hx : 0 ≤ x) (ρ : ℂ) :
   push_cast
   ring
 
+/-- The 42i plane theorem applied to the zeros: the `Is42iBalanced` hypothesis for
+    `NontrivialZero` is exactly `H_bridge`. The mirror half is proved
+    (`h_zero_symmetry`); the barrier is the target. -/
+theorem is42iBalanced_nontrivialZero_iff :
+    FortyTwoI.Plane.Is42iBalanced FortyTwoI.Analytic.NontrivialZero ↔
+      FortyTwoI.Analytic.H_bridge := by
+  constructor
+  · intro hbal s hs
+    have h := hbal.left_barrier s hs
+    unfold FortyTwoI.Analytic.Departure
+    linarith
+  · intro hb
+    refine ⟨?_, ?_⟩
+    · intro s hs
+      simpa [FortyTwoI.Plane.reflect] using FortyTwoI.Analytic.h_zero_symmetry s hs
+    · intro s hs
+      have h := hb s hs
+      unfold FortyTwoI.Analytic.Departure at h
+      linarith
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
