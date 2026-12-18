@@ -326,3 +326,49 @@ theorem bridge_receipt : True := by
 #check FortyTwoI.ConjugateWaveClosure.tumble
 #check FortyTwoI.ConjugateWaveClosure.kleinTumble
 #check FortyTwoI.ConjugateWaveClosure.kleinOrbit
+
+/-! ## Concrete tests of the analytic-core theorems -/
+
+namespace FortyTwoI.WobbleBridge
+
+open Complex
+open FortyTwoI.ConjugateWaveClosure
+
+-- 1. the strip bound applies at the first zero height
+example : ‖completedRiemannZeta₀ ((1/2 : ℂ) + 14.134725 * Complex.I)‖ ≤ 2 / Real.pi + 5 / 6 :=
+  norm_completedRiemannZeta₀_le_on_strip (by simp; norm_num) (by simp; norm_num)
+
+-- 2. the ζ bound on the right half-plane
+example : ‖riemannZeta (3 + 5 * Complex.I)‖ ≤ 2 :=
+  norm_riemannZeta_le_two (by simp; norm_num)
+
+-- 3. the strip function at the critical line is bounded
+example : ‖stripG (2 + 3 * Complex.I)‖ ≤ 3 / 8 :=
+  norm_stripG_le_on_re_two (by simp)
+
+-- 4. the tumble rotation identities at a concrete point
+example : quarterTumble (quarterTumble (1/4)) = tumble (1/4) := quarterTumble_sq _
+example : quarterTumble (quarterTumble (quarterTumble (quarterTumble (3/4)))) = 3/4 :=
+  quarterTumble_pow_four _
+example : quarterTurn * (1 - quarterTurn⁻¹ * (2 + 3 * Complex.I)) =
+    Complex.I - (2 + 3 * Complex.I) := quarterTurn_conj_tumble _
+
+-- 5. the trivial-zero pair is a negative real at order 2
+example : (trivialLiTerm 2 0).re < 0 := trivialLiTerm_re_neg (by norm_num)
+example : (trivialLiTerm 2 0).im = 0 := trivialLiTerm_im 2 0
+
+-- 6. the L3 witness
+example : ((2 - (-2 : ℂ) ^ 3 - (-2 : ℂ)⁻¹ ^ 3).re) > 0 := liPair_re_odd_neg_two 1
+
+-- 7. Gamma growth at 5 (Gamma 5 = 24)
+example : (24:ℝ) ≤ (5:ℝ) ^ (5:ℝ) := by
+  have h := Gamma_le_self_pow (x := 5) (by norm_num)
+  have hg : Real.Gamma 5 = 24 := by
+    have := Real.Gamma_nat_eq_factorial 4
+    rw [show ((4:ℕ)+1 : ℝ) = 5 by norm_num,
+      show (((Nat.factorial 4 : ℕ)) : ℝ) = 24 by norm_num] at this
+    exact this
+  rwa [hg] at h
+
+
+end FortyTwoI.WobbleBridge
