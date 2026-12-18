@@ -65,6 +65,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.norm_Gamma_le_sqrt_pi
   have _ := @FortyTwoI.WobbleBridge.exists_norm_Gamma_bounds
   have _ := @FortyTwoI.WobbleBridge.norm_cos_le_exp_im
+  have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta_le_on_re_neg_one
   have _ := @FortyTwoI.WobbleBridge.zeroCount_le_of_xi_growth
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.rpow_mul_exp_neg_le
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.exists_kernel_bound

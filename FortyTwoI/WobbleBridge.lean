@@ -3744,6 +3744,140 @@ theorem norm_completedRiemannZeta₀_le_on_re_neg_two {s : ℂ} (hs : s.re = -2)
   rwa [completedRiemannZeta₀_one_sub] at h
 
 
+/-- On `re s = -1`, `ζ` is polynomially bounded: the functional equation transports
+    the `re = 2` bound, with `Γ` at `re = 2` (Stirling) cancelled by `cos`. -/
+theorem exists_norm_riemannZeta_le_on_re_neg_one :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, s.re = -1 →
+      ‖riemannZeta s‖ ≤ C * (|s.im| + 1) ^ (3/2 : ℝ) := by
+  obtain ⟨c₁, c₂, T, hc1, hc2, hΓ⟩ := exists_norm_Gamma_bounds (3/2) (5/2) (by norm_num)
+  have hT : (0:ℝ) < max T 1 := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  -- compact piece: ζ is continuous on the closed segment
+  have hK : IsCompact {z : ℂ | z.re = -1 ∧ |z.im| ≤ max T 1} := by
+    have h1 : {z : ℂ | z.re = -1 ∧ |z.im| ≤ max T 1} =
+        (fun t : ℝ => (-1 : ℂ) + t * Complex.I) '' Set.Icc (-(max T 1)) (max T 1) := by
+      ext z
+      constructor
+      · rintro ⟨hre, him⟩
+        rw [abs_le] at him
+        exact ⟨z.im, ⟨him.1, him.2⟩, by
+          apply Complex.ext <;> simp [hre]⟩
+      · rintro ⟨t, ht, rfl⟩
+        refine ⟨by simp, ?_⟩
+        have him : ((fun t : ℝ => (-1 : ℂ) + t * Complex.I) t).im = t := by simp
+        rw [him]
+        rw [abs_le]
+        exact ht
+    rw [h1]
+    exact isCompact_Icc.image_of_continuousOn (by fun_prop)
+  have hcont : ContinuousOn riemannZeta {z : ℂ | z.re = -1 ∧ |z.im| ≤ max T 1} := by
+    intro z hz
+    exact (differentiableAt_riemannZeta (by
+      rintro rfl
+      have h := hz.1
+      norm_num at h)).continuousAt.continuousWithinAt
+  obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn hcont
+  refine ⟨max M (c₂ / Real.pi ^ 2), ?_, fun s hs => ?_⟩
+  · refine lt_max_of_lt_right ?_
+    positivity
+  have hs0re : (1 - s).re = 2 := by rw [Complex.sub_re, Complex.one_re, hs]; norm_num
+  have hs0im : (1 - s).im = -s.im := by simp
+  have hfe : riemannZeta s = 2 * (2 * (Real.pi : ℂ)) ^ (-(1 - s)) *
+      Complex.Gamma (1 - s) * Complex.cos (Real.pi * (1 - s) / 2) * riemannZeta (1 - s) := by
+    have h := riemannZeta_one_sub (s := 1 - s) (fun n hn => by
+      have hre : (2:ℝ) = -(n:ℝ) := by
+        have h' := congrArg Complex.re hn
+        rw [hs0re] at h'
+        simpa using h'
+      have hn0 : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg n
+      linarith) (by intro h; have := congrArg Complex.re h; rw [hs0re] at this; norm_num at this)
+    rwa [show 1 - (1 - s) = s by ring] at h
+  have hζ0 : ‖riemannZeta (1 - s)‖ ≤ 2 := norm_riemannZeta_le_two (by rw [hs0re])
+  have hbase : (2 * (Real.pi : ℂ)) = ((2 * Real.pi : ℝ) : ℂ) := by
+    push_cast
+    ring
+  have hpow : ‖(2 * (Real.pi : ℂ)) ^ (-(1 - s))‖ = (2 * Real.pi) ^ (-2 : ℝ) := by
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity : (0:ℝ) < 2 * Real.pi)]
+    congr 1
+    rw [Complex.neg_re, hs0re]
+  by_cases hcase : max T 1 ≤ |s.im|
+  · rw [hfe]
+    have hTle : T ≤ |s.im| := le_trans (le_max_left _ _) hcase
+    have hΓ0 : ‖Complex.Gamma (1 - s)‖ ≤ c₂ * |s.im| ^ (3/2 : ℝ) *
+        Real.exp (-(Real.pi * |s.im| / 2)) := by
+      have h := (hΓ (1 - s) (by rw [hs0re]; norm_num) (by rw [hs0im]; simpa using hTle)).2
+      rw [hs0re, hs0im, abs_neg] at h
+      rwa [show (2:ℝ) - 1/2 = 3/2 by norm_num] at h
+    have hcos : ‖Complex.cos (Real.pi * (1 - s) / 2)‖ ≤ Real.exp (Real.pi * |s.im| / 2) := by
+      have h := norm_cos_le_exp_im (Real.pi * (1 - s) / 2)
+      refine h.trans ?_
+      apply Real.exp_le_exp.mpr
+      rw [show (Real.pi * (1 - s) / 2).im = -(Real.pi * s.im / 2) by
+        simp [Complex.div_im, Complex.mul_im]
+        ring]
+      rw [abs_neg, show Real.pi * s.im / 2 = (Real.pi / 2) * s.im by ring, abs_mul,
+        abs_of_nonneg (by positivity : (0:ℝ) ≤ Real.pi / 2)]
+      exact le_of_eq (by ring)
+    have hπhalf : Real.exp (-(Real.pi * |s.im| / 2)) * Real.exp (Real.pi * |s.im| / 2) = 1 := by
+      rw [← Real.exp_add]
+      simp
+    have hprod : ‖2 * (2 * (Real.pi : ℂ)) ^ (-(1 - s)) * Complex.Gamma (1 - s) *
+        Complex.cos (Real.pi * (1 - s) / 2) * riemannZeta (1 - s)‖ ≤
+        c₂ / Real.pi ^ 2 * |s.im| ^ (3/2 : ℝ) := by
+      have h1norm : ‖(2:ℂ) * (2 * (Real.pi : ℂ)) ^ (-(1 - s))‖ ≤
+          2 * (2 * Real.pi) ^ (-2 : ℝ) := by
+        rw [show (2:ℂ) * (2 * (Real.pi : ℂ)) ^ (-(1 - s)) =
+          (((2 * (Real.pi : ℂ)) ^ (-(1 - s))) * 2) by ring, norm_mul, hpow]
+        rw [show ‖(2:ℂ)‖ = 2 by simp]
+        exact le_of_eq (by ring)
+      have hΓcos : ‖Complex.Gamma (1 - s) * Complex.cos (Real.pi * (1 - s) / 2)‖ ≤
+          c₂ * |s.im| ^ (3/2 : ℝ) := by
+        have hm := norm_mul_le (Complex.Gamma (1 - s)) (Complex.cos (Real.pi * (1 - s) / 2))
+        have hstep : ‖Complex.Gamma (1 - s)‖ *
+            ‖Complex.cos (Real.pi * (1 - s) / 2)‖ ≤
+            (c₂ * |s.im| ^ (3/2 : ℝ) * Real.exp (-(Real.pi * |s.im| / 2))) *
+              Real.exp (Real.pi * |s.im| / 2) := by
+          apply mul_le_mul hΓ0 hcos (norm_nonneg _) (by positivity)
+        have hEF : (c₂ * |s.im| ^ (3/2 : ℝ) * Real.exp (-(Real.pi * |s.im| / 2))) *
+              Real.exp (Real.pi * |s.im| / 2) = c₂ * |s.im| ^ (3/2 : ℝ) := by
+          rw [mul_assoc, hπhalf, mul_one]
+        exact hm.trans (hstep.trans (le_of_eq hEF))
+      calc ‖(2:ℂ) * (2 * (Real.pi : ℂ)) ^ (-(1 - s)) * Complex.Gamma (1 - s) *
+            Complex.cos (Real.pi * (1 - s) / 2) * riemannZeta (1 - s)‖
+          = ‖(2:ℂ) * (2 * (Real.pi : ℂ)) ^ (-(1 - s))‖ *
+            ‖Complex.Gamma (1 - s) * Complex.cos (Real.pi * (1 - s) / 2) * riemannZeta (1 - s)‖ := by
+            rw [show (2:ℂ) * (2 * (Real.pi : ℂ)) ^ (-(1 - s)) * Complex.Gamma (1 - s) *
+              Complex.cos (Real.pi * (1 - s) / 2) * riemannZeta (1 - s) =
+              (2 * (2 * (Real.pi : ℂ)) ^ (-(1 - s))) *
+              (Complex.Gamma (1 - s) * Complex.cos (Real.pi * (1 - s) / 2) *
+                riemannZeta (1 - s)) by ring]
+            rw [norm_mul]
+        _ ≤ (2 * (2 * Real.pi) ^ (-2 : ℝ)) * (c₂ * |s.im| ^ (3/2 : ℝ) * 2) := by
+            apply mul_le_mul h1norm _ (norm_nonneg _) (by positivity)
+            rw [norm_mul]
+            exact mul_le_mul hΓcos hζ0 (norm_nonneg _) (by positivity)
+        _ = c₂ / Real.pi ^ 2 * |s.im| ^ (3/2 : ℝ) := by
+            rw [Real.rpow_neg (by positivity), Real.rpow_two]
+            field_simp
+    refine hprod.trans ?_
+    have h1 : |s.im| ≤ |s.im| + 1 := by linarith [abs_nonneg s.im]
+    have h2 : |s.im| ^ (3/2 : ℝ) ≤ (|s.im| + 1) ^ (3/2 : ℝ) :=
+      Real.rpow_le_rpow (abs_nonneg _) h1 (by norm_num)
+    have hpos : (0:ℝ) ≤ |s.im| ^ (3/2 : ℝ) := by positivity
+    have hmax : c₂ / Real.pi ^ 2 ≤ max M (c₂ / Real.pi ^ 2) := le_max_right _ _
+    have hmax0 : 0 ≤ max M (c₂ / Real.pi ^ 2) :=
+      le_trans (div_nonneg hc2.le (by positivity)) hmax
+    exact mul_le_mul hmax h2 hpos hmax0
+  · have hlt : |s.im| < max T 1 := lt_of_not_ge hcase
+    have hM' : ‖riemannZeta s‖ ≤ M := hM s ⟨hs, hlt.le⟩
+    refine hM'.trans ?_
+    have hmax : M ≤ max M (c₂ / Real.pi ^ 2) := le_max_left _ _
+    have h1 : (1:ℝ) ≤ (|s.im| + 1) ^ (3/2 : ℝ) :=
+      Real.one_le_rpow (by linarith [abs_nonneg s.im]) (by norm_num)
+    have hM0 : 0 ≤ M := le_trans (norm_nonneg _) hM'
+    have hmax0 : 0 ≤ max M (c₂ / Real.pi ^ 2) := le_trans hM0 hmax
+    nlinarith [h1, hM0, hmax0, hmax]
+
+
 /-- On the closed strip `-2 ≤ re z ≤ 3`, the completed zeta is bounded by the boundary
 constant. Phragmén-Lindelöf fills the strip from the two boundary bounds, the global order-one
 growth supplying its a priori hypothesis. -/

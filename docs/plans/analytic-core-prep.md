@@ -363,3 +363,12 @@ built on the sector theorem. From it:
 This closes the "two-sided Stirling" gap named earlier. What remains of the
 convexity bound for ζ is the functional-equation factor χ and the strip
 assembly; the Γ asymptotics are no longer missing.
+
+### X2/Z2: ζ on the left edge
+
+`exists_norm_riemannZeta_le_on_re_neg_one` : there is `C > 0` with
+`‖ζ s‖ ≤ C (|im s| + 1)^{3/2}` on `re s = -1`. From the functional equation at
+`1 - s` (`re = 2`), with `‖ζ‖ ≤ 2`, `‖Γ‖` by Stirling on the strip `[3/2,5/2]`,
+`‖cos‖ ≤ exp |im|` cancelling `Γ`'s exponential, and the compact range covered
+by continuity. Together with `‖ζ‖ ≤ 2` on `re ≥ 2`, this gives the two
+boundary bounds of a Phragmén-Lindelöf strip for `ζ`.
