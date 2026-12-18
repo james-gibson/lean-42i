@@ -1,4 +1,5 @@
 import FortyTwoI.Analytic
+import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
 import FortyTwoI.WobbleChain
 import FortyTwoI.WobbleWavePipeline
 
@@ -2981,6 +2982,74 @@ theorem Gamma_re_le_sqrt_pi {x : ℝ} (h1 : 1/2 ≤ x) (h2 : x ≤ 3/2) :
 theorem norm_Gamma_le_sqrt_pi {s : ℂ} (h1 : 1/2 ≤ s.re) (h2 : s.re ≤ 3/2) :
     ‖Complex.Gamma s‖ ≤ Real.sqrt Real.pi :=
   (norm_Gamma_le_Gamma_re (by linarith)).trans (Gamma_re_le_sqrt_pi h1 h2)
+
+/-- Two-sided Stirling bounds for `Γ` on a vertical strip `a ≤ re s ≤ b`, `a > 0`:
+`‖Γ s‖` is comparable to `|im s|^(re s - 1/2) · exp (-π|im s|/2)`. This is the
+`exists_vertical_strip_Gamma_bounds` shape, derived from the vertical Stirling
+estimate available at this pin. -/
+theorem exists_norm_Gamma_bounds (a b : ℝ) (ha : 0 < a) :
+    ∃ c₁ c₂ T : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ s : ℂ, s.re ∈ Set.Icc a b → T ≤ |s.im| →
+      c₁ * |s.im| ^ (s.re - 1 / 2) * Real.exp (-(Real.pi * |s.im| / 2)) ≤ ‖Complex.Gamma s‖ ∧
+      ‖Complex.Gamma s‖ ≤ c₂ * |s.im| ^ (s.re - 1 / 2) * Real.exp (-(Real.pi * |s.im| / 2)) := by
+  obtain ⟨C, T, h⟩ := TauCeti.exists_abs_log_norm_Gamma_vertical_sub_le a b
+  refine ⟨Real.sqrt (2 * Real.pi) * Real.exp (-|C|),
+    Real.sqrt (2 * Real.pi) * Real.exp |C|, max T 1, by positivity, by positivity,
+    fun s hs ht => ?_⟩
+  have ht1 : (1:ℝ) ≤ |s.im| := le_trans (le_max_right _ _) ht
+  have hT : T ≤ |s.im| := le_trans (le_max_left _ _) ht
+  have ht0 : 0 < |s.im| := lt_of_lt_of_le zero_lt_one ht1
+  have hre : 0 < s.re := lt_of_lt_of_le ha hs.1
+  have hb := h s hs hT
+  have hCle : C / |s.im| ≤ |C| := by
+    rw [div_le_iff₀ ht0]
+    nlinarith [abs_nonneg C, le_abs_self C, ht1]
+  have hCge : -|C| ≤ C / |s.im| := by
+    rw [le_div_iff₀ ht0]
+    have h2 : -|C| * |s.im| ≤ -|C| * 1 :=
+      mul_le_mul_of_nonpos_left ht1 (by linarith [abs_nonneg C])
+    linarith [neg_abs_le C]
+  set X := (s.re - 1/2) * Real.log |s.im| - Real.pi * |s.im| / 2 + Real.log (2*Real.pi)/2
+  have hXexp : Real.exp X = Real.sqrt (2*Real.pi) * |s.im| ^ (s.re - 1/2) *
+      Real.exp (-(Real.pi * |s.im| / 2)) := by
+    rw [show X = (s.re - 1/2) * Real.log |s.im| + (-(Real.pi * |s.im| / 2)) +
+      Real.log (2*Real.pi)/2 by ring]
+    rw [Real.exp_add, Real.exp_add]
+    rw [show Real.exp ((s.re - 1/2) * Real.log |s.im|) = |s.im| ^ (s.re - 1/2) by
+      rw [Real.rpow_def_of_pos ht0]
+      congr 1
+      ring]
+    rw [show Real.exp (Real.log (2*Real.pi)/2) = Real.sqrt (2*Real.pi) by
+      rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by positivity)]
+      congr 1
+      ring]
+    ring
+  have hnorm0 : (0:ℝ) < ‖Complex.Gamma s‖ := by
+    rw [norm_pos_iff]
+    exact Complex.Gamma_ne_zero (fun m hm => by
+      have h := congrArg Complex.re hm
+      simp at h
+      linarith)
+  have hlog : Real.exp (Real.log ‖Complex.Gamma s‖) = ‖Complex.Gamma s‖ :=
+    Real.exp_log hnorm0
+  constructor
+  · have hlow : X - |C| ≤ Real.log ‖Complex.Gamma s‖ := by
+      have := abs_le.mp hb
+      linarith [this.1, hCge]
+    calc Real.sqrt (2*Real.pi) * Real.exp (-|C|) * |s.im| ^ (s.re - 1/2) *
+          Real.exp (-(Real.pi * |s.im| / 2))
+        = Real.exp (-|C|) * Real.exp X := by rw [hXexp]; ring
+      _ = Real.exp (X - |C|) := by rw [← Real.exp_add]; ring_nf
+      _ ≤ ‖Complex.Gamma s‖ := by rw [← hlog]; exact Real.exp_le_exp.mpr hlow
+  · have hup : Real.log ‖Complex.Gamma s‖ ≤ X + |C| := by
+      have := abs_le.mp hb
+      linarith [this.2, hCle]
+    calc ‖Complex.Gamma s‖ = Real.exp (Real.log ‖Complex.Gamma s‖) := hlog.symm
+      _ ≤ Real.exp (X + |C|) := Real.exp_le_exp.mpr hup
+      _ = Real.sqrt (2*Real.pi) * Real.exp |C| * |s.im| ^ (s.re - 1/2) *
+          Real.exp (-(Real.pi * |s.im| / 2)) := by
+          rw [Real.exp_add, hXexp]
+          ring
+
 
 
 /-- Z2 reduction: if the completed zeta grows at most like `exp (A R log R + B)`

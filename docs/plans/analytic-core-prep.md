@@ -347,3 +347,19 @@ two boundary bounds at `re = 3` and `re = -2`; the a priori growth hypothesis is
 satisfied by the global order-one bound of Z2 (`exists_xi_growth`), since
 `‖z‖ ≤ |im z| + 4` in the strip. The completed zeta is therefore uniformly
 bounded on the closed strip, not just on its boundary lines.
+
+### Z2/X2: Stirling on vertical lines
+
+TauCeti is now a dependency at `d91980bd`, the revision pinned by
+`google-deepmind/formal-papers` tag `v4.36.0`, which uses the same Mathlib rev
+`fc4f59e5` as this repo. At that pin TauCeti has
+`Analysis/SpecialFunctions/Gamma/Stirling/Vertical.lean`
+(`abs_log_norm_Gamma_vertical_sub_le`, `exists_abs_log_norm_Gamma_vertical_sub_le`)
+built on the sector theorem. From it:
+
+`exists_norm_Gamma_bounds` : on `a ≤ re s ≤ b` with `a > 0` and `|im s| ≥ T`,
+`c₁ · |im s|^(re s - 1/2) · exp(-π|im s|/2) ≤ ‖Γ s‖ ≤ c₂ · …`.
+
+This closes the "two-sided Stirling" gap named earlier. What remains of the
+convexity bound for ζ is the functional-equation factor χ and the strip
+assembly; the Γ asymptotics are no longer missing.
