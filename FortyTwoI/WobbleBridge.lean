@@ -6034,6 +6034,29 @@ theorem h_pos_iff_eq_half_add_im :
     rw [this]
     simp
 
+/-- A conjugate pair of oscillators is real: the off-line zero's ripple reaches
+    the real axis as `2·Re`, it does not stay in the complex plane. -/
+theorem zeroOscillator_conj_pair (x : ℝ) (hx : 0 ≤ x) (ρ : ℂ) :
+    (x : ℂ) ^ ρ / ρ + (x : ℂ) ^ ((starRingEnd ℂ) ρ) / ((starRingEnd ℂ) ρ) =
+      2 * ((x : ℂ) ^ ρ / ρ).re := by
+  have harg : (x : ℂ).arg ≠ Real.pi := by
+    rw [Complex.arg_ofReal_of_nonneg hx]
+    exact Real.pi_ne_zero.symm
+  have hconj : (starRingEnd ℂ) ((x : ℂ) ^ ρ / ρ) =
+      (x : ℂ) ^ ((starRingEnd ℂ) ρ) / ((starRingEnd ℂ) ρ) := by
+    rw [map_div₀]
+    have hxconj : (starRingEnd ℂ) (x : ℂ) = (x : ℂ) := by simp
+    have h1 : (starRingEnd ℂ) ((x : ℂ) ^ ρ) = (x : ℂ) ^ ((starRingEnd ℂ) ρ) := by
+      have hc := Complex.cpow_conj (x : ℂ) ρ harg
+      rw [hxconj] at hc
+      rw [hc]
+    rw [h1]
+  rw [← hconj]
+  have := Complex.add_conj ((x : ℂ) ^ ρ / ρ)
+  rw [this]
+  push_cast
+  ring
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
