@@ -393,3 +393,24 @@ Stirling at `Γ (s/2 + 1)` (`exists_norm_Gamma_bounds` on `[1/2, 2]`) and
 `norm_riemannZeta_le_of_stripG` gives `exists_norm_riemannZeta_le_on_strip` :
 `‖ζ s‖ ≤ C |im s|²` on the strip, away from the real axis. That is the
 convexity bound for ζ, with no remaining growth input.
+
+### X2: the local zero count, the first consumer of the strip bound
+
+The strip bound now feeds a zero count, not just a statement. On `re = 2`,
+`norm_riemannZeta_ge_on_re_two` gives `‖ζ‖ ≥ 2 - π²/6`: the constant term of
+the Dirichlet series dominates the tail `Σ_{n≥2} n⁻² = π²/6 - 1`.
+
+With that uniform lower bound at the centre of the disc, Jensen's inequality
+(`AnalyticOnNhd.sum_divisor_le`) counts the zeros. On the circle of radius `3`
+about `2 + T i` (`T ≥ 5`) the strip bound covers `-1 ≤ re ≤ 2` and
+`‖ζ‖ ≤ 2` covers `re ≥ 2`, so the circle maximum is `O(T²)`. The count in the
+radius-`2` disc is therefore `O(log T)`:
+
+- `exists_local_zero_count_shifted` : the count for `w ↦ ζ (w + 2 + T i)` on
+  the disc about `0`;
+- `exists_local_zero_count` : the same count for `ζ` on the disc about
+  `2 + T i`, by translation invariance of the divisor.
+
+This is a local count `N(T + 2) - N(T - 2) = O(log T)` in a bounded window, the
+input the Perron change-of-height argument needs (Z2 gives only the global
+`N(T) = O(T log T)`).
