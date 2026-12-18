@@ -5593,6 +5593,127 @@ theorem exists_analyticAt_logDeriv_sub {ρ : ℂ} (hρ : riemannZeta ρ = 0) (h�
   change AnalyticAt ℂ (fun z => deriv g z / g z) ρ
   exact hdiv
 
+/-- Zeros of `ξ` cannot accumulate: the identity principle on `ℂ` would make
+    `ξ` vanish at `0`, but `ξ 0 = 1/2`. -/
+theorem false_of_frequently_zero_xi {z : ℂ}
+    (hfreq : ∃ᶠ x in 𝓝[≠] z, riemannXi x = 0) : False := by
+  have hana : AnalyticOnNhd ℂ riemannXi Set.univ :=
+    differentiable_riemannXi.differentiableOn.analyticOnNhd isOpen_univ
+  have hzero := hana.eqOn_zero_of_preconnected_of_frequently_eq_zero isPreconnected_univ
+    (Set.mem_univ z) hfreq
+  have h0 := hzero (Set.mem_univ (0:ℂ))
+  rw [riemannXi_zero] at h0
+  norm_num at h0
+
+set_option maxHeartbeats 1000000 in
+/-- At a zero of `ξ` in a ball, the divisor is at least `1`. -/
+theorem one_le_divisor_riemannXi_closedBall {T : ℝ} (_hT : 0 ≤ T) {ρ : ℂ}
+    (hρ : ρ ∈ Metric.closedBall 0 T) (hρ0 : riemannXi ρ = 0) :
+    (1:ℤ) ≤ MeromorphicOn.divisor riemannXi (Metric.closedBall 0 T) ρ := by
+  have hana : AnalyticOnNhd ℂ riemannXi (Metric.closedBall 0 T) :=
+    (differentiable_riemannXi.differentiableOn.analyticOnNhd isOpen_univ).mono
+      (Set.subset_univ _)
+  have hmero : MeromorphicOn riemannXi (Metric.closedBall 0 T) := hana.meromorphicOn
+  set h : ℂ → ℂ := dslope riemannXi ρ with hh
+  have hhan : AnalyticOnNhd ℂ h (Metric.closedBall 0 T) := hana.dslope ρ
+  have hmeroh : MeromorphicOn h (Metric.closedBall 0 T) := hhan.meromorphicOn
+  have hmerol : MeromorphicOn (fun z : ℂ => z - ρ) (Metric.closedBall 0 T) := by fun_prop
+  have heq0 : ∀ w : ℂ, riemannXi w = (w - ρ) * h w := by
+    intro w
+    have hw := sub_smul_dslope riemannXi ρ w
+    simp only [smul_eq_mul, hρ0, sub_zero] at hw
+    exact hw.symm
+  have heq : (fun z : ℂ => (z - ρ) * h z) = riemannXi := funext fun x => (heq0 x).symm
+  have hord_l : ∀ z ∈ Metric.closedBall 0 T,
+      meromorphicOrderAt (fun z : ℂ => z - ρ) z ≠ ⊤ := by
+    intro z _
+    rw [meromorphicOrderAt_ne_top_iff_eventually_ne_zero (by fun_prop)]
+    rcases eq_or_ne z ρ with rfl | hzρ
+    · filter_upwards [self_mem_nhdsWithin] with w hw
+      exact sub_ne_zero.mpr hw
+    · have hnb : ∀ᶠ w : ℂ in 𝓝 z, w ≠ ρ :=
+        (isClosed_singleton.isOpen_compl.mem_nhds hzρ)
+      filter_upwards [self_mem_nhdsWithin, hnb.filter_mono nhdsWithin_le_nhds] with w hw hwρ
+      exact sub_ne_zero.mpr hwρ
+  have hord_h : ∀ z ∈ Metric.closedBall 0 T, meromorphicOrderAt h z ≠ ⊤ := by
+    intro z hz
+    rw [meromorphicOrderAt_ne_top_iff_eventually_ne_zero (hmeroh z hz)]
+    by_contra hcon
+    rw [not_eventually] at hcon
+    simp only [not_ne_iff] at hcon
+    exact false_of_frequently_zero_xi
+      (hcon.mono (fun w hw => by rw [heq0 w, hw, mul_zero]))
+  have hmul := MeromorphicOn.divisor_fun_mul (f₁ := fun z : ℂ => z - ρ) (f₂ := h)
+    hmerol hmeroh hord_l hord_h
+  have happly := congrArg (fun d => d ρ) hmul
+  simp only [Function.locallyFinsuppWithin.coe_add, Pi.add_apply] at happly
+  have hlin : MeromorphicOn.divisor (fun z : ℂ => z - ρ) (Metric.closedBall 0 T) ρ = 1 :=
+    MeromorphicOn.divisor_sub_const_self hρ
+  have hnonneg : (0:ℤ) ≤ MeromorphicOn.divisor h (Metric.closedBall 0 T) ρ := by
+    rw [MeromorphicOn.divisor_apply hmeroh hρ, WithTop.untop₀_nonneg]
+    exact (hhan ρ hρ).meromorphicOrderAt_nonneg
+  rw [heq, hlin] at happly
+  linarith
+
+
+set_option maxHeartbeats 1000000 in
+/-- The `ξ` count as a count of non-trivial zeros: any finite set of them in the
+    ball of radius `T` has `O(T log T)` elements. -/
+theorem exists_nontrivialZero_card_le :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 2 ≤ T → ∀ S : Finset ℂ,
+      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ ‖ρ‖ ≤ T) →
+      (S.card : ℝ) ≤ C * T * (Real.log T + 1) := by
+  obtain ⟨C, hC, hC'⟩ := riemannXi_divisor_le
+  refine ⟨C, hC, fun T hT S hS => ?_⟩
+  have hT0 : (0:ℝ) ≤ T := by linarith
+  have hana : AnalyticOnNhd ℂ riemannXi (Metric.closedBall 0 T) :=
+    (differentiable_riemannXi.differentiableOn.analyticOnNhd isOpen_univ).mono (Set.subset_univ _)
+  have hmero : MeromorphicOn riemannXi (Metric.closedBall 0 T) := hana.meromorphicOn
+  set d : ℂ → ℤ := fun u => MeromorphicOn.divisor riemannXi (Metric.closedBall 0 T) u with hd
+  have hfin : d.support.Finite := hmero.divisor_support_finite_of_subset
+    (isCompact_closedBall 0 T) subset_rfl
+  have hnonneg : ∀ u, 0 ≤ d u := by
+    intro u
+    by_cases hu : u ∈ Metric.closedBall 0 T
+    · rw [hd]; beta_reduce
+      rw [MeromorphicOn.divisor_apply hmero hu, WithTop.untop₀_nonneg]
+      exact (hana u hu).meromorphicOrderAt_nonneg
+    · rw [hd]; beta_reduce
+      rw [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu]
+  have hρball : ∀ ρ ∈ S, ρ ∈ Metric.closedBall 0 T := by
+    intro ρ hρ
+    simpa using (hS ρ hρ).2
+  have hSsub : ∀ ρ ∈ S, ρ ∈ hfin.toFinset := by
+    intro ρ hρ
+    rw [Set.Finite.mem_toFinset, Function.mem_support, ne_eq]
+    have hone : (1:ℤ) ≤ d ρ := by
+      rw [hd]; beta_reduce
+      exact one_le_divisor_riemannXi_closedBall hT0 (hρball ρ hρ)
+        (riemannXi_eq_zero_of_nontrivialZero (hS ρ hρ).1)
+    intro hzero
+    rw [hzero] at hone
+    norm_num at hone
+  have hcard : (S.card : ℤ) ≤ ∑ u ∈ hfin.toFinset, d u := by
+    have h1 : (S.card : ℤ) = ∑ ρ ∈ S, (1:ℤ) := by simp
+    rw [h1]
+    calc ∑ ρ ∈ S, (1:ℤ) ≤ ∑ ρ ∈ S, d ρ :=
+          Finset.sum_le_sum (fun ρ hρ => by
+            rw [hd]; beta_reduce
+            exact one_le_divisor_riemannXi_closedBall hT0 (hρball ρ hρ)
+              (riemannXi_eq_zero_of_nontrivialZero (hS ρ hρ).1))
+      _ ≤ ∑ u ∈ hfin.toFinset, d u :=
+          Finset.sum_le_sum_of_subset_of_nonneg hSsub (fun u _ _ => hnonneg u)
+  have hsum : (∑ u ∈ hfin.toFinset, d u) = ∑ᶠ u, d u := by
+    rw [finsum_eq_sum_of_support_subset_of_finite d (subset_refl _) hfin]
+  have hbound : ((∑ᶠ u, d u : ℤ) : ℝ) ≤ C * T * (Real.log T + 1) := by
+    have := hC' T hT
+    simpa [hd] using this
+  have hcardR : (S.card : ℝ) ≤ ((∑ᶠ u, d u : ℤ) : ℝ) := by
+    have := hcard
+    rw [hsum] at this
+    exact_mod_cast this
+  exact hcardR.trans hbound
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

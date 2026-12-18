@@ -564,3 +564,12 @@ product (`logDeriv_mul`, `logDeriv_fun_pow`) leaves `m/(z-ρ) + (logDeriv g) z`,
 and `logDeriv g` is analytic at `ρ` because `g ρ ≠ 0`. This is the local
 bookkeeping the contour shift needs at every zero: the pole of `ζ'/ζ` is exactly
 the divisor term, with no remainder.
+
+### Z2: the `ξ` count is a count of non-trivial zeros
+
+`exists_nontrivialZero_card_le` : for any finite set `S` of non-trivial zeros with
+`‖ρ‖ ≤ T`, `S.card ≤ C T (log T + 1)`. The divisor of `ξ` at a zero is at least
+`1` (`one_le_divisor_riemannXi_closedBall`), which uses
+`false_of_frequently_zero_xi` (identity principle on `ℂ`, `ξ 0 = 1/2`) to rule
+out infinite order; the Jensen count `riemannXi_divisor_le` then bounds
+`S.card`. This is the statement the `Λ₀` count could not make.
