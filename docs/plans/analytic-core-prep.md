@@ -443,5 +443,9 @@ Summing the blocks: `exists_norm_sum_zeroOscillator_le_of_im_le` groups the
 zeros with `5 ≤ im ρ ≤ T` by `k = ⌊im ρ⌋`. The window at height `k + 1` holds
 `O(log k)` zeros, each at most `x/k`, so the block is `O(x log k / k)`; the
 harmonic bound `Σ_{k ≤ T} 1/k ≤ 1 + log T` (`harmonic_floor_le_one_add_log`)
-gives `‖Σ x^ρ/ρ‖ ≤ K x (log T + 1)²`. The conjugate half is the same statement
-by `ρ ↦ conj ρ`, and is not yet summed in.
+gives `‖Σ x^ρ/ρ‖ ≤ K x (log T + 1)²`.
+
+`exists_norm_sum_zeroOscillator_le_of_abs_im_le` sums both halves: split
+`S` by sign of `im`; the upper half is the statement above, and the lower half
+is conjugated (`conj (x^(conj ρ)/(conj ρ)) = x^ρ/ρ` for real `x > 0`, via
+`Complex.cpow_conj`) and then counted at positive height.

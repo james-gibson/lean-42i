@@ -5006,6 +5006,89 @@ theorem exists_norm_sum_zeroOscillator_le_of_im_le :
             _ = (2 * K₀ * x) * (Real.log T + 1) ^ 2 := by ring
         simpa using hstep
 
+set_option maxHeartbeats 1000000 in
+/-- The zero-side oscillator sum on both halves of the plane: for zeros with
+    `5 ≤ |im ρ| ≤ T`, `‖Σ x^ρ/ρ‖ = O(x (log T)²)`. -/
+theorem exists_norm_sum_zeroOscillator_le_of_abs_im_le :
+    ∃ K : ℝ, 0 < K ∧ ∀ (T x : ℝ), 5 ≤ T → 1 ≤ x → ∀ S : Finset ℂ,
+      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ 5 ≤ |ρ.im| ∧ |ρ.im| ≤ T) →
+      ‖∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ‖ ≤ K * x * (Real.log T + 1) ^ 2 := by
+  obtain ⟨K₁, hK₁, hK₁'⟩ := exists_norm_sum_zeroOscillator_le_of_im_le
+  refine ⟨2 * K₁, by positivity, fun T x hT hx S hS => ?_⟩
+  have hx0 : (0:ℝ) < x := by linarith
+  let Sp : Finset ℂ := S.filter (fun ρ => 0 ≤ ρ.im)
+  let Sn : Finset ℂ := S.filter (fun ρ => ρ.im < 0)
+  have hsplit : ∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ =
+      ∑ ρ ∈ Sp, (x : ℂ) ^ ρ / ρ + ∑ ρ ∈ Sn, (x : ℂ) ^ ρ / ρ := by
+    rw [← Finset.sum_filter_add_sum_filter_not (s := S) (p := fun ρ => 0 ≤ ρ.im)
+      (f := fun ρ => (x : ℂ) ^ ρ / ρ)]
+    have hp : S.filter (fun ρ => ¬ 0 ≤ ρ.im) = Sn := by
+      dsimp only [Sn]
+      apply Finset.filter_congr
+      intro ρ _
+      simp [not_le]
+    rw [hp]
+  -- upper half
+  have hSp : ‖∑ ρ ∈ Sp, (x : ℂ) ^ ρ / ρ‖ ≤ K₁ * x * (Real.log T + 1) ^ 2 := by
+    apply hK₁' T x hT hx
+    intro ρ hρ
+    simp only [Sp, Finset.mem_filter] at hρ
+    obtain ⟨hρS, hρim⟩ := hρ
+    obtain ⟨h1, h2, h3⟩ := hS ρ hρS
+    refine ⟨h1, ?_, ?_⟩
+    · have : ρ.im = |ρ.im| := (abs_of_nonneg hρim).symm
+      linarith [h2]
+    · linarith [h3, abs_nonneg ρ.im, le_abs_self ρ.im]
+  -- lower half, conjugated
+  have hSn : ‖∑ ρ ∈ Sn, (x : ℂ) ^ ρ / ρ‖ ≤ K₁ * x * (Real.log T + 1) ^ 2 := by
+    have hconj_inj : ∀ a ∈ Sn, ∀ b ∈ Sn, (starRingEnd ℂ) a = (starRingEnd ℂ) b → a = b := by
+      intro a _ b _ h
+      simpa using congrArg (starRingEnd ℂ) h
+    have hsum : ∑ ρ ∈ Sn, (x : ℂ) ^ ρ / ρ =
+        (starRingEnd ℂ) (∑ ρ ∈ Sn.image (starRingEnd ℂ), (x : ℂ) ^ ρ / ρ) := by
+      rw [map_sum]
+      rw [Finset.sum_image (f := fun ρ => (starRingEnd ℂ) ((x : ℂ) ^ ρ / ρ)) hconj_inj]
+      apply Finset.sum_congr rfl
+      intro ρ hρ
+      have harg : (x : ℂ).arg ≠ Real.pi := by
+        rw [Complex.arg_ofReal_of_nonneg hx0.le]
+        exact Real.pi_ne_zero.symm
+      have hcp := Complex.cpow_conj (x : ℂ) ρ harg
+      rw [show (starRingEnd ℂ) (x : ℂ) = (x : ℂ) by simp] at hcp
+      have h1 : (starRingEnd ℂ) ((x : ℂ) ^ (starRingEnd ℂ) ρ) = (x : ℂ) ^ ρ := by
+        rw [hcp]
+        simp
+      have h2 : (starRingEnd ℂ) ((starRingEnd ℂ) ρ) = ρ := by simp
+      rw [map_div₀]
+      rw [h1, h2]
+    have hnorm : ‖(starRingEnd ℂ) (∑ ρ ∈ Sn.image (starRingEnd ℂ), (x : ℂ) ^ ρ / ρ)‖ =
+        ‖∑ ρ ∈ Sn.image (starRingEnd ℂ), (x : ℂ) ^ ρ / ρ‖ := norm_star _
+    rw [hsum, hnorm]
+    apply hK₁' T x hT hx
+    intro ρ' hρ'
+    obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hρ'
+    obtain ⟨h1, h2, h3⟩ := hS ρ (Finset.mem_filter.mp hρ).1
+    have hρneg : ρ.im < 0 := (Finset.mem_filter.mp hρ).2
+    rw [abs_of_neg hρneg] at h2 h3
+    have hconjnz : FortyTwoI.Analytic.NontrivialZero ((starRingEnd ℂ) ρ) := by
+      obtain ⟨hζ, hne, hre1, hre2⟩ := h1
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · rw [riemannZeta_conj, hζ, map_zero]
+      · intro h
+        apply hne
+        have := congrArg (starRingEnd ℂ) h
+        simpa using this
+      · simpa using hre1
+      · simpa using hre2
+    refine ⟨hconjnz, ?_, ?_⟩
+    · simpa [Complex.conj_im] using h2
+    · simpa [Complex.conj_im] using h3
+  calc ‖∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ‖
+      = ‖∑ ρ ∈ Sp, (x : ℂ) ^ ρ / ρ + ∑ ρ ∈ Sn, (x : ℂ) ^ ρ / ρ‖ := by rw [hsplit]
+    _ ≤ ‖∑ ρ ∈ Sp, (x : ℂ) ^ ρ / ρ‖ + ‖∑ ρ ∈ Sn, (x : ℂ) ^ ρ / ρ‖ := norm_add_le _ _
+    _ ≤ K₁ * x * (Real.log T + 1) ^ 2 + K₁ * x * (Real.log T + 1) ^ 2 := add_le_add hSp hSn
+    _ = 2 * K₁ * x * (Real.log T + 1) ^ 2 := by ring
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
