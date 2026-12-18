@@ -183,6 +183,14 @@ theorem wobble_not_multiplicative :
     Wobble (4 : ℂ) ≠ Wobble (2 : ℂ) * Wobble (2 : ℂ) := by
   norm_num [Wobble]
 
+/-- The quarter turn about `1/2` commutes with the tumble (it is its square root
+    in the rotation group about `1/2`), so `Q H Q⁻¹ = H`: the combination adds
+    nothing. -/
+theorem quarterTumble_tumble (s : ℂ) :
+    quarterTumble (tumble s) = tumble (quarterTumble s) := by
+  unfold quarterTumble tumble
+  ring
+
 /-- The tumble fixes exactly the reference point `1/2` (the seam). -/
 theorem tumble_fixes_iff (s : ℂ) : tumble s = s ↔ s = 1 / 2 := by
   constructor

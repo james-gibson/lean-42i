@@ -145,6 +145,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.ConjugateWaveClosure.re_ne_half_of_mem_kleinOrbit
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_eq_half_turn
   have _ := @FortyTwoI.ConjugateWaveClosure.one_eq_exp_two_pi_mul_I
+  have _ := @FortyTwoI.ConjugateWaveClosure.quarterTumble_tumble
   have _ := @FortyTwoI.WobbleBridge.nontrivialZeroAboveEquivBelow
   have _ := @FortyTwoI.WobbleBridge.h_pos_iff_re_eq_half
   have _ := @FortyTwoI.WobbleBridge.wobble_lt_half_of_nontrivialZero
