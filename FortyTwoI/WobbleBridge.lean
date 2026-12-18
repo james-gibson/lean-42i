@@ -417,6 +417,32 @@ theorem mem_kleinOrbit_iff (s t : ℂ) :
     · exact Or.inr (Or.inr (Or.inr (Complex.ext (by simpa [tumble] using hre) (by simpa [tumble] using him))))
     · exact Or.inr (Or.inl (Complex.ext (by simpa [tumble] using hre) (by simpa [tumble] using him)))
 
+theorem norm_tumble_sub_half (s : ℂ) : ‖tumble s - 1/2‖ = ‖s - 1/2‖ := by
+  rw [show tumble s - 1/2 = -(s - 1/2) by unfold tumble; ring, norm_neg]
+
+theorem norm_conj_sub_half (s : ℂ) : ‖(starRingEnd ℂ) s - 1/2‖ = ‖s - 1/2‖ := by
+  have hhalf : (starRingEnd ℂ) (1/2 : ℂ) = 1/2 := by
+    rw [show (1/2 : ℂ) = ((1/2 : ℝ) : ℂ) by norm_num, Complex.conj_ofReal]
+  have hc : (starRingEnd ℂ) s - 1/2 = (starRingEnd ℂ) (s - 1/2) := by
+    rw [map_sub, hhalf]
+  rw [hc]
+  simpa only [starRingEnd_apply] using norm_star (s - 1/2)
+
+/-- The Klein orbit is a ring around the null point: every orbit point has the
+    same distance to `1/2`. So the orbit is a subset of the circle, and the address
+    `(Wobble, |im|)` charts it. -/
+theorem norm_sub_half_mem_kleinOrbit {s t : ℂ} (h : t ∈ kleinOrbit s) :
+    ‖t - 1/2‖ = ‖s - 1/2‖ := by
+  rcases h with rfl | rfl | rfl | rfl
+  · rfl
+  · exact norm_tumble_sub_half s
+  · exact norm_conj_sub_half s
+  · rw [show tumble ((starRingEnd ℂ) s) = (starRingEnd ℂ) (tumble s) by
+      unfold tumble
+      rw [map_sub]
+      simp]
+    rw [norm_conj_sub_half, norm_tumble_sub_half]
+
 /-- The invariant map is exactly the orbit: two points share `(Wobble, |im|)` iff
     they are in the same Klein orbit. -/
 theorem orbit_eq_fiber (s : ℂ) :
