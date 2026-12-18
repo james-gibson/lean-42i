@@ -2983,6 +2983,49 @@ theorem norm_Gamma_le_sqrt_pi {s : ℂ} (h1 : 1/2 ≤ s.re) (h2 : s.re ≤ 3/2) 
     ‖Complex.Gamma s‖ ≤ Real.sqrt Real.pi :=
   (norm_Gamma_le_Gamma_re (by linarith)).trans (Gamma_re_le_sqrt_pi h1 h2)
 
+/-- The cosine is bounded by the exponential of the imaginary part:
+    `‖cos z‖ ≤ exp |Im z|`. This is what cancels the `exp (-π|t|/2)` of `Γ`. -/
+theorem norm_cos_le_exp_im (z : ℂ) : ‖Complex.cos z‖ ≤ Real.exp |z.im| := by
+  have hcos : Complex.cos z = Complex.cos (z.re : ℂ) * (Real.cosh z.im : ℂ) -
+      Complex.sin (z.re : ℂ) * (Real.sinh z.im : ℂ) * Complex.I := by
+    rw [Complex.cos_eq]
+    push_cast
+    ring
+  rw [hcos]
+  have h1 : ‖Complex.cos (z.re : ℂ) * (Real.cosh z.im : ℂ) -
+      Complex.sin (z.re : ℂ) * (Real.sinh z.im : ℂ) * Complex.I‖ ≤
+      Real.cosh z.im + |Real.sinh z.im| := by
+    refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
+    · rw [norm_mul,
+        show ‖Complex.cos (z.re : ℂ)‖ = |Real.cos z.re| by
+          rw [← Complex.ofReal_cos, Complex.norm_real, Real.norm_eq_abs],
+        show ‖(Real.cosh z.im : ℂ)‖ = Real.cosh z.im by
+          rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.cosh_pos _).le]]
+      exact mul_le_of_le_one_left (Real.cosh_pos _).le (Real.abs_cos_le_one _)
+    · rw [norm_mul, norm_mul,
+        show ‖Complex.sin (z.re : ℂ)‖ = |Real.sin z.re| by
+          rw [← Complex.ofReal_sin, Complex.norm_real, Real.norm_eq_abs],
+        show ‖(Real.sinh z.im : ℂ)‖ = |Real.sinh z.im| by
+          rw [Complex.norm_real, Real.norm_eq_abs],
+        show ‖Complex.I‖ = 1 by simp]
+      calc |Real.sin z.re| * |Real.sinh z.im| * 1 = |Real.sin z.re| * |Real.sinh z.im| := by
+            ring
+        _ ≤ 1 * |Real.sinh z.im| :=
+            mul_le_mul_of_nonneg_right (Real.abs_sin_le_one _) (abs_nonneg _)
+        _ = |Real.sinh z.im| := one_mul _
+  refine h1.trans ?_
+  have h2 : Real.cosh z.im + |Real.sinh z.im| = Real.exp |z.im| := by
+    rcases le_or_gt 0 z.im with h | h
+    · rw [abs_of_nonneg h, abs_of_nonneg (Real.sinh_nonneg_iff.mpr h), Real.cosh_add_sinh]
+    · rw [abs_of_neg h, abs_of_neg (Real.sinh_neg_iff.mpr h), ← sub_eq_add_neg]
+      rw [show Real.cosh z.im - Real.sinh z.im = Real.exp (-z.im) by
+        have h1 : Real.cosh z.im = Real.cosh (-z.im) := (Real.cosh_neg _).symm
+        have h2 : Real.sinh z.im = -Real.sinh (-z.im) := by rw [Real.sinh_neg]; ring
+        rw [h1, h2, sub_neg_eq_add]
+        exact Real.cosh_add_sinh (-z.im)]
+  rw [h2]
+
+
 /-- Two-sided Stirling bounds for `Γ` on a vertical strip `a ≤ re s ≤ b`, `a > 0`:
 `‖Γ s‖` is comparable to `|im s|^(re s - 1/2) · exp (-π|im s|/2)`. This is the
 `exists_vertical_strip_Gamma_bounds` shape, derived from the vertical Stirling
