@@ -5856,6 +5856,23 @@ theorem exists_min_norm_riemannZeta {K : Set ℂ} (hK : IsCompact K) (h1 : (1:�
   · obtain ⟨x, hxK, hxmin⟩ := hK.exists_isMinOn hKne hcont
     exact ⟨‖riemannZeta x‖, norm_pos_iff.mpr (hne x hxK), fun s hs => hxmin hs⟩
 
+/-- The bridge in its explicit form: "no non-trivial zero without wobble" is
+    "every non-trivial zero has real part `1/2`". -/
+theorem h_pos_iff_re_eq_half :
+    FortyTwoI.Analytic.H_pos ↔
+      ∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s → s.re = 1/2 := by
+  constructor
+  · intro h s hs
+    have hw := h s hs
+    unfold FortyTwoI.Analytic.Wobble at hw
+    rw [abs_eq_zero] at hw
+    linarith
+  · intro h s hs
+    have hre := h s hs
+    unfold FortyTwoI.Analytic.Wobble
+    rw [hre]
+    norm_num
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

@@ -648,3 +648,10 @@ circle centered at `1/2`, and `0, 1` are expressed by `π` and `e` rather than b
 primitive. This ties the Klein involution to the period of the scan; it does not
 add arithmetic, since `π` and `e` are the constants already present in the Γ
 factor.
+
+### Bridge: the target in explicit form
+
+`h_pos_iff_re_eq_half` : `H_pos ↔ ∀ s, NontrivialZero s → s.re = 1/2`. This is the
+literal form of "there are no non-trivial zeros without wobble": `Wobble s = 0`
+is `s.re = 1/2`. It is the same proposition as `H_bridge` and as RH
+(`h_bridge_iff_zeros_on_line`).
