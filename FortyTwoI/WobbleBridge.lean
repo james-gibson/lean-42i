@@ -6007,6 +6007,16 @@ theorem sum_departure_eq_zero {S : Finset ℂ} (hS : ∀ ρ ∈ S, 1 - ρ ∈ S)
   rw [h2] at h1
   linarith
 
+/-- If the bridge fails, it fails on both sides at once: an off-line zero and its
+    mirror. There is no one-sided counterexample. -/
+theorem exists_below_and_above_of_not_h_pos (h : ¬ FortyTwoI.Analytic.H_pos) :
+    (∃ s : ℂ, FortyTwoI.Analytic.NontrivialZero s ∧ s.re < 1/2) ∧
+      (∃ s : ℂ, FortyTwoI.Analytic.NontrivialZero s ∧ 1/2 < s.re) := by
+  obtain ⟨s, hs, hne⟩ := not_h_pos_iff_exists_off_line.mp h
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · exact ⟨⟨s, hs, hlt⟩, ⟨1 - s, FortyTwoI.Analytic.h_zero_symmetry s hs, by simp; linarith⟩⟩
+  · exact ⟨⟨1 - s, FortyTwoI.Analytic.h_zero_symmetry s hs, by simp; linarith⟩, ⟨s, hs, hgt⟩⟩
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
