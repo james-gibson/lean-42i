@@ -5794,6 +5794,21 @@ theorem integral_exp_mul_I :
   rw [h]
   simp [Complex.exp_two_pi_mul_I]
 
+/-- On a compact set avoiding both the pole and the zeros, `|ζ|` has a positive
+    minimum. This is the bounded-height half of the lower-bound split: no
+    rotation is needed there, compactness suffices. -/
+theorem exists_min_norm_riemannZeta {K : Set ℂ} (hK : IsCompact K) (h1 : (1:ℂ) ∉ K)
+    (hne : ∀ s ∈ K, riemannZeta s ≠ 0) :
+    ∃ m : ℝ, 0 < m ∧ ∀ s ∈ K, m ≤ ‖riemannZeta s‖ := by
+  have hcont : ContinuousOn (fun s => ‖riemannZeta s‖) K := by
+    apply ContinuousOn.norm
+    intro s hs
+    exact (differentiableAt_riemannZeta (fun h => h1 (h ▸ hs))).continuousAt.continuousWithinAt
+  rcases K.eq_empty_or_nonempty with rfl | hKne
+  · exact ⟨1, one_pos, by simp⟩
+  · obtain ⟨x, hxK, hxmin⟩ := hK.exists_isMinOn hKne hcont
+    exact ⟨‖riemannZeta x‖, norm_pos_iff.mpr (hne x hxK), fun s hs => hxmin hs⟩
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

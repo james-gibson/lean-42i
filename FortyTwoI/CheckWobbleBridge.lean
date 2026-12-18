@@ -108,6 +108,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.riemannZeta_sum_eq_eulerProduct
   have _ := @FortyTwoI.WobbleBridge.exp_mul_I_add_int_mul_two_pi
   have _ := @FortyTwoI.WobbleBridge.integral_exp_mul_I
+  have _ := @FortyTwoI.WobbleBridge.exists_min_norm_riemannZeta
   have _ := @FortyTwoI.WobbleBridge.zeroCount_le_of_xi_growth
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.rpow_mul_exp_neg_le
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.exists_kernel_bound

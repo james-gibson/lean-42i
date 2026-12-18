@@ -606,3 +606,18 @@ wrong, it is upstream, and the repo now imports it and records the identity.
 oscillation returns to itself and averages to zero. This is exact periodicity,
 not an estimate: it does not shorten the path to `H_bridge`, and `π^e` / `e^π`
 are not full turns (they are not rational multiples of `π`).
+
+### X2: where the two mechanisms stop
+
+- **Bounded height (no rotation needed).** `exists_min_norm_riemannZeta`: on a
+  compact `K` avoiding the pole and the zeros, `|ζ|` has a positive minimum.
+  Compactness suffices; nothing is missing there.
+- **Left half-plane (inversion).** `Mathlib`'s
+  `riemannZeta_eq_zero_iff_of_re_nonpos` classifies the zeros with `re ≤ 0`:
+  they are exactly `-2(n+1)`. The inversion `s ↦ 1-s` plus the Euler product on
+  `re ≥ 1` is what makes the left half-plane behave; the trivial zeros are the
+  only ones.
+- **The middle `0 < re < 1`** is what neither mechanism reaches: the inversion
+  preserves the strip and rotation only avoids zeros. A positive lower bound
+  for `|ζ|` there is a zero-free region, and the best known ones stop short of
+  `1/2`.
