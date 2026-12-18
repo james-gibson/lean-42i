@@ -6017,6 +6017,23 @@ theorem exists_below_and_above_of_not_h_pos (h : ¬ FortyTwoI.Analytic.H_pos) :
   · exact ⟨⟨s, hs, hlt⟩, ⟨1 - s, FortyTwoI.Analytic.h_zero_symmetry s hs, by simp; linarith⟩⟩
   · exact ⟨⟨1 - s, FortyTwoI.Analytic.h_zero_symmetry s hs, by simp; linarith⟩, ⟨s, hs, hgt⟩⟩
 
+/-- The bridge as a landing condition: every non-trivial zero is `1/2 + i·(height)`,
+    i.e. `s - 1/2` points along the imaginary axis. -/
+theorem h_pos_iff_eq_half_add_im :
+    FortyTwoI.Analytic.H_pos ↔
+      ∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s → s = 1/2 + s.im * Complex.I := by
+  rw [h_pos_iff_re_eq_half]
+  constructor
+  · intro h s hs
+    have hre := h s hs
+    apply Complex.ext
+    · simp [hre]
+    · simp
+  · intro h s hs
+    have := h s hs
+    rw [this]
+    simp
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
