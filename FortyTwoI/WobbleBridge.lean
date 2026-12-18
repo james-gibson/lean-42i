@@ -6099,6 +6099,26 @@ example : FortyTwoI.Analytic.Wobble (Complex.I * ((1/2 : ℂ) + 14 * Complex.I))
   rw [wobble_mul_I]
   norm_num
 
+/-- The null reference carries the maximal negative charge. -/
+theorem departure_zero : FortyTwoI.Analytic.Departure 0 = -1/2 := by
+  unfold FortyTwoI.Analytic.Departure
+  norm_num
+
+/-- Its partner carries the maximal positive charge. -/
+theorem departure_one : FortyTwoI.Analytic.Departure 1 = 1/2 := by
+  unfold FortyTwoI.Analytic.Departure
+  norm_num
+
+/-- A non-trivial zero is strictly inside the band whose endpoints are the
+    reference charges: `|Departure| < 1/2`. `H_bridge` excludes exactly the
+    negative half of that band. -/
+theorem abs_departure_lt_half_of_nontrivialZero {s : ℂ}
+    (hs : FortyTwoI.Analytic.NontrivialZero s) : |FortyTwoI.Analytic.Departure s| < 1/2 := by
+  have h := wobble_lt_half_of_nontrivialZero hs
+  unfold FortyTwoI.Analytic.Wobble at h
+  unfold FortyTwoI.Analytic.Departure
+  exact h
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
