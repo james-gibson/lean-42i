@@ -370,5 +370,32 @@ example : (24:ℝ) ≤ (5:ℝ) ^ (5:ℝ) := by
     exact this
   rwa [hg] at h
 
+-- 8. the removable value at the pole is the residue
+example : zetaSubMul 1 = 1 := by
+  have hΓ : Complex.Gamma (3/2) = ((Real.pi ^ (1/2:ℝ) * (1/2) : ℝ) : ℂ) := by
+    have h2 := Complex.Gamma_add_one ((1:ℂ)/2) (by norm_num)
+    rw [show (1:ℂ)/2 + 1 = 3/2 by ring] at h2
+    rw [h2, Complex.Gamma_one_half_eq]
+    rw [show ((Real.pi : ℂ) ^ ((1:ℂ)/2)) = ((Real.pi ^ (1/2:ℝ) : ℝ) : ℂ) by
+      rw [show ((1:ℂ)/2) = ((1/2:ℝ) : ℂ) by push_cast; ring]
+      exact (Complex.ofReal_cpow Real.pi_pos.le _).symm]
+    push_cast
+    ring
+  have hpi : (Real.pi : ℂ) ^ (-(1:ℂ)/2) = ((Real.pi ^ (-(1/2:ℝ)) : ℝ) : ℂ) := by
+    rw [show (-(1:ℂ)/2) = ((-(1/2:ℝ)) : ℂ) by push_cast; ring]
+    exact (Complex.ofReal_cpow Real.pi_pos.le _).symm
+  have hden : 2 * (Real.pi : ℂ) ^ (-(1:ℂ)/2) * Complex.Gamma (3/2) = 1 := by
+    rw [hΓ, hpi]
+    rw [show (2:ℂ) = ((2:ℝ) : ℂ) by norm_num]
+    rw [← Complex.ofReal_mul, ← Complex.ofReal_mul]
+    rw [show (2:ℝ) * Real.pi ^ (-(1/2:ℝ)) * (Real.pi ^ (1/2:ℝ) * (1/2)) = 1 by
+      have h : Real.pi ^ (-(1/2:ℝ)) * Real.pi ^ (1/2:ℝ) = 1 := by
+        rw [← Real.rpow_add Real.pi_pos]
+        norm_num
+      linarith]
+    norm_num
+  unfold zetaSubMul
+  rw [show (1:ℂ)/2 + 1 = 3/2 by ring, hden]
+  norm_num
 
 end FortyTwoI.WobbleBridge
