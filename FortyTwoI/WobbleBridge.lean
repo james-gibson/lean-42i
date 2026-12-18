@@ -5981,6 +5981,32 @@ theorem exists_norm_logDeriv_le_on_re_two :
           _ ≤ (2 * max 2 M₀) * ‖riemannZeta s‖ := by gcongr
     _ ≤ 2 * max 2 M₀ / (2 - Real.pi ^ 2 / 6) + 1 := by linarith
 
+/-- **Wobble is conserved.** On a mirror-invariant finite set, the signed
+    departures sum to zero: a zero off the line is matched by its mirror with
+    the opposite departure. So wobble cannot appear on one side only. -/
+theorem sum_departure_eq_zero {S : Finset ℂ} (hS : ∀ ρ ∈ S, 1 - ρ ∈ S) :
+    ∑ ρ ∈ S, FortyTwoI.Analytic.Departure ρ = 0 := by
+  have h1 : ∑ ρ ∈ S, FortyTwoI.Analytic.Departure ρ =
+      ∑ ρ ∈ S, FortyTwoI.Analytic.Departure (1 - ρ) := by
+    apply Finset.sum_bij (fun ρ _ => 1 - ρ)
+    · intro a ha
+      exact hS a ha
+    · intro a1 _ a2 _ h
+      have := congrArg (fun z : ℂ => (1:ℂ) - z) h
+      simpa using this
+    · intro b hb
+      exact ⟨1 - b, hS b hb, by ring⟩
+    · intro a ha
+      simp
+  have h2 : ∑ ρ ∈ S, FortyTwoI.Analytic.Departure (1 - ρ) =
+      - ∑ ρ ∈ S, FortyTwoI.Analytic.Departure ρ := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro ρ hρ
+    exact FortyTwoI.Analytic.departure_one_sub ρ
+  rw [h2] at h1
+  linarith
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

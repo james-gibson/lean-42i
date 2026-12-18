@@ -681,3 +681,13 @@ dividing by the lower bound bounds `ζ'/ζ`.
 
 This is one vertical side of the shift. The horizontal segments are still the
 gap: there the lower bound for `ζ` is not available.
+
+### Bridge: wobble is conserved
+
+`sum_departure_eq_zero` : on a finite mirror-invariant set `S` of zeros,
+`Σ_{ρ∈S} Departure ρ = 0`. An off-line zero is matched by its mirror with the
+opposite departure (`departure_one_sub`), so wobble cannot appear on one side
+only: the signed displacements balance. The real parts of a mirror pair sum to
+`1`, with one on each side of `1/2` - they never leave the strip (`re ≥ 1` is
+zero-free), so "wobble" spreads zeros inside `(0,1)`, it does not push them past
+`1`.
