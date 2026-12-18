@@ -314,3 +314,12 @@ Davenport's explicit formula and (per its README) the von Koch bound under RH
 as `NTKB.Davenport.psi_sub_self_le_of_riemannHypothesis`; AIOvernight's
 `rh-prime-error` derives von Koch under RH from smoothed ψ and contour shifts.
 None of these are dependencies of this repo (different Mathlib pins).
+
+### Z2: complete
+
+`XiGrowth.completedRiemannZeta₀_divisor_le` : there is `C > 0` with
+`Σ divisor Λ₀ (ball T) ≤ C·T·(log T + 1)` for `T ≥ 2`. The chain is
+`exists_xi_growth` (`‖Λ₀ z‖ ≤ exp (A‖z‖ log‖z‖ + B)` from the Mellin bound of the
+theta kernel, ported from `nicholasbulka/li-criterion-rh-equivalence-lean`,
+Apache-2.0) feeding `zeroCount_le_of_xi_growth`. No ζ strip bound and no
+Phragmén-Lindelöf case split is used.

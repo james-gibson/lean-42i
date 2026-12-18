@@ -3014,6 +3014,526 @@ theorem zeroCount_le_of_xi_growth {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     exact sum_divisor_le_of_growth' hA hf completedRiemannZeta₀_zero_ne hM1 hMlog hbound hT
 
 
+/-! ## Growth of the completed zeta (Z2)
+
+Ported from `nicholasbulka/li-criterion-rh-equivalence-lean`
+(`Lc/LiCriterion/XiGrowth.lean`, Apache-2.0, Copyright (c) 2026 Nicholas Bulka),
+with the order-theory tail replaced by the growth hypothesis of
+`zeroCount_le_of_xi_growth`. The route avoids any bound on `ζ`: the completed
+zeta is a Mellin transform of the modified theta kernel, whose exponential
+decay at `∞` is transported to `0` by the kernel functional equation.
+-/
+
+namespace XiGrowth
+
+open Complex Real Set Filter MeasureTheory HurwitzZeta
+open scoped Topology
+
+noncomputable def riemannXi (s : ℂ) : ℂ :=
+  1 / 2 * s * (s - 1) * completedRiemannZeta₀ s + 1 / 2
+
+/-! ## Part A: an elementary majorant -/
+
+lemma rpow_mul_exp_neg_le {u A p : ℝ} (hu : 0 < u) (hA : 0 ≤ A) (hp : 0 < p) :
+    u ^ A * rexp (-(p * u)) ≤ rexp (A * Real.log (A / p)) := by
+  rcases eq_or_lt_of_le hA with rfl | hA'
+  · have : rexp (-(p * u)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith : -(p * u) ≤ 0)
+    simpa using this
+  have hAp : 0 < A / p := div_pos hA' hp
+  have hkey : A * Real.log u - p * u ≤ A * Real.log (A / p) := by
+    have h := Real.log_le_sub_one_of_pos (x := u * p / A) (by positivity)
+    have hlog : Real.log (u * p / A) = Real.log u - Real.log (A / p) := by
+      rw [Real.log_div (by positivity) (ne_of_gt hA'), Real.log_div (ne_of_gt hA') (ne_of_gt hp),
+        Real.log_mul (ne_of_gt hu) (ne_of_gt hp)]
+      ring
+    rw [hlog] at h
+    have hmul := mul_le_mul_of_nonneg_left h hA
+    have : A * (u * p / A - 1) = p * u - A := by field_simp
+    nlinarith [hA'.le]
+  calc u ^ A * rexp (-(p * u))
+      = rexp (A * Real.log u) * rexp (-(p * u)) := by
+        rw [Real.rpow_def_of_pos hu]
+        ring_nf
+    _ = rexp (A * Real.log u - p * u) := by rw [← Real.exp_add]; ring_nf
+    _ ≤ rexp (A * Real.log (A / p)) := Real.exp_le_exp.2 hkey
+
+/-! ## Part B: exponential decay of the theta kernel -/
+
+lemma exists_kernel_bound :
+    ∃ C p : ℝ, 0 < C ∧ 0 < p ∧ ∀ x : ℝ, 1 ≤ x → |evenKernel 0 x - 1| ≤ C * rexp (-(p * x)) := by
+  obtain ⟨p, hp, hO⟩ := isBigO_atTop_evenKernel_sub 0
+  obtain ⟨c, hc⟩ := hO.bound
+  obtain ⟨R, hR⟩ := eventually_atTop.1 hc
+  set R' : ℝ := max R 1 with hR'
+  have hcompact : IsCompact (Icc (1:ℝ) R') := isCompact_Icc
+  have hcont : ContinuousOn (fun x : ℝ => evenKernel 0 x - 1) (Icc (1:ℝ) R') := by
+    refine ContinuousOn.sub ?_ continuousOn_const
+    exact (continuousOn_evenKernel 0).mono (fun x hx => lt_of_lt_of_le zero_lt_one hx.1)
+  obtain ⟨M, hM⟩ := hcompact.exists_bound_of_continuousOn hcont
+  refine ⟨max (max c 0) (max (M * rexp (p * R')) 0) + 1, p, by positivity, hp, ?_⟩
+  intro x hx1
+  set C := max (max c 0) (max (M * rexp (p * R')) 0) + 1 with hC
+  have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx1
+  rcases le_or_gt x R' with hle | hgt
+  · have h1 : |evenKernel 0 x - 1| ≤ M := by simpa using hM x ⟨hx1, hle⟩
+    have h2 : M * rexp (p * R') * rexp (-(p * x)) ≤ C * rexp (-(p * x)) := by
+      have : M * rexp (p * R') ≤ C := by
+        have h' := le_max_right (max c 0) (max (M * rexp (p * R')) 0)
+        have h'' := le_max_left (M * rexp (p * R')) 0
+        simp only [hC]; linarith [le_trans h'' h']
+      exact mul_le_mul_of_nonneg_right this (le_of_lt (Real.exp_pos _))
+    refine le_trans (le_trans h1 ?_) h2
+    have hexp : (1:ℝ) ≤ rexp (p * R') * rexp (-(p * x)) := by
+      rw [← Real.exp_add]
+      exact Real.one_le_exp (by nlinarith)
+    nlinarith [le_trans (abs_nonneg _) h1, Real.exp_pos (p * R'), Real.exp_pos (-(p*x))]
+  · have hxR : R ≤ x := le_trans (le_max_left R 1) (le_of_lt hgt)
+    have h1 : ‖evenKernel 0 x - 1‖ ≤ c * ‖rexp (-p * x)‖ := by simpa using hR x hxR
+    have h2 : c ≤ C := by
+      have h' := le_max_left (max c 0) (max (M * rexp (p * R')) 0)
+      have h'' := le_max_left c 0
+      simp only [hC]; linarith [le_trans h'' h']
+    have hnorm : ‖rexp (-p * x)‖ = rexp (-(p * x)) := by
+      rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+      ring_nf
+    rw [Real.norm_eq_abs, hnorm] at h1
+    exact le_trans h1 (mul_le_mul_of_nonneg_right h2 (le_of_lt (Real.exp_pos _)))
+
+/-! ## Part C: the modified kernel `f_modif` of the Riemann FE-pair -/
+
+noncomputable abbrev PR : WeakFEPair ℂ := hurwitzEvenFEPair 0
+
+lemma completedRiemannZeta₀_eq_mellin (s : ℂ) :
+    completedRiemannZeta₀ s = (mellin PR.f_modif (s / 2)) / 2 := rfl
+
+lemma f_modif_eq_of_one_lt {x : ℝ} (hx : 1 < x) :
+    PR.f_modif x = (evenKernel 0 x : ℂ) - 1 := by
+  simp [WeakFEPair.f_modif, hurwitzEvenFEPair, hx, not_lt.2 hx.le, Set.mem_Ioi, Set.mem_Ioo]
+
+lemma f_modif_eq_of_lt_one {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
+    PR.f_modif x = (evenKernel 0 x : ℂ) - ((x ^ (-(1/2) : ℝ) : ℝ) : ℂ) := by
+  have hnot : ¬ (1 < x) := not_lt.2 hx1.le
+  simp [WeakFEPair.f_modif, hurwitzEvenFEPair, hnot, hx0, hx1, Set.mem_Ioi, Set.mem_Ioo]
+
+lemma norm_f_modif_of_one_lt {C p : ℝ}
+    (hker : ∀ x : ℝ, 1 ≤ x → |evenKernel 0 x - 1| ≤ C * rexp (-(p * x)))
+    {x : ℝ} (hx : 1 < x) : ‖PR.f_modif x‖ ≤ C * rexp (-(p * x)) := by
+  rw [f_modif_eq_of_one_lt hx]
+  have : ‖((evenKernel 0 x : ℂ) - 1)‖ = |evenKernel 0 x - 1| := by
+    rw [show ((evenKernel 0 x : ℂ) - 1) = ((evenKernel 0 x - 1 : ℝ) : ℂ) by push_cast; ring]
+    exact Complex.norm_real _
+  rw [this]
+  exact hker x hx.le
+
+lemma norm_f_modif_of_lt_one {C p : ℝ}
+    (hker : ∀ x : ℝ, 1 ≤ x → |evenKernel 0 x - 1| ≤ C * rexp (-(p * x)))
+    {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
+    ‖PR.f_modif x‖ ≤ x ^ (-(1/2) : ℝ) * (C * rexp (-(p / x))) := by
+  have hinv : 1 ≤ 1 / x := by rw [le_div_iff₀ hx0]; linarith
+  have hFE : evenKernel 0 x = x ^ (-(1/2) : ℝ) * evenKernel 0 (1 / x) := by
+    rw [evenKernel_functional_equation 0 x, evenKernel_eq_cosKernel_of_zero,
+      Real.rpow_neg hx0.le]
+    ring
+  have hval : PR.f_modif x = ((x ^ (-(1/2) : ℝ) * (evenKernel 0 (1 / x) - 1) : ℝ) : ℂ) := by
+    rw [f_modif_eq_of_lt_one hx0 hx1, hFE]
+    push_cast
+    ring
+  rw [hval, Complex.norm_real, Real.norm_eq_abs, abs_mul,
+    abs_of_nonneg (Real.rpow_nonneg hx0.le _)]
+  have hb := hker (1 / x) hinv
+  have hpx : p * (1 / x) = p / x := by ring
+  rw [hpx] at hb
+  exact mul_le_mul_of_nonneg_left hb (Real.rpow_nonneg hx0.le _)
+
+/-! ## Part D: the Mellin integral estimate -/
+
+lemma integrand_le_of_mem_Ioc {C p : ℝ} (hC : 0 < C) (hp : 0 < p)
+    (hker : ∀ x : ℝ, 1 ≤ x → |evenKernel 0 x - 1| ≤ C * rexp (-(p * x)))
+    (w : ℂ) {x : ℝ} (hx : x ∈ Ioc (0:ℝ) 1) :
+    ‖(x : ℂ) ^ (w - 1) • PR.f_modif x‖ ≤
+      C * rexp (max (3/2 - w.re) 0 * Real.log (max (3/2 - w.re) 0 / p)) := by
+  obtain ⟨hx0, hx1⟩ := hx
+  set A := max (3/2 - w.re) 0 with hAdef
+  have hA0 : 0 ≤ A := le_max_right _ _
+  rcases eq_or_lt_of_le hx1 with rfl | hlt
+  · have h1 : PR.f_modif 1 = 0 := by
+      simp [WeakFEPair.f_modif, Set.mem_Ioi, Set.mem_Ioo]
+    simp only [h1, smul_zero, norm_zero]
+    positivity
+  · have hnorm : ‖(x : ℂ) ^ (w - 1) • PR.f_modif x‖ = x ^ (w.re - 1) * ‖PR.f_modif x‖ := by
+      rw [norm_smul, Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+      simp
+    rw [hnorm]
+    have hfb := norm_f_modif_of_lt_one hker hx0 hlt
+    have hstep : x ^ (w.re - 1) * ‖PR.f_modif x‖
+        ≤ x ^ (w.re - 1) * (x ^ (-(1/2) : ℝ) * (C * rexp (-(p / x)))) :=
+      mul_le_mul_of_nonneg_left hfb (Real.rpow_nonneg hx0.le _)
+    refine le_trans hstep ?_
+    have hxx : x ^ (w.re - 1) * x ^ (-(1/2) : ℝ) = x ^ (w.re - 3/2) := by
+      rw [← Real.rpow_add hx0]; ring_nf
+    have hcollect : x ^ (w.re - 1) * (x ^ (-(1/2) : ℝ) * (C * rexp (-(p / x))))
+        = C * (x ^ (w.re - 3/2) * rexp (-(p / x))) := by
+      rw [← hxx]; ring
+    rw [hcollect]
+    refine mul_le_mul_of_nonneg_left ?_ hC.le
+    have hmono : x ^ (w.re - 3/2) ≤ x ^ (-A) := by
+      apply Real.rpow_le_rpow_of_exponent_ge hx0 hlt.le
+      have : -A ≤ w.re - 3/2 := by
+        simp only [hAdef, neg_le, le_max_iff]
+        left; linarith
+      linarith
+    refine le_trans (mul_le_mul_of_nonneg_right hmono (Real.exp_pos _).le) ?_
+    have hu : (0:ℝ) < 1 / x := by positivity
+    have hkey := rpow_mul_exp_neg_le (u := 1/x) (A := A) (p := p) hu hA0 hp
+    have h1 : x ^ (-A) = (1/x) ^ A := by
+      rw [one_div, Real.inv_rpow hx0.le, Real.rpow_neg hx0.le]
+    have h2 : -(p / x) = -(p * (1/x)) := by ring
+    rw [h1, h2]
+    exact hkey
+
+lemma integrand_le_of_mem_Ioi {C p : ℝ} (hC : 0 < C) (hp : 0 < p)
+    (hker : ∀ x : ℝ, 1 ≤ x → |evenKernel 0 x - 1| ≤ C * rexp (-(p * x)))
+    (w : ℂ) {x : ℝ} (hx : x ∈ Ioi (1:ℝ)) :
+    ‖(x : ℂ) ^ (w - 1) • PR.f_modif x‖ ≤
+      C * rexp (max (w.re - 1) 0 * Real.log (max (w.re - 1) 0 / (p/2))) * rexp (-(p/2 * x)) := by
+  have hx1 : (1:ℝ) < x := hx
+  have hx0 : (0:ℝ) < x := lt_trans zero_lt_one hx1
+  set B := max (w.re - 1) 0 with hBdef
+  have hB0 : 0 ≤ B := le_max_right _ _
+  have hnorm : ‖(x : ℂ) ^ (w - 1) • PR.f_modif x‖ = x ^ (w.re - 1) * ‖PR.f_modif x‖ := by
+    rw [norm_smul, Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+    simp
+  rw [hnorm]
+  have hfb := norm_f_modif_of_one_lt hker hx1
+  have hstep : x ^ (w.re - 1) * ‖PR.f_modif x‖ ≤ x ^ (w.re - 1) * (C * rexp (-(p * x))) :=
+    mul_le_mul_of_nonneg_left hfb (Real.rpow_nonneg hx0.le _)
+  refine le_trans hstep ?_
+  have hmono : x ^ (w.re - 1) ≤ x ^ B :=
+    Real.rpow_le_rpow_of_exponent_le hx1.le (le_max_left _ _)
+  have hstep2 : x ^ (w.re - 1) * (C * rexp (-(p * x))) ≤ x ^ B * (C * rexp (-(p * x))) := by
+    have : (0:ℝ) ≤ C * rexp (-(p * x)) := by positivity
+    exact mul_le_mul_of_nonneg_right hmono this
+  refine le_trans hstep2 ?_
+  have hsplit : rexp (-(p * x)) = rexp (-(p/2 * x)) * rexp (-(p/2 * x)) := by
+    rw [← Real.exp_add]; ring_nf
+  rw [hsplit]
+  have hkey := rpow_mul_exp_neg_le (u := x) (A := B) (p := p/2) hx0 hB0 (by positivity)
+  calc x ^ B * (C * (rexp (-(p/2 * x)) * rexp (-(p/2 * x))))
+      = C * (x ^ B * rexp (-(p/2 * x))) * rexp (-(p/2 * x)) := by ring
+    _ ≤ C * rexp (B * Real.log (B / (p/2))) * rexp (-(p/2 * x)) := by
+        have hxB : x ^ B * rexp (-(p/2 * x)) ≤ rexp (B * Real.log (B / (p/2))) := hkey
+        have hnn : (0:ℝ) ≤ rexp (-(p/2 * x)) := (Real.exp_pos _).le
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxB hC.le) hnn
+
+lemma norm_mellin_f_modif_le {C p : ℝ} (hC : 0 < C) (hp : 0 < p)
+    (hker : ∀ x : ℝ, 1 ≤ x → |evenKernel 0 x - 1| ≤ C * rexp (-(p * x))) (w : ℂ) :
+    ‖mellin PR.f_modif w‖ ≤
+      C * rexp (max (3/2 - w.re) 0 * Real.log (max (3/2 - w.re) 0 / p))
+      + C * rexp (max (w.re - 1) 0 * Real.log (max (w.re - 1) 0 / (p/2))) * (2/p) := by
+  have hp2 : (0:ℝ) < p/2 := by positivity
+  set K₁ := C * rexp (max (3/2 - w.re) 0 * Real.log (max (3/2 - w.re) 0 / p)) with hK1
+  set K₂ := C * rexp (max (w.re - 1) 0 * Real.log (max (w.re - 1) 0 / (p/2))) with hK2
+  have hK2nn : 0 ≤ K₂ := by rw [hK2]; positivity
+  have hint : IntegrableOn (fun t : ℝ => (t:ℂ) ^ (w - 1) • PR.f_modif t) (Ioi 0) :=
+    (PR.isStrongFEPair_toStrongFEPair.hasMellin w).1
+  set F : ℝ → ℝ := fun x => ‖(x:ℂ) ^ (w - 1) • PR.f_modif x‖ with hFdef
+  have hFint : IntegrableOn F (Ioi 0) := hint.norm
+  have hFint1 : IntegrableOn F (Ioc 0 1) := hFint.mono_set Ioc_subset_Ioi_self
+  have hFint2 : IntegrableOn F (Ioi 1) := hFint.mono_set (Ioi_subset_Ioi zero_le_one)
+  have hstep1 : ‖mellin PR.f_modif w‖ ≤ ∫ x in Ioi (0:ℝ), F x :=
+    norm_integral_le_integral_norm _
+  have hdisj : Disjoint (Ioc (0:ℝ) 1) (Ioi (1:ℝ)) := by
+    rw [Set.disjoint_left]
+    intro a ha ha'
+    exact absurd (mem_Ioi.1 ha') (not_lt.2 ha.2)
+  have hsplit : ∫ x in Ioi (0:ℝ), F x = (∫ x in Ioc (0:ℝ) 1, F x) + ∫ x in Ioi (1:ℝ), F x := by
+    rw [← setIntegral_union hdisj measurableSet_Ioi hFint1 hFint2,
+      Set.Ioc_union_Ioi_eq_Ioi zero_le_one]
+  have hb1 : (∫ x in Ioc (0:ℝ) 1, F x) ≤ K₁ := by
+    have hconst : IntegrableOn (fun _ : ℝ => K₁) (Ioc (0:ℝ) 1) :=
+      integrableOn_const (hs := measure_Ioc_lt_top.ne)
+    have hmono : (∫ x in Ioc (0:ℝ) 1, F x) ≤ ∫ _x in Ioc (0:ℝ) 1, K₁ :=
+      setIntegral_mono_on hFint1 hconst measurableSet_Ioc
+        (fun x hx => integrand_le_of_mem_Ioc hC hp hker w hx)
+    simpa using hmono
+  have hb2 : (∫ x in Ioi (1:ℝ), F x) ≤ K₂ * (2/p) := by
+    have hexpint : IntegrableOn (fun x : ℝ => rexp (-(p/2 * x))) (Ioi 1) := by
+      have := (integrableOn_Ioi_comp_mul_left_iff (fun u : ℝ => rexp (-u)) 1 hp2).2
+        (integrableOn_exp_neg_Ioi (p/2 * 1))
+      simpa using this
+    have hgint : IntegrableOn (fun x : ℝ => K₂ * rexp (-(p/2 * x))) (Ioi 1) :=
+      hexpint.const_mul K₂
+    have hmono : (∫ x in Ioi (1:ℝ), F x) ≤ ∫ x in Ioi (1:ℝ), K₂ * rexp (-(p/2 * x)) :=
+      setIntegral_mono_on hFint2 hgint measurableSet_Ioi
+        (fun x hx => integrand_le_of_mem_Ioi hC hp hker w hx)
+    have hcomp : (∫ x in Ioi (1:ℝ), K₂ * rexp (-(p/2 * x))) = K₂ * ((p/2)⁻¹ * rexp (-(p/2))) := by
+      rw [integral_const_mul]
+      congr 1
+      have h := integral_comp_mul_left_Ioi (fun u : ℝ => rexp (-u)) 1 hp2
+      rw [mul_one, integral_exp_neg_Ioi, smul_eq_mul] at h
+      exact h
+    rw [hcomp] at hmono
+    refine le_trans hmono ?_
+    have hfac : (p/2)⁻¹ * rexp (-(p/2)) ≤ 2/p := by
+      have h1 : rexp (-(p/2)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+      have h2 : (0:ℝ) < (p/2)⁻¹ := by positivity
+      have h3 : (p/2)⁻¹ * rexp (-(p/2)) ≤ (p/2)⁻¹ * 1 :=
+        mul_le_mul_of_nonneg_left h1 h2.le
+      have h4 : (p/2)⁻¹ = 2/p := by field_simp
+      linarith [h3, h4 ▸ h3]
+    exact mul_le_mul_of_nonneg_left hfac hK2nn
+  calc ‖mellin PR.f_modif w‖ ≤ ∫ x in Ioi (0:ℝ), F x := hstep1
+    _ = (∫ x in Ioc (0:ℝ) 1, F x) + ∫ x in Ioi (1:ℝ), F x := hsplit
+    _ ≤ K₁ + K₂ * (2/p) := add_le_add hb1 hb2
+
+/-! ## Part E: from the Mellin bound to a bound on `Λ₀` and `ξ` -/
+
+lemma term_le {a M q : ℝ} (ha : 0 ≤ a) (haM : a ≤ M) (hq : 0 < q) :
+    a * Real.log (a / q) ≤ M * max (Real.log (M / q)) 0 := by
+  have hM : 0 ≤ M := le_trans ha haM
+  have hmaxnn : 0 ≤ max (Real.log (M / q)) 0 := le_max_right _ _
+  rcases eq_or_lt_of_le ha with rfl | ha'
+  · simp [mul_nonneg hM hmaxnn]
+  rcases le_or_gt (Real.log (a / q)) 0 with hlog | hlog
+  · have : a * Real.log (a / q) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ha hlog
+    exact le_trans this (mul_nonneg hM hmaxnn)
+  · have hle : Real.log (a / q) ≤ Real.log (M / q) :=
+      Real.log_le_log (by positivity) (by gcongr)
+    calc a * Real.log (a / q) ≤ M * Real.log (a / q) :=
+          mul_le_mul_of_nonneg_right haM hlog.le
+      _ ≤ M * Real.log (M / q) := mul_le_mul_of_nonneg_left hle hM
+      _ ≤ M * max (Real.log (M / q)) 0 := mul_le_mul_of_nonneg_left (le_max_left _ _) hM
+
+noncomputable def bnd (C p r : ℝ) : ℝ :=
+  C * rexp ((3/2 + r) * max (Real.log ((3/2 + r) / p)) 0)
+  + C * rexp (r * max (Real.log (r / (p/2))) 0) * (2/p)
+
+lemma maxlog_mono {q : ℝ} (hq : 0 < q) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+    max (Real.log (a / q)) 0 ≤ max (Real.log (b / q)) 0 := by
+  rcases eq_or_lt_of_le ha with rfl | ha'
+  · simp
+  · exact max_le_max_right 0 (Real.log_le_log (by positivity) (by gcongr))
+
+lemma bnd_mono {C p : ℝ} (hC : 0 < C) (hp : 0 < p) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+    bnd C p a ≤ bnd C p b := by
+  have hq : (0:ℝ) < p/2 := by positivity
+  have h1 : (3/2 + a) * max (Real.log ((3/2 + a) / p)) 0
+      ≤ (3/2 + b) * max (Real.log ((3/2 + b) / p)) 0 := by
+    refine mul_le_mul (by linarith) (maxlog_mono hp (by linarith) (by linarith))
+      (le_max_right _ _) (by linarith)
+  have h2 : a * max (Real.log (a / (p/2))) 0 ≤ b * max (Real.log (b / (p/2))) 0 :=
+    mul_le_mul hab (maxlog_mono hq ha hab) (le_max_right _ _) (le_trans ha hab)
+  unfold bnd
+  refine add_le_add (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h1) hC.le) ?_
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h2) hC.le) (by positivity)
+
+lemma norm_mellin_le_bnd {C p : ℝ} (hC : 0 < C) (hp : 0 < p)
+    (hker : ∀ x : ℝ, 1 ≤ x → |evenKernel 0 x - 1| ≤ C * rexp (-(p * x))) (w : ℂ) :
+    ‖mellin PR.f_modif w‖ ≤ bnd C p ‖w‖ := by
+  refine le_trans (norm_mellin_f_modif_le hC hp hker w) ?_
+  have hre : |w.re| ≤ ‖w‖ := Complex.abs_re_le_norm w
+  have hre1 : w.re ≤ ‖w‖ := le_trans (le_abs_self _) hre
+  have hre2 : -‖w‖ ≤ w.re := neg_le_of_abs_le hre
+  have hA : max (3/2 - w.re) 0 ≤ 3/2 + ‖w‖ := by
+    apply max_le <;> [linarith; positivity]
+  have hB : max (w.re - 1) 0 ≤ ‖w‖ := by
+    apply max_le <;> [linarith; positivity]
+  have h1 := term_le (le_max_right (3/2 - w.re) 0) hA hp
+  have h2 := term_le (le_max_right (w.re - 1) 0) hB (by positivity : (0:ℝ) < p/2)
+  unfold bnd
+  refine add_le_add (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h1) hC.le) ?_
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h2) hC.le) (by positivity)
+
+lemma norm_completedRiemannZeta₀_le {C p : ℝ} (hC : 0 < C) (hp : 0 < p)
+    (hker : ∀ x : ℝ, 1 ≤ x → |evenKernel 0 x - 1| ≤ C * rexp (-(p * x))) (z : ℂ) :
+    ‖completedRiemannZeta₀ z‖ ≤ bnd C p ‖z‖ := by
+  rw [completedRiemannZeta₀_eq_mellin, norm_div]
+  have h := norm_mellin_le_bnd hC hp hker (z / 2)
+  have hnorm : ‖z / 2‖ = ‖z‖ / 2 := by simp
+  rw [hnorm] at h
+  have hmono : bnd C p (‖z‖ / 2) ≤ bnd C p ‖z‖ :=
+    bnd_mono hC hp (by positivity) (by linarith [norm_nonneg z])
+  have h2 : ‖(2:ℂ)‖ = 2 := by simp
+  rw [h2]
+  have hb : 0 ≤ bnd C p ‖z‖ := by unfold bnd; positivity
+  have := div_le_div_of_nonneg_right (le_trans h hmono) (by norm_num : (0:ℝ) ≤ 2)
+  linarith
+
+/-- `x log x ≥ -1` for `x > 0`. -/
+lemma mul_log_ge_neg_one {x : ℝ} (hx : 0 < x) : -1 ≤ x * Real.log x := by
+  rcases le_or_gt 1 x with h | h
+  · have : 0 ≤ Real.log x := Real.log_nonneg h
+    nlinarith
+  · have hlog : Real.log x = -Real.log (1/x) := by
+      rw [one_div, Real.log_inv]
+      ring
+    have h1 : Real.log (1/x) ≤ 1/x - 1 := Real.log_le_sub_one_of_pos (by positivity)
+    rw [hlog]
+    have h2 : x * (1 - 1/x) ≤ x * -Real.log (1/x) := by
+      apply mul_le_mul_of_nonneg_left _ hx.le
+      linarith
+    have h3 : x * (1 - 1/x) = x - 1 := by field_simp
+    nlinarith
+
+/-- The `p`-dependence, collected. -/
+noncomputable def cst (p : ℝ) : ℝ := |Real.log p| + |Real.log (2/p)| + Real.log 3 + 1
+
+lemma cst_pos (p : ℝ) : 0 < cst p := by
+  have h3 : 0 < Real.log 3 := Real.log_pos (by norm_num)
+  unfold cst
+  positivity
+
+set_option maxHeartbeats 1000000 in
+lemma bnd_le_exp_one {C p r : ℝ} (hC : 0 < C) (hp : 0 < p) (hr : 1 ≤ r) :
+    bnd C p r ≤ rexp ((4 * (1 + cst p)) * r * Real.log r
+      + (4 * cst p * Real.exp 1 + max (Real.log (C * (1 + 2/p))) 0)) := by
+  set c := cst p with hc
+  have hc0 : 0 ≤ c := by rw [hc]; exact (cst_pos p).le
+  have hr0 : 0 < r := lt_of_lt_of_le zero_lt_one hr
+  set L := Real.log r with hL
+  have hL0 : 0 ≤ L := Real.log_nonneg hr
+  have hr_e : r ≤ r * L + Real.exp 1 := by
+    rcases le_or_gt r (Real.exp 1) with h | h
+    · nlinarith [Real.exp_pos 1]
+    · have h1 : L ≥ 1 := by
+        have := Real.log_le_log (Real.exp_pos 1) h.le
+        rwa [Real.log_exp] at this
+      have h2 : r * 1 ≤ r * L := mul_le_mul_of_nonneg_left h1 hr0.le
+      nlinarith [Real.exp_pos 1]
+  have hlogX : Real.log ((3/2 + r) / p) ≤ L + c := by
+    have h1 : (3/2 + r) / p ≤ 3 * r / p := by
+      apply div_le_div_of_nonneg_right _ hp.le
+      linarith
+    have h2 : Real.log (3 * r / p) = Real.log 3 + L - Real.log p := by
+      rw [Real.log_div (by positivity) hp.ne', Real.log_mul (by norm_num) hr0.ne', hL]
+    have h3 : -Real.log p ≤ |Real.log p| := neg_le_abs _
+    have h4 : 0 ≤ |Real.log (2/p)| := abs_nonneg _
+    have h5 : 0 < Real.log 3 := Real.log_pos (by norm_num)
+    have := Real.log_le_log (by positivity) h1
+    rw [h2] at this
+    simp only [hc, cst]
+    linarith
+  have hmaxX : max (Real.log ((3/2 + r) / p)) 0 ≤ L + c := by
+    apply max_le hlogX
+    linarith
+  have hX : (3/2 + r) * max (Real.log ((3/2 + r) / p)) 0 ≤
+      4 * (1 + c) * r * L + 4 * c * Real.exp 1 := by
+    have h1 : (3/2 + r) * max (Real.log ((3/2 + r) / p)) 0 ≤ (3 * r) * (L + c) := by
+      apply mul_le_mul (by linarith) hmaxX (le_max_right _ _) (by positivity)
+    have h3 : 3 * c * r ≤ 4 * c * r * L + 3 * c * Real.exp 1 := by
+      have h4 : c * r ≤ c * (r * L + Real.exp 1) := mul_le_mul_of_nonneg_left hr_e hc0
+      have h5 : 0 ≤ c * r * L := by positivity
+      nlinarith [h4]
+    have h6 : 0 ≤ r * L := mul_nonneg hr0.le hL0
+    have h7 : 0 ≤ c * Real.exp 1 := mul_nonneg hc0 (Real.exp_pos 1).le
+    nlinarith [h1, h3, h6, h7]
+  have hlogY : Real.log (r / (p/2)) ≤ L + c := by
+    have h2 : Real.log (r / (p/2)) = L - Real.log (p/2) := by
+      rw [Real.log_div hr0.ne' (by positivity), hL]
+    have h3 : Real.log (p/2) = -Real.log (2/p) := by
+      rw [← Real.log_inv]
+      congr 1
+      field_simp
+    have h4 : Real.log (2/p) ≤ |Real.log (2/p)| := le_abs_self _
+    have h5 : 0 ≤ |Real.log p| := abs_nonneg _
+    have h6 : 0 < Real.log 3 := Real.log_pos (by norm_num)
+    simp only [hc, cst]
+    linarith [h2.le, h2.ge, h3.le, h3.ge]
+  have hmaxY : max (Real.log (r / (p/2))) 0 ≤ L + c := by
+    apply max_le hlogY
+    linarith
+  have hY : r * max (Real.log (r / (p/2))) 0 ≤ 4 * (1 + c) * r * L + 4 * c * Real.exp 1 := by
+    have h1 : r * max (Real.log (r / (p/2))) 0 ≤ r * (L + c) :=
+      mul_le_mul_of_nonneg_left hmaxY hr0.le
+    have h2 : r * (L + c) ≤ 4 * (1 + c) * r * L + 4 * c * Real.exp 1 := by
+      have h5 : 0 ≤ c * r * L := by positivity
+      have h6 : 0 ≤ r * L := mul_nonneg hr0.le hL0
+      have h7 : 0 ≤ c * Real.exp 1 := mul_nonneg hc0 (Real.exp_pos 1).le
+      nlinarith [h6, h5, mul_nonneg hc0 hr0.le, h7]
+    linarith
+  have hD : (0:ℝ) ≤ 2/p := by positivity
+  have hexpX : rexp ((3/2 + r) * max (Real.log ((3/2 + r) / p)) 0) ≤
+      rexp (4 * (1 + c) * r * L + 4 * c * Real.exp 1) :=
+    Real.exp_le_exp.2 (by linarith [hX])
+  have hexpY : rexp (r * max (Real.log (r / (p/2))) 0) ≤
+      rexp (4 * (1 + c) * r * L + 4 * c * Real.exp 1) :=
+    Real.exp_le_exp.2 (by linarith [hY])
+  have hkey : C * rexp ((3/2 + r) * max (Real.log ((3/2 + r) / p)) 0) +
+      C * rexp (r * max (Real.log (r / (p/2))) 0) * (2/p) ≤
+      C * (1 + 2/p) * rexp (4 * (1 + c) * r * L + 4 * c * Real.exp 1) := by
+    have h1 : C * rexp ((3/2 + r) * max (Real.log ((3/2 + r) / p)) 0) ≤
+        C * rexp (4 * (1 + c) * r * L + 4 * c * Real.exp 1) :=
+      mul_le_mul_of_nonneg_left hexpX hC.le
+    have h2 : C * rexp (r * max (Real.log (r / (p/2))) 0) * (2/p) ≤
+        C * rexp (4 * (1 + c) * r * L + 4 * c * Real.exp 1) * (2/p) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexpY hC.le) hD
+    have hE : 0 < rexp (4 * (1 + c) * r * L + 4 * c * Real.exp 1) := Real.exp_pos _
+    nlinarith [h1, h2]
+  refine hkey.trans ?_
+  rw [show C * (1 + 2/p) * rexp (4 * (1 + c) * r * L + 4 * c * Real.exp 1) =
+      rexp (Real.log (C * (1 + 2/p)) +
+        (4 * (1 + c) * r * L + 4 * c * Real.exp 1)) by
+    conv_rhs => rw [Real.exp_add, Real.exp_log (by positivity)]]
+  apply Real.exp_le_exp.2
+  have hDm : Real.log (C * (1 + 2/p)) ≤ max (Real.log (C * (1 + 2/p))) 0 := le_max_left _ _
+  simp only [hc, cst] at *
+  linarith
+
+set_option maxHeartbeats 1000000 in
+lemma bnd_le_exp_all {C p r : ℝ} (hC : 0 < C) (hp : 0 < p) (hr : 0 ≤ r) :
+    bnd C p r ≤ rexp ((4 * (1 + cst p)) * r * Real.log r
+      + (4 * cst p * Real.exp 1 + max (Real.log (C * (1 + 2/p))) 0 + 4 * (1 + cst p))) := by
+  have hc0 : 0 ≤ cst p := (cst_pos p).le
+  have hA0 : 0 ≤ 4 * (1 + cst p) := by linarith
+  have h1 : bnd C p r ≤ bnd C p (max r 1) := bnd_mono hC hp hr (le_max_left _ _)
+  have h2 := bnd_le_exp_one hC hp (le_max_right r 1)
+  have h3 : r * Real.log r ≥ -1 := by
+    rcases eq_or_lt_of_le hr with rfl | hr'
+    · simp
+    · exact mul_log_ge_neg_one hr'
+  have h4 : max r 1 * Real.log (max r 1) ≤ r * Real.log r + 1 := by
+    rcases le_or_gt 1 r with h | h
+    · rw [max_eq_left h]
+      linarith
+    · rw [max_eq_right h.le]
+      simp only [mul_one, Real.log_one, mul_zero]
+      linarith
+  refine h1.trans (h2.trans ?_)
+  apply Real.exp_le_exp.2
+  have := mul_le_mul_of_nonneg_left h4 hA0
+  nlinarith
+
+lemma exists_xi_growth : ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ z : ℂ,
+    ‖completedRiemannZeta₀ z‖ ≤ rexp (A * ‖z‖ * Real.log ‖z‖ + B) := by
+  obtain ⟨C, p, hC, hp, hker⟩ := exists_kernel_bound
+  refine ⟨4 * (1 + cst p),
+    4 * cst p * Real.exp 1 + max (Real.log (C * (1 + 2/p))) 0 + 4 * (1 + cst p), ?_, ?_, ?_⟩
+  · have := (cst_pos p).le
+    linarith
+  · have h1 : 0 ≤ 4 * cst p * Real.exp 1 :=
+      mul_nonneg (mul_nonneg (by norm_num) (cst_pos p).le) (Real.exp_pos 1).le
+    have h2 : 0 ≤ max (Real.log (C * (1 + 2/p))) 0 := le_max_right _ _
+    have h3 : 0 ≤ 4 * (1 + cst p) := by
+      have := (cst_pos p).le
+      linarith
+    linarith
+  · intro z
+    exact le_trans (norm_completedRiemannZeta₀_le hC hp hker z) (bnd_le_exp_all hC hp (norm_nonneg z))
+
+/-- **Z2, complete**: the divisor mass of `Λ₀` in the disk of radius `T` is
+    `O(T log T)`. -/
+theorem completedRiemannZeta₀_divisor_le :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 2 ≤ T →
+      (∑ᶠ u, MeromorphicOn.divisor completedRiemannZeta₀ (Metric.closedBall 0 T) u) ≤
+        C * T * (Real.log T + 1) := by
+  obtain ⟨A, B, hA, hB, hbd⟩ := exists_xi_growth
+  exact zeroCount_le_of_xi_growth hA hB hbd
+
+
+end XiGrowth
+
 /-- On the line `re s = 3`, the completed zeta is bounded by a constant. -/
 theorem norm_completedRiemannZeta₀_le_on_re_three {s : ℂ} (hs : s.re = 3) :
     ‖completedRiemannZeta₀ s‖ ≤ 2 / Real.pi + 5 / 6 := by
