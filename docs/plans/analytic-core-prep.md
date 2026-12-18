@@ -404,12 +404,23 @@ With that uniform lower bound at the centre of the disc, Jensen's inequality
 (`AnalyticOnNhd.sum_divisor_le`) counts the zeros. On the circle of radius `3`
 about `2 + T i` (`T ≥ 5`) the strip bound covers `-1 ≤ re ≤ 2` and
 `‖ζ‖ ≤ 2` covers `re ≥ 2`, so the circle maximum is `O(T²)`. The count in the
-radius-`2` disc is therefore `O(log T)`:
+radius-`5/2` disc is therefore `O(log T)`:
 
 - `exists_local_zero_count_shifted` : the count for `w ↦ ζ (w + 2 + T i)` on
   the disc about `0`;
 - `exists_local_zero_count` : the same count for `ζ` on the disc about
   `2 + T i`, by translation invariance of the divisor.
+
+The radius `5/2` is chosen so the disc contains the whole window
+`0 ≤ re ≤ 1`, `|im - T| ≤ 1`: the farthest corner is at distance `√5 < 5/2`.
+The divisor at a zero is at least `1` (`one_le_divisor_closedBall`, from the
+factorization `ζ = (s - ρ) · dslope ζ ρ` and non-negativity of the second
+factor's divisor), which needs `ζ` to be locally non-zero away from the pole
+(`riemannZeta_not_eventually_zero`, from the identity principle on `{1}ᶜ`).
+That turns the divisor count into a count of zeros:
+
+`exists_nontrivialZero_count_le` : for every finite set `S` of non-trivial
+zeros in the window, `S.card ≤ K (log T + 1)`.
 
 This is a local count `N(T + 2) - N(T - 2) = O(log T)` in a bounded window, the
 input the Perron change-of-height argument needs (Z2 gives only the global

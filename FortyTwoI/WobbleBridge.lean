@@ -4492,12 +4492,12 @@ set_option maxHeartbeats 1000000 in
 theorem exists_local_zero_count_shifted :
     ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T →
       (∑ᶠ u, MeromorphicOn.divisor (fun w : ℂ => riemannZeta (w + (2 + T * Complex.I)))
-        (Metric.closedBall 0 2) u) ≤ K * (Real.log T + 1) := by
+        (Metric.closedBall 0 (5/2)) u) ≤ K * (Real.log T + 1) := by
   obtain ⟨C, hCpos, hC⟩ := exists_norm_riemannZeta_le_on_strip
   have hc0 : (0:ℝ) < 2 - Real.pi ^ 2 / 6 := by
     nlinarith [Real.pi_lt_d2, Real.pi_pos]
   refine ⟨(max 2 (Real.log (C + 2) + 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6)) + 1) /
-    Real.log (3/2), by positivity, fun T hT => ?_⟩
+    Real.log (6/5), by positivity, fun T hT => ?_⟩
   have hT0 : (0:ℝ) < T := by linarith
   have hT2 : (2:ℝ) ≤ T := by linarith
   set c : ℂ := 2 + T * Complex.I with hc
@@ -4573,8 +4573,10 @@ theorem exists_local_zero_count_shifted :
     · have h := norm_riemannZeta_le_two (le_of_lt (not_le.mp h2))
       exact h.trans (le_max_left _ _)
   -- Jensen
-  have hjensen := AnalyticOnNhd.sum_divisor_le (c := (0:ℂ)) (r := 2) (R := 3)
+  have hjensen := AnalyticOnNhd.sum_divisor_le (c := (0:ℂ)) (r := 5/2) (R := 3)
     (M := max 2 (C * (T + 3) ^ 2)) (f := g) (by norm_num) (by norm_num) hM1 hana hg0 hbound
+  rw [show |(5/2:ℝ)| = 5/2 by norm_num,
+    show (3:ℝ) / (5/2) = 6/5 by norm_num] at hjensen
   refine hjensen.trans ?_
   -- the log ratio is O(log T)
   have hge : 2 - Real.pi ^ 2 / 6 ≤ ‖g 0‖ := by
@@ -4588,15 +4590,15 @@ theorem exists_local_zero_count_shifted :
       apply mul_le_mul_of_nonneg_right (by linarith) (by positivity)
     exact max_le (h1.trans (by nlinarith)) h2
   have hM0 : (0:ℝ) < max 2 (C * (T + 3) ^ 2) := lt_of_lt_of_le zero_lt_one hM1
-  have hlog : Real.log (max 2 (C * (T + 3) ^ 2) / ‖g 0‖) / Real.log (3/2) ≤
+  have hlog : Real.log (max 2 (C * (T + 3) ^ 2) / ‖g 0‖) / Real.log (6/5) ≤
       (max 2 (Real.log (C + 2) + 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6)) + 1) *
-        (Real.log T + 1) / Real.log (3/2) := by
-    rw [div_le_div_iff₀ (by positivity : (0:ℝ) < Real.log (3/2))
-      (by positivity : (0:ℝ) < Real.log (3/2))]
+        (Real.log T + 1) / Real.log (6/5) := by
+    rw [div_le_div_iff₀ (by positivity : (0:ℝ) < Real.log (6/5))
+      (by positivity : (0:ℝ) < Real.log (6/5))]
     have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
     have hlogT : 0 ≤ Real.log T := Real.log_nonneg (by linarith)
-    have hlog3 : Real.log (3/2) ≤ 1 := by
-      have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 3/2)
+    have hlog3 : Real.log (6/5) ≤ 1 := by
+      have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 6/5)
       linarith
     have hsplit : Real.log (max 2 (C * (T + 3) ^ 2) / ‖g 0‖) =
         Real.log (max 2 (C * (T + 3) ^ 2)) - Real.log ‖g 0‖ :=
@@ -4636,11 +4638,11 @@ set_option maxHeartbeats 1000000 in
 theorem exists_local_zero_count :
     ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T →
       (∑ᶠ u, MeromorphicOn.divisor riemannZeta
-        (Metric.closedBall (2 + T * Complex.I) 2) u) ≤ K * (Real.log T + 1) := by
+        (Metric.closedBall (2 + T * Complex.I) (5/2)) u) ≤ K * (Real.log T + 1) := by
   obtain ⟨K, hK, hK'⟩ := exists_local_zero_count_shifted
   refine ⟨K, hK, fun T hT => ?_⟩
   set c : ℂ := 2 + T * Complex.I with hc
-  have hset : Metric.closedBall (0:ℂ) 2 + ({c} : Set ℂ) = Metric.closedBall c 2 := by
+  have hset : Metric.closedBall (0:ℂ) (5/2) + ({c} : Set ℂ) = Metric.closedBall c (5/2) := by
     ext x
     constructor
     · rintro ⟨y, hy, z, hz, rfl⟩
@@ -4651,20 +4653,180 @@ theorem exists_local_zero_count :
       refine ⟨x - c, ?_, c, rfl, by ring⟩
       simpa [Metric.mem_closedBall, dist_eq_norm] using hx
   have hcongr : (∑ᶠ u, MeromorphicOn.divisor (fun w : ℂ => riemannZeta (w + c))
-        (Metric.closedBall 0 2) u)
-      = ∑ᶠ v, MeromorphicOn.divisor riemannZeta (Metric.closedBall c 2) v := by
+        (Metric.closedBall 0 (5/2)) u)
+      = ∑ᶠ v, MeromorphicOn.divisor riemannZeta (Metric.closedBall c (5/2)) v := by
     have h1 : ∀ u : ℂ, MeromorphicOn.divisor (fun w : ℂ => riemannZeta (w + c))
-        (Metric.closedBall 0 2) u =
-        MeromorphicOn.divisor riemannZeta (Metric.closedBall c 2) (u + c) := by
+        (Metric.closedBall 0 (5/2)) u =
+        MeromorphicOn.divisor riemannZeta (Metric.closedBall c (5/2)) (u + c) := by
       intro u
       have h := MeromorphicOn.divisor_comp_add_const_eq_divisor
-        (U := Metric.closedBall (0:ℂ) 2) (c := c) (f := riemannZeta) (x := u + c)
+        (U := Metric.closedBall (0:ℂ) (5/2)) (c := c) (f := riemannZeta) (x := u + c)
       rw [hset] at h
       simpa [Function.comp_def] using h
     rw [finsum_congr h1]
     exact finsum_comp (fun u : ℂ => u + c) (Equiv.addRight c).bijective
   rw [← hcongr]
   exact hK' T hT
+
+/-- Zeros of `ζ` cannot accumulate at a point away from the pole: the identity
+    principle on the connected domain `{1}ᶜ` would make `ζ` vanish at `2`. -/
+theorem false_of_frequently_zero {z : ℂ} (hz : z ≠ 1)
+    (hfreq : ∃ᶠ x in 𝓝[≠] z, riemannZeta x = 0) : False := by
+  have hanaU : AnalyticOnNhd ℂ riemannZeta ({1}ᶜ : Set ℂ) := by
+    intro w hw
+    exact analyticOn_riemannZeta w (by simpa using hw)
+  have hconn : IsPreconnected ({1}ᶜ : Set ℂ) :=
+    (isConnected_compl_singleton_of_one_lt_rank
+      (Complex.rank_real_complex ▸ Nat.one_lt_ofNat) (1:ℂ)).isPreconnected
+  have hzU : z ∈ ({1}ᶜ : Set ℂ) := by simpa using hz
+  have hzero := hanaU.eqOn_zero_of_preconnected_of_frequently_eq_zero hconn hzU hfreq
+  have h2 : (2:ℂ) ∈ ({1}ᶜ : Set ℂ) := by norm_num
+  exact riemannZeta_ne_zero_of_one_le_re (by norm_num) (hzero h2)
+
+/-- `ζ` is not locally zero away from its pole. -/
+theorem riemannZeta_not_eventually_zero {z : ℂ} (hz : z ≠ 1) :
+    ¬ (riemannZeta =ᶠ[𝓝 z] 0) := by
+  intro h
+  exact false_of_frequently_zero hz (h.filter_mono nhdsWithin_le_nhds).frequently
+
+set_option maxHeartbeats 1000000 in
+/-- At a zero inside a ball where `ζ` is analytic, the divisor is at least `1`. -/
+theorem one_le_divisor_closedBall {c : ℂ} {R : ℝ} (_hR : 0 < R)
+    (h1 : (1:ℂ) ∉ Metric.closedBall c R) {ρ : ℂ} (hρ : ρ ∈ Metric.closedBall c R)
+    (hζ : riemannZeta ρ = 0) :
+    (1:ℤ) ≤ MeromorphicOn.divisor riemannZeta (Metric.closedBall c R) ρ := by
+  have hana : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall c R) := by
+    intro z hz
+    have hzne : z ≠ 1 := fun h => h1 (h ▸ hz)
+    exact analyticOn_riemannZeta z (by simpa using hzne)
+  have hmero : MeromorphicOn riemannZeta (Metric.closedBall c R) := hana.meromorphicOn
+  set h : ℂ → ℂ := dslope riemannZeta ρ with hh
+  have hhan : AnalyticOnNhd ℂ h (Metric.closedBall c R) := hana.dslope ρ
+  have hmeroh : MeromorphicOn h (Metric.closedBall c R) := hhan.meromorphicOn
+  have hmerol : MeromorphicOn (fun z : ℂ => z - ρ) (Metric.closedBall c R) := by fun_prop
+  have hζeq : ∀ w : ℂ, riemannZeta w = (w - ρ) * h w := by
+    intro w
+    have hw := sub_smul_dslope riemannZeta ρ w
+    simp only [smul_eq_mul, hζ, sub_zero] at hw
+    exact hw.symm
+  have heq : (fun z : ℂ => (z - ρ) * h z) = riemannZeta := funext fun x => (hζeq x).symm
+  -- finiteness of the two orders
+  have hord_l : ∀ z ∈ Metric.closedBall c R, meromorphicOrderAt (fun z : ℂ => z - ρ) z ≠ ⊤ := by
+    intro z _
+    rw [meromorphicOrderAt_ne_top_iff_eventually_ne_zero (by fun_prop)]
+    rcases eq_or_ne z ρ with rfl | hzρ
+    · filter_upwards [self_mem_nhdsWithin] with w hw
+      exact sub_ne_zero.mpr hw
+    · have hnb : ∀ᶠ w : ℂ in 𝓝 z, w ≠ ρ :=
+        (isClosed_singleton.isOpen_compl.mem_nhds hzρ)
+      filter_upwards [self_mem_nhdsWithin, hnb.filter_mono nhdsWithin_le_nhds] with w hw hwρ
+      exact sub_ne_zero.mpr hwρ
+  have hord_h : ∀ z ∈ Metric.closedBall c R, meromorphicOrderAt h z ≠ ⊤ := by
+    intro z hz
+    have hz1 : z ≠ 1 := fun hh1 => h1 (hh1 ▸ hz)
+    rw [meromorphicOrderAt_ne_top_iff_eventually_ne_zero (hmeroh z hz)]
+    by_contra hcon
+    rw [not_eventually] at hcon
+    simp only [not_ne_iff] at hcon
+    apply false_of_frequently_zero hz1
+    exact hcon.mono (fun w hw => by rw [hζeq w, hw, mul_zero])
+  have hmul := MeromorphicOn.divisor_fun_mul (f₁ := fun z : ℂ => z - ρ) (f₂ := h)
+    hmerol hmeroh hord_l hord_h
+  have happly := congrArg (fun d => d ρ) hmul
+  simp only [Function.locallyFinsuppWithin.coe_add, Pi.add_apply] at happly
+  have hlin : MeromorphicOn.divisor (fun z : ℂ => z - ρ) (Metric.closedBall c R) ρ = 1 :=
+    MeromorphicOn.divisor_sub_const_self hρ
+  have hnonneg : (0:ℤ) ≤ MeromorphicOn.divisor h (Metric.closedBall c R) ρ := by
+    rw [MeromorphicOn.divisor_apply hmeroh hρ, WithTop.untop₀_nonneg]
+    exact (hhan ρ hρ).meromorphicOrderAt_nonneg
+  rw [heq, hlin] at happly
+  linarith
+
+set_option maxHeartbeats 1000000 in
+/-- Any finite set of nontrivial zeros in the window `0 ≤ re ≤ 1`, `|im - T| ≤ 1`
+    has `O(log T)` elements, from the local divisor count. -/
+theorem exists_nontrivialZero_count_le :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T → ∀ S : Finset ℂ,
+      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ |ρ.im - T| ≤ 1) →
+      (S.card : ℝ) ≤ K * (Real.log T + 1) := by
+  obtain ⟨K, hK, hK'⟩ := exists_local_zero_count
+  refine ⟨K, hK, fun T hT S hS => ?_⟩
+  set c : ℂ := 2 + T * Complex.I with hc
+  set R : ℝ := 5/2 with hR
+  have hR0 : (0:ℝ) < R := by rw [hR]; norm_num
+  have hT0 : (0:ℝ) < T := by linarith
+  have hcne : (1:ℂ) ∉ Metric.closedBall c R := by
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    intro hcon
+    have hnorm : ‖(1:ℂ) - c‖ = Real.sqrt (1 + T ^ 2) := by
+      rw [Complex.norm_eq_sqrt_sq_add_sq]
+      have hre : (1 - c).re = -1 := by simp [hc]; norm_num
+      have him : (1 - c).im = -T := by simp [hc]
+      rw [hre, him]
+      ring_nf
+    rw [hnorm] at hcon
+    have h2 : (5/2:ℝ) < Real.sqrt (1 + T ^ 2) := by
+      rw [show (5/2:ℝ) = Real.sqrt ((5/2)^2) by rw [Real.sqrt_sq (by norm_num)]]
+      apply Real.sqrt_lt_sqrt (by norm_num) (by nlinarith)
+    rw [hR] at hcon
+    linarith
+  have hana : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall c R) := by
+    intro z hz
+    have hzne : z ≠ 1 := fun hh => hcne (hh ▸ hz)
+    exact analyticOn_riemannZeta z (by simpa using hzne)
+  have hmero : MeromorphicOn riemannZeta (Metric.closedBall c R) := hana.meromorphicOn
+  set d : ℂ → ℤ := fun u => MeromorphicOn.divisor riemannZeta (Metric.closedBall c R) u with hd
+  have hfin : d.support.Finite :=
+    hmero.divisor_support_finite_of_subset (isCompact_closedBall c R) subset_rfl
+  have hnonneg : ∀ u, 0 ≤ d u := by
+    intro u
+    by_cases hu : u ∈ Metric.closedBall c R
+    · rw [hd]
+      beta_reduce
+      rw [MeromorphicOn.divisor_apply hmero hu, WithTop.untop₀_nonneg]
+      exact (hana u hu).meromorphicOrderAt_nonneg
+    · rw [hd]
+      beta_reduce
+      rw [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu]
+  have hρball : ∀ ρ ∈ S, ρ ∈ Metric.closedBall c R := by
+    intro ρ hρ
+    obtain ⟨⟨hζ, hne, hre1, hre2⟩, him⟩ := hS ρ hρ
+    rw [Metric.mem_closedBall, dist_eq_norm, Complex.norm_eq_sqrt_sq_add_sq]
+    have hre : (ρ - c).re = ρ.re - 2 := by simp [hc]
+    have him' : (ρ - c).im = ρ.im - T := by simp [hc]
+    rw [hre, him', hR, Real.sqrt_le_iff]
+    refine ⟨by norm_num, ?_⟩
+    have h1 : (ρ.re - 2) ^ 2 ≤ 4 := by nlinarith
+    have h2 : (ρ.im - T) ^ 2 ≤ 1 := by
+      have := abs_le.mp him
+      nlinarith
+    nlinarith
+  have hSsub : ∀ ρ ∈ S, ρ ∈ hfin.toFinset := by
+    intro ρ hρ
+    rw [Set.Finite.mem_toFinset, Function.mem_support, ne_eq]
+    have hone : (1:ℤ) ≤ d ρ := by
+      rw [hd]
+      beta_reduce
+      exact one_le_divisor_closedBall hR0 hcne (hρball ρ hρ) (hS ρ hρ).1.1
+    intro hzero
+    rw [hzero] at hone
+    norm_num at hone
+  have hcard : (S.card : ℤ) ≤ ∑ u ∈ hfin.toFinset, d u := by
+    have h1 : (S.card : ℤ) = ∑ ρ ∈ S, (1:ℤ) := by simp
+    rw [h1]
+    refine (Finset.sum_le_sum (fun ρ hρ => one_le_divisor_closedBall hR0 hcne
+      (hρball ρ hρ) (hS ρ hρ).1.1)).trans ?_
+    exact Finset.sum_le_sum_of_subset_of_nonneg hSsub (fun u _ _ => hnonneg u)
+  have hsum : (∑ u ∈ hfin.toFinset, d u) = ∑ᶠ u, d u := by
+    rw [finsum_eq_sum_of_support_subset_of_finite d (subset_refl _) hfin]
+  have hbound : ((∑ᶠ u, d u : ℤ) : ℝ) ≤ K * (Real.log T + 1) := by
+    have := hK' T hT
+    simpa [hd] using this
+  have hcardR : (S.card : ℝ) ≤ ((∑ᶠ u, d u : ℤ) : ℝ) := by
+    have := hcard
+    rw [hsum] at this
+    exact_mod_cast this
+  exact hcardR.trans hbound
 
 end StripGrowth
 
