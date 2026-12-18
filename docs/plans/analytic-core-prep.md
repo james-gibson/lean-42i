@@ -392,7 +392,8 @@ Stirling at `Γ (s/2 + 1)` (`exists_norm_Gamma_bounds` on `[1/2, 2]`) and
 `-1 ≤ re s ≤ 2` by Phragmén-Lindelöf. Feeding that bound to
 `norm_riemannZeta_le_of_stripG` gives `exists_norm_riemannZeta_le_on_strip` :
 `‖ζ s‖ ≤ C |im s|²` on the strip, away from the real axis. That is the
-convexity bound for ζ, with no remaining growth input.
+polynomial strip bound for ζ, with no remaining growth input. It is not the
+classical convexity exponent; see the correction below.
 
 ### X2: the local zero count, the first consumer of the strip bound
 
@@ -422,7 +423,7 @@ That turns the divisor count into a count of zeros:
 `exists_nontrivialZero_count_le` : for every finite set `S` of non-trivial
 zeros in the window, `S.card ≤ K (log T + 1)`.
 
-This is a local count `N(T + 2) - N(T - 2) = O(log T)` in a bounded window, the
+This is a local count `N(T + 1) - N(T - 1) = O(log T)` in a bounded window, the
 input the Perron change-of-height argument needs (Z2 gives only the global
 `N(T) = O(T log T)`).
 
@@ -501,3 +502,22 @@ upstream, so no numeral can be extracted without changing TauCeti.
 
 So the chain is explicit *up to* `(C_Γ, T_Γ, M)`. Any numeral in a final statement
 would be a claimed bound on TauCeti's Stirling error, which this repo does not own.
+
+### CORRECTION: the Z2 count is for `Λ₀`, not for `ξ`
+
+`completedRiemannZeta₀_divisor_le` counts the zeros of `Λ₀`, and `Λ₀` does **not**
+vanish at a non-trivial zero: at such `ρ`, `Λ ρ = 0` and
+`Λ₀ ρ = 1/ρ + 1/(1-ρ) = 1/(ρ(1-ρ))` (`completedRiemannZeta₀_ne_zero_of_nontrivialZero`).
+So that count is not the count of the zeros of `ζ`, and it does not feed the
+Li/Robin tracks.
+
+The correct object is `ξ s = 1/2 + 1/2 s (s-1) Λ₀ s = 1/2 s (s-1) Λ s`
+(`riemannXi`, `riemannXi_eq`), whose zeros are the non-trivial zeros
+(`riemannXi_eq_zero_of_nontrivialZero`). It is entire, `ξ 0 = ξ 1 = 1/2`, and
+`‖ξ z‖ ≤ exp (A' ‖z‖ log ‖z‖ + B')` follows from the `Λ₀` growth
+(`exists_riemannXi_growth`). Rerunning the Jensen count on `ξ` gives
+`riemannXi_divisor_le` : `Σ divisor ξ (ball T) ≤ C T (log T + 1)`.
+
+Also: `‖ζ‖ ≤ C |im s|²` is a polynomial strip bound, not the convexity exponent;
+the good-height margin is `δ = 1/(8(C+1))` with `N+1 ≤ 2(C+1)`, i.e. the
+`1/(4(N+1))` argument with slack.

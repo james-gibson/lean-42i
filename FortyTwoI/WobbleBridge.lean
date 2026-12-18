@@ -5202,6 +5202,235 @@ theorem exists_good_height :
   rw [hcimg] at hle
   omega
 
+noncomputable def riemannXi (s : ℂ) : ℂ :=
+  1/2 + 1/2 * s * (s - 1) * completedRiemannZeta₀ s
+
+theorem riemannXi_zero : riemannXi 0 = 1/2 := by
+  simp [riemannXi]
+
+theorem riemannXi_one : riemannXi 1 = 1/2 := by
+  simp [riemannXi]
+
+/-- Away from `0` and `1`, `ξ` is `1/2 s (s-1) Λ`. -/
+theorem riemannXi_eq {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
+    riemannXi s = 1/2 * s * (s - 1) * completedRiemannZeta s := by
+  unfold riemannXi
+  have h := completedRiemannZeta_eq s
+  rw [h]
+  field_simp
+  ring
+
+theorem differentiable_riemannXi : Differentiable ℂ riemannXi := by
+  unfold riemannXi
+  have h1 : Differentiable ℂ (fun s : ℂ => (1:ℂ)/2 * s) :=
+    (differentiable_const _).mul differentiable_id
+  have h2 : Differentiable ℂ (fun s : ℂ => s - 1) :=
+    differentiable_id.sub (differentiable_const _)
+  exact (differentiable_const _).add ((h1.mul h2).mul differentiable_completedZeta₀)
+
+
+/-- `Λ₀` does not vanish at a non-trivial zero, so its divisor is not the zero set
+    of `ζ`: at such a `ρ`, `Λ₀ ρ = 1/(ρ (1-ρ))`. This is why the `Λ₀` count does
+    not count the zeros of `ζ`. -/
+theorem completedRiemannZeta₀_ne_zero_of_nontrivialZero {ρ : ℂ}
+    (hρ : FortyTwoI.Analytic.NontrivialZero ρ) : completedRiemannZeta₀ ρ ≠ 0 := by
+  obtain ⟨hζ, hne, hre1, hre2⟩ := hρ
+  have hρ0 : ρ ≠ 0 := by
+    intro h
+    rw [h] at hre1
+    simp at hre1
+  have hΛ : completedRiemannZeta ρ = 0 := by
+    have h := riemannZeta_def_of_ne_zero hρ0
+    rw [hζ] at h
+    have hG : Complex.Gammaℝ ρ ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos hre1
+    field_simp [hG] at h
+    simpa using h.symm
+  intro h0
+  have heq := completedRiemannZeta_eq ρ
+  rw [hΛ, h0] at heq
+  have h1m : (1 - ρ) ≠ 0 := by
+    intro h
+    exact hne (sub_eq_zero.mp h).symm
+  field_simp [hρ0, h1m] at heq
+  norm_num at heq
+
+theorem riemannXi_zero_ne : riemannXi 0 ≠ 0 := by
+  rw [riemannXi_zero]
+  norm_num
+
+
+set_option maxHeartbeats 1000000 in
+theorem exists_riemannXi_growth :
+    ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ z : ℂ,
+      ‖riemannXi z‖ ≤ Real.exp (A * ‖z‖ * Real.log ‖z‖ + B) := by
+  obtain ⟨A, B, hA, hB, hbd⟩ := XiGrowth.exists_xi_growth
+  refine ⟨A + 1, B + 2 * A + 6, by linarith, by linarith, fun z => ?_⟩
+  set R : ℝ := ‖z‖ with hR
+  have hR0 : (0:ℝ) ≤ R := by rw [hR]; positivity
+  have hΛ := hbd z
+  have hz1 : ‖z - 1‖ ≤ R + 1 := by
+    calc ‖z - 1‖ ≤ ‖z‖ + ‖(1:ℂ)‖ := norm_sub_le _ _
+      _ = R + 1 := by rw [hR]; norm_num
+  have hnorm : ‖riemannXi z‖ ≤
+      1 + R * (R + 1) * Real.exp (A * R * Real.log R + B) := by
+    rw [riemannXi]
+    have hsplit : ((1:ℂ)/2 + (1:ℂ)/2 * z * (z - 1) * completedRiemannZeta₀ z) =
+        (1:ℂ)/2 + ((1:ℂ)/2 * z * (z - 1)) * completedRiemannZeta₀ z := by ring
+    rw [hsplit]
+    have h1 : ‖(1:ℂ)/2 + ((1:ℂ)/2 * z * (z - 1)) * completedRiemannZeta₀ z‖ ≤
+        ‖(1:ℂ)/2‖ + ‖((1:ℂ)/2 * z * (z - 1)) * completedRiemannZeta₀ z‖ := norm_add_le _ _
+    have h2 : ‖((1:ℂ)/2 * z * (z - 1)) * completedRiemannZeta₀ z‖ ≤
+        (1/2 * R * (R + 1)) * Real.exp (A * R * Real.log R + B) := by
+      rw [norm_mul, norm_mul, norm_mul]
+      have hc : ‖(1:ℂ)/2‖ = 1/2 := by norm_num
+      rw [hc, hR]
+      have hΛ' : ‖completedRiemannZeta₀ z‖ ≤ Real.exp (A * R * Real.log R + B) := by
+        simpa [hR] using hΛ
+      have hfac : (1/2 * R * ‖z - 1‖) ≤ (1/2 * R * (R + 1)) := by
+        apply mul_le_mul_of_nonneg_left hz1 (by positivity)
+      exact mul_le_mul hfac hΛ' (norm_nonneg _) (by positivity)
+    rw [show ‖(1:ℂ)/2‖ = 1/2 by norm_num] at h1
+    have hE0 : (0:ℝ) ≤ Real.exp (A * R * Real.log R + B) := Real.exp_pos _ |>.le
+    have hRR : (0:ℝ) ≤ R * (R + 1) := by positivity
+    nlinarith [h1, h2]
+  have hpoly : 1 + R * (R + 1) ≤ Real.exp (R * Real.log R + 5) := by
+    rcases eq_or_lt_of_le hR0 with hRz | hRpos
+    · rw [← hRz]
+      simp only [zero_mul, Real.log_zero, mul_zero, zero_add]
+      have := Real.one_le_exp (show (0:ℝ) ≤ 5 by norm_num)
+      linarith
+    · have hexp : Real.exp (R * Real.log R) = R ^ R := by
+        rw [Real.rpow_def_of_pos hRpos]
+        congr 1
+        ring
+      have h7 : (7:ℝ) ≤ Real.exp 5 := by
+        have h := Real.sum_le_exp_of_nonneg (show (0:ℝ) ≤ 5 by norm_num) 3
+        simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial] at h
+        norm_num at h
+        linarith
+      have hE5 : (0:ℝ) < Real.exp 5 := Real.exp_pos 5
+      rcases le_or_gt R 1 with hR1 | hR1
+      · have hm := XiGrowth.mul_log_ge_neg_one hRpos
+        have hexp4 : Real.exp 4 ≤ Real.exp (R * Real.log R + 5) :=
+          Real.exp_le_exp.mpr (by linarith)
+        have h4 : (5:ℝ) ≤ Real.exp 4 := by
+          have := Real.add_one_le_exp 4
+          linarith
+        have hRR : R * (R + 1) ≤ 2 := by nlinarith
+        linarith
+      · have hR1' : (1:ℝ) ≤ R := hR1.le
+        rcases le_or_gt R 2 with hR2 | hR2
+        · have hpow : (1:ℝ) ≤ R ^ R := Real.one_le_rpow hR1' (by linarith)
+          have hexp5 : Real.exp (R * Real.log R + 5) = R ^ R * Real.exp 5 := by
+            rw [Real.exp_add, hexp]
+          rw [hexp5]
+          have hRR : R * (R + 1) ≤ 6 := by nlinarith
+          nlinarith [mul_le_mul_of_nonneg_right hpow hE5.le]
+        · have hpow : R ^ (2:ℕ) ≤ R ^ R := by
+            rw [show R ^ (2:ℕ) = R ^ (2:ℝ) from (Real.rpow_natCast R 2).symm]
+            exact Real.rpow_le_rpow_of_exponent_le hR1' (by linarith)
+          have hexp5 : Real.exp (R * Real.log R + 5) = R ^ R * Real.exp 5 := by
+            rw [Real.exp_add, hexp]
+          rw [hexp5]
+          have hR2' : (2:ℝ) ≤ R := hR2.le
+          have hE3 : (3:ℝ) ≤ Real.exp 5 := by linarith
+          have hmul : (3:ℝ) * R ^ 2 ≤ R ^ R * Real.exp 5 := by
+            have h1 : (3:ℝ) * R ^ 2 ≤ Real.exp 5 * R ^ 2 := by
+              exact mul_le_mul_of_nonneg_right hE3 (by positivity)
+            have h2 : Real.exp 5 * R ^ 2 ≤ Real.exp 5 * R ^ R :=
+              mul_le_mul_of_nonneg_left hpow hE5.le
+            linarith
+          have hRR : 1 + R * (R + 1) ≤ 3 * R ^ 2 := by nlinarith
+          linarith
+  have habs_e : |A * R * Real.log R + B| ≤ A * R * Real.log R + B + 2 * A := by
+    have hm : -1 ≤ R * Real.log R := by
+      rcases eq_or_lt_of_le hR0 with h | h
+      · rw [← h]; simp
+      · exact XiGrowth.mul_log_ge_neg_one h
+    have h1 : |A * R * Real.log R + B| ≤ |A * R * Real.log R| + |B| := abs_add_le _ _
+    have h2 : |A * R * Real.log R| = A * |R * Real.log R| := by
+      rw [show A * R * Real.log R = A * (R * Real.log R) by ring, abs_mul, abs_of_nonneg hA]
+    have h3 : |R * Real.log R| ≤ R * Real.log R + 2 := by
+      rw [abs_le]
+      constructor <;> linarith
+    have h4 : |B| = B := abs_of_nonneg hB
+    have h5 : A * |R * Real.log R| ≤ A * (R * Real.log R + 2) :=
+      mul_le_mul_of_nonneg_left h3 hA
+    linarith
+  have h1E : 1 + Real.exp (A * R * Real.log R + B) ≤
+      Real.exp (1 + |A * R * Real.log R + B|) := by
+    set e := A * R * Real.log R + B with he
+    rcases le_or_gt 0 e with h0 | h0
+    · rw [abs_of_nonneg h0]
+      have hE1 : (1:ℝ) ≤ Real.exp e := Real.one_le_exp h0
+      have h2 : (2:ℝ) ≤ Real.exp 1 := by
+        have := Real.add_one_le_exp 1
+        linarith
+      nlinarith [Real.exp_pos e, Real.exp_pos (1 + e), Real.exp_add 1 e]
+    · rw [abs_of_neg h0]
+      have hE1 : Real.exp e ≤ 1 := by
+        rw [← Real.exp_zero]
+        exact Real.exp_le_exp.mpr h0.le
+      have h2 : (1:ℝ) ≤ Real.exp (-e) := Real.one_le_exp (by linarith)
+      have h3 : Real.exp (1 + -e) = Real.exp 1 * Real.exp (-e) := Real.exp_add _ _
+      have h4 : (2:ℝ) ≤ Real.exp 1 := by
+        have := Real.add_one_le_exp 1
+        linarith
+      nlinarith [Real.exp_pos 1, Real.exp_pos (-e)]
+  calc ‖riemannXi z‖ ≤ 1 + R * (R + 1) * Real.exp (A * R * Real.log R + B) := hnorm
+    _ ≤ (1 + R * (R + 1)) * (1 + Real.exp (A * R * Real.log R + B)) := by
+        nlinarith [hR0, Real.exp_pos (A * R * Real.log R + B)]
+    _ ≤ Real.exp (R * Real.log R + 5) * Real.exp (1 + |A * R * Real.log R + B|) := by
+        exact mul_le_mul hpoly h1E (by positivity) (Real.exp_pos _).le
+    _ ≤ Real.exp ((A + 1) * R * Real.log R + (B + 2 * A + 6)) := by
+        rw [← Real.exp_add]
+        apply Real.exp_le_exp.mpr
+        have := habs_e
+        nlinarith
+
+
+/-- At a non-trivial zero, `ξ` vanishes: `ξ = 1/2 s(s-1) Λ` and `Λ = Γℝ ζ`. -/
+theorem riemannXi_eq_zero_of_nontrivialZero {ρ : ℂ}
+    (hρ : FortyTwoI.Analytic.NontrivialZero ρ) : riemannXi ρ = 0 := by
+  obtain ⟨hζ, hne, hre1, hre2⟩ := hρ
+  have hρ0 : ρ ≠ 0 := by
+    intro h
+    rw [h] at hre1
+    simp at hre1
+  rw [riemannXi_eq hρ0 hne]
+  have hΛ : completedRiemannZeta ρ = 0 := by
+    have h := riemannZeta_def_of_ne_zero hρ0
+    rw [hζ] at h
+    have hG : Complex.Gammaℝ ρ ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos hre1
+    field_simp [hG] at h
+    simpa using h.symm
+  rw [hΛ, mul_zero]
+
+set_option maxHeartbeats 1000000 in
+/-- The divisor count for `ξ`: its zeros are the non-trivial zeros of `ζ`, so this
+    is the count the `Λ₀` version only appeared to give. -/
+theorem riemannXi_divisor_le :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 2 ≤ T →
+      (∑ᶠ u, MeromorphicOn.divisor riemannXi (Metric.closedBall 0 T) u) ≤
+        C * T * (Real.log T + 1) := by
+  obtain ⟨A, B, hA, hB, hbd⟩ := exists_riemannXi_growth
+  have hf : AnalyticOnNhd ℂ riemannXi Set.univ :=
+    differentiable_riemannXi.differentiableOn.analyticOnNhd isOpen_univ
+  have hM1 : ∀ R : ℝ, 2 ≤ R → 1 ≤ Real.exp (A * R * Real.log R + B) := by
+    intro R hR
+    apply Real.one_le_exp
+    have h0 : (0:ℝ) ≤ Real.log R := Real.log_nonneg (by linarith)
+    positivity
+  have hMlog : ∀ R : ℝ, 2 ≤ R →
+      Real.log (Real.exp (A * R * Real.log R + B)) ≤ A * R * Real.log R + B :=
+    fun R _ => (Real.log_exp _).le
+  refine ⟨(2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖riemannXi 0‖|) / Real.log 2 + 1, ?_, ?_⟩
+  · have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hX : 0 ≤ 2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖riemannXi 0‖| := by positivity
+    linarith [div_nonneg hX hlog2.le]
+  · intro T hT
+    exact sum_divisor_le_of_growth' hA hf riemannXi_zero_ne hM1 hMlog hbd hT
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
