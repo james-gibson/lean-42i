@@ -573,3 +573,16 @@ the divisor term, with no remainder.
 `false_of_frequently_zero_xi` (identity principle on `ℂ`, `ξ 0 = 1/2`) to rule
 out infinite order; the Jensen count `riemannXi_divisor_le` then bounds
 `S.card`. This is the statement the `Λ₀` count could not make.
+
+### X2: the two bases of the Klein qubit
+
+`zeroOscillator_pair_re_eq` : for `x ≥ 0` and any `ρ`, the real oscillator sum is
+the same whether the four orbit points are paired along `conj` or along
+`kleinTumble`:
+
+`(x^ρ/ρ + x^(1-ρ)/(1-ρ)).re = (x^ρ/ρ + x^(1-conj ρ)/(1-conj ρ)).re`.
+
+The two pairings are the two bases of the Klein four-group (`V₄ = Z₂ × Z₂`); the
+orbit has one real address (`mem_kleinOrbit_iff`), so the choice of basis cannot
+change a real-valued quantity. This is the symmetry bookkeeping, not the analytic
+gap: it does not supply a sign or a lower bound for `ζ`.

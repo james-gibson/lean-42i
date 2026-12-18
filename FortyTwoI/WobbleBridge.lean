@@ -5714,6 +5714,40 @@ theorem exists_nontrivialZero_card_le :
     exact_mod_cast this
   exact hcardR.trans hbound
 
+set_option maxHeartbeats 1000000 in
+/-- **The two bases of the Klein qubit agree.** Pairing the four orbit points along
+    `conj` or along `kleinTumble` gives the same real oscillator sum: the orbit
+    has one real address, whichever generator you slice it by. -/
+theorem zeroOscillator_pair_re_eq (x : ℝ) (hx : 0 ≤ x) (ρ : ℂ) :
+    ((x : ℂ) ^ ρ / ρ + (x : ℂ) ^ (1 - ρ) / (1 - ρ)).re =
+      ((x : ℂ) ^ ρ / ρ + (x : ℂ) ^ (1 - (starRingEnd ℂ) ρ) /
+        (1 - (starRingEnd ℂ) ρ)).re := by
+  have harg : (x : ℂ).arg ≠ Real.pi := by
+    rw [Complex.arg_ofReal_of_nonneg hx]
+    exact Real.pi_ne_zero.symm
+  have hconj : ∀ z : ℂ, (starRingEnd ℂ) ((x : ℂ) ^ z / z) =
+      (x : ℂ) ^ ((starRingEnd ℂ) z) / ((starRingEnd ℂ) z) := by
+    intro z
+    have hxconj : (starRingEnd ℂ) (x : ℂ) = (x : ℂ) := by simp
+    have h1 : (starRingEnd ℂ) ((x : ℂ) ^ z) = (x : ℂ) ^ ((starRingEnd ℂ) z) := by
+      have hc := Complex.cpow_conj (x : ℂ) z harg
+      rw [hxconj] at hc
+      rw [hc]
+    rw [map_div₀, h1]
+  have hAB : ((x : ℂ) ^ ρ / ρ + (x : ℂ) ^ (1 - ρ) / (1 - ρ)) +
+        (starRingEnd ℂ) ((x : ℂ) ^ ρ / ρ + (x : ℂ) ^ (1 - ρ) / (1 - ρ)) =
+      ((x : ℂ) ^ ρ / ρ + (x : ℂ) ^ (1 - (starRingEnd ℂ) ρ) /
+          (1 - (starRingEnd ℂ) ρ)) +
+        (starRingEnd ℂ) ((x : ℂ) ^ ρ / ρ +
+          (x : ℂ) ^ (1 - (starRingEnd ℂ) ρ) / (1 - (starRingEnd ℂ) ρ)) := by
+    simp only [map_add, hconj, map_sub, map_one]
+    rw [show (starRingEnd ℂ) ((starRingEnd ℂ) ρ) = ρ by simp]
+    ring
+  have h1 := congrArg Complex.re hAB
+  have hstar : ∀ z : ℂ, ((starRingEnd ℂ) z).re = z.re := fun z => Complex.conj_re z
+  simp only [map_add, Complex.add_re, hstar] at h1 ⊢
+  linarith
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
