@@ -662,3 +662,10 @@ The frame reference is the point `0`; the wobble's null set is the line
 `re = 1/2`. They are different objects, and the line is derived:
 `dist_zero_eq_dist_one` : `dist s 0 = dist s 1 ↔ s.re = 1/2` - the reference line
 is the perpendicular bisector of the null point and its tumble partner.
+
+### Strip = wobble band
+
+`wobble_lt_half_of_nontrivialZero` : `0 < re < 1` is `Wobble < 1/2`. So a
+non-trivial zero's address has departure strictly inside the band `(-1/2, 1/2)`,
+and the bridge is exactly the boundary step from `< 1/2` to `= 0`. The strip
+gives the open band; it does not give the sign or the endpoint.

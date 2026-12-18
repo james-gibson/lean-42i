@@ -5894,6 +5894,16 @@ theorem h_pos_iff_re_eq_half :
     rw [hre]
     norm_num
 
+/-- The critical strip is a wobble bound: a non-trivial zero is at distance
+    strictly less than `1/2` from the reference line. The bridge is the one
+    further step, from `< 1/2` to `= 0`. -/
+theorem wobble_lt_half_of_nontrivialZero {s : ℂ}
+    (hs : FortyTwoI.Analytic.NontrivialZero s) : FortyTwoI.Analytic.Wobble s < 1/2 := by
+  obtain ⟨-, -, h1, h2⟩ := hs
+  unfold FortyTwoI.Analytic.Wobble
+  rw [abs_lt]
+  constructor <;> linarith
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
