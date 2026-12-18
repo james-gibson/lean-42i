@@ -338,3 +338,12 @@ What this repo lacks for it: the local count `N(T+1) - N(T) = O(log T)`
 (Z2 gives the global `N(T) = O(T log T)` only), `zetaZeroMult`, and the
 `ζ'/ζ` window estimates. The PR is a blueprint, not a portable file, at our
 Mathlib pin.
+
+### X2: the Phragmén-Lindelöf strip
+
+`norm_completedRiemannZeta₀_le_on_strip` : for `-2 ≤ re z ≤ 3`,
+`‖Λ₀ z‖ ≤ 2/π + 5/6`. This applies `PhragmenLindelof.vertical_strip` with the
+two boundary bounds at `re = 3` and `re = -2`; the a priori growth hypothesis is
+satisfied by the global order-one bound of Z2 (`exists_xi_growth`), since
+`‖z‖ ≤ |im z| + 4` in the strip. The completed zeta is therefore uniformly
+bounded on the closed strip, not just on its boundary lines.

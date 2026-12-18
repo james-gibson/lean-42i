@@ -3632,6 +3632,88 @@ theorem norm_completedRiemannZeta₀_le_on_re_neg_two {s : ℂ} (hs : s.re = -2)
   rwa [completedRiemannZeta₀_one_sub] at h
 
 
+/-- On the closed strip `-2 ≤ re z ≤ 3`, the completed zeta is bounded by the boundary
+constant. Phragmén-Lindelöf fills the strip from the two boundary bounds, the global order-one
+growth supplying its a priori hypothesis. -/
+theorem norm_completedRiemannZeta₀_le_on_strip {z : ℂ} (h1 : -2 ≤ z.re) (h2 : z.re ≤ 3) :
+    ‖completedRiemannZeta₀ z‖ ≤ 2 / Real.pi + 5 / 6 := by
+  obtain ⟨A, B, hA, hB, hbd⟩ := XiGrowth.exists_xi_growth
+  have hA0 : 0 ≤ A := hA
+  have hB0 : 0 ≤ B := hB
+  refine PhragmenLindelof.vertical_strip (f := completedRiemannZeta₀) (a := -2) (b := 3)
+    (C := 2 / Real.pi + 5 / 6) differentiable_completedZeta₀.diffContOnCl ?_ ?_ ?_ h1 h2
+  · -- a priori growth in the strip, from the global order-one bound
+    refine ⟨1/2, by linarith [Real.pi_gt_three], A + B + 1, ?_⟩
+    refine Asymptotics.IsBigO.of_bound 1 ?_
+    have hpow' : ∀ᶠ u : ℝ in Filter.atTop, (u + 4) ^ 2 ≤ Real.exp (1/2 * u) := by
+      filter_upwards [Filter.eventually_ge_atTop (48:ℝ)] with u hu
+      have h := Real.sum_le_exp_of_nonneg (show (0:ℝ) ≤ 1/2 * u by linarith) 5
+      have h4 : (1/2 * u)^4 / 24 ≤ ∑ i ∈ Finset.range 5, (1/2*u)^i / (i.factorial : ℝ) := by
+        have hmem : (4:ℕ) ∈ Finset.range 5 := by simp
+        have h' := Finset.single_le_sum (f := fun i : ℕ => (1/2*u)^i / (i.factorial : ℝ))
+          (fun i _ => by positivity) hmem
+        rw [show (Nat.factorial 4 : ℝ) = 24 by norm_num] at h'
+        exact h'
+      have hquart : (u+4)^2 ≤ (1/2*u)^4 / 24 := by
+        nlinarith [sq_nonneg (u - 48), sq_nonneg u]
+      linarith [h4, h]
+    have hsmall : ∀ᶠ u : ℝ in Filter.atTop,
+        A * ((u + 4) * Real.log (u + 4)) + B ≤ (A + B + 1) * Real.exp (1/2 * u) := by
+      filter_upwards [hpow', Filter.eventually_ge_atTop (1:ℝ)] with u hu hu1
+      have hu4 : (1:ℝ) ≤ u + 4 := by linarith
+      have hlog : Real.log (u + 4) ≤ u + 4 :=
+        (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
+      have hmul : (u + 4) * Real.log (u + 4) ≤ (u + 4) ^ 2 := by
+        have hlog' : Real.log (u + 4) ≤ u + 4 :=
+          (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
+        nlinarith [mul_nonneg (show (0:ℝ) ≤ u + 4 by linarith)
+          (show (0:ℝ) ≤ u + 4 - Real.log (u + 4) by linarith)]
+      have hexp1 : (1:ℝ) ≤ Real.exp (1/2 * u) := Real.one_le_exp (by linarith)
+      have hAexp : A * ((u + 4) * Real.log (u + 4)) ≤ A * Real.exp (1/2 * u) :=
+        mul_le_mul_of_nonneg_left (hmul.trans hu) hA0
+      have hBexp : B ≤ B * Real.exp (1/2 * u) := by
+        nlinarith [mul_le_mul_of_nonneg_left hexp1 hB0]
+      nlinarith [Real.exp_pos (1/2 * u), hexp1]
+    have hu : ∀ᶠ z : ℂ in Filter.comap (_root_.abs ∘ Complex.im) Filter.atTop ⊓
+        Filter.principal (Complex.re ⁻¹' Set.Ioo (-2) 3),
+        (1:ℝ) ≤ |z.im| ∧ z ∈ Complex.re ⁻¹' Set.Ioo (-2) 3 := by
+      rw [Filter.eventually_inf_principal]
+      rw [Filter.eventually_comap]
+      filter_upwards [Filter.eventually_ge_atTop (1:ℝ)] with b hb a hab ha
+      have hab' : |a.im| = b := hab
+      exact ⟨by rw [hab']; exact hb, ha⟩
+    have hsmall'' : ∀ᶠ z : ℂ in Filter.comap (_root_.abs ∘ Complex.im) Filter.atTop ⊓
+        Filter.principal (Complex.re ⁻¹' Set.Ioo (-2) 3),
+        A * ((|z.im| + 4) * Real.log (|z.im| + 4)) + B ≤ (A + B + 1) * Real.exp (1/2 * |z.im|) := by
+      rw [Filter.eventually_inf_principal]
+      rw [Filter.eventually_comap]
+      filter_upwards [hsmall] with b hb a hab ha
+      have hab' : |a.im| = b := hab
+      rw [hab']
+      exact hb
+    filter_upwards [hu, hsmall''] with z hz hsmall'
+    rw [one_mul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    have hmem : z ∈ Complex.re ⁻¹' Set.Ioo (-2) 3 := hz.2
+    have hre : |z.re| ≤ 3 := by
+      rw [abs_le]
+      exact ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
+    have hnorm : ‖z‖ ≤ |z.im| + 4 :=
+      (Complex.norm_le_abs_re_add_abs_im z).trans (by linarith)
+    have hnorm1 : (1:ℝ) ≤ ‖z‖ := le_trans hz.1 (Complex.abs_im_le_norm z)
+    have hlogmono : ‖z‖ * Real.log ‖z‖ ≤ (|z.im| + 4) * Real.log (|z.im| + 4) := by
+      apply mul_le_mul hnorm (Real.log_le_log (by linarith) hnorm)
+      exact Real.log_nonneg hnorm1
+      linarith
+    calc ‖completedRiemannZeta₀ z‖ ≤ Real.exp (A * ‖z‖ * Real.log ‖z‖ + B) := hbd z
+      _ ≤ Real.exp ((A + B + 1) * Real.exp (1/2 * |z.im|)) := by
+          apply Real.exp_le_exp.2
+          nlinarith [hsmall']
+  · intro z hz
+    exact norm_completedRiemannZeta₀_le_on_re_neg_two (by simpa using hz)
+  · intro z hz
+    exact norm_completedRiemannZeta₀_le_on_re_three (by simpa using hz)
+
+
 /-! ## The requirements of `H_bridge`
 
 The typed form read in reverse: every field is a necessary consequence of

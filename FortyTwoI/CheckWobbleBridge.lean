@@ -60,6 +60,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.norm_riemannZeta_le_two
   have _ := @FortyTwoI.WobbleBridge.norm_completedRiemannZeta₀_le_on_re_three
   have _ := @FortyTwoI.WobbleBridge.norm_completedRiemannZeta₀_le_on_re_neg_two
+  have _ := @FortyTwoI.WobbleBridge.norm_completedRiemannZeta₀_le_on_strip
   have _ := @FortyTwoI.WobbleBridge.Gamma_re_le_sqrt_pi
   have _ := @FortyTwoI.WobbleBridge.norm_Gamma_le_sqrt_pi
   have _ := @FortyTwoI.WobbleBridge.zeroCount_le_of_xi_growth
