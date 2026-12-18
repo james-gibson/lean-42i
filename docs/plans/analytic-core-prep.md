@@ -1,0 +1,273 @@
+---
+title: 42i prep plan — analytic core: explicit formula, zero counting, Li converse, Robin
+status: prepped (no ledger version published)
+shape: research + experiment design (prep) → gated experiment waves
+attribution_id: 42i-prep-analytic-core-20261217
+created: 2026-12-17
+---
+
+# 42i prep plan — the analytic core
+
+> **This is a prep plan, not a ledger version.** It changes no target status on
+> `james-gibson/42i`, introduces no custom axiom or `sorry`, and claims no credit
+> for upstream theorems. Unproven material from this plan belongs in
+> `lean-42i-lab`, never in `lean-42i` or `42i`.
+
+Every internal route now converges on the same two missing objects: an
+**explicit formula** tying `ψ` to the zeros, and a **zero-counting measure**.
+This plan sizes that wall, names the first missing lemma per route, and designs
+the experiments that either get past it or prove it blocks.
+
+## 0. `42i-prep` handoff
+
+```text
+42i-prep handoff
+shape:       prep → gated experiment waves (Tracks L, Z, X, R, P); no ledger release
+goal:        push each internal route to its first missing analytic lemma, formalize
+             everything on the near side of that lemma, and record the stall honestly
+
+env:         cwd=/Users/dev/projects/lean-42i   repo=james-gibson/lean-42i
+             branch=main   toolchain=leanprover/lean4:v4.36.0   mathlib=fc4f59e5
+             x_lean=http://127.0.0.1:9092/mcp (PID 69678, lean 4.36.0, commit 611c117b)
+             lab_repo=/Users/dev/projects/lean-42i-lab (unproven material goes here only)
+             ledger_repo=/Users/dev/projects/42i (43 versions through 0.42.0)
+             tick=2026-12-17
+
+sources:     FortyTwoI/{Analytic,WobbleChain,WobbleBridge,Partition}.lean
+             docs/SYNTHESIS.md, docs/analysis/findings.md
+             upstream RH:      leanprover-community/riemann-hypothesis @ 40e56bab / 7a1b34bf
+             upstream Beal/abc: openai/math @ d8a83e95 (audited clean: CI run 50141908997)
+
+next:        Track L, Experiment L1 — the general-n Li pair bound
+             |(1 - z^n) + (1 - conj z^n)| ≤ n² · ‖1 - z‖²   (pure algebra + trig)
+done-when:   every chosen experiment compiles with zero `sorry`, its receipt prints only
+             `[propext, Classical.choice, Quot.sound]`, or it is recorded as a documented
+             stall naming the first missing lemma
+```
+
+## 1. Route board
+
+| route | current state | first missing lemma |
+| --- | --- | --- |
+| Li | `liTerm` kernel, pair weight `1/(ρ(1-ρ))`, `liCoeff`, RH→Re λ≥0 | general-n pair bound, summability from density, converse |
+| zero counting | none | `N(T) = O(T log T)` (argument principle for ξ) |
+| explicit formula | none | Perron inversion of `-ζ'/ζ` with truncation error |
+| Robin | statement, finite window, Euler chain | ψ-error term ⇒ extremal σ(n)/n |
+| occupancy | full equivalence lattice, no-go | `N₀(T)` growth or a positivity functional |
+| residual | `ResidualBoundedByPNT` proven (C = 64) | tightening only (C ≈ 4) |
+
+Mathlib has `Chebyshev.psi` and the weak PNT `ψ ~ x` (Wiener–Ikehara), but no
+zero-to-ψ link, no zero counting, and no argument principle.
+
+## 2. Experiment catalogue
+
+`E` = easy / single-file proof, `M` = medium / multi-lemma, `H` = heavy or
+research-grade (expected stall).
+
+### Track L — Li
+
+| ID | experiment | hypothesis | falsifiable test | expected | cost |
+| --- | --- | --- | --- | --- | --- |
+| **L1** | General-n pair bound | `|pair n| ≤ n²·‖1-z‖²` for `‖z‖ = 1`, where `pair n = (1-z^n) + (1-z̄^n)` | In `WobbleBridge.lean`, prove `‖(1 - z^n) + (1 - conj z^n)‖ ≤ n^2 * ‖1 - z‖^2` via `1 - cos x ≤ x²/2` and `θ ≤ π‖1-z‖/2` | **Stalls** — first missing lemma: the unit-circle parametrization `z = exp(θ·I)` (not found as `Complex.exp_arg_mul_I` / `eq_exp_mul_I_of_norm_one`). Available: `Real.mul_le_sin`, `Complex.add_conj`, `Real.abs_sin_add_le` (the `n`-fold sin bound follows by induction). | `M` |
+| **L2** | Pair summability from a zero weight | If an enumeration `ρ : ℕ → ℂ` has `Σ ‖ρ k‖⁻² < ∞` then the paired Li series is summable | `Summable (fun k => liTerm (ρ k) n + liTerm (1 - ρ k) n)` from `Summable (fun k => (‖ρ k‖)⁻²)` via L1 | Holds | `M` |
+| **L3** | Li converse | `(∀ n, 0 ≤ (λ_n).re)` with the full zero set forces no off-line pair | Requires: `‖z‖ ≠ 1` ⇒ eventually `Re(2 - zⁿ - z⁻ⁿ) < 0`; proof needs Kronecker density of `{nθ}` | **Stalls** at density | `H` |
+
+### Track Z — zero counting
+
+| ID | experiment | hypothesis | falsifiable test | expected | cost |
+| --- | --- | --- | --- | --- | --- |
+| **Z1** | Zero-counting abstraction | A `ZeroCount` structure (`N : ℝ → ℕ`, `N(T) ≤ c·T·log T`) yields `Σ ‖ρ(1-ρ)‖⁻¹ < ∞` for the paired enumeration | Define the structure and prove the summability consequence by comparison with `Σ 1/k²` | Holds (abstract) | `M` |
+| **Z2** | `N(T)` from ξ | The argument principle on a rectangle gives `N(T) = O(T log T)` | Check Mathlib's rectangle contour API for winding numbers and `ξ`'s order; write `ξ` as an exponential-times-product | **Likely stalls** (no argument principle in Mathlib) | `H` |
+
+### Track X — explicit formula
+
+| ID | experiment | hypothesis | falsifiable test | expected | cost |
+| --- | --- | --- | --- | --- | --- |
+| **X1** | Perron interface | An explicit formula `ψ x = x - Σ_ρ x^ρ/ρ + E x` implies the von Koch envelope under zero wobble | In `WobbleChain.lean`, define the interface `ExplicitFormula M E` and prove `ExplicitFormula M E → (zero wobble → PrimeSideVonKochBound)`, with `E` an explicit error bound | Holds (interface only) | `M` |
+| **X2** | Perron inversion | Mathlib has enough Mellin machinery to invert `-ζ'/ζ` | Inspect `Mathlib/NumberTheory/LSeries/` for Mellin inversion | **Likely stalls** | `H` |
+
+### Track R — Robin
+
+| ID | experiment | hypothesis | falsifiable test | expected | cost |
+| --- | --- | --- | --- | --- | --- |
+| **R1** | Robin window sharpness | `σ(5040)/(5040 log log 5040) > e^γ`, so the boundary `7!` is an exception too | Prove `e^γ < 1.79` from `γ < 0.581`, then a rational check at 5040 | Holds (needs e^γ bounds) | `M` |
+| **R2** | Robin → RH | The criterion implies the line statement | Attempt; document the stall at the explicit formula | **Stalls** (X1 needed) | `H` |
+
+### Track P — residuals and audits
+
+| ID | experiment | hypothesis | falsifiable test | expected | cost |
+| --- | --- | --- | --- | --- | --- |
+| **P1** | Tighten `ResidualBoundedByPNT` | Five-wide monotone buckets recover `C ≈ 4` for all k | Bucket bounds `G_lo · p_hi · 7 ≤ 6C` with max 20.34 → `C = 4` | Holds | `M` |
+| **P2** | Full-closure scan of `openai/math` | The directory scan can be widened to the import closure | Extend the CI workflow to scan every module the build touched | Holds in CI | `M` |
+
+## 3. Presumptions ledger
+
+| ID | presumption | how to settle | status |
+| --- | --- | --- | --- |
+| **P7** | A zero enumeration with `Σ ‖ρ‖⁻² < ∞` exists. | `N(T) = O(T log T)` ⇒ yes. | **Assumed abstractly** (Z1) |
+| **P8** | Mathlib's contour machinery suffices for the argument principle. | Inspect `Complex.integral_boundary_rect*`. | **Open** (Z2 decides) |
+| **P9** | The Li converse needs only the pair bound. | L3 attempt. | **Likely refuted** (needs density) |
+| **P10** | The upstream bundle stays unbuildable here, so only witness statements are usable. | Operator statement (compute space). | **Assumed** |
+
+## 4. Requirements and gates
+
+| ID | statement | invariant | verifier | gate |
+| --- | --- | --- | --- | --- |
+| **R5** | Zero-sorry, standard-axiom receipt per module | `sorry_count = 0`; axioms ⊆ `{propext, Classical.choice, Quot.sound}` | `lake build FortyTwoI.Check*` | **G1** |
+| **R6** | Unproven material stays in the lab repo | No branch or file of this plan lands in `lean-42i` or `42i` before verification | `git -C ~/projects/lean-42i-lab log` | **G5** |
+| **R7** | Upstream proofs remain references/witnesses | No `axiom`/`sorry` stands in for RH, Beal, abc | `grep -rn "^axiom \|sorry" FortyTwoI/` | **G3** |
+| **R8** | No ledger version published | Version count stays at 43 through the waves | `ls ~/projects/42i/versions/*.json \| wc -l` | **G4** |
+
+## 5. Waves and gates
+
+1. **Wave L** (Li): `L1` → `L2` → attempt `L3`, record the stall.
+2. **Wave Z** (counting): `Z1`, then attempt `Z2`, record the stall if the
+   argument principle is absent.
+3. **Wave X** (explicit formula): `X1` interface, attempt `X2`, record.
+4. **Wave R** (Robin): `R1` sharpness, attempt `R2`, record.
+5. **Wave P** (housekeeping): `P1` tightening, `P2` CI scan extension.
+
+Each wave ends with `bin`-style receipts: build the owning `Check*` file and
+confirm the axiom line before moving on.
+
+## 6. Next step (exactly one)
+
+**Run Wave L, Experiment `L1`** in `FortyTwoI/WobbleBridge.lean`: prove the
+general-n Li pair bound
+`‖(1 - z^n) + (1 - conj z^n)‖ ≤ n^2 * ‖1 - z‖^2` for `‖z‖ = 1`, using
+`Real.one_sub_cos_le` (or `x - x³/6 ≤ sin x`) and `2 * Real.sin (θ/2) = ‖1 - z‖`.
+Add it to `bridge_receipt` and re-verify `CheckWobbleBridge.lean`.
+
+## 7. Progress log (2026-12-17)
+
+Receipts: every landed item builds with zero `sorry` and an axiom line of
+`[propext, Classical.choice, Quot.sound]`.
+
+| ID | outcome | name in the tree |
+| --- | --- | --- |
+| L1 | **done** — the pair bound is proved without the unit-circle parametrization: `‖pair n‖ = ‖1 - zⁿ‖²` and the geometric sum give `‖1 - zⁿ‖ ≤ n‖1 - z‖` | `WobbleBridge.liPair_norm_le` |
+| L2 | **done in corrected form** — from `Σ‖ρ‖⁻²` *and* `‖1 - 1/ρ‖ = 1`. As stated (no unit-circle hypothesis) it is **false** for `n ≥ 2`: `ρ k = k + 2` has `Σ‖ρ‖⁻² < ∞` but the pair series is harmonic | `WobbleBridge.summable_liPair_of_unit` |
+| L3 | **stall, and the named lemma is false** — `‖z‖ ≠ 1` does *not* give eventually `Re(2 - zⁿ - z⁻ⁿ) < 0`; at `z = -2` odd powers are positive. The corrected statement is `∃ᶠ n`, proved only at the witness; the general case needs the density of `{nθ}` | `WobbleBridge.not_eventually_liPair_re_neg`, `frequently_liPair_re_neg` |
+| Z1 | **done** — shell partition from a counting function with `N(T) ≤ c·T·log T` | `WobbleBridge.summable_inv_sq_of_count`, `summable_inv_mul_of_count` |
+| Z2 | stall (expected): no argument principle in Mathlib | — |
+| X1 | **done (interface)** | `WobbleWavePipeline.ExplicitFormula`, `primeSideVonKochBound_of_explicitFormula` |
+| X2 | stall (expected): no Perron/Mellin inversion | — |
+| R1 | **done** — `e^γ < 1.79` and `log log 5040 < 2.144`, so `7!` is an exception too | `WobbleWavePipeline.robin_seven_factorial_exception` |
+| R2 | stall (expected): needs X1's explicit formula | — |
+| P1 | **done** — `C = 4` for all cutoffs; four-wide buckets (five-wide peaks at 27.7 > 24) | `WobbleChain.residualBoundedByPNT_four` |
+| P2 | not applicable here: it targets the `openai/math` CI, not this repo | — |
+
+Mirror and intentional-false notes: the trivial-zero pair `(-2k, 1+2k)` is
+closed under `s ↦ 1-s` and its Li term is real and nonpositive (strictly
+negative for `n ≥ 1`); the false statements above are kept in the tree as
+proved negations rather than deleted.
+
+### Follow-up: the trivial-zero baseline
+
+The mirror pair `(-2k, 1+2k)` is closed under `s ↦ 1-s`; its Li term is real,
+nonpositive at every order and strictly negative for `n ≥ 1`. The trivial part
+of the Li sum is the convergent series `trivialLiCoeff n = Σ_k trivialLiTerm n k`
+(`Summable`, comparison with `Σ (k+1)⁻²`), and `(trivialLiCoeff n).re ≤ 0`.
+So the Li split is `λ_n = trivialLiCoeff n + liCoeff n` with the explicit part
+signed negative: an off-line pair must overcome it, it cannot borrow from it.
+
+### Z2 revisited: Jensen is in Mathlib
+
+The plan assumed Z2 was blocked by the absence of the argument principle. It is
+not: Mathlib has Jensen's formula (`MeromorphicOn.circleAverage_log_norm`) and
+Jensen's inequality for the divisor (`AnalyticOnNhd.sum_divisor_le`). The
+counting step is now formalized:
+
+`sum_divisor_le_of_growth` : for `f` entire with `f 0 ≠ 0`, a circle bound
+`‖f z‖ ≤ M ‖z‖` and `log (M R) ≤ A·R·log R + B` give
+`Σ divisor f (ball T) ≤ (A·2T·log 2T + B - log‖f 0‖) / log 2`, and
+`sum_divisor_le_of_growth'` packages it as `O(T log T)`.
+
+So the only remaining gap for Z2 is the growth bound of `ξ`
+(`completedRiemannZeta₀`, already defined and entire in Mathlib): on `|s| = R`,
+`log ‖ξ s‖ ≤ A·R·log R + B`. That is where the *other* `log` lives - the one
+multiplying `R` in the exponent - and it is why the count is `T log T`, not `T`.
+
+### L3 closed in corrected form
+
+The plan's lemma is false (`not_eventually_liPair_re_neg`), but the corrected
+statement is now proved in general:
+
+`frequently_liPair_re_neg_of_norm_ne_one` : for `z ≠ 0` and `‖z‖ ≠ 1`,
+`∃ᶠ n, Re (2 - zⁿ - z⁻ⁿ) < 0`.
+
+Two ingredients: `frequently_cos_nat_mul_ge` (`cos (nθ) ≥ 1/2` arbitrarily far
+out; rational rotations return to `0`, irrational ones are dense on the circle)
+and the polar form `Re (2 - zⁿ - z⁻ⁿ) = 2 - cos (nθ)(‖z‖ⁿ + ‖z‖⁻ⁿ)`, whose
+second factor grows off the unit circle. The only extra hypothesis is `z ≠ 0`,
+where the pair is constant `2`.
+
+### X2: inversion half closed
+
+Mellin inversion exists in Mathlib (`mellinInv_mellin_eq`), as does the
+von Mangoldt L-series (`LSeries_vonMangoldt_eq_deriv_riemannZeta_div`) and the
+partial-sum integral representation (`LSeries_eq_mul_integral_of_nonneg`).
+Combining them gives Perron's representation in the half-plane of convergence:
+
+`perron_vonMangoldt` : for `Re s > 1`,
+`-ζ'/ζ (s) = s · ∫_1^∞ ψ(t) t^{-(s+1)} dt`.
+
+What X2 still cannot get: the contour shift across the pole at `1` and the
+zeros, i.e. the explicit formula with truncation error. That needs a residue
+theorem on rectangles (not in Mathlib) and vertical-line bounds for `ζ'/ζ`.
+
+### Z2: reduced to one growth estimate
+
+`zeroCount_le_of_xi_growth` now states the whole counting reduction against
+Mathlib's own `completedRiemannZeta₀`: if
+`‖ξ z‖ ≤ exp (A‖z‖ log‖z‖ + B)` on circles (`A, B ≥ 0`), then the divisor mass in
+the ball of radius `T` is `O(T log T)`. It rests on `sum_divisor_le_of_growth'`
+(Jensen's inequality at `r = T`, `R = 2T`) and on `completedRiemannZeta₀ 0 ≠ 0`.
+
+So Z2's only missing lemma is the circle growth of `ξ`. Mathlib has no Gamma
+bounds on vertical lines (only monotonicity lemmas such as
+`norm_Gamma_le_norm_Gamma_add_one`) and no ζ bounds in the critical strip, so
+that estimate is not yet formalizable from what is available.
+
+### Z2: Gamma side now available
+
+`norm_Gamma_le_Gamma_re` : `‖Γ s‖ ≤ Γ (re s)` for `re s > 0`, from Euler's
+integral; `Gamma_re_le_sqrt_pi` and `norm_Gamma_le_sqrt_pi` bound `Γ` by `√π`
+on `1/2 ≤ re ≤ 3/2` by convexity (`convexOn_Gamma`). Phragmén-Lindelöf for
+vertical strips is also in Mathlib (`vertical_strip`). What still blocks the
+growth estimate of `ξ` is ζ on vertical lines (no norm bound in Mathlib) and the
+assembly of the strip argument; the Gamma factors are no longer the obstacle.
+
+### Z2: ζ bounds, first half
+
+`norm_riemannZeta_le_tsum` : for `re s > 1`, `‖ζ s‖ ≤ Σ n^{-re s}` (from the
+`LSeries` representation and the norm of `n^{-s}`); `norm_riemannZeta_le_two` :
+`‖ζ s‖ ≤ 2` for `re s ≥ 2`, via the `p = 2` series (`hasSum_zeta_nat`,
+`bernoulli_two`) and `π < 3.1416`. These are the boundary bounds at `re = 2`
+that the Phragmén-Lindelöf strip argument needs. Still missing: the
+functional-equation side (`re ≤ -1`, needs Γℝ ratio bounds) and the strip
+assembly into `zeroCount_le_of_xi_growth`'s hypothesis.
+
+### Z2: boundary bounds assembled
+
+`norm_completedRiemannZeta₀_le_on_re_three` : on `re s = 3`,
+`‖Λ₀ s‖ ≤ 2/π + 5/6` (from `Λ₀ = ζ·Γℝ + 1/s + 1/(1-s)`, the ζ and Γ bounds, and
+`‖1/s‖ ≤ 1/3`); `norm_completedRiemannZeta₀_le_on_re_neg_two` transfers it to
+`re s = -2` by `Λ₀(s) = Λ₀(1-s)`.
+
+Both boundary lines of a Phragmén–Lindelöf strip are therefore bounded by a
+constant. The remaining step is the a priori growth condition that
+`vertical_strip` requires inside the strip, which needs a ζ bound in
+`-2 ≤ re s ≤ 3` - itself usually proved by a second PL/convexity argument.
+
+### X2: truncation-error endgame
+
+`ExplicitFormulaWithError` carries the classical error shape
+`|ψ(x) - x + Σ_{‖ρ‖≤T} x^ρ/ρ| ≤ C x log²x / T` and the zero-sum bound
+`|Σ_{‖ρ‖≤T} x^ρ/ρ| ≤ C √x log²T` under zero wobble. Its theorem
+`primeSideVonKochBound_of_explicitFormulaWithError` takes `T = √x` and gets
+the von Koch envelope: the truncation term becomes `√x log²x`, and the zero
+sum is already `√x log²(√x) ≤ √x log²x`.
+
+This is the strongest X statement available without the residue theorem: the
+explicit formula itself (the source of both fields) still cannot be proved.

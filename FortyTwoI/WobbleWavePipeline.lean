@@ -594,12 +594,109 @@ theorem robinSplitCriterion_scope (eulerGamma : ℝ) :
       ∀ n : ℕ, n > Nat.factorial 7 → (sigma n : ℝ) < robinCeiling eulerGamma n :=
   Iff.rfl
 
-/-- The scope is not vacuous: the inequality already fails at `n = 1`, so the
-    `n > 7!` guard is what isolates the finite exception window. -/
-theorem robin_inequality_fails_at_one (eulerGamma : ℝ) :
-    ¬ ((sigma 1 : ℝ) < robinCeiling eulerGamma 1) := by
-  rw [sigma_one]
-  simp [robinCeiling]
+/-- `σ(12) = 1 + 2 + 3 + 4 + 6 + 12 = 28`. -/
+theorem sigma_twelve : sigma 12 = 28 := by decide
+
+/-- `σ(5040) = σ(2⁴·3²·5·7) = 31·13·6·8 = 19344`. -/
+theorem sigma_5040 : sigma 5040 = 19344 := by
+  set_option maxRecDepth 100000 in
+  decide
+
+/-- `e^γ < 1.79`: `γ < H₂₀₀ - log 200 < 0.5798` and a Taylor upper bound. -/
+theorem exp_eulerMascheroni_lt : Real.exp Real.eulerMascheroniConstant < 1.79 := by
+  have hγ : Real.eulerMascheroniConstant < 0.5798 := by
+    have h := Real.eulerMascheroniConstant_lt_eulerMascheroniSeq' 200
+    have hseq : Real.eulerMascheroniSeq' 200 = (harmonic 200 : ℝ) - Real.log 200 := by
+      rw [Real.eulerMascheroniSeq', ite_eq_right (by norm_num : (200:ℕ) ≠ 0)]
+      norm_cast
+    rw [hseq] at h
+    have hlog : (5.2983173655 : ℝ) < Real.log 200 := by
+      have h2 := Real.log_two_gt_d9
+      have h5 := Real.log_five_gt_d9
+      have h200 : (200 : ℝ) = 2 ^ 3 * 5 ^ 2 := by norm_num
+      rw [h200, Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow]
+      push_cast
+      nlinarith
+    have hH : (harmonic 200 : ℝ) < 5.8781 := by
+      norm_num [_root_.harmonic]
+    linarith
+  calc Real.exp Real.eulerMascheroniConstant < Real.exp 0.5798 :=
+        Real.exp_lt_exp.mpr hγ
+    _ < 1.79 := by
+        have h := Real.exp_bound' (by norm_num : (0:ℝ) ≤ 0.5798)
+          (by norm_num) (n := 10) (by norm_num)
+        have hsum : (∑ m ∈ Finset.range 10, (0.5798 : ℝ) ^ m / m.factorial) +
+            0.5798 ^ 10 * (10 + 1) / (Nat.factorial 10 * 10) < 1.79 := by
+          norm_num [Finset.sum_range_succ, Nat.factorial]
+        linarith
+
+/-- `log (log 5040) < 2.144`. -/
+theorem log_log_5040_lt : Real.log (Real.log 5040) < 2.144 := by
+  have h5040 : Real.log 5040 < 8.5293 := by
+    have h2 := Real.log_two_lt_d9
+    have h3 := Real.log_three_lt_d9
+    have h5 := Real.log_five_lt_d9
+    have h7 : Real.log 7 < 1.95 := by
+      rw [Real.log_lt_iff_lt_exp (by norm_num : (0:ℝ) < 7)]
+      have h := Real.sum_le_exp_of_nonneg (by norm_num : (0:ℝ) ≤ 1.95) 10
+      have hs : (7:ℝ) < ∑ i ∈ Finset.range 10, (1.95:ℝ)^i / i.factorial := by
+        norm_num [Finset.sum_range_succ, Nat.factorial]
+      linarith
+    rw [show (5040:ℝ) = 2^4 * 3^2 * 5 * 7 by norm_num,
+      Real.log_mul (by positivity) (by positivity),
+      Real.log_mul (by positivity) (by positivity),
+      Real.log_mul (by positivity) (by positivity),
+      Real.log_pow, Real.log_pow]
+    push_cast
+    linarith
+  have hpos : 0 < Real.log 5040 := Real.log_pos (by norm_num)
+  calc Real.log (Real.log 5040) < Real.log 8.5293 := Real.log_lt_log hpos h5040
+    _ < 2.144 := by
+        rw [Real.log_lt_iff_lt_exp (by norm_num : (0:ℝ) < 8.5293)]
+        have h := Real.sum_le_exp_of_nonneg (by norm_num : (0:ℝ) ≤ 2.144) 10
+        have hs : (8.5293:ℝ) < ∑ i ∈ Finset.range 10, (2.144:ℝ)^i / i.factorial := by
+          norm_num [Finset.sum_range_succ, Nat.factorial]
+        linarith
+
+/-- R1 (Robin window sharpness): the boundary `7! = 5040` is an exception too,
+    `σ(5040)/(5040·log log 5040) > e^γ`, so Robin's criterion cannot be tightened
+    to include it. -/
+theorem robin_seven_factorial_exception :
+    Real.exp Real.eulerMascheroniConstant <
+      (sigma 5040 : ℝ) / (5040 * Real.log (Real.log 5040)) := by
+  have he : Real.exp Real.eulerMascheroniConstant < 1.79 := exp_eulerMascheroni_lt
+  have hll : Real.log (Real.log 5040) < 2.144 := log_log_5040_lt
+  have hlpos : 0 < Real.log (Real.log 5040) := by
+    apply Real.log_pos
+    rw [Real.lt_log_iff_exp_lt (by norm_num : (0:ℝ) < 5040)]
+    calc Real.exp 1 < 3 := Real.exp_one_lt_three
+      _ < 5040 := by norm_num
+  calc Real.exp Real.eulerMascheroniConstant < 1.79 := he
+    _ < 19344 / (5040 * 2.144) := by norm_num
+    _ < (sigma 5040 : ℝ) / (5040 * Real.log (Real.log 5040)) := by
+        rw [sigma_5040]
+        push_cast
+        exact div_lt_div_of_pos_left (by norm_num) (by positivity) (by nlinarith)
+
+/-- Interior Robin exception: at `n = 12` the unguarded inequality fails for any
+    ceiling constant `c` with `c * 12 * log log 12 ≤ 28`, so the `n > 7!` guard is
+    what isolates the finite exception window. -/
+theorem robin_unguarded_fails_at_twelve (c : ℝ)
+    (hc : c * 12 * Real.log (Real.log 12) ≤ 28) :
+    ¬ (∀ n : ℕ, 2 ≤ n → (sigma n : ℝ) < c * n * Real.log (Real.log n)) := by
+  intro h
+  have h12 := h 12 (by norm_num)
+  rw [sigma_twelve] at h12
+  push_cast at h12
+  linarith
+
+/-- The same failure stated for `robinCeiling`. -/
+theorem robin_ceiling_fails_at_twelve (eulerGamma : ℝ)
+    (hγ : Real.exp eulerGamma * 12 * Real.log (Real.log 12) ≤ 28) :
+    ¬ (∀ n : ℕ, 2 ≤ n → (sigma n : ℝ) < robinCeiling eulerGamma n) := by
+  intro h
+  exact robin_unguarded_fails_at_twelve (Real.exp eulerGamma) hγ fun n hn => by
+    simpa [robinCeiling] using h n hn
 
 /-! ## Reverse-RH resonance bounds -/
 
@@ -620,6 +717,94 @@ def OffLineResonanceSpike (M : PrimeResonanceModel) : Prop :=
 def PrimeSideVonKochBound (M : PrimeResonanceModel) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ x ≥ 2,
     |M.psiError x| ≤ C * Real.sqrt x * (Real.log x) ^ 2
+
+/-- An explicit-formula interface: the prime-side error splits into a zero sum
+    and an explicit error term `E`, and the zero sum is von-Koch sized once every
+    zero has zero wobble. The line hypothesis enters only through the zero sum;
+    the interface carries no axiom. -/
+def ExplicitFormula (M : PrimeResonanceModel) (E : ℝ → ℝ) : Prop :=
+  ∃ zeroSum : ℝ → ℝ,
+    (∀ x, M.psiError x = zeroSum x + E x) ∧
+      ((∀ s : ℂ, M.isNontrivialZero s → Wobble s = 0) →
+        ∃ C : ℝ, 0 < C ∧ ∀ x ≥ 2,
+          |zeroSum x| ≤ C * Real.sqrt x * (Real.log x) ^ 2)
+
+/-- The interface composes: a von-Koch-sized zero sum (under zero wobble) plus
+    a von-Koch-sized explicit error gives the prime-side von Koch bound. This is
+    the formal content of "explicit formula ⇒ RH ⇒ prime-side von Koch". -/
+theorem primeSideVonKochBound_of_explicitFormula {M : PrimeResonanceModel}
+    {E : ℝ → ℝ} (h : ExplicitFormula M E)
+    (hE : ∃ C : ℝ, 0 < C ∧ ∀ x ≥ 2, |E x| ≤ C * Real.sqrt x * (Real.log x) ^ 2)
+    (hw : ∀ s : ℂ, M.isNontrivialZero s → Wobble s = 0) :
+    PrimeSideVonKochBound M := by
+  obtain ⟨zeroSum, hpsi, hzero⟩ := h
+  obtain ⟨C1, hC1, h1⟩ := hzero hw
+  obtain ⟨C2, hC2, h2⟩ := hE
+  refine ⟨C1 + C2, by positivity, fun x hx => ?_⟩
+  rw [hpsi x]
+  have h3 : |zeroSum x + E x| ≤ |zeroSum x| + |E x| := abs_add_le _ _
+  have h1' := h1 x hx
+  have h2' := h2 x hx
+  calc |zeroSum x + E x| ≤ |zeroSum x| + |E x| := h3
+    _ ≤ C1 * Real.sqrt x * Real.log x ^ 2 + C2 * Real.sqrt x * Real.log x ^ 2 := by
+        linarith
+    _ = (C1 + C2) * Real.sqrt x * Real.log x ^ 2 := by ring
+
+/-- A sharper explicit-formula interface than `ExplicitFormula`: the prime-side
+    error plus a truncated zero sum is `O(x log² x / T)`, and under zero wobble
+    the truncated zero sum is `O(√x log² T)`. This is the classical shape, with
+    the two analytic inputs left as fields. -/
+structure ExplicitFormulaWithError (M : PrimeResonanceModel) where
+  /-- The truncated zero sum `Σ_{‖ρ‖ ≤ T} x^ρ / ρ` (abstract). -/
+  zeroSum : ℝ → ℝ → ℝ
+  /-- Truncation error of the explicit formula. -/
+  err : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → ∀ T : ℝ, 1 ≤ T →
+    |M.psiError x + zeroSum x T| ≤ C * x * (Real.log x) ^ 2 / T
+  /-- The zero sum is von-Koch sized once the zeros have zero wobble. -/
+  zeroSum_bound : (∀ s : ℂ, M.isNontrivialZero s → Wobble s = 0) →
+    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → ∀ T : ℝ, 1 ≤ T →
+      |zeroSum x T| ≤ C * Real.sqrt x * (Real.log T) ^ 2
+
+/-- The classical endgame: truncating at `T = √x`, the error `x log²x/T` becomes
+    `√x log²x` and the zero sum is already `√x log²x`. So the sharpened
+    interface, under zero wobble, gives the prime-side von Koch bound. -/
+theorem primeSideVonKochBound_of_explicitFormulaWithError {M : PrimeResonanceModel}
+    (h : ExplicitFormulaWithError M)
+    (hw : ∀ s : ℂ, M.isNontrivialZero s → Wobble s = 0) :
+    PrimeSideVonKochBound M := by
+  obtain ⟨C1, hC1, h1⟩ := h.err
+  obtain ⟨C2, hC2, h2⟩ := h.zeroSum_bound hw
+  refine ⟨C1 + C2, by positivity, fun x hx => ?_⟩
+  have hx1 : (1:ℝ) ≤ x := by linarith
+  have hx0 : (0:ℝ) < x := by linarith
+  have hT : (1:ℝ) ≤ Real.sqrt x := Real.one_le_sqrt.mpr hx1
+  have e1 := h1 x hx1 (Real.sqrt x) hT
+  have e2 := h2 x hx1 (Real.sqrt x) hT
+  have hlog : Real.log (Real.sqrt x) = Real.log x / 2 := Real.log_sqrt hx0.le
+  rw [hlog] at e2
+  have hsq : Real.sqrt x * Real.sqrt x = x := by rw [← pow_two, Real.sq_sqrt hx0.le]
+  have hsx0 : 0 ≤ Real.sqrt x := Real.sqrt_nonneg x
+  have hlg : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hZ := abs_sub (M.psiError x + h.zeroSum x (Real.sqrt x)) (h.zeroSum x (Real.sqrt x))
+  simp only [add_sub_cancel_right] at hZ
+  have hxdiv : x / Real.sqrt x = Real.sqrt x := by
+    rw [div_eq_iff (ne_of_gt (Real.sqrt_pos.mpr hx0))]
+    linarith [hsq]
+  have h2' : C2 * Real.sqrt x * (Real.log x / 2) ^ 2 ≤
+      C2 * Real.sqrt x * (Real.log x) ^ 2 := by
+    apply mul_le_mul_of_nonneg_left _
+    · nlinarith
+    · nlinarith [mul_nonneg hsx0 (sq_nonneg (Real.log x)), hC2.le]
+  calc |M.psiError x| ≤ |M.psiError x + h.zeroSum x (Real.sqrt x)| +
+        |h.zeroSum x (Real.sqrt x)| := hZ
+    _ ≤ C1 * x * (Real.log x) ^ 2 / Real.sqrt x +
+        C2 * Real.sqrt x * (Real.log x / 2) ^ 2 := by linarith
+    _ = C1 * Real.sqrt x * (Real.log x) ^ 2 +
+        C2 * Real.sqrt x * (Real.log x / 2) ^ 2 := by
+        rw [show C1 * x * (Real.log x) ^ 2 / Real.sqrt x =
+          C1 * (x / Real.sqrt x) * (Real.log x) ^ 2 by ring, hxdiv]
+    _ ≤ (C1 + C2) * Real.sqrt x * (Real.log x) ^ 2 := by nlinarith
+
 
 /-- Any resonance spike eventually beats the von Koch envelope. -/
 theorem eventually_dominates {C c δ : ℝ} (hC : 0 < C) (hc : 0 < c) (hδ : 0 < δ) :

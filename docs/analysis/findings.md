@@ -93,6 +93,7 @@ Analytic.h_pos_sign            → propext, sorryAx, Classical.choice, Quot.soun
 | `0 > 1` is an order | it is a charge parity on the zero axis; off the axis it fails |
 | "The real zeros are at `42 + 0i = 0`" | `¬ NontrivialZero 0`; `NontrivialZero` carries `0 < s.re` |
 | "Zero charge" as a foothold | no zero-charge state exists: `no_zero_sign`, `zero_not_admissible`, `null_sign_ne_zero` |
+| A 90°-rotated tumble is still a mirror of the line | `quarterTumble_not_wobble_preserving`: `Wobble (quarterTumble s) = |Im s|`, so `s = 3/4` moves off the line. Conjugating instead gives `s ↦ i - s`, whose fixed point `i/2` has wobble `1/2` (`wobble_quarterTurn_conj_fixed`), not `0` |
 
 ## Definitions and naming choices, not theorems
 
@@ -107,6 +108,12 @@ Analytic.h_pos_sign            → propext, sorryAx, Classical.choice, Quot.soun
 - `samePhase` (a positive real multiple) is a definition, and a deliberately weak
   one; `orbit collapse` (`1 - s = conj s`) is an *equivalent* characterisation of
   the line, not a step toward it — the same lesson as `h_closure`.
+- `quarterTumble := 1/2 + i·(s - 1/2)`: the tumble is a half turn about the
+  seam, and this is its square root (`quarterTumble_sq`), so "rotate a tumble by
+  90°" is a choice: the square root about `1/2` (`quarterTumble_pow_four`) or
+  conjugation by the quarter turn about `0`, which yields the half turn
+  `s ↦ i - s` (`quarterTurn_conj_tumble`, `quarterTurn_eq_I`). Both are
+  definitions of a new map, and both lose the wobble-preservation of `tumble`.
 
 ## Speculation — labelled, not checked
 

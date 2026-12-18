@@ -40,6 +40,57 @@ theorem tumble_involutive (s : ℂ) : tumble (tumble s) = s := by
   unfold tumble
   ring
 
+/-- The quarter turn about the seam `1/2`: a 90° rotation. The tumble is a half
+    turn about the same point, so this is its square root. -/
+noncomputable def quarterTumble (s : ℂ) : ℂ := 1 / 2 + Complex.I * (s - 1 / 2)
+
+/-- Rotating a tumble by 90° twice is tumbling: the quarter turn squares to the
+    half turn. -/
+theorem quarterTumble_sq (s : ℂ) : quarterTumble (quarterTumble s) = tumble s := by
+  unfold quarterTumble
+  calc 1 / 2 + Complex.I * (1 / 2 + Complex.I * (s - 1 / 2) - 1 / 2)
+      = 1 / 2 + Complex.I * (Complex.I * (s - 1 / 2)) := by ring
+    _ = 1 / 2 + (Complex.I * Complex.I) * (s - 1 / 2) := by ring
+    _ = 1 - s := by rw [Complex.I_mul_I]; ring
+
+/-- Four quarter turns are the identity. -/
+theorem quarterTumble_pow_four (s : ℂ) :
+    quarterTumble (quarterTumble (quarterTumble (quarterTumble s))) = s := by
+  rw [quarterTumble_sq, quarterTumble_sq, tumble_involutive]
+
+/-- The quarter turn fixes exactly the seam. -/
+theorem quarterTumble_fixed (s : ℂ) : quarterTumble s = s ↔ s = 1 / 2 := by
+  constructor
+  · intro h
+    have h' : (s - 1 / 2) * Complex.I = s - 1 / 2 := by
+      unfold quarterTumble at h
+      linear_combination h
+    have hd : s - 1 / 2 = 0 := by
+      by_contra hd
+      have h2 : Complex.I = 1 := by
+        have h3 : (s - 1/2) * Complex.I = (s - 1/2) * 1 := by rw [mul_one]; exact h'
+        exact (mul_right_inj' hd).mp h3
+      have him := congrArg Complex.im h2
+      simp at him
+    linear_combination hd
+  · rintro rfl
+    unfold quarterTumble
+    ring
+
+/-- The rotated tumble does not preserve the wobble: it reads the height, not
+    the departure. -/
+theorem quarterTumble_wobble (s : ℂ) : Wobble (quarterTumble s) = |s.im| := by
+  unfold quarterTumble Wobble
+  simp
+
+/-- So a 90°-rotated tumble is not a mirror of the reference line: a point can
+    move off it. -/
+theorem quarterTumble_not_wobble_preserving :
+    ∃ s : ℂ, Wobble (quarterTumble s) ≠ Wobble s := by
+  refine ⟨3 / 4, ?_⟩
+  rw [quarterTumble_wobble]
+  norm_num [Wobble]
+
 theorem kleinTumble_involutive (s : ℂ) : kleinTumble (kleinTumble s) = s := by
   unfold kleinTumble tumble
   simp
@@ -998,6 +1049,110 @@ theorem resonanceProjection_eq_self_iff (P : Set ℂ) :
   · intro h
     exact Set.inter_eq_left.mpr h
 
+/-! ## Phase balance does not imply occupancy -/
+
+/-- A zero set is phase-balanced when it is closed under the two wave
+    symmetries: the inversion `tumble` and complex conjugation. -/
+def PhaseBalanced (Z : ℂ → Prop) : Prop :=
+  (∀ s : ℂ, Z s → Z (tumble s)) ∧ (∀ s : ℂ, Z s → Z (starRingEnd ℂ s))
+
+/-- The four points of the off-line ring, indexed by `Fin 4`:
+    `a ± i t` together with their inversions `(1 - a) ± i t`. -/
+def toyRingPoint (a t : ℝ) : Fin 4 → ℂ :=
+  ![ (a : ℂ) + t * Complex.I, (a : ℂ) - t * Complex.I,
+     ((1 - a : ℝ) : ℂ) + t * Complex.I, ((1 - a : ℝ) : ℂ) - t * Complex.I ]
+
+/-- The toy zero set: the image of the four ring points. -/
+def toyZeroRing (a t : ℝ) (s : ℂ) : Prop := ∃ i : Fin 4, toyRingPoint a t i = s
+
+/-- Zero count `N(T)`: ring points with `|Im| ≤ T`, counted by index. -/
+noncomputable def zeroCount (a t T : ℝ) : ℕ :=
+  (Finset.univ.filter fun i : Fin 4 => |(toyRingPoint a t i).im| ≤ T).card
+
+/-- On-line count `N₀(T)`: ring points with `|Im| ≤ T` and `Re = 1/2`. -/
+noncomputable def onLineCount (a t T : ℝ) : ℕ :=
+  (Finset.univ.filter fun i : Fin 4 =>
+    |(toyRingPoint a t i).im| ≤ T ∧ (toyRingPoint a t i).re = 1 / 2).card
+
+/-- Conjugation permutes the four ring points. -/
+def ringConjIndex : Fin 4 → Fin 4 := ![1, 0, 3, 2]
+
+/-- Inversion (`tumble`) permutes the four ring points. -/
+def ringTumbleIndex : Fin 4 → Fin 4 := ![3, 2, 1, 0]
+
+/-- The off-line ring is phase-balanced: both wave symmetries permute it. -/
+theorem toyZeroRing_phaseBalanced (a t : ℝ) : PhaseBalanced (toyZeroRing a t) := by
+  constructor
+  · rintro s ⟨i, rfl⟩
+    exact ⟨ringTumbleIndex i,
+      by fin_cases i <;> simp [toyRingPoint, ringTumbleIndex, tumble] <;> ring⟩
+  · rintro s ⟨i, rfl⟩
+    exact ⟨ringConjIndex i,
+      by fin_cases i <;> simp [toyRingPoint, ringConjIndex] <;> ring⟩
+
+/-- Off the line (`a ≠ 1/2`) the ring does not occupy the frame. -/
+theorem toyZeroRing_not_occupies {a t : ℝ} (ha : a ≠ 1 / 2) :
+    ¬ Occupies (toyZeroRing a t) := by
+  intro h
+  have h0 := h _ ⟨0, rfl⟩
+  simp [toyRingPoint, Wobble] at h0
+  exact ha (by linarith)
+
+/-- The count separation on the ring: `N₀(T) < N(T)` for `T ≥ t`. Phase
+    balance gives no zero-count balance. -/
+theorem toyRing_count_separation {a t : ℝ} (ht : 0 < t) (ha : a ≠ 1 / 2) :
+    onLineCount a t t < zeroCount a t t := by
+  have hN : zeroCount a t t = 4 := by
+    unfold zeroCount
+    rw [Finset.filter_true_of_mem]
+    · simp
+    · intro i _
+      fin_cases i <;> simp [toyRingPoint, abs_of_pos ht]
+  have hN0 : onLineCount a t t = 0 := by
+    unfold onLineCount
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro i _
+    fin_cases i <;> simp [toyRingPoint] <;> (intro _ h; exact ha (by linarith))
+  omega
+
+/-- The no-go: phase balance does not force zero occupancy. -/
+theorem phaseBalanced_not_implies_occupies :
+    ∃ a t : ℝ, 0 < t ∧ PhaseBalanced (toyZeroRing a t) ∧ ¬ Occupies (toyZeroRing a t) :=
+  ⟨3 / 4, 1, by norm_num, toyZeroRing_phaseBalanced _ _, toyZeroRing_not_occupies (by norm_num)⟩
+
+/-- And the count separation at the same ring: `N₀(T) < N(T)` for `T ≥ t`. -/
+theorem toyRing_count_separation_witness :
+    onLineCount (3 / 4) 1 1 < zeroCount (3 / 4) 1 1 :=
+  toyRing_count_separation (by norm_num) (by norm_num)
+
+/-! ## Place separation: radical support versus strip departure -/
+
+/-- An abstract carrier model: a zero set `Z` on `ℂ` paired with a radical
+    bound on the arithmetic side. The two live at different places, so the
+    model can realize either independently. -/
+structure RadicalWobbleModel where
+  /-- The zero set (complex carrier). -/
+  Z : ℂ → Prop
+  /-- The radical bound (arithmetic support functional). -/
+  ABCBound : Prop
+
+/-- Radical bounds and zero occupancy vary independently: neither implies the
+    other at the carrier level. -/
+theorem radical_wobble_independent :
+    ∃ M₁ M₂ : RadicalWobbleModel,
+      (Occupies M₁.Z ∧ ¬ M₁.ABCBound) ∧ (¬ Occupies M₂.Z ∧ M₂.ABCBound) := by
+  refine ⟨⟨fun s => s = 1 / 2, False⟩, ⟨fun s => s = 0, True⟩, ?_, ?_⟩
+  · constructor
+    · intro s hs
+      rw [hs]
+      norm_num [Wobble]
+    · simp
+  · constructor
+    · intro h
+      have := h 0 rfl
+      norm_num [Wobble] at this
+    · trivial
+
 /-- Wobble is strictly positive exactly off the reference line. -/
 theorem wobble_pos_iff (s : ℂ) : 0 < Wobble s ↔ s.re ≠ 1 / 2 := by
   constructor
@@ -1119,6 +1274,46 @@ theorem quarterTurn_pow_four : quarterTurn ^ 4 = 1 := by
   rw [h, quarterTurn_sq]
   norm_num
 
+/-- The quarter turn is `i` itself: `exp (π/2 · i) = i`. -/
+theorem quarterTurn_eq_I : quarterTurn = Complex.I := by
+  apply Complex.ext
+  · simp [quarterTurn, Complex.exp_ofReal_mul_I_re]
+  · simp [quarterTurn, Complex.exp_ofReal_mul_I_im]
+
+/-- Conjugating the tumble by the quarter turn about `0` gives another half
+    turn, `s ↦ i - s`, fixed at `i/2` rather than on the reference line. -/
+theorem quarterTurn_conj_tumble (s : ℂ) :
+    quarterTurn * (1 - quarterTurn⁻¹ * s) = Complex.I - s := by
+  rw [quarterTurn_eq_I]
+  have hinv : Complex.I⁻¹ = -Complex.I := by
+    rw [inv_eq_of_mul_eq_one_right (b := -Complex.I)]
+    linear_combination -Complex.I_mul_I
+  rw [hinv]
+  calc Complex.I * (1 - -Complex.I * s) = Complex.I + (Complex.I * Complex.I) * s := by ring
+    _ = Complex.I - s := by rw [Complex.I_mul_I]; ring
+
+/-- The conjugated tumble is an involution. -/
+theorem quarterTurn_conj_tumble_involutive (s : ℂ) :
+    quarterTurn * (1 - quarterTurn⁻¹ * (quarterTurn * (1 - quarterTurn⁻¹ * s))) = s := by
+  rw [quarterTurn_conj_tumble, quarterTurn_conj_tumble]
+  ring
+
+/-- Its fixed point is `i/2`, off the reference line: conjugating the mirror by
+    a 90° rotation moves it off the seam. -/
+theorem quarterTurn_conj_tumble_fixed (s : ℂ) :
+    quarterTurn * (1 - quarterTurn⁻¹ * s) = s ↔ s = Complex.I / 2 := by
+  rw [quarterTurn_conj_tumble]
+  constructor
+  · intro h
+    linear_combination -h / 2
+  · rintro rfl
+    ring
+
+/-- The fixed point of the rotated tumble has wobble `1/2`, not `0`. -/
+theorem wobble_quarterTurn_conj_fixed : Wobble (Complex.I / 2) = 1 / 2 := by
+  unfold Wobble
+  norm_num [Complex.div_re, Complex.I_re, Complex.I_im]
+
 theorem quarterTurn_ne_one : quarterTurn ≠ 1 := by
   intro h
   have h2 : quarterTurn ^ 2 = -1 := quarterTurn_sq
@@ -1189,6 +1384,32 @@ theorem cubeRootUnity_factor :
     (cubeRootUnity - 1) * (cubeRootUnity ^ 2 + cubeRootUnity + 1) = 0 := by
   linear_combination cubeRootUnity_pow_three
 
+/-- The real part of the cube root of unity is `-1/2`. -/
+theorem cubeRootUnity_re : cubeRootUnity.re = -1 / 2 := by
+  unfold cubeRootUnity
+  rw [show 2 * (Real.pi : ℂ) * Complex.I / 3 = ((2 * Real.pi / 3 : ℝ) : ℂ) * Complex.I by
+    push_cast; ring]
+  rw [Complex.exp_ofReal_mul_I_re]
+  rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring]
+  rw [Real.cos_pi_sub, Real.cos_pi_div_three]
+  norm_num
+
+/-- The Eisenstein norm kernel: `‖a + bω‖² = a² - ab + b²`. -/
+theorem normSq_add_cubeRootUnity (a b : ℝ) :
+    ‖(a : ℂ) + b * cubeRootUnity‖ ^ 2 = a ^ 2 - a * b + b ^ 2 := by
+  have hns : cubeRootUnity.re * cubeRootUnity.re +
+      cubeRootUnity.im * cubeRootUnity.im = 1 := by
+    show Complex.normSq cubeRootUnity = 1
+    rw [Complex.normSq_eq_norm_sq, cubeRootUnity_norm]
+    norm_num
+  rw [cubeRootUnity_re] at hns
+  rw [Complex.sq_norm]
+  show (↑a + ↑b * cubeRootUnity).re * (↑a + ↑b * cubeRootUnity).re +
+      (↑a + ↑b * cubeRootUnity).im * (↑a + ↑b * cubeRootUnity).im = a ^ 2 - a * b + b ^ 2
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, zero_mul, sub_zero, add_zero, cubeRootUnity_re]
+  nlinarith [hns]
+
 /-- The 45° lock is an eighth turn: it is a square root of the quarter turn. So
     it lives exactly in the 360-click ring. -/
 theorem degreeTurn_pow_45_sq : (degreeTurn ^ 45) ^ 2 = quarterTurn := by
@@ -1208,6 +1429,80 @@ theorem no_four_click_sqrt : ¬∃ n : ℕ, (quarterTurn ^ n) ^ 2 = quarterTurn 
     rw [Even.neg_one_pow this]
   rw [h1, quarterTurn_sq] at hsq
   norm_num at hsq
+
+/-! ### Prime rotation on the 360-click ring -/
+
+/-- Every prime `p ≥ 7` is coprime to `360 = 2³ · 3² · 5`. -/
+theorem coprime_360_of_prime_ge_seven {p : ℕ} (hp : p.Prime) (h7 : 7 ≤ p) :
+    Nat.Coprime p 360 := by
+  have hp2 : Nat.Coprime p 2 := (Nat.coprime_primes hp Nat.prime_two).mpr (by omega)
+  have hp3 : Nat.Coprime p 3 := (Nat.coprime_primes hp Nat.prime_three).mpr (by omega)
+  have hp5 : Nat.Coprime p 5 := (Nat.coprime_primes hp Nat.prime_five).mpr (by omega)
+  have h360 : (360 : ℕ) = 2 ^ 3 * 3 ^ 2 * 5 := by norm_num
+  rw [h360]
+  exact ((hp2.pow_right 3).mul_right (hp3.pow_right 2)).mul_right hp5
+
+/-- A prime `p ≥ 7` rotates the 360-click ring without collapsing any residue
+    class: the sum of any weight over the ring is invariant. -/
+theorem prime_rotation_permutes {p : ℕ} (hp : p.Prime) (h7 : 7 ≤ p)
+    (W : ZMod 360 → ℝ) :
+    ∑ z, W ((p : ZMod 360) * z) = ∑ z, W z := by
+  have hcop : Nat.Coprime p 360 := coprime_360_of_prime_ge_seven hp h7
+  let u : (ZMod 360)ˣ := ZMod.unitOfCoprime p hcop
+  have hu : ((u : ZMod 360)) = (p : ZMod 360) := ZMod.coe_unitOfCoprime p hcop
+  rw [← hu]
+  let e : ZMod 360 ≃ ZMod 360 :=
+    { toFun := fun z => (u : ZMod 360) * z
+      invFun := fun z => ((u⁻¹ : (ZMod 360)ˣ) : ZMod 360) * z
+      left_inv := by
+        intro z
+        change ((u⁻¹ : (ZMod 360)ˣ) : ZMod 360) * ((u : ZMod 360) * z) = z
+        rw [← mul_assoc, Units.inv_mul, one_mul]
+      right_inv := by
+        intro z
+        change (u : ZMod 360) * (((u⁻¹ : (ZMod 360)ˣ) : ZMod 360) * z) = z
+        rw [← mul_assoc, Units.mul_inv, one_mul] }
+  exact Fintype.sum_equiv e _ _ (fun z => rfl)
+
+/-! ### Twin-pair priority -/
+
+/-- Signed priority of a twin pair: the difference of the real parts. -/
+noncomputable def twinPriority (p : ℂ × ℂ) : ℝ := p.1.re - p.2.re
+
+/-- The pair swap flips the priority. -/
+theorem twinPriority_swap (p : ℂ × ℂ) :
+    twinPriority (Prod.swap p) = -twinPriority p := by
+  simp [twinPriority]
+
+/-- On the twin-pair hyperplane `p.1 + p.2 = 1` the priority is twice the
+    signed departure of the first member. -/
+theorem twinPriority_of_sum_one {p : ℂ × ℂ} (h : p.1 + p.2 = 1) :
+    twinPriority p = 2 * FortyTwoI.Analytic.Departure p.1 := by
+  have h1 : p.2 = 1 - p.1 := by linear_combination h
+  have hre : p.2.re = 1 - p.1.re := by rw [h1]; simp
+  unfold twinPriority FortyTwoI.Analytic.Departure
+  rw [hre]
+  ring
+
+/-- The magnitude of the priority is twice the wobble of the first member. -/
+theorem abs_twinPriority_eq_two_wobble {p : ℂ × ℂ} (h : p.1 + p.2 = 1) :
+    |twinPriority p| = 2 * Wobble p.1 := by
+  rw [twinPriority_of_sum_one h]
+  unfold FortyTwoI.Analytic.Departure Wobble
+  rw [abs_mul, abs_two]
+
+/-- The priority vanishes exactly on the reference line. -/
+theorem twinPriority_eq_zero_iff_on_line {p : ℂ × ℂ} (h : p.1 + p.2 = 1) :
+    twinPriority p = 0 ↔ Wobble p.1 = 0 := by
+  rw [twinPriority_of_sum_one h]
+  unfold FortyTwoI.Analytic.Departure Wobble
+  constructor
+  · intro h0
+    have : p.1.re - 1 / 2 = 0 := by linarith
+    rw [this, abs_zero]
+  · intro h0
+    have := abs_eq_zero.mp h0
+    linarith
 
 /-! ## Phase, magnitude, and addresses
 
@@ -1296,6 +1591,55 @@ theorem sqrt_lt_norm_cpow_iff (x : ℝ) (hx : 1 < x) (s : ℂ) (hs : 1 / 2 ≤ s
     · exact absurd h.2 (not_lt.mpr hlog.le)
   · intro h
     exact Or.inl ⟨h, hlog⟩
+
+/-! ### Cayley compactification of the zero-wobble line -/
+
+/-- The half-shifted Cayley map `z ↦ (z - 1) / (z + 1)` for `z = s - 1/2`:
+    the compactification of the zero-wobble line onto the unit circle. -/
+noncomputable def cayleyHalf (s : ℂ) : ℂ :=
+  (s - 1 / 2 - 1) / (s - 1 / 2 + 1)
+
+/-- The tumble becomes inversion on the compactified circle. -/
+theorem cayleyHalf_tumble (s : ℂ) :
+    cayleyHalf (tumble s) = (cayleyHalf s)⁻¹ := by
+  unfold cayleyHalf tumble
+  rw [inv_div]
+  by_cases h2 : s - 1 / 2 - 1 = 0
+  · have hs : s = 3 / 2 := by linear_combination h2
+    subst hs
+    norm_num
+  · have hb : (1 - s - 1 / 2 + 1 : ℂ) ≠ 0 := by
+      intro h
+      apply h2
+      linear_combination -h
+    rw [div_eq_div_iff hb h2]
+    ring
+
+/-- The zero-wobble line is exactly the unit circle under the Cayley map. -/
+theorem norm_cayleyHalf_eq_one_iff {s : ℂ} (hs : s ≠ 1 / 2 - 1) :
+    ‖cayleyHalf s‖ = 1 ↔ Wobble s = 0 := by
+  have hden : s - 1 / 2 + 1 ≠ 0 := by
+    intro h
+    apply hs
+    linear_combination h
+  unfold cayleyHalf
+  rw [norm_div, div_eq_one_iff_eq (norm_ne_zero_iff.mpr hden)]
+  constructor
+  · intro h
+    have h2 : ‖s - 1 / 2 - 1‖ ^ 2 = ‖s - 1 / 2 + 1‖ ^ 2 := by rw [h]
+    rw [Complex.sq_norm, Complex.sq_norm] at h2
+    simp [Complex.normSq] at h2
+    unfold Wobble
+    have hre : s.re = 1 / 2 := by nlinarith
+    rw [hre, sub_self, abs_zero]
+  · intro h
+    unfold Wobble at h
+    have hre : s.re = 1 / 2 := sub_eq_zero.mp (abs_eq_zero.mp h)
+    have h2 : ‖s - 1 / 2 - 1‖ ^ 2 = ‖s - 1 / 2 + 1‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.sq_norm]
+      simp [Complex.normSq]
+      nlinarith
+    nlinarith [norm_nonneg (s - 1 / 2 - 1), norm_nonneg (s - 1 / 2 + 1)]
 
 end FortyTwoI.ConjugateWaveClosure
 
@@ -1468,6 +1812,1230 @@ theorem trivial_zero_address_set :
     subst hs
     exact ⟨1, by norm_num, by norm_num⟩
 
+/-- The Li modulus `‖1 - 1/s‖` is the unit-circle facet of the bridge: it equals
+    `1` exactly on the critical line (for `s ≠ 0`). -/
+theorem norm_one_sub_inv_eq_one_iff {s : ℂ} (hs : s ≠ 0) :
+    ‖1 - 1 / s‖ = 1 ↔ Wobble s = 0 := by
+  have h1 : 1 - 1 / s = (s - 1) / s := by
+    field_simp
+  rw [h1, norm_div, div_eq_one_iff_eq (norm_ne_zero_iff.mpr hs)]
+  constructor
+  · intro h
+    have h2 : ‖s - 1‖ ^ 2 = ‖s‖ ^ 2 := by rw [h]
+    rw [Complex.sq_norm, Complex.sq_norm] at h2
+    simp [Complex.normSq] at h2
+    unfold Wobble
+    have hre : s.re = 1 / 2 := by nlinarith
+    rw [hre, sub_self, abs_zero]
+  · intro h
+    unfold Wobble at h
+    have hre : s.re = 1 / 2 := sub_eq_zero.mp (abs_eq_zero.mp h)
+    have h2 : ‖s - 1‖ ^ 2 = ‖s‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.sq_norm]
+      simp [Complex.normSq]
+      nlinarith
+    nlinarith [norm_nonneg (s - 1), norm_nonneg s]
+
+/-- The Li kernel term at `s` of order `n`: `1 - (1 - 1/s)^n`. -/
+noncomputable def liTerm (s : ℂ) (n : ℕ) : ℂ :=
+  1 - (1 - 1 / s) ^ n
+
+/-- On the unit circle the Li kernel has nonnegative real part:
+    `Re (1 - z^n) = 1 - cos (n θ) ≥ 0` when `‖z‖ = 1`. -/
+theorem liTerm_re_nonneg {s : ℂ} {n : ℕ} (hs : ‖1 - 1 / s‖ = 1) :
+    0 ≤ (liTerm s n).re := by
+  unfold liTerm
+  have hpow : ‖(1 - 1 / s) ^ n‖ = 1 := by rw [norm_pow, hs, one_pow]
+  have hre : ((1 - 1 / s) ^ n).re ≤ 1 := by
+    have := Complex.re_le_norm ((1 - 1 / s) ^ n)
+    rwa [hpow] at this
+  simp only [Complex.sub_re, Complex.one_re]
+  linarith
+
+/-- Under zero wobble, every Li kernel term has nonnegative real part: the easy
+    direction of Li's criterion at a single zero. -/
+theorem liTerm_re_nonneg_of_wobble_zero {s : ℂ} (hs : s ≠ 0) (hw : Wobble s = 0)
+    (n : ℕ) :
+    0 ≤ (liTerm s n).re :=
+  liTerm_re_nonneg ((norm_one_sub_inv_eq_one_iff hs).mpr hw)
+
+/-- The finite-sum form: a Li sum over any on-line zero multiset is
+    nonnegative. The infinite Li sum over ζ's zeros needs a zero-counting
+    measure, which is not yet formalized. -/
+theorem liSum_re_nonneg (zeros : Finset ℂ) (h0 : ∀ ρ ∈ zeros, ρ ≠ 0)
+    (h : ∀ ρ ∈ zeros, Wobble ρ = 0) (n : ℕ) :
+    0 ≤ (∑ ρ ∈ zeros, liTerm ρ n).re := by
+  have hre : ∀ zeros : Finset ℂ,
+      (∑ ρ ∈ zeros, liTerm ρ n).re = ∑ ρ ∈ zeros, (liTerm ρ n).re := by
+    intro zeros
+    induction zeros using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih =>
+        rw [Finset.sum_insert ha, Finset.sum_insert ha, Complex.add_re, ih]
+  rw [hre zeros]
+  exact Finset.sum_nonneg fun ρ hρ => liTerm_re_nonneg_of_wobble_zero (h0 ρ hρ) (h ρ hρ) n
+
+/-- The Li coefficient `λ_n` as the (conditionally convergent) sum of the Li
+    kernel over the non-trivial zeros. Convergence is the open analytic
+    question; as a `tsum` the coefficient is well-defined regardless. -/
+noncomputable def liCoeff (n : ℕ) : ℂ :=
+  ∑' ρ : {ρ : ℂ // FortyTwoI.Analytic.NontrivialZero ρ}, liTerm ρ.1 n
+
+/-- Li's easy direction in `tsum` form: under zero wobble and summability, the
+    Li coefficient has nonnegative real part. -/
+theorem liCoeff_re_nonneg {n : ℕ}
+    (h : ∀ ρ : {ρ : ℂ // FortyTwoI.Analytic.NontrivialZero ρ}, Wobble ρ.1 = 0)
+    (hs : Summable fun ρ : {ρ : ℂ // FortyTwoI.Analytic.NontrivialZero ρ} =>
+      liTerm ρ.1 n) :
+    0 ≤ (liCoeff n).re := by
+  rw [liCoeff, Complex.re_tsum hs]
+  apply tsum_nonneg
+  intro ρ
+  apply liTerm_re_nonneg_of_wobble_zero
+  · intro h0
+    have hpos : 0 < ρ.1.re := ρ.2.2.2.1
+    rw [h0] at hpos
+    simp at hpos
+  · exact h ρ
+
+/-- The order-one Li pair telescopes to the weight `1/(ρ(1-ρ))`: this is the
+    quantity whose absolute summability (`Σ 1/‖ρ(1-ρ)‖ < ∞`, a consequence of
+    `N(T) = O(T log T)`) makes the Li series converge. -/
+theorem liPair_one (ρ : ℂ) (hρ : ρ ≠ 0) (h1 : 1 - ρ ≠ 0) :
+    liTerm ρ 1 + liTerm (1 - ρ) 1 = 1 / (ρ * (1 - ρ)) := by
+  unfold liTerm
+  simp only [pow_one]
+  field_simp
+  ring
+
+/-- Summability transfer: a summable paired weight gives a summable order-one
+    Li pair series. -/
+theorem summable_liPair_one {ρ : ℕ → ℂ} (hρ : ∀ k, ρ k ≠ 0) (h1 : ∀ k, 1 - ρ k ≠ 0)
+    (hsum : Summable fun k => 1 / (ρ k * (1 - ρ k))) :
+    Summable fun k => liTerm (ρ k) 1 + liTerm (1 - ρ k) 1 := by
+  simpa only [liPair_one _ (hρ _) (h1 _)] using hsum
+
+/-- On the unit circle the paired Li kernel has nonnegative real part:
+    `2 - z^n - z⁻ⁿ = 2 - 2·cos(nθ)`. This is the mirror of `liTerm_re_nonneg`
+    and the reason a pair can only violate Li positivity off the circle. -/
+theorem liPair_re_nonneg {z : ℂ} (hz : ‖z‖ = 1) (n : ℕ) :
+    0 ≤ (2 - z ^ n - z⁻¹ ^ n).re := by
+  have hconj : z⁻¹ = starRingEnd ℂ z := Complex.inv_eq_conj hz
+  have hpow : z⁻¹ ^ n = starRingEnd ℂ (z ^ n) := by
+    rw [hconj, map_pow]
+  have hnorm : ‖z ^ n‖ = 1 := by rw [norm_pow, hz, one_pow]
+  have hre : (z ^ n).re ≤ 1 := by
+    have := Complex.re_le_norm (z ^ n)
+    rwa [hnorm] at this
+  rw [hpow]
+  have h2 : (2 : ℂ).re = 2 := by norm_num
+  simp only [Complex.sub_re, h2, Complex.conj_re]
+  linarith
+
+/-- The general-`n` Li pair bound: on the unit circle the paired kernel is the
+    squared distance to `1`, `(1 - z^n) + (1 - z̄^n) = |1 - z^n|²`, and the
+    geometric sum gives `|1 - z^n| ≤ n·|1 - z|`. Squaring yields the quadratic
+    bound `‖pair n‖ ≤ n²·‖1 - z‖²`. -/
+theorem liPair_norm_le {z : ℂ} (hz : ‖z‖ = 1) (n : ℕ) :
+    ‖(1 - z ^ n) + (1 - starRingEnd ℂ (z ^ n))‖ ≤ (n : ℝ) ^ 2 * ‖1 - z‖ ^ 2 := by
+  have hgeom : 1 - z ^ n = (1 - z) * (∑ k ∈ Finset.range n, z ^ k) := by
+    have h := geom_sum_mul z n
+    -- h : (∑ k ∈ range n, z^k) * (z - 1) = z^n - 1
+    calc 1 - z ^ n = -(z ^ n - 1) := by ring
+      _ = -((∑ k ∈ Finset.range n, z ^ k) * (z - 1)) := by rw [h]
+      _ = (1 - z) * (∑ k ∈ Finset.range n, z ^ k) := by ring
+  have hS : ‖∑ k ∈ Finset.range n, z ^ k‖ ≤ (n : ℝ) := by
+    calc ‖∑ k ∈ Finset.range n, z ^ k‖ ≤ ∑ k ∈ Finset.range n, ‖z ^ k‖ :=
+          norm_sum_le _ _
+      _ = ∑ k ∈ Finset.range n, (1 : ℝ) := by
+          apply Finset.sum_congr rfl
+          intro k _
+          rw [norm_pow, hz, one_pow]
+      _ = (n : ℝ) := by simp
+  have hA : ‖1 - z ^ n‖ ≤ (n : ℝ) * ‖1 - z‖ := by
+    rw [hgeom, norm_mul]
+    calc ‖1 - z‖ * ‖∑ k ∈ Finset.range n, z ^ k‖ ≤ ‖1 - z‖ * (n : ℝ) :=
+          mul_le_mul_of_nonneg_left hS (norm_nonneg _)
+      _ = (n : ℝ) * ‖1 - z‖ := by ring
+  have hnorm : ‖z ^ n‖ = 1 := by rw [norm_pow, hz, one_pow]
+  have hpairnorm : ‖(1 - z ^ n) + (1 - starRingEnd ℂ (z ^ n))‖ =
+      ‖1 - z ^ n‖ ^ 2 := by
+    have h := Complex.mul_conj' (1 - z ^ n)
+    have hz' : (z ^ n) * starRingEnd ℂ (z ^ n) = 1 := by
+      rw [Complex.mul_conj']
+      norm_num [hnorm]
+    have h1 : (1 - starRingEnd ℂ (z ^ n)) = starRingEnd ℂ (1 - z ^ n) := by
+      simp
+    have heq : (1 - z ^ n) + (1 - starRingEnd ℂ (z ^ n)) =
+        (1 - z ^ n) * starRingEnd ℂ (1 - z ^ n) := by
+      rw [h1]
+      have h2 : starRingEnd ℂ (1 - z ^ n) = 1 - starRingEnd ℂ (z ^ n) := by
+        simp
+      rw [h2]
+      linear_combination -hz'
+    rw [heq, h, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (norm_nonneg _)]
+  rw [hpairnorm]
+  calc ‖1 - z ^ n‖ ^ 2 ≤ ((n : ℝ) * ‖1 - z‖) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) hA 2
+    _ = (n : ℝ) ^ 2 * ‖1 - z‖ ^ 2 := by ring
+
+/-- Pair summability from a zero weight, under the unit-circle hypothesis: if
+    `‖1 - 1/ρ k‖ = 1` (the zero is on the line) and `Σ ‖ρ k‖⁻²` converges, the
+    paired Li series is summable at every order, by L1 and comparison. The
+    unit-circle hypothesis is essential: without it `liTerm` grows linearly in
+    `k` for an enumeration such as `ρ k = k`, whose `Σ ‖ρ‖⁻²` still converges. -/
+theorem summable_liPair_of_unit {ρ : ℕ → ℂ} (hρ0 : ∀ k, ρ k ≠ 0)
+    (hρ1 : ∀ k, ρ k ≠ 1)
+    (hunit : ∀ k, ‖1 - 1 / ρ k‖ = 1)
+    (hsum : Summable fun k => (‖ρ k‖ ^ 2)⁻¹) (n : ℕ) :
+    Summable fun k => liTerm (ρ k) n + liTerm (1 - ρ k) n := by
+  have hbound : ∀ k, ‖liTerm (ρ k) n + liTerm (1 - ρ k) n‖ ≤
+      (n : ℝ) ^ 2 * (‖ρ k‖ ^ 2)⁻¹ := by
+    intro k
+    have hz1 : ‖1 - 1 / ρ k‖ = 1 := hunit k
+    have hident : 1 - 1 / (1 - ρ k) = starRingEnd ℂ (1 - 1 / ρ k) := by
+      rw [← Complex.inv_eq_conj hz1]
+      have h1 : ρ k ≠ 0 := hρ0 k
+      have h2 : 1 - ρ k ≠ 0 := sub_ne_zero.mpr (Ne.symm (hρ1 k))
+      rw [show 1 - 1 / (1 - ρ k) = -ρ k / (1 - ρ k) by field_simp; ring]
+      rw [show 1 - 1 / ρ k = (ρ k - 1) / ρ k by field_simp]
+      rw [inv_div]
+      have h3 : (-1 + ρ k) ≠ 0 := by
+        intro h
+        exact h2 (by linear_combination -h)
+      field_simp
+      have h4 : ρ k - 1 ≠ 0 := by
+        intro h
+        exact h2 (by linear_combination -h)
+      field_simp
+      ring
+    have hpair : liTerm (ρ k) n + liTerm (1 - ρ k) n =
+        (1 - (1 - 1 / ρ k) ^ n) +
+          (1 - starRingEnd ℂ ((1 - 1 / ρ k) ^ n)) := by
+      unfold liTerm
+      rw [hident, map_pow]
+    rw [hpair]
+    have h := liPair_norm_le hz1 n
+    have hdist : ‖1 - (1 - 1 / ρ k)‖ = (‖ρ k‖)⁻¹ := by
+      have : (1 : ℂ) - (1 - 1 / ρ k) = (ρ k)⁻¹ := by ring
+      rw [this, norm_inv]
+    rw [hdist] at h
+    calc ‖(1 - (1 - 1 / ρ k) ^ n) + (1 - starRingEnd ℂ ((1 - 1 / ρ k) ^ n))‖
+        ≤ (n : ℝ) ^ 2 * ((‖ρ k‖)⁻¹) ^ 2 := h
+      _ = (n : ℝ) ^ 2 * (‖ρ k‖ ^ 2)⁻¹ := by rw [inv_pow]
+  exact Summable.of_norm_bounded (hsum.mul_left ((n : ℝ) ^ 2)) hbound
+
+/-- Z1: a zero-counting function with `N(T) ≤ c·T·log T` makes `Σ ‖ρ‖⁻²`
+    summable. Thedyadic shells `2^j ≤ ‖ρ‖ < 2^{j+1}` hold at most `N (2^{j+1})`
+    points, each contributing at most `4^{-j}`. -/
+theorem summable_inv_sq_of_count {ρ : ℕ → ℂ} {N : ℝ → ℕ} {c : ℝ}
+    (hρ : ∀ k, 1 ≤ ‖ρ k‖) (hc : 0 < c)
+    (hcount : ∀ T : ℝ, ∃ s : Finset ℕ, (∀ k, ‖ρ k‖ ≤ T → k ∈ s) ∧ s.card ≤ N T)
+    (hN : ∀ T : ℝ, 1 ≤ T → (N T : ℝ) ≤ c * T * Real.log T) :
+    Summable fun k => ((‖ρ k‖) ^ 2)⁻¹ := by
+  let J : ℕ → ℕ := fun k => Nat.log 2 ⌊‖ρ k‖⌋₊
+  have hfloor0 : ∀ k, ⌊‖ρ k‖⌋₊ ≠ 0 := by
+    intro k
+    have h1 : (1 : ℝ) ≤ ‖ρ k‖ := hρ k
+    have : 0 < ⌊‖ρ k‖⌋₊ := Nat.floor_pos.mpr h1
+    omega
+  have hJ_low : ∀ k, (2 : ℝ) ^ (J k) ≤ ‖ρ k‖ := by
+    intro k
+    have h1 : (2 : ℕ) ^ (J k) ≤ ⌊‖ρ k‖⌋₊ := Nat.pow_log_le_self 2 (hfloor0 k)
+    have h2 : (⌊‖ρ k‖⌋₊ : ℝ) ≤ ‖ρ k‖ := Nat.floor_le (norm_nonneg _)
+    calc (2:ℝ) ^ (J k) = ((2:ℕ) ^ (J k) : ℝ) := by push_cast; ring
+      _ ≤ (⌊‖ρ k‖⌋₊ : ℝ) := by exact_mod_cast h1
+      _ ≤ ‖ρ k‖ := h2
+  have hJ_high : ∀ k, ‖ρ k‖ < (2 : ℝ) ^ (J k + 1) := by
+    intro k
+    have h1 : ⌊‖ρ k‖⌋₊ < 2 ^ (J k + 1) := Nat.lt_pow_succ_log_self (by norm_num) _
+    have h2 : ‖ρ k‖ < (⌊‖ρ k‖⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one _
+    have h3 : (⌊‖ρ k‖⌋₊ : ℝ) + 1 ≤ (2:ℝ) ^ (J k + 1) := by
+      have h4 : ((⌊‖ρ k‖⌋₊ : ℕ) + 1 : ℝ) ≤ ((2:ℕ)^(J k + 1) : ℝ) := by
+        exact_mod_cast Nat.succ_le_of_lt h1
+      push_cast at h4 ⊢
+      linarith
+    linarith
+  have ha_le : ∀ k, ((‖ρ k‖) ^ 2)⁻¹ ≤ (4:ℝ)⁻¹ ^ (J k) := by
+    intro k
+    have hpow : (4:ℝ) ^ (J k) ≤ ‖ρ k‖ ^ 2 := by
+      calc (4:ℝ) ^ (J k) = ((2:ℝ) ^ (J k)) ^ 2 := by
+            rw [show (4:ℝ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_mul, mul_comm]
+        _ ≤ ‖ρ k‖ ^ 2 := pow_le_pow_left₀ (by positivity) (hJ_low k) 2
+    have hk0 : (0:ℝ) < ‖ρ k‖ := by linarith [hρ k]
+    calc ((‖ρ k‖) ^ 2)⁻¹ ≤ ((4:ℝ) ^ (J k))⁻¹ :=
+          (inv_le_inv₀ (pow_pos hk0 2) (by positivity)).mpr hpow
+      _ = (4:ℝ)⁻¹ ^ (J k) := (inv_pow _ _).symm
+  have hfiber : ∀ (j n : ℕ), ((Finset.range n).filter fun k => J k = j).card ≤
+      N ((2:ℝ) ^ (j + 1)) := by
+    intro j n
+    obtain ⟨s, hs, hsc⟩ := hcount ((2:ℝ) ^ (j + 1))
+    refine (Finset.card_le_card ?_).trans hsc
+    intro k hk
+    rw [Finset.mem_filter] at hk
+    apply hs
+    have h := hJ_high k
+    rw [hk.2] at h
+    exact h.le
+  apply summable_of_sum_range_le (fun k => by positivity)
+  intro n
+  have hsumm2 : Summable fun j : ℕ => (j:ℝ) * ((1:ℝ)/2) ^ j :=
+    (hasSum_coe_mul_geometric_of_norm_lt_one (r := ((1:ℝ)/2)) (by norm_num)).summable
+  have hsumm3 : Summable fun j : ℕ => ((1:ℝ)/2) ^ j :=
+    (hasSum_geometric_of_norm_lt_one (ξ := ((1:ℝ)/2)) (by norm_num)).summable
+  have hsumm1 : Summable fun j : ℕ => ((j:ℝ) + 1) * ((1:ℝ)/2) ^ j := by
+    refine (hsumm2.add hsumm3).congr (fun j => ?_)
+    ring
+  have htsum : ∑' j : ℕ, ((j:ℝ) + 1) * ((1:ℝ)/2) ^ j = 4 := by
+    have h1 : ∑' j : ℕ, (j:ℝ) * ((1:ℝ)/2) ^ j = ((1:ℝ)/2) / (1 - (1:ℝ)/2) ^ 2 :=
+      tsum_coe_mul_geometric_of_norm_lt_one (by norm_num)
+    have h2 : ∑' j : ℕ, ((1:ℝ)/2) ^ j = (1 - (1:ℝ)/2)⁻¹ :=
+      tsum_geometric_of_norm_lt_one (by norm_num)
+    have hsplit : (fun j : ℕ => ((j:ℝ) + 1) * ((1:ℝ)/2) ^ j)
+        = fun j : ℕ => (j:ℝ) * ((1:ℝ)/2) ^ j + ((1:ℝ)/2) ^ j := by
+      funext j
+      ring
+    rw [hsplit, hsumm2.tsum_add hsumm3]
+    rw [h1, h2]
+    norm_num
+  rw [← Finset.sum_fiberwise_of_maps_to
+    (t := (Finset.range n).image J)
+    (g := J) (s := Finset.range n)
+    (fun i hi => Finset.mem_image.mpr ⟨i, hi, rfl⟩)
+    (fun k => ((‖ρ k‖) ^ 2)⁻¹)]
+  calc ∑ j ∈ (Finset.range n).image J,
+        ∑ k ∈ (Finset.range n).filter (fun k => J k = j), ((‖ρ k‖) ^ 2)⁻¹
+      ≤ ∑ j ∈ (Finset.range n).image J,
+          (N ((2:ℝ) ^ (j + 1)) : ℝ) * (4:ℝ)⁻¹ ^ j := by
+        apply Finset.sum_le_sum
+        intro j _
+        calc ∑ k ∈ (Finset.range n).filter (fun k => J k = j), ((‖ρ k‖) ^ 2)⁻¹
+            ≤ ∑ k ∈ (Finset.range n).filter (fun k => J k = j), (4:ℝ)⁻¹ ^ j := by
+              apply Finset.sum_le_sum
+              intro k hk
+              rw [Finset.mem_filter] at hk
+              rw [← hk.2]
+              exact ha_le k
+          _ = (((Finset.range n).filter (fun k => J k = j)).card : ℝ) * (4:ℝ)⁻¹ ^ j := by
+              rw [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ (N ((2:ℝ) ^ (j + 1)) : ℝ) * (4:ℝ)⁻¹ ^ j := by
+              apply mul_le_mul_of_nonneg_right _ (by positivity)
+              exact_mod_cast hfiber j n
+    _ ≤ ∑ j ∈ (Finset.range n).image J,
+          (c * (2:ℝ) ^ (j + 1) * Real.log ((2:ℝ) ^ (j + 1))) * (4:ℝ)⁻¹ ^ j := by
+        apply Finset.sum_le_sum
+        intro j _
+        apply mul_le_mul_of_nonneg_right (hN _ ?_) (by positivity)
+        exact one_le_pow₀ (by norm_num)
+    _ = c * 2 * Real.log 2 * ∑ j ∈ (Finset.range n).image J,
+          (((j:ℝ) + 1) * ((1:ℝ)/2) ^ j) := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [Real.log_pow]
+        push_cast
+        have h4 : ((4:ℝ)⁻¹) ^ j = (((1:ℝ)/2) ^ j * ((1:ℝ)/2) ^ j) := by
+          rw [← mul_pow]
+          norm_num
+        rw [h4, pow_succ]
+        have h5 : (2:ℝ)^j * (((1:ℝ)/2)^j * ((1:ℝ)/2)^j) = ((1:ℝ)/2)^j := by
+          have h6 : (2:ℝ)^j * ((1:ℝ)/2)^j = 1 := by
+            rw [← mul_pow]
+            norm_num
+          calc (2:ℝ)^j * (((1:ℝ)/2)^j * ((1:ℝ)/2)^j)
+              = ((2:ℝ)^j * ((1:ℝ)/2)^j) * ((1:ℝ)/2)^j := by ring
+            _ = ((1:ℝ)/2)^j := by rw [h6, one_mul]
+        linear_combination c * 2 * ((j:ℝ) + 1) * Real.log 2 * h5
+    _ ≤ c * 2 * Real.log 2 * 4 := by
+        apply mul_le_mul_of_nonneg_left _
+          (mul_nonneg (mul_nonneg hc.le (by norm_num)) (Real.log_nonneg (by norm_num)))
+        calc ∑ j ∈ (Finset.range n).image J, (((j:ℝ) + 1) * ((1:ℝ)/2) ^ j)
+            ≤ ∑' j : ℕ, ((j:ℝ) + 1) * ((1:ℝ)/2) ^ j :=
+              hsumm1.sum_le_tsum _ (fun _ _ => by positivity)
+          _ = 4 := htsum
+    _ = 8 * c * Real.log 2 := by ring
+
+/-- Z1 corollary: the pair weight `Σ ‖ρ(1-ρ)‖⁻¹` is summable. The count bound
+    makes the moduli unbounded, so eventually `‖1 - ρ‖ ≥ ‖ρ‖ / 2`. -/
+theorem summable_inv_mul_of_count {ρ : ℕ → ℂ} {N : ℝ → ℕ} {c : ℝ}
+    (hρ : ∀ k, 1 ≤ ‖ρ k‖) (hc : 0 < c)
+    (hcount : ∀ T : ℝ, ∃ s : Finset ℕ, (∀ k, ‖ρ k‖ ≤ T → k ∈ s) ∧ s.card ≤ N T)
+    (hN : ∀ T : ℝ, 1 ≤ T → (N T : ℝ) ≤ c * T * Real.log T) :
+    Summable fun k => (‖ρ k * (1 - ρ k)‖)⁻¹ := by
+  have hsum := summable_inv_sq_of_count hρ hc hcount hN
+  have hev : ∀ᶠ k in Filter.atTop, (2:ℝ) ≤ ‖ρ k‖ := by
+    have h := hsum.tendsto_atTop_zero.eventually
+      (isOpen_Iio.mem_nhds (by norm_num : (0:ℝ) ∈ Set.Iio (1/4)))
+    filter_upwards [h] with k hk
+    have h1 : (0:ℝ) < ‖ρ k‖ ^ 2 := by
+      have := hρ k
+      positivity
+    have h2 : (4:ℝ) < ‖ρ k‖ ^ 2 := by
+      have := (inv_lt_inv₀ h1 (by norm_num : (0:ℝ) < 4)).mp (by simpa using hk)
+      simpa using this
+    nlinarith [hρ k]
+  apply Summable.of_norm_bounded_eventually_nat (g := fun k => 2 * (‖ρ k‖ ^ 2)⁻¹)
+  · exact hsum.mul_left 2
+  · filter_upwards [hev] with k hk
+    have hk0 : (0:ℝ) < ‖ρ k‖ := by linarith
+    have h1m : ‖ρ k‖ / 2 ≤ ‖1 - ρ k‖ := by
+      have h2 : ‖ρ k‖ ≤ 1 + ‖1 - ρ k‖ := by
+        have h3 : ρ k = 1 - (1 - ρ k) := by ring
+        nth_rewrite 1 [h3]
+        calc ‖1 - (1 - ρ k)‖ ≤ ‖(1:ℂ)‖ + ‖1 - ρ k‖ := norm_sub_le _ _
+          _ = 1 + ‖1 - ρ k‖ := by simp
+      linarith
+    have hprod : ‖ρ k‖ ^ 2 / 2 ≤ ‖ρ k‖ * ‖1 - ρ k‖ := by
+      calc ‖ρ k‖ ^ 2 / 2 = ‖ρ k‖ * (‖ρ k‖ / 2) := by ring
+        _ ≤ ‖ρ k‖ * ‖1 - ρ k‖ := mul_le_mul_of_nonneg_left h1m hk0.le
+    have hgoal : (‖ρ k‖ * ‖1 - ρ k‖)⁻¹ ≤ 2 * (‖ρ k‖ ^ 2)⁻¹ := by
+      calc (‖ρ k‖ * ‖1 - ρ k‖)⁻¹ ≤ (‖ρ k‖ ^ 2 / 2)⁻¹ :=
+            (inv_le_inv₀ (mul_pos hk0 (by linarith)) (half_pos (pow_pos hk0 2))).mpr hprod
+        _ = 2 * (‖ρ k‖ ^ 2)⁻¹ := by
+            rw [show ‖ρ k‖ ^ 2 / 2 = 2⁻¹ * ‖ρ k‖ ^ 2 by ring, mul_inv]
+            norm_num
+    simpa [norm_mul] using hgoal
+
+/-- L3 witness: the plan's required lemma "`‖z‖ ≠ 1` ⇒ eventually
+    `Re (2 - zⁿ - z⁻ⁿ) < 0`" is false. At `z = -2` the odd powers give a
+    positive real part, so the negative values (the even powers) are frequent,
+    not eventual. The general case needs the density of `{nθ}`, which is not
+    formalized. -/
+theorem liPair_re_odd_neg_two (m : ℕ) :
+    0 < (2 - (-2 : ℂ) ^ (2 * m + 1) - (-2 : ℂ)⁻¹ ^ (2 * m + 1)).re := by
+  have hodd : Odd (2 * m + 1) := ⟨m, by ring⟩
+  have h1 : (-2 : ℂ) ^ (2 * m + 1) = -((2 : ℂ) ^ (2 * m + 1)) := by
+    rw [show (-2 : ℂ) = -(2 : ℂ) by norm_num, hodd.neg_pow]
+  have h2 : (-2 : ℂ)⁻¹ ^ (2 * m + 1) = -(((2 : ℂ) ^ (2 * m + 1))⁻¹) := by
+    rw [show (-2 : ℂ)⁻¹ = -((2 : ℂ)⁻¹) by norm_num, hodd.neg_pow, inv_pow]
+  rw [h1, h2, sub_neg_eq_add, sub_neg_eq_add]
+  have hcast : ((2:ℂ) ^ (2 * m + 1)) = Complex.ofReal ((2:ℝ) ^ (2 * m + 1)) := by
+    rw [Complex.ofReal_pow]
+    norm_num
+  rw [hcast, ← Complex.ofReal_inv]
+  rw [show (2:ℂ) + Complex.ofReal ((2:ℝ) ^ (2 * m + 1)) +
+      Complex.ofReal (((2:ℝ) ^ (2 * m + 1))⁻¹) =
+      Complex.ofReal (2 + (2:ℝ) ^ (2 * m + 1) + ((2:ℝ) ^ (2 * m + 1))⁻¹) by
+    rw [show (2:ℂ) = Complex.ofReal 2 by norm_num]
+    push_cast
+    ring]
+  rw [Complex.ofReal_re]
+  have hN : (0:ℝ) < (2:ℝ) ^ (2 * m + 1) := by positivity
+  have := add_pos hN (inv_pos.mpr hN)
+  linarith
+
+theorem liPair_re_even_neg_two (m : ℕ) :
+    (2 - (-2 : ℂ) ^ (2 * m + 2) - (-2 : ℂ)⁻¹ ^ (2 * m + 2)).re < 0 := by
+  have heven : Even (2 * m + 2) := ⟨m + 1, by ring⟩
+  have h1 : (-2 : ℂ) ^ (2 * m + 2) = (2 : ℂ) ^ (2 * m + 2) := by
+    rw [show (-2 : ℂ) = -(2 : ℂ) by norm_num, heven.neg_pow]
+  have h2 : (-2 : ℂ)⁻¹ ^ (2 * m + 2) = (((2 : ℂ) ^ (2 * m + 2))⁻¹) := by
+    rw [show (-2 : ℂ)⁻¹ = -((2 : ℂ)⁻¹) by norm_num, heven.neg_pow, inv_pow]
+  rw [h1, h2]
+  have hcast : ((2:ℂ) ^ (2 * m + 2)) = Complex.ofReal ((2:ℝ) ^ (2 * m + 2)) := by
+    rw [Complex.ofReal_pow]
+    norm_num
+  rw [hcast, ← Complex.ofReal_inv]
+  rw [show (2:ℂ) - Complex.ofReal ((2:ℝ) ^ (2 * m + 2)) -
+      Complex.ofReal (((2:ℝ) ^ (2 * m + 2))⁻¹) =
+      Complex.ofReal (2 - (2:ℝ) ^ (2 * m + 2) - ((2:ℝ) ^ (2 * m + 2))⁻¹) by
+    rw [show (2:ℂ) = Complex.ofReal 2 by norm_num]
+    push_cast
+    ring]
+  rw [Complex.ofReal_re]
+  have h4 : (4:ℝ) ≤ (2:ℝ) ^ (2 * m + 2) := by
+    calc (4:ℝ) = (2:ℝ) ^ 2 := by norm_num
+      _ ≤ (2:ℝ) ^ (2 * m + 2) := by
+          apply pow_le_pow_right₀ (by norm_num) (by omega)
+  have hN : (0:ℝ) < (2:ℝ) ^ (2 * m + 2) := by positivity
+  have hinv : ((2:ℝ) ^ (2 * m + 2))⁻¹ ≤ 1 := by
+    rw [inv_le_one₀ hN]
+    linarith
+  have hinvpos : (0:ℝ) < ((2:ℝ) ^ (2 * m + 2))⁻¹ := inv_pos.mpr hN
+  linarith
+
+theorem not_eventually_liPair_re_neg :
+    ¬ ∀ᶠ n : ℕ in Filter.atTop,
+      (2 - (-2 : ℂ) ^ n - (-2 : ℂ)⁻¹ ^ n).re < 0 := by
+  intro h
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp h
+  have := hN (2 * N + 1) (by omega)
+  exact absurd this (not_lt.mpr (liPair_re_odd_neg_two N).le)
+
+theorem frequently_liPair_re_neg :
+    ∃ᶠ n : ℕ in Filter.atTop,
+      (2 - (-2 : ℂ) ^ n - (-2 : ℂ)⁻¹ ^ n).re < 0 := by
+  rw [Filter.frequently_atTop]
+  intro N
+  exact ⟨2 * N + 2, by omega, liPair_re_even_neg_two N⟩
+
+
+/-- Rotation density: for any angle `θ`, `cos (nθ) ≥ 1/2` happens arbitrarily far
+    out. If `θ/2π` is rational the multiples return to `0`; otherwise the
+    `ℕ`-multiples are dense on the circle (`AddCircle.denseRange_zsmul_iff` plus
+    `denseRange_zsmul_iff_nsmul`). -/
+theorem frequently_cos_nat_mul_ge (θ : ℝ) :
+    ∃ᶠ n : ℕ in Filter.atTop, (1/2 : ℝ) ≤ Real.cos ((n : ℝ) * θ) := by
+  rw [Filter.frequently_atTop]
+  intro N
+  have hp : (0:ℝ) < 2 * Real.pi := by positivity
+  haveI : Fact (0 < 2 * Real.pi) := ⟨hp⟩
+  let a : AddCircle (2 * Real.pi) := (θ : AddCircle (2 * Real.pi))
+  let V : Set (AddCircle (2 * Real.pi)) :=
+    (↑) '' Set.Ioo (-(Real.pi/3) - N*θ) (Real.pi/3 - N*θ)
+  have hVopen : IsOpen V :=
+    QuotientAddGroup.isOpenMap_coe _ isOpen_Ioo
+  have hVne : V.Nonempty :=
+    ⟨_, -N*θ, ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩, rfl⟩
+  rcases eq_or_ne (addOrderOf a) 0 with h | h
+  · -- irrational rotation: the ℕ-multiples are dense
+    have hdZ : DenseRange (fun m : ℤ => m • a) := AddCircle.denseRange_zsmul_iff.mpr h
+    have hdN : DenseRange (fun n : ℕ => n • a) := denseRange_zsmul_iff_nsmul.mp hdZ
+    obtain ⟨n, hn⟩ := hdN.exists_mem_open hVopen hVne
+    obtain ⟨t, ht, hteq⟩ := hn
+    have hna : n • a = (((n:ℝ) * θ) : AddCircle (2 * Real.pi)) := by
+      rw [show a = ((θ:ℝ) : AddCircle (2*Real.pi)) from rfl, ← AddCircle.coe_nsmul,
+        nsmul_eq_mul]
+    have hcong : (((n:ℝ) * θ) : AddCircle (2 * Real.pi)) = (t : AddCircle (2 * Real.pi)) := by
+      rw [← hna, hteq]
+    have hzero : ((n:ℝ)*θ - t) = ((n:ℝ)*θ - t) := rfl
+    have hsub : (↑((n:ℝ)*θ - t) : AddCircle (2 * Real.pi)) = 0 := by
+      rw [AddCircle.coe_sub, hcong, sub_self]
+    obtain ⟨j, hj⟩ := (AddCircle.coe_eq_zero_iff _).mp hsub
+    have hj' : (n:ℝ)*θ = t + (j:ℝ)*(2*Real.pi) := by
+      have hjc : (j:ℤ) • (2*Real.pi) = (j:ℝ)*(2*Real.pi) := by
+        push_cast
+        ring
+      rw [hjc] at hj
+      linarith
+    refine ⟨n + N, by omega, ?_⟩
+    have hidx : ((n + N : ℕ) : ℝ) * θ = (t + N*θ) + (j:ℝ)*(2*Real.pi) := by
+      rw [Nat.cast_add, add_mul, hj']
+      ring
+    rw [hidx, Real.cos_add_int_mul_two_pi, ← Real.cos_pi_div_three]
+    have hu1 : -(Real.pi/3) < t + N*θ := by linarith [ht.1]
+    have hu2 : t + N*θ < Real.pi/3 := by linarith [ht.2]
+    rcases le_total 0 (t + N*θ) with h0 | h0
+    · exact (Real.cos_lt_cos_of_nonneg_of_le_pi h0 (by linarith [Real.pi_pos]) hu2).le
+    · rw [← Real.cos_neg (t + N*θ)]
+      exact (Real.cos_lt_cos_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
+        (by linarith)).le
+  · -- finite order: the multiples come back to zero
+    have h1 : 1 ≤ addOrderOf a := Nat.one_le_iff_ne_zero.mpr h
+    have hper : (addOrderOf a * N) • a = 0 := by
+      rw [mul_nsmul, addOrderOf_nsmul_eq_zero, smul_zero]
+    refine ⟨addOrderOf a * N, by nlinarith, ?_⟩
+    have hna : ((addOrderOf a * N) • a) =
+        ((((addOrderOf a * N : ℕ)) : ℝ) * θ : AddCircle (2*Real.pi)) := by
+      rw [show a = ((θ:ℝ) : AddCircle (2*Real.pi)) from rfl, ← AddCircle.coe_nsmul,
+        nsmul_eq_mul]
+    have hzero : ((((addOrderOf a * N : ℕ)) : ℝ) * θ : AddCircle (2*Real.pi)) = 0 := by
+      rw [← hna, hper]
+    rw [← Real.cos_pi_div_three]
+    have hcos1 : Real.cos ((((addOrderOf a * N : ℕ)) : ℝ) * θ) = 1 := by
+      obtain ⟨j, hj⟩ := (AddCircle.coe_eq_zero_iff _).mp hzero
+      have hjc : (j:ℤ) • (2*Real.pi) = (j:ℝ)*(2*Real.pi) := by
+        push_cast
+        ring
+      rw [hjc] at hj
+      have : (((addOrderOf a * N : ℕ)) : ℝ) * θ = (j:ℝ)*(2*Real.pi) := by linarith
+      rw [this, Real.cos_int_mul_two_pi]
+    rw [hcos1]
+    norm_num
+
+
+/-! ## The trivial zeros as a baseline
+
+The trivial zeros `-2k` and their functional-equation partners `1 + 2k` are
+explicit, so their Li contribution is a known real series. It is nonpositive:
+it is a baseline an off-line pair has to overcome, not a source of positivity.
+-/
+
+theorem liTerm_ofReal (r : ℝ) (n : ℕ) :
+    liTerm (Complex.ofReal r) n = Complex.ofReal (1 - (1 - 1 / r) ^ n) := by
+  unfold liTerm
+  rw [show (1:ℂ) - 1 / Complex.ofReal r = Complex.ofReal (1 - 1 / r) by
+    rw [show (1:ℂ) = Complex.ofReal 1 by norm_num]
+    rw [← Complex.ofReal_div, ← Complex.ofReal_sub]]
+  rw [show (1:ℂ) = Complex.ofReal 1 by norm_num, ← Complex.ofReal_pow,
+    ← Complex.ofReal_sub]
+
+theorem cast_two_mul (k : ℕ) : Complex.ofReal (2*(k:ℝ)) = 2*(k:ℂ) := by norm_cast
+
+theorem cast_one_add_two_mul (k : ℕ) :
+    Complex.ofReal (1 + 2*(k:ℝ)) = 1 + 2*(k:ℂ) := by norm_cast
+
+theorem liTerm_pair_trivial (k : ℕ) (hk : k ≠ 0) (n : ℕ) :
+    liTerm (-(2*(k:ℂ))) n + liTerm (1 + 2*(k:ℂ)) n =
+      Complex.ofReal (2 - ((2*(k:ℝ)+1)/(2*k))^n - ((2*k)/(2*(k:ℝ)+1))^n) := by
+  have hkr : (k:ℝ) ≠ 0 := by exact_mod_cast hk
+  have h1 : (-(2*(k:ℂ))) = Complex.ofReal (-(2*(k:ℝ))) := by
+    rw [show (-(2*(k:ℝ))) = -(2*(k:ℝ)) by ring, Complex.ofReal_neg, cast_two_mul]
+  have h2 : (1 + 2*(k:ℂ)) = Complex.ofReal (1 + 2*(k:ℝ)) := by
+    rw [cast_one_add_two_mul]
+  rw [h1, h2, liTerm_ofReal, liTerm_ofReal, ← Complex.ofReal_add]
+  congr 1
+  have hA : (1:ℝ) - 1 / (-(2*(k:ℝ))) = (2*(k:ℝ)+1)/(2*k) := by
+    field_simp
+    ring
+  have hB : (1:ℝ) - 1 / (1 + 2*(k:ℝ)) = (2*k)/(2*(k:ℝ)+1) := by
+    field_simp
+    ring
+  rw [hA, hB]
+  ring
+
+theorem two_sub_pow_sub_inv_pow_nonpos {a : ℝ} (ha : 1 ≤ a) (n : ℕ) :
+    2 - a ^ n - (a⁻¹) ^ n ≤ 0 := by
+  have ht : 0 < a ^ n := pow_pos (by linarith) n
+  have h1 : a ^ n * (a ^ n)⁻¹ = 1 := mul_inv_cancel₀ ht.ne'
+  rw [inv_pow]
+  nlinarith [sq_nonneg (a ^ n - 1), ht, h1, inv_pos.mpr ht]
+
+theorem liTerm_pair_trivial_re_nonpos (k : ℕ) (hk : k ≠ 0) (n : ℕ) :
+    (liTerm (-(2*(k:ℂ))) n + liTerm (1 + 2*(k:ℂ)) n).re ≤ 0 := by
+  have hkr : (0:ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk
+  rw [liTerm_pair_trivial k hk n, Complex.ofReal_re]
+  have ha : (1:ℝ) ≤ (2*(k:ℝ)+1)/(2*k) := by
+    rw [le_div_iff₀ (by positivity)]
+    linarith
+  have hb : ((2*k)/(2*(k:ℝ)+1)) = ((2*(k:ℝ)+1)/(2*k))⁻¹ := by
+    rw [inv_div]
+  rw [hb]
+  exact two_sub_pow_sub_inv_pow_nonpos ha n
+
+/-- L3 corrected, general form: off the unit circle (and away from `0`), the
+    paired Li kernel has negative real part arbitrarily far out. Density gives
+    `cos (nθ) ≥ 1/2` frequently, while `‖z‖ⁿ + ‖z‖⁻ⁿ` grows, so
+    `Re (2 - zⁿ - z⁻ⁿ) = 2 - cos (nθ)(‖z‖ⁿ + ‖z‖⁻ⁿ)` is eventually negative on
+    that subsequence. -/
+theorem frequently_liPair_re_neg_of_norm_ne_one {z : ℂ} (hz0 : z ≠ 0) (hz : ‖z‖ ≠ 1) :
+    ∃ᶠ n : ℕ in Filter.atTop, (2 - z ^ n - (z⁻¹) ^ n).re < 0 := by
+  have hr0 : (0:ℝ) < ‖z‖ := norm_pos_iff.mpr hz0
+  have hzdecomp : z = ((‖z‖ : ℝ) : ℂ) * Complex.exp (z.arg * Complex.I) :=
+    (Complex.norm_mul_exp_arg_mul_I z).symm
+  have hpow : ∀ n : ℕ, z ^ n =
+      (((‖z‖ ^ n : ℝ)) : ℂ) * Complex.exp (↑((n:ℝ) * z.arg) * Complex.I) := by
+    intro n
+    nth_rewrite 1 [hzdecomp]
+    rw [mul_pow, ← Complex.exp_nat_mul]
+    congr 1
+    · exact (Complex.ofReal_pow _ _).symm
+    · congr 1
+      push_cast
+      ring
+  have hinvpow : ∀ n : ℕ, ((z⁻¹) ^ n) =
+      (((‖z‖⁻¹ ^ n : ℝ)) : ℂ) * Complex.exp (-(↑((n:ℝ) * z.arg)) * Complex.I) := by
+    intro n
+    have hinv : z⁻¹ = ((‖z‖⁻¹ : ℝ) : ℂ) * Complex.exp (-z.arg * Complex.I) := by
+      nth_rewrite 1 [hzdecomp]
+      rw [mul_inv]
+      rw [show (((‖z‖ : ℝ) : ℂ)⁻¹) = ((‖z‖⁻¹ : ℝ) : ℂ) by
+        rw [Complex.ofReal_inv]]
+      rw [show (Complex.exp (z.arg * Complex.I))⁻¹ = Complex.exp (-z.arg * Complex.I) by
+        rw [← Complex.exp_neg]
+        congr 1
+        ring]
+    nth_rewrite 1 [hinv]
+    rw [mul_pow, ← Complex.exp_nat_mul]
+    congr 1
+    · exact (Complex.ofReal_pow _ _).symm
+    · congr 1
+      push_cast
+      ring
+  have hev : ∀ᶠ n : ℕ in Filter.atTop, 4 < ‖z‖ ^ n + (‖z‖⁻¹) ^ n := by
+    rcases lt_or_gt_of_ne hz with h | h
+    · have h1 : 1 < ‖z‖⁻¹ := (one_lt_inv₀ hr0).mpr h
+      have ht := tendsto_pow_atTop_atTop_of_one_lt h1
+      filter_upwards [ht.eventually (Filter.eventually_gt_atTop 4)] with n hn
+      have h0 : (0:ℝ) ≤ ‖z‖ ^ n := by positivity
+      linarith
+    · have ht := tendsto_pow_atTop_atTop_of_one_lt h
+      filter_upwards [ht.eventually (Filter.eventually_gt_atTop 4)] with n hn
+      have h0 : (0:ℝ) ≤ (‖z‖⁻¹) ^ n := by positivity
+      linarith
+  have hcomb : ∃ᶠ n : ℕ in Filter.atTop,
+      (1/2 : ℝ) ≤ Real.cos ((n:ℝ) * z.arg) ∧ 4 < ‖z‖ ^ n + (‖z‖⁻¹) ^ n :=
+    (frequently_cos_nat_mul_ge z.arg).and_eventually hev
+  apply hcomb.mono
+  intro n hn
+  obtain ⟨hc, hS⟩ := hn
+  have hSpos : (0:ℝ) < ‖z‖ ^ n + (‖z‖⁻¹) ^ n := by positivity
+  rw [hpow n, hinvpow n]
+  rw [show (Complex.exp (-(↑((n:ℝ) * z.arg)) * Complex.I)) =
+      Complex.exp ((↑(-((n:ℝ) * z.arg))) * Complex.I) by
+    congr 1]
+  simp only [Complex.sub_re, Complex.one_re, Complex.re_ofReal_mul,
+    Complex.exp_ofReal_mul_I_re, Real.cos_neg]
+  have hmul : (1/2 : ℝ) * (‖z‖ ^ n + (‖z‖⁻¹) ^ n) ≤
+      Real.cos (↑n * z.arg) * (‖z‖ ^ n + (‖z‖⁻¹) ^ n) :=
+    mul_le_mul_of_nonneg_right hc hSpos.le
+  have h2 : 2 < Real.cos (↑n * z.arg) * (‖z‖ ^ n + (‖z‖⁻¹) ^ n) := by
+    have h1 : (2:ℝ) < (1/2) * (‖z‖ ^ n + (‖z‖⁻¹) ^ n) := by linarith
+    linarith [hmul]
+  have h3 : 2 - ‖z‖ ^ n * Real.cos (↑n * z.arg) -
+      ‖z‖⁻¹ ^ n * Real.cos (↑n * z.arg) =
+      2 - Real.cos (↑n * z.arg) * (‖z‖ ^ n + (‖z‖⁻¹) ^ n) := by ring
+  rw [show Complex.re (2:ℂ) = 2 by norm_num, h3]
+  linarith
+
+
+/-- The mirror (`s ↦ 1 - s`) swaps the trivial zero and its partner. -/
+theorem trivialZeroPair_tumble (k : ℕ) :
+    (1 - (-(2*(k:ℂ)))) = 1 + 2*(k:ℂ) ∧ (1 - (1 + 2*(k:ℂ))) = -(2*(k:ℂ)) := by
+  constructor <;> ring
+
+/-- The pair term is strictly negative at positive order: for `a > 1` the
+    mirror sum `aⁿ + a⁻ⁿ` exceeds `2`. -/
+theorem two_sub_pow_sub_inv_pow_neg {a : ℝ} (ha : 1 < a) {n : ℕ} (hn : 0 < n) :
+    2 - a ^ n - (a⁻¹) ^ n < 0 := by
+  have ht : 1 < a ^ n := one_lt_pow₀ ha hn.ne'
+  have ht0 : 0 < a ^ n := by linarith
+  rw [inv_pow]
+  have h : 0 < (a ^ n - 1) ^ 2 / a ^ n := div_pos (pow_pos (by linarith) 2) ht0
+  have he : 2 - a ^ n - (a ^ n)⁻¹ = -((a ^ n - 1) ^ 2 / a ^ n) := by
+    field_simp
+    ring
+  rw [he]
+  linarith
+
+/-- The trivial-zero Li term at order `n`, indexed from `k = 0` for the pair
+    `-2(k+1)`, `1 + 2(k+1)`. -/
+noncomputable def trivialLiTerm (n : ℕ) (k : ℕ) : ℂ :=
+  liTerm (-(2*((k+1):ℂ))) n + liTerm (1 + 2*((k+1):ℂ)) n
+
+/-- The trivial-zero Li coefficient: the sum of the explicit pair terms. Its
+    convergence is the same open analytic question as for `liCoeff`. -/
+noncomputable def trivialLiCoeff (n : ℕ) : ℂ :=
+  ∑' k, trivialLiTerm n k
+
+set_option maxHeartbeats 1000000 in
+theorem trivialLiTerm_re_nonpos (n k : ℕ) : (trivialLiTerm n k).re ≤ 0 := by
+  unfold trivialLiTerm
+  rw [show ((k:ℂ) + 1) = ((k+1 : ℕ) : ℂ) by push_cast; ring]
+  exact liTerm_pair_trivial_re_nonpos (k+1) (Nat.succ_ne_zero k) n
+
+theorem geom_pow_sub_one_le {a : ℝ} (ha1 : 1 ≤ a) (ha2 : a ≤ 3/2) :
+    ∀ n : ℕ, a ^ n - 1 ≤ (n : ℝ) * (a - 1) * (3/2) ^ n
+  | 0 => by simp
+  | n + 1 => by
+      have ih := geom_pow_sub_one_le ha1 ha2 n
+      have ha0 : 0 ≤ a - 1 := by linarith
+      have hpow : (1:ℝ) ≤ (3/2) ^ (n+1) := one_le_pow₀ (by norm_num)
+      have h3 : (3/2:ℝ)^(n+1) = (3/2)^n * (3/2) := pow_succ _ _
+      have hfac : (0:ℝ) ≤ (n:ℝ)*(a-1)*(3/2)^n := by positivity
+      calc a ^ (n+1) - 1 = (a^n - 1) * a + (a-1) := by ring
+        _ ≤ ((n:ℝ)*(a-1)*(3/2)^n) * a + (a-1) := by
+            have h := mul_le_mul_of_nonneg_right ih (by linarith : (0:ℝ) ≤ a)
+            linarith
+        _ ≤ ((n:ℝ)*(a-1)*(3/2)^n) * (3/2) + (a-1) := by
+            have h := mul_le_mul_of_nonneg_left ha2 hfac
+            linarith
+        _ = (a-1) * ((n:ℝ)*(3/2)^(n+1) + 1) := by rw [h3]; ring
+        _ ≤ (a-1) * ((n:ℝ)*(3/2)^(n+1) + (3/2)^(n+1)) := by
+            have h : (0:ℝ) ≤ (a-1) := ha0
+            nlinarith [hpow]
+        _ = (((n+1 : ℕ)) : ℝ) * (a-1) * (3/2)^(n+1) := by push_cast; ring
+
+theorem two_sub_pow_sub_inv_pow_abs_le {a : ℝ} (ha1 : 1 ≤ a) (ha2 : a ≤ 3/2) (n : ℕ) :
+    |2 - a ^ n - (a⁻¹) ^ n| ≤ (n : ℝ)^2 * (3/2)^(2*n) * (a - 1)^2 := by
+  have ha0 : (0:ℝ) < a := by linarith
+  have ht0 : 0 < a ^ n := pow_pos ha0 n
+  have hle : 2 - a ^ n - (a⁻¹) ^ n ≤ 0 := two_sub_pow_sub_inv_pow_nonpos ha1 n
+  have heq : -(2 - a ^ n - (a⁻¹) ^ n) = (a^n - 1)^2 / a^n := by
+    rw [inv_pow]
+    field_simp
+    ring
+  rw [abs_of_nonpos hle, heq]
+  have hdiv : (a^n - 1)^2 / a^n ≤ (a^n - 1)^2 := by
+    rw [div_le_iff₀ ht0]
+    have ht1 : 1 ≤ a ^ n := one_le_pow₀ ha1
+    nlinarith [sq_nonneg (a^n - 1)]
+  have hstep : a ^ n - 1 ≤ (n:ℝ)*(a-1)*(3/2)^n := geom_pow_sub_one_le ha1 ha2 n
+  have hsquared : (a^n - 1)^2 ≤ ((n:ℝ)*(a-1))^2 * ((3/2)^n)^2 := by
+    have hu : 0 ≤ a^n - 1 := by
+      have h1 : (1:ℝ) ≤ a ^ n := one_le_pow₀ ha1
+      linarith
+    have hv : 0 ≤ (n:ℝ)*(a-1)*(3/2)^n := by
+      have h1 : (0:ℝ) ≤ (a-1) := by linarith
+      positivity
+    calc (a^n - 1)^2 ≤ ((n:ℝ)*(a-1)*(3/2)^n)^2 := pow_le_pow_left₀ hu hstep 2
+      _ = ((n:ℝ)*(a-1))^2 * ((3/2)^n)^2 := by ring
+  have hpow2 : (((3/2 : ℝ)^n)^2) ≤ (3/2 : ℝ)^(2*n) := by
+    rw [← pow_mul]
+    apply pow_le_pow_right₀ (by norm_num)
+    omega
+  calc (a^n - 1)^2 / a^n ≤ (a^n - 1)^2 := hdiv
+    _ ≤ ((n:ℝ)*(a-1))^2 * ((3/2)^n)^2 := hsquared
+    _ ≤ ((n:ℝ)*(a-1))^2 * (3/2)^(2*n) :=
+        mul_le_mul_of_nonneg_left hpow2 (by positivity)
+    _ = (n:ℝ)^2 * (3/2)^(2*n) * (a-1)^2 := by ring
+
+/-- The same bound with the parameter written as `x`: for `x ≥ 1`,
+    `|2 - aⁿ - a⁻ⁿ| ≤ n² (3/2)^{2n} / (4x²)` at `a = (2x+1)/(2x)`. -/
+theorem abs_two_sub_pow_sub_inv_pow_le_one {n : ℕ} {x : ℝ} (hx : 1 ≤ x) :
+    |2 - ((2*x+1)/(2*x)) ^ n - (((2*x+1)/(2*x))⁻¹) ^ n| ≤
+      (n:ℝ)^2 * (3/2:ℝ)^(2*n) * (1/(2*x))^2 := by
+  have hx0 : (0:ℝ) < x := by linarith
+  have ha1 : (1:ℝ) ≤ (2*x+1)/(2*x) := by
+    rw [le_div_iff₀ (by positivity)]
+    linarith
+  have ha2 : (2*x+1)/(2*x) ≤ 3/2 := by
+    rw [div_le_iff₀ (by positivity)]
+    linarith
+  have h := two_sub_pow_sub_inv_pow_abs_le ha1 ha2 n
+  have hsub : (2*x+1)/(2*x) - 1 = 1/(2*x) := by
+    field_simp
+    ring
+  rwa [hsub] at h
+
+theorem summable_one_div_succ_sq :
+    Summable fun k : ℕ => ((((k+1 : ℕ)) : ℝ)^2)⁻¹ :=
+  (Real.summable_nat_pow_inv (p := 2)).mpr (by norm_num) |>.comp_injective
+    (fun a b h => by omega)
+
+theorem summable_trivialLiTerm (n : ℕ) : Summable fun k => trivialLiTerm n k := by
+  have hbound : ∀ k, ‖trivialLiTerm n k‖ ≤
+      ((n:ℝ)^2 * (3/2:ℝ)^(2*n) / 4) * (((((k+1 : ℕ)) : ℝ)^2)⁻¹) := by
+    intro k
+    set x : ℝ := ((k+1 : ℕ) : ℝ) with hx
+    have hx1 : (1:ℝ) ≤ x := by
+      rw [hx]
+      exact_mod_cast Nat.succ_le_succ (Nat.zero_le k)
+    have heq : trivialLiTerm n k =
+        Complex.ofReal (2 - ((2*x+1)/(2*x))^n - (((2*x+1)/(2*x))⁻¹)^n) := by
+      unfold trivialLiTerm
+      rw [show ((k:ℂ)+1) = ((k+1 : ℕ) : ℂ) by push_cast; ring]
+      have hp := liTerm_pair_trivial (k+1) (Nat.succ_ne_zero k) n
+      rw [← hx] at hp
+      rw [hp]
+      congr 1
+      rw [inv_div]
+    rw [heq, Complex.norm_real, Real.norm_eq_abs]
+    have h := abs_two_sub_pow_sub_inv_pow_le_one (n := n) hx1
+    calc |2 - ((2*x+1)/(2*x)) ^ n - (((2*x+1)/(2*x))⁻¹) ^ n|
+        ≤ (n:ℝ)^2 * (3/2:ℝ)^(2*n) * (1/(2*x))^2 := h
+      _ = ((n:ℝ)^2 * (3/2:ℝ)^(2*n) / 4) * (x^2)⁻¹ := by
+          field_simp
+          ring
+  exact Summable.of_norm_bounded (summable_one_div_succ_sq.mul_left _) hbound
+
+theorem trivialLiCoeff_re_nonpos (n : ℕ) : (trivialLiCoeff n).re ≤ 0 := by
+  rw [trivialLiCoeff, Complex.re_tsum (summable_trivialLiTerm n)]
+  exact tsum_nonpos (fun k => trivialLiTerm_re_nonpos n k)
+
+
+/-- Finite-sum form: any finite set of trivial-zero pairs contributes a
+    nonpositive real part. -/
+theorem trivialLi_sum_re_nonpos (s : Finset ℕ) (n : ℕ) :
+    (∑ k ∈ s, trivialLiTerm n k).re ≤ 0 := by
+  have h : (∑ k ∈ s, trivialLiTerm n k).re = ∑ k ∈ s, (trivialLiTerm n k).re := by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih =>
+        rw [Finset.sum_insert ha, Finset.sum_insert ha, Complex.add_re, ih]
+  rw [h]
+  exact Finset.sum_nonpos (fun k _ => trivialLiTerm_re_nonpos n k)
+
+/-- The trivial-zero pair term is real: the mirror pairs it with its conjugate. -/
+theorem trivialLiTerm_im (n k : ℕ) : (trivialLiTerm n k).im = 0 := by
+  unfold trivialLiTerm
+  rw [show ((k:ℂ) + 1) = ((k+1 : ℕ) : ℂ) by push_cast; ring]
+  rw [liTerm_pair_trivial (k+1) (Nat.succ_ne_zero k) n]
+  exact Complex.ofReal_im _
+
+/-- At positive order the trivial-zero contribution is strictly negative (an
+    "intentional" strict sign, not just nonpositivity). -/
+theorem trivialLiTerm_re_neg {n k : ℕ} (hn : 0 < n) : (trivialLiTerm n k).re < 0 := by
+  unfold trivialLiTerm
+  rw [show ((k:ℂ) + 1) = ((k+1 : ℕ) : ℂ) by push_cast; ring]
+  rw [liTerm_pair_trivial (k+1) (Nat.succ_ne_zero k) n, Complex.ofReal_re]
+  have hk : (0:ℝ) < ((k+1 : ℕ) : ℝ) := by positivity
+  have ha : (1:ℝ) < (2*((k+1 : ℕ) : ℝ)+1)/(2*((k+1 : ℕ) : ℝ)) := by
+    rw [lt_div_iff₀ (by positivity)]
+    linarith
+  have hb : ((2*((k+1 : ℕ) : ℝ))/(2*((k+1 : ℕ) : ℝ)+1)) =
+      ((2*((k+1 : ℕ) : ℝ)+1)/(2*((k+1 : ℕ) : ℝ)))⁻¹ := by
+    rw [inv_div]
+  rw [hb]
+  exact two_sub_pow_sub_inv_pow_neg ha hn
+
+
+/-! ## Zero counting from growth (Jensen)
+
+Mathlib already has Jensen's inequality for the divisor of an analytic function
+(`AnalyticOnNhd.sum_divisor_le`). It gives the missing zero-counting step of Z2
+directly: a growth bound on the circle yields `N(T) = O(T log T)`. The remaining
+gap for Z2 is only the growth bound of `ξ` itself.
+-/
+
+theorem sum_divisor_le_of_growth {f : ℂ → ℂ} {M : ℝ → ℝ} {A B : ℝ} (hA : 0 ≤ A)
+    (hf : AnalyticOnNhd ℂ f Set.univ) (hf0 : f 0 ≠ 0)
+    (hM1 : ∀ R : ℝ, 2 ≤ R → 1 ≤ M R)
+    (hMlog : ∀ R : ℝ, 2 ≤ R → Real.log (M R) ≤ A * R * Real.log R + B)
+    (hbound : ∀ z : ℂ, ‖f z‖ ≤ M ‖z‖) {T : ℝ} (hT : 2 ≤ T) :
+    (∑ᶠ u, MeromorphicOn.divisor f (Metric.closedBall 0 T) u) ≤
+      (A * (2*T) * Real.log (2*T) + B - Real.log ‖f 0‖) / Real.log 2 := by
+  have h2T : (0:ℝ) < 2*T := by linarith
+  have hT0 : (0:ℝ) < T := by linarith
+  have h := AnalyticOnNhd.sum_divisor_le (c := 0) (r := T) (R := 2*T) (M := M (2*T))
+    (by positivity) (by rw [abs_of_pos hT0, abs_of_pos h2T]; linarith)
+    (hM1 _ (by linarith)) (hf.mono (by intro x _; exact Set.mem_univ x)) hf0 ?_
+  · have hlog : Real.log ((2*T)/T) = Real.log 2 := by
+      have h2 : (2*T)/T = 2 := by field_simp
+      rw [h2]
+    rw [hlog] at h
+    rw [abs_of_pos hT0] at h
+    have hMne : M (2*T) ≠ 0 := by
+      have h1 := hM1 (2*T) (by linarith)
+      linarith
+    rw [Real.log_div hMne (norm_ne_zero_iff.mpr hf0)] at h
+    refine h.trans ?_
+    apply div_le_div_of_nonneg_right _ (Real.log_pos (by norm_num : (1:ℝ) < 2)).le
+    linarith [hMlog (2*T) (by linarith)]
+  · intro z hz
+    rw [mem_sphere_zero_iff_norm] at hz
+    have hzR : ‖z‖ = 2*T := by rw [hz, abs_of_pos h2T]
+    have := hbound z
+    rwa [hzR] at this
+
+/-- In the half-plane of absolute convergence, ζ is dominated by its
+    Dirichlet series at the real part: `‖ζ s‖ ≤ Σ n^{-re s}`. -/
+theorem norm_riemannZeta_le_tsum {s : ℂ} (hs : 1 < s.re) :
+    ‖riemannZeta s‖ ≤ ∑' n : ℕ, ((n : ℝ) ^ s.re)⁻¹ := by
+  rw [← LSeries_one_eq_riemannZeta hs]
+  unfold LSeries
+  have hsumm : Summable fun n : ℕ => ‖LSeries.term (fun _ => (1:ℂ)) s n‖ := by
+    have h : Summable fun n : ℕ => ((n : ℝ) ^ s.re)⁻¹ :=
+      Real.summable_nat_rpow_inv.mpr hs
+    refine h.congr (fun n => ?_)
+    rw [LSeries.term_def]
+    rcases eq_or_ne n 0 with rfl | hn
+    · rw [if_pos rfl]
+      simp only [norm_zero, Nat.cast_zero]
+      rw [Real.zero_rpow (by linarith), inv_zero]
+    · rw [if_neg hn, norm_div, norm_one,
+        Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hn)]
+      simp
+  refine (norm_tsum_le_tsum_norm hsumm).trans (le_of_eq ?_)
+  apply tsum_congr
+  intro n
+  rw [LSeries.term_def]
+  rcases eq_or_ne n 0 with rfl | hn
+  · rw [if_pos rfl]
+    simp only [norm_zero, Nat.cast_zero]
+    rw [Real.zero_rpow (by linarith), inv_zero]
+  · rw [if_neg hn, norm_div, norm_one,
+      Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hn)]
+    simp
+
+set_option maxHeartbeats 1000000 in
+/-- On `re s ≥ 2`, ζ is bounded by `2` (the `p = 2` series). -/
+theorem norm_riemannZeta_le_two {s : ℂ} (hs : 2 ≤ s.re) : ‖riemannZeta s‖ ≤ 2 := by
+  refine (norm_riemannZeta_le_tsum (by linarith)).trans ?_
+  have h2 : Summable fun n : ℕ => ((n : ℝ) ^ (2:ℝ))⁻¹ :=
+    Real.summable_nat_rpow_inv.mpr (by norm_num)
+  have hσ : Summable fun n : ℕ => ((n : ℝ) ^ s.re)⁻¹ :=
+    Real.summable_nat_rpow_inv.mpr (by linarith)
+  have hle : (∑' n : ℕ, ((n : ℝ) ^ s.re)⁻¹) ≤ ∑' n : ℕ, ((n : ℝ) ^ (2:ℝ))⁻¹ := by
+    apply hσ.tsum_le_tsum (g := fun n : ℕ => ((n : ℝ) ^ (2:ℝ))⁻¹) ?_ h2
+    intro n
+    rcases eq_or_ne n 0 with rfl | hn
+    · rw [Nat.cast_zero, Real.zero_rpow (by linarith), Real.zero_rpow (by norm_num)]
+    · have hn1 : (1:ℝ) ≤ n := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
+      have hpos : (0:ℝ) < (n:ℝ) := by linarith
+      have hmono : (n:ℝ) ^ (2:ℝ) ≤ (n:ℝ) ^ s.re :=
+        Real.rpow_le_rpow_of_exponent_le hn1 hs
+      exact (inv_le_inv₀ (Real.rpow_pos_of_pos hpos _)
+        (Real.rpow_pos_of_pos hpos _)).mpr hmono
+  refine hle.trans ?_
+  have hz := hasSum_zeta_nat (k := 1) (by norm_num)
+  have hval : (∑' n : ℕ, ((n : ℝ) ^ (2:ℝ))⁻¹) = Real.pi ^ 2 / 6 := by
+    have hfun : (fun n : ℕ => ((n : ℝ) ^ (2:ℝ))⁻¹) = fun n : ℕ => 1 / (n:ℝ)^(2*1) := by
+      funext n
+      rw [show (2*1 : ℕ) = 2 by norm_num, one_div]
+      norm_num
+    rw [hfun, hz.tsum_eq]
+    norm_num [bernoulli_two]
+    ring
+  rw [hval]
+  nlinarith [Real.pi_lt_d4, Real.pi_pos]
+
+
+/-- The same bound in the `O(T log T)` envelope. -/
+theorem sum_divisor_le_of_growth' {f : ℂ → ℂ} {M : ℝ → ℝ} {A B : ℝ} (hA : 0 ≤ A)
+    (hf : AnalyticOnNhd ℂ f Set.univ) (hf0 : f 0 ≠ 0)
+    (hM1 : ∀ R : ℝ, 2 ≤ R → 1 ≤ M R)
+    (hMlog : ∀ R : ℝ, 2 ≤ R → Real.log (M R) ≤ A * R * Real.log R + B)
+    (hbound : ∀ z : ℂ, ‖f z‖ ≤ M ‖z‖) {T : ℝ} (hT : 2 ≤ T) :
+    (∑ᶠ u, MeromorphicOn.divisor f (Metric.closedBall 0 T) u) ≤
+      ((2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) / Real.log 2 + 1) *
+        T * (Real.log T + 1) := by
+  refine (sum_divisor_le_of_growth hA hf hf0 hM1 hMlog hbound hT).trans ?_
+  have hlogT : 0 ≤ Real.log T := Real.log_nonneg (by linarith)
+  have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have hT1 : (1:ℝ) ≤ T := by linarith
+  have hfac : (1:ℝ) ≤ T * (Real.log T + 1) := by
+    have : (0:ℝ) ≤ Real.log T := hlogT
+    nlinarith
+  have hlog2T : Real.log (2*T) = Real.log 2 + Real.log T := by
+    rw [Real.log_mul (by norm_num) (by linarith)]
+  have hlog2T' : Real.log 2 + Real.log T ≤ (Real.log 2 + 1) * (Real.log T + 1) := by
+    nlinarith
+  have hnum : A * (2*T) * Real.log (2*T) + B - Real.log ‖f 0‖ ≤
+      (2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) * T * (Real.log T + 1) := by
+    rw [hlog2T]
+    have h1 : A * (2*T) * (Real.log 2 + Real.log T) ≤
+        A * (2*T) * ((Real.log 2 + 1) * (Real.log T + 1)) := by
+      apply mul_le_mul_of_nonneg_left hlog2T'
+      exact mul_nonneg hA (by positivity)
+    have h2 : B - Real.log ‖f 0‖ ≤ |B| + |Real.log ‖f 0‖| :=
+      (le_abs_self _).trans (abs_sub B (Real.log ‖f 0‖))
+    have h3 : (|B| + |Real.log ‖f 0‖|) * 1 ≤
+        (|B| + |Real.log ‖f 0‖|) * (T * (Real.log T + 1)) :=
+      mul_le_mul_of_nonneg_left hfac (add_nonneg (abs_nonneg _) (abs_nonneg _))
+    nlinarith
+
+  rw [div_le_iff₀ (Real.log_pos (by norm_num : (1:ℝ) < 2))]
+  have hX : (0:ℝ) ≤ 2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖| := by positivity
+  have hF : (0:ℝ) ≤ T * (Real.log T + 1) := by positivity
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hstep : (2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) * (T * (Real.log T + 1))
+      ≤ ((2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) / Real.log 2 + 1) *
+        (T * (Real.log T + 1)) * Real.log 2 := by
+    have he : ((2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) / Real.log 2 + 1) *
+        (T * (Real.log T + 1)) * Real.log 2
+        = (2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) * (T * (Real.log T + 1)) +
+          (T * (Real.log T + 1)) * Real.log 2 := by
+      field_simp
+    rw [he]
+    have := mul_nonneg hF hlog2.le
+    linarith
+  calc A * (2*T) * Real.log (2*T) + B - Real.log ‖f 0‖
+      ≤ (2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) * T * (Real.log T + 1) := hnum
+    _ = (2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) * (T * (Real.log T + 1)) := by
+        ring
+    _ ≤ ((2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖f 0‖|) / Real.log 2 + 1) *
+          T * (Real.log T + 1) * Real.log 2 := by
+        convert hstep using 1
+        ring
+
+
+set_option maxHeartbeats 1000000 in
+theorem completedRiemannZeta₀_zero_ne : completedRiemannZeta₀ 0 ≠ 0 := by
+  have hcast : completedRiemannZeta₀ 0 =
+      (((Real.eulerMascheroniConstant - Real.log (4 * Real.pi))/2 + 1 : ℝ) : ℂ) := by
+    rw [completedRiemannZeta₀_zero]
+    have h4 : (4 * (Real.pi : ℂ)) = ((4 * Real.pi : ℝ) : ℂ) := by
+      push_cast
+      ring
+    rw [h4, ← Complex.ofReal_log (x := 4 * Real.pi) (by positivity)]
+    push_cast
+    ring
+  intro h
+  rw [hcast] at h
+  have hreal : (Real.eulerMascheroniConstant - Real.log (4 * Real.pi))/2 + 1 = 0 :=
+    Complex.ofReal_eq_zero.mp h
+  have hγlow : (0.53497069 : ℝ) < Real.eulerMascheroniConstant := by
+    have h1 := Real.eulerMascheroniSeq_lt_eulerMascheroniConstant 11
+    have hseq : Real.eulerMascheroniSeq 11 = (harmonic 11 : ℝ) - Real.log 12 := by
+      rw [Real.eulerMascheroniSeq]
+      norm_num
+    rw [hseq] at h1
+    have hH : (3.0198773448 : ℝ) < (harmonic 11 : ℝ) := by norm_num [_root_.harmonic]
+    have hlog12 : Real.log 12 < 2.4849066504 := by
+      have h2 := Real.log_two_lt_d9
+      have h3 := Real.log_three_lt_d9
+      have h12 : (12:ℝ) = 2^2 * 3 := by norm_num
+      rw [h12, Real.log_mul (by positivity) (by positivity), Real.log_pow]
+      push_cast
+      nlinarith
+    linarith
+  have hlogπ : Real.log Real.pi ≤ Real.log 3 + (Real.pi/3 - 1) := by
+    have h3pos : (0:ℝ) < Real.pi / 3 := by positivity
+    have h1 : Real.log (Real.pi/3) ≤ Real.pi/3 - 1 := Real.log_le_sub_one_of_pos h3pos
+    have h2 : Real.log (Real.pi/3) = Real.log Real.pi - Real.log 3 := by
+      rw [Real.log_div (by positivity) (by norm_num : (3:ℝ) ≠ 0)]
+    linarith
+  have hpi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have h2 := Real.log_two_lt_d9
+  have h3 := Real.log_three_lt_d9
+  have hlog4pi : Real.log (4 * Real.pi) = 2 * Real.log 2 + Real.log Real.pi := by
+    rw [Real.log_mul (by norm_num) (by positivity),
+      show (4:ℝ) = 2^2 by norm_num, Real.log_pow]
+    norm_num
+  nlinarith
+
+theorem norm_Gamma_le_Gamma_re {s : ℂ} (hs : 0 < s.re) :
+    ‖Complex.Gamma s‖ ≤ Real.Gamma s.re := by
+  rw [Complex.Gamma_eq_integral hs, Real.Gamma_eq_integral hs, Complex.GammaIntegral]
+  refine (MeasureTheory.norm_integral_le_integral_norm _).trans (le_of_eq ?_)
+  apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+  intro x hx
+  have hx0 : (0:ℝ) < x := hx
+  simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (Real.exp_pos _).le, Complex.norm_cpow_eq_rpow_re_of_pos hx0,
+    Complex.sub_re, Complex.one_re]
+
+/-- On `[1/2, 3/2]` the real Gamma is at most `√π`, by convexity and the two
+    endpoint values. -/
+theorem Gamma_re_le_sqrt_pi {x : ℝ} (h1 : 1/2 ≤ x) (h2 : x ≤ 3/2) :
+    Real.Gamma x ≤ Real.sqrt Real.pi := by
+  have hconv := Real.convexOn_Gamma
+  have ha : (0:ℝ) ≤ 3/2 - x := by linarith
+  have hb : (0:ℝ) ≤ x - 1/2 := by linarith
+  have hab : (3/2 - x) + (x - 1/2) = 1 := by ring
+  have h := hconv.2 (by norm_num : (1/2:ℝ) ∈ Set.Ioi 0)
+    (by norm_num : (3/2:ℝ) ∈ Set.Ioi 0) ha hb hab
+  have hx : (3/2 - x) • (1/2:ℝ) + (x - 1/2) • (3/2:ℝ) = x := by
+    rw [smul_eq_mul, smul_eq_mul]
+    ring
+  rw [hx] at h
+  have hg1 : Real.Gamma (1/2) = Real.sqrt Real.pi := Real.Gamma_one_half_eq
+  have hg2 : Real.Gamma (3/2) = Real.sqrt Real.pi / 2 := by
+    rw [show (3/2:ℝ) = 1/2 + 1 by ring, Real.Gamma_add_one (by norm_num), hg1]
+    ring
+  rw [hg1, hg2] at h
+  have hsp : 0 ≤ Real.sqrt Real.pi := Real.sqrt_nonneg _
+  rw [smul_eq_mul, smul_eq_mul] at h
+  nlinarith
+
+/-- Combined: on the vertical strip `1/2 ≤ re s ≤ 3/2` the complex Gamma is
+    bounded by `√π`. -/
+theorem norm_Gamma_le_sqrt_pi {s : ℂ} (h1 : 1/2 ≤ s.re) (h2 : s.re ≤ 3/2) :
+    ‖Complex.Gamma s‖ ≤ Real.sqrt Real.pi :=
+  (norm_Gamma_le_Gamma_re (by linarith)).trans (Gamma_re_le_sqrt_pi h1 h2)
+
+
+/-- Z2 reduction: if the completed zeta grows at most like `exp (A R log R + B)`
+    on circles, the number of its zeros in the disk of radius `T` is `O(T log T)`.
+    This is the whole counting half of Z2; the only missing input is the growth
+    estimate for `ξ` itself. -/
+theorem zeroCount_le_of_xi_growth {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hbound : ∀ z : ℂ, ‖completedRiemannZeta₀ z‖ ≤
+      Real.exp (A * ‖z‖ * Real.log ‖z‖ + B)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 2 ≤ T →
+      (∑ᶠ u, MeromorphicOn.divisor completedRiemannZeta₀ (Metric.closedBall 0 T) u) ≤
+        C * T * (Real.log T + 1) := by
+  have hf : AnalyticOnNhd ℂ completedRiemannZeta₀ Set.univ :=
+    differentiable_completedZeta₀.differentiableOn.analyticOnNhd isOpen_univ
+  have hM1 : ∀ R : ℝ, 2 ≤ R → 1 ≤ Real.exp (A * R * Real.log R + B) := by
+    intro R hR
+    apply Real.one_le_exp
+    have h0 : (0:ℝ) ≤ Real.log R := Real.log_nonneg (by linarith)
+    positivity
+  have hMlog : ∀ R : ℝ, 2 ≤ R →
+      Real.log (Real.exp (A * R * Real.log R + B)) ≤ A * R * Real.log R + B :=
+    fun R _ => (Real.log_exp _).le
+  refine ⟨(2 * A * (Real.log 2 + 1) + |B| +
+    |Real.log ‖completedRiemannZeta₀ 0‖|) / Real.log 2 + 1, ?_, ?_⟩
+  · have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hX : 0 ≤ 2 * A * (Real.log 2 + 1) + |B| + |Real.log ‖completedRiemannZeta₀ 0‖| := by
+      positivity
+    have := div_nonneg hX hlog2.le
+    linarith
+  · intro T hT
+    exact sum_divisor_le_of_growth' hA hf completedRiemannZeta₀_zero_ne hM1 hMlog hbound hT
+
+
+/-- On the line `re s = 3`, the completed zeta is bounded by a constant. -/
+theorem norm_completedRiemannZeta₀_le_on_re_three {s : ℂ} (hs : s.re = 3) :
+    ‖completedRiemannZeta₀ s‖ ≤ 2 / Real.pi + 5 / 6 := by
+  have hs0 : s ≠ 0 := by
+    intro h
+    rw [h] at hs
+    norm_num at hs
+  have hs1 : s ≠ 1 := by
+    intro h
+    rw [h] at hs
+    norm_num at hs
+  have hGammaR : Complex.Gammaℝ s ≠ 0 := by
+    unfold Complex.Gammaℝ
+    apply mul_ne_zero
+    · intro h
+      have h1 : ‖((Real.pi : ℂ) ^ (-s / 2))‖ = 0 := by rw [h]; simp
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos] at h1
+      have h2 : (0:ℝ) < Real.pi ^ ((-s/2).re) := Real.rpow_pos_of_pos Real.pi_pos _
+      linarith
+    · apply Complex.Gamma_ne_zero
+      intro m hm
+      have h := congrArg Complex.re hm
+      simp at h
+      linarith
+  have hLam : completedRiemannZeta₀ s =
+      riemannZeta s * Complex.Gammaℝ s + 1 / s + 1 / (1 - s) := by
+    have h1 : riemannZeta s = completedRiemannZeta s / Complex.Gammaℝ s :=
+      riemannZeta_def_of_ne_zero hs0
+    have h2 : completedRiemannZeta s = completedRiemannZeta₀ s - 1 / s - 1 / (1 - s) :=
+      completedRiemannZeta_eq s
+    rw [h1, h2]
+    field_simp
+    ring
+  rw [hLam]
+  have hG : ‖Complex.Gammaℝ s‖ ≤ Real.pi ^ (-3/2:ℝ) * Real.sqrt Real.pi := by
+    unfold Complex.Gammaℝ
+    rw [norm_mul]
+    have h1 : ‖((Real.pi : ℂ) ^ (-s / 2))‖ = Real.pi ^ (-3/2 : ℝ) := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos]
+      congr 1
+      simp [hs]
+    rw [h1]
+    apply mul_le_mul_of_nonneg_left ?_ (by positivity)
+    apply norm_Gamma_le_sqrt_pi
+    · have h : (s/2).re = 3/2 := by simp [hs]
+      rw [h]; norm_num
+    · have h : (s/2).re = 3/2 := by simp [hs]
+      rw [h]
+  have hz : ‖riemannZeta s‖ ≤ 2 := norm_riemannZeta_le_two (by rw [hs]; norm_num)
+  have h1s : ‖(1:ℂ) / s‖ ≤ 1 / 3 := by
+    rw [norm_div, norm_one]
+    have h3 : (3:ℝ) ≤ ‖s‖ := by
+      have := Complex.re_le_norm s
+      rw [hs] at this
+      linarith
+    exact one_div_le_one_div_of_le (by norm_num) h3
+  have h1s' : ‖(1:ℂ) / (1 - s)‖ ≤ 1 / 2 := by
+    rw [norm_div, norm_one]
+    have h2 : (2:ℝ) ≤ ‖1 - s‖ := by
+      have h := Complex.abs_re_le_norm (1 - s)
+      simp only [Complex.sub_re, Complex.one_re] at h
+      rw [hs] at h
+      rw [show (1 - 3 : ℝ) = -2 by norm_num, abs_neg,
+        abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)] at h
+      linarith
+    exact one_div_le_one_div_of_le (by norm_num) h2
+  have htri : ‖riemannZeta s * Complex.Gammaℝ s + 1 / s + 1 / (1 - s)‖ ≤
+      ‖riemannZeta s‖ * ‖Complex.Gammaℝ s‖ + (1 / 3 + 1 / 2) := by
+    calc ‖riemannZeta s * Complex.Gammaℝ s + 1 / s + 1 / (1 - s)‖
+        ≤ ‖riemannZeta s * Complex.Gammaℝ s + 1 / s‖ + ‖1 / (1 - s)‖ := norm_add_le _ _
+      _ ≤ (‖riemannZeta s * Complex.Gammaℝ s‖ + ‖1 / s‖) + ‖1 / (1 - s)‖ := by
+          have := norm_add_le (riemannZeta s * Complex.Gammaℝ s) (1 / s)
+          linarith
+      _ = ‖riemannZeta s‖ * ‖Complex.Gammaℝ s‖ + (‖1 / s‖ + ‖1 / (1 - s)‖) := by
+          rw [norm_mul]; ring
+      _ ≤ ‖riemannZeta s‖ * ‖Complex.Gammaℝ s‖ + (1 / 3 + 1 / 2) := by
+          have := add_le_add h1s h1s'
+          linarith
+  refine htri.trans ?_
+  have hprod : ‖riemannZeta s‖ * ‖Complex.Gammaℝ s‖ ≤ 2 * (Real.pi ^ (-3/2:ℝ) * Real.sqrt Real.pi) := by
+    apply mul_le_mul hz hG (norm_nonneg _) (by norm_num)
+  have hpi : 2 * (Real.pi ^ (-3/2:ℝ) * Real.sqrt Real.pi) = 2 / Real.pi := by
+    have hsqrt : Real.sqrt Real.pi = Real.pi ^ (1/2:ℝ) := Real.sqrt_eq_rpow ..
+    rw [hsqrt]
+    have hcombine : Real.pi ^ (-3/2:ℝ) * Real.pi ^ (1/2:ℝ) = Real.pi ^ (-1:ℝ) := by
+      rw [← Real.rpow_add Real.pi_pos]
+      norm_num
+    rw [hcombine, Real.rpow_neg_one]
+    ring
+  nlinarith [hprod]
+
+/-- Mirror of the boundary bound at `re = -2` via the functional equation. -/
+theorem norm_completedRiemannZeta₀_le_on_re_neg_two {s : ℂ} (hs : s.re = -2) :
+    ‖completedRiemannZeta₀ s‖ ≤ 2 / Real.pi + 5 / 6 := by
+  have h := norm_completedRiemannZeta₀_le_on_re_three (s := 1 - s) (by rw [Complex.sub_re, Complex.one_re, hs]; norm_num)
+  rwa [completedRiemannZeta₀_one_sub] at h
+
+
 /-! ## The requirements of `H_bridge`
 
 The typed form read in reverse: every field is a necessary consequence of
@@ -1491,6 +3059,8 @@ structure HBridgeRequirements : Prop where
   /-- No zero is left of the line (the one-sided bridge). -/
   no_left : ∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s →
     0 ≤ FortyTwoI.Analytic.Departure s
+  /-- The Li modulus sits on the unit circle at every non-trivial zero. -/
+  li_unit : ∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s → ‖1 - 1 / s‖ = 1
 
 theorem hBridgeRequirements_of_h_bridge (h : FortyTwoI.Analytic.H_bridge) :
     HBridgeRequirements where
@@ -1509,6 +3079,13 @@ theorem hBridgeRequirements_of_h_bridge (h : FortyTwoI.Analytic.H_bridge) :
     have hd : FortyTwoI.Analytic.Departure s = 0 :=
       (FortyTwoI.Analytic.departure_eq_zero_iff s).mpr (FortyTwoI.Analytic.h_pos h s hs)
     linarith
+  li_unit := fun s hs => by
+    have hs0 : s ≠ 0 := by
+      intro hzero
+      have h0 : 0 < s.re := hs.2.2.1
+      rw [hzero] at h0
+      simp at h0
+    exact (norm_one_sub_inv_eq_one_iff hs0).mpr (FortyTwoI.Analytic.h_pos h s hs)
 
 theorem h_bridge_of_requirements (r : HBridgeRequirements) :
     FortyTwoI.Analytic.H_bridge :=
@@ -1958,6 +3535,45 @@ theorem collapse_iff_complete_in_P {L : Type*} {P NP NC : Set L}
   · intro heq
     obtain ⟨l, hl⟩ := hne
     exact ⟨l, hl, heq ▸ hNC hl⟩
+
+/-- The intermediate zone: what is in `NP` but neither in `P` nor NP-complete. -/
+def NPI {L : Type*} (P NP NC : Set L) : Set L := NP \ (P ∪ NC)
+
+/-- If `P ≠ NP`, no NP-complete language is in `P`: the collapse is exactly
+    completeness landing in `P`. -/
+theorem disjoint_P_NPC_of_ne {L : Type*} {P NP NC : Set L}
+    (hPN : P ⊆ NP) (hNC : NC ⊆ NP) (hne : NC.Nonempty)
+    (hcomplete : ∀ l ∈ NC, l ∈ P → NP ⊆ P) (hneq : P ≠ NP) :
+    Disjoint P NC := by
+  rw [Set.disjoint_left]
+  intro l hlp hlnc
+  exact hneq ((collapse_iff_complete_in_P hPN hNC hne hcomplete).mp ⟨l, hlnc, hlp⟩)
+
+/-- Three-zone partition of `NP`: assuming `P ≠ NP`, `NP` splits into the
+    pairwise disjoint zones `P`, `NPC` and `NPI = NP \ (P ∪ NPC)`. -/
+theorem np_three_zone_partition {L : Type*} {P NP NC : Set L}
+    (hPN : P ⊆ NP) (hNC : NC ⊆ NP) (hne : NC.Nonempty)
+    (hcomplete : ∀ l ∈ NC, l ∈ P → NP ⊆ P) (hneq : P ≠ NP) :
+    NP = P ∪ NC ∪ NPI P NP NC ∧ Disjoint P NC ∧
+      Disjoint P (NPI P NP NC) ∧ Disjoint NC (NPI P NP NC) := by
+  refine ⟨?_, disjoint_P_NPC_of_ne hPN hNC hne hcomplete hneq, ?_, ?_⟩
+  · ext l
+    constructor
+    · intro hl
+      by_cases h : l ∈ P ∪ NC
+      · exact Or.inl h
+      · exact Or.inr ⟨hl, h⟩
+    · rintro (h | ⟨hl, _⟩)
+      · rcases h with hp | hc
+        · exact hPN hp
+        · exact hNC hc
+      · exact hl
+  · rw [Set.disjoint_left]
+    intro l hlp hl
+    exact hl.2 (Or.inl hlp)
+  · rw [Set.disjoint_left]
+    intro l hlc hl
+    exact hl.2 (Or.inr hlc)
 
 /-! ## Shared seams
 

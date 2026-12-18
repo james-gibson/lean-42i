@@ -33,11 +33,19 @@ theorem wave_pipeline_receipt : True := by
   have _ := @FortyTwoI.WobbleWavePipeline.primorial_first100PrimesRev
   have _ := @FortyTwoI.WobbleWavePipeline.trivialZeroMargin_pos
   have _ := @FortyTwoI.WobbleWavePipeline.robinSplitCriterion_scope
-  have _ := @FortyTwoI.WobbleWavePipeline.robin_inequality_fails_at_one
+  have _ := @FortyTwoI.WobbleWavePipeline.sigma_twelve
+  have _ := @FortyTwoI.WobbleWavePipeline.sigma_5040
+  have _ := @FortyTwoI.WobbleWavePipeline.exp_eulerMascheroni_lt
+  have _ := @FortyTwoI.WobbleWavePipeline.log_log_5040_lt
+  have _ := @FortyTwoI.WobbleWavePipeline.robin_seven_factorial_exception
+  have _ := @FortyTwoI.WobbleWavePipeline.robin_unguarded_fails_at_twelve
+  have _ := @FortyTwoI.WobbleWavePipeline.robin_ceiling_fails_at_twelve
   have _ := @FortyTwoI.WobbleWavePipeline.eventually_dominates
   have _ := @FortyTwoI.WobbleWavePipeline.resonance_contradicts_vonKoch
   have _ := @FortyTwoI.WobbleWavePipeline.wobble_eq_zero_of_bounds
   have _ := @FortyTwoI.WobbleWavePipeline.riemann_invariance_42i_of_bounds
+  have _ := @FortyTwoI.WobbleWavePipeline.primeSideVonKochBound_of_explicitFormula
+  have _ := @FortyTwoI.WobbleWavePipeline.primeSideVonKochBound_of_explicitFormulaWithError
   trivial
 
 #print axioms wave_pipeline_receipt

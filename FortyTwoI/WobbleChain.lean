@@ -379,6 +379,79 @@ theorem ABCConjecture_implies_noOne (h : ABCConjecture) : ABCConjectureNoOne := 
   refine ⟨K, hK, fun a b c ha hb hc hsum hcop => ?_⟩
   exact hbound a b c (by omega) (by omega) hc hsum hcop
 
+/-- The radical of a triple of powers is at most the triple itself:
+    `rad (a^x · b^y · c^z) ≤ a · b · c` for nonzero `a, b, c`. -/
+theorem rad_pow_dvd {a b c x y z : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) :
+    radical (a ^ x * b ^ y * c ^ z) ≤ a * b * c := by
+  have h1 : radical (a ^ x * b ^ y * c ^ z) ∣
+      radical (a ^ x) * radical (b ^ y) * radical (c ^ z) := by
+    have h12 : radical ((a ^ x * b ^ y) * c ^ z) ∣
+        radical (a ^ x * b ^ y) * radical (c ^ z) := radical_mul_dvd
+    have h3 : radical (a ^ x * b ^ y) ∣ radical (a ^ x) * radical (b ^ y) := radical_mul_dvd
+    exact h12.trans (mul_dvd_mul_right h3 _)
+  have h2 : radical (a ^ x) * radical (b ^ y) * radical (c ^ z) ∣
+      radical a * radical b * radical c := by
+    have hx : radical (a ^ x) ∣ radical a := radical_pow_dvd
+    have hy : radical (b ^ y) ∣ radical b := radical_pow_dvd
+    have hz : radical (c ^ z) ∣ radical c := radical_pow_dvd
+    exact mul_dvd_mul (mul_dvd_mul hx hy) hz
+  have hpos : 0 < radical a * radical b * radical c :=
+    Nat.mul_pos (Nat.mul_pos (Nat.radical_pos a) (Nat.radical_pos b)) (Nat.radical_pos c)
+  have hle : radical (a ^ x * b ^ y * c ^ z) ≤ radical a * radical b * radical c :=
+    Nat.le_of_dvd hpos (h1.trans h2)
+  have ha' : radical a ≤ a := Nat.radical_le_self_iff.mpr ha
+  have hb' : radical b ≤ b := Nat.radical_le_self_iff.mpr hb
+  have hc' : radical c ≤ c := Nat.radical_le_self_iff.mpr hc
+  calc radical (a ^ x * b ^ y * c ^ z) ≤ radical a * radical b * radical c := hle
+    _ ≤ a * b * c := Nat.mul_le_mul (Nat.mul_le_mul ha' hb') hc'
+
+set_option maxHeartbeats 1000000 in
+/-- Effective abc bounds the exponent: if `c^n ≤ K · (abc)^(1+ε)` and
+    `abc ≤ c³`, then `c^(n - 3 - 3ε) ≤ K`. -/
+theorem exponent_bound_of_abc {a b c n : ℕ} {K ε : ℝ}
+    (hK : 0 < K) (hc : 0 < (c : ℝ)) (hε0 : 0 ≤ ε)
+    (habc : ((a * b * c : ℕ) : ℝ) ≤ (c : ℝ) ^ 3)
+    (h : (c : ℝ) ^ n ≤ K * ((a * b * c : ℕ) : ℝ) ^ (1 + ε)) :
+    (c : ℝ) ^ ((n : ℝ) - 3 - 3 * ε) ≤ K := by
+  have hε : (0 : ℝ) ≤ 1 + ε := by linarith
+  have hstep : ((a * b * c : ℕ) : ℝ) ^ (1 + ε) ≤ (c : ℝ) ^ (3 + 3 * ε) := by
+    calc ((a * b * c : ℕ) : ℝ) ^ (1 + ε) ≤ ((c : ℝ) ^ 3) ^ (1 + ε) := by
+          exact Real.rpow_le_rpow (by positivity) habc hε
+      _ = (c : ℝ) ^ (3 + 3 * ε) := by
+          rw [show (c : ℝ) ^ 3 = (c : ℝ) ^ (3 : ℝ) from (Real.rpow_natCast _ _).symm,
+            ← Real.rpow_mul hc.le]
+          congr 1
+          ring
+  have hn' : (c : ℝ) ^ (n : ℝ) ≤ K * (c : ℝ) ^ (3 + 3 * ε) := by
+    calc (c : ℝ) ^ (n : ℝ) = (c : ℝ) ^ n := Real.rpow_natCast _ _
+      _ ≤ K * ((a * b * c : ℕ) : ℝ) ^ (1 + ε) := h
+      _ ≤ K * (c : ℝ) ^ (3 + 3 * ε) := by
+          exact mul_le_mul_of_nonneg_left hstep hK.le
+  have hd : (0 : ℝ) < (c : ℝ) ^ (3 + 3 * ε) := Real.rpow_pos_of_pos hc _
+  have harith : (n : ℝ) - 3 - 3 * ε = (n : ℝ) - (3 + 3 * ε) := by ring
+  rw [harith, Real.rpow_sub hc, div_le_iff₀ hd]
+  exact hn'
+
+set_option maxHeartbeats 1000000 in
+/-- The conditional bridge on a Fermat triple: with `a, b ≤ c`, an effective abc
+    bound of exponent `1 + ε` bounds the exponent of `c`. -/
+theorem fermat_exponent_bound_of_abc {a b c n : ℕ} {K ε : ℝ}
+    (hK : 0 < K) (hc : 0 < (c : ℝ)) (hε0 : 0 ≤ ε) (hac : a ≤ c) (hbc : b ≤ c)
+    (h : (c : ℝ) ^ n ≤ K * ((a * b * c : ℕ) : ℝ) ^ (1 + ε)) :
+    (c : ℝ) ^ ((n : ℝ) - 3 - 3 * ε) ≤ K := by
+  apply exponent_bound_of_abc hK hc hε0 _ h
+  have habc : ((a * b * c : ℕ) : ℝ) = (a : ℝ) * (b : ℝ) * (c : ℝ) := by push_cast; ring
+  rw [habc]
+  have ha0 : (0 : ℝ) ≤ (a : ℝ) := Nat.cast_nonneg a
+  have hb0 : (0 : ℝ) ≤ (b : ℝ) := Nat.cast_nonneg b
+  have hc0 : (0 : ℝ) ≤ (c : ℝ) := hc.le
+  have hac' : (a : ℝ) ≤ (c : ℝ) := by exact_mod_cast hac
+  have hbc' : (b : ℝ) ≤ (c : ℝ) := by exact_mod_cast hbc
+  calc (a : ℝ) * (b : ℝ) * (c : ℝ) ≤ ((c : ℝ) * (c : ℝ)) * (c : ℝ) := by
+        apply mul_le_mul _ le_rfl hc0 (by positivity)
+        exact mul_le_mul hac' hbc' hb0 hc0
+    _ = (c : ℝ) ^ 3 := by ring
+
 /-! ## Primality at the edges: `1` and the complex plane -/
 
 /-- `1` passes the "divisible only by itself" test: every divisor of `1` is `1`.
@@ -571,6 +644,48 @@ theorem sum_cubes_factor (x y : ℤ) :
     x ^ 3 + y ^ 3 = (x + y) * (x ^ 2 - x * y + y ^ 2) := by
   ring
 
+/-- Cubic residues modulo `9` are `0`, `1` or `8 = -1`: the mod-`9` lock. -/
+theorem cube_mod_nine (x : ZMod 9) : x ^ 3 = 0 ∨ x ^ 3 = 1 ∨ x ^ 3 = 8 := by
+  fin_cases x <;> decide
+
+/-- The `n = 3` Fermat kernel: if none of `a`, `b`, `c` is divisible by `3`,
+    their cubes sit at `±1` mod `9`, and no sum of two of those is again `±1`.
+    So a solution of `a³ + b³ = c³` has one of the three divisible by `3`. -/
+theorem fermat_three_three_dvd {a b c : ℕ} (h : a ^ 3 + b ^ 3 = c ^ 3) :
+    3 ∣ a ∨ 3 ∣ b ∨ 3 ∣ c := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨ha, hb, hc⟩ := hcon
+  have hsum : (a : ZMod 9) ^ 3 + (b : ZMod 9) ^ 3 = (c : ZMod 9) ^ 3 := by
+    have hcast : ((a ^ 3 + b ^ 3 : ℕ) : ZMod 9) = ((c ^ 3 : ℕ) : ZMod 9) := by rw [h]
+    push_cast at hcast
+    exact hcast
+  have hne : ∀ n : ℕ, ¬ 3 ∣ n → (n : ZMod 9) ^ 3 ≠ 0 := by
+    intro n hn h0
+    apply hn
+    have h9 : 9 ∣ n ^ 3 := by
+      rw [← ZMod.natCast_eq_zero_iff (n ^ 3) 9]
+      push_cast
+      exact h0
+    exact Nat.Prime.dvd_of_dvd_pow Nat.prime_three (Dvd.dvd.trans (by norm_num : (3 : ℕ) ∣ 9) h9)
+  have ha' : (a : ZMod 9) ^ 3 = 1 ∨ (a : ZMod 9) ^ 3 = 8 := by
+    rcases cube_mod_nine (a : ZMod 9) with h0 | h0 | h0
+    · exact absurd h0 (hne a ha)
+    · exact Or.inl h0
+    · exact Or.inr h0
+  have hb' : (b : ZMod 9) ^ 3 = 1 ∨ (b : ZMod 9) ^ 3 = 8 := by
+    rcases cube_mod_nine (b : ZMod 9) with h0 | h0 | h0
+    · exact absurd h0 (hne b hb)
+    · exact Or.inl h0
+    · exact Or.inr h0
+  have hc' : (c : ZMod 9) ^ 3 = 1 ∨ (c : ZMod 9) ^ 3 = 8 := by
+    rcases cube_mod_nine (c : ZMod 9) with h0 | h0 | h0
+    · exact absurd h0 (hne c hc)
+    · exact Or.inl h0
+    · exact Or.inr h0
+  rcases ha' with ha' | ha' <;> rcases hb' with hb' | hb' <;> rcases hc' with hc' | hc' <;>
+    rw [ha', hb', hc'] at hsum <;> exact absurd hsum (by decide)
+
 /-- For odd `n`, `a + b` divides `a^n + b^n` (the alternating factor). -/
 theorem add_dvd_of_odd_pow {a b n : ℕ} (hn : Odd n) : a + b ∣ a ^ n + b ^ n := by
   have h : ((a : ℤ) - (-(b : ℤ))) ∣ (a : ℤ) ^ n - (-(b : ℤ)) ^ n :=
@@ -634,6 +749,30 @@ prime divisor, then `a ^ n + b ^ n = c ^ n` has no positive solution. -/
 def BealStatement : Prop :=
   ∀ a b c x y z : ℕ, 0 < a → 0 < b → 0 < c → 3 ≤ x → 3 ≤ y → 3 ≤ z →
     a ^ x + b ^ y = c ^ z → ∃ p : ℕ, p.Prime ∧ p ∣ a ∧ p ∣ b ∧ p ∣ c
+
+/-- The common-prime form is the `gcd > 1` form: a solution has a common prime
+    divisor exactly when the triple's nested gcd exceeds one. -/
+theorem beal_iff_gcd_gt_one :
+    BealStatement ↔
+      ∀ a b c x y z : ℕ, 0 < a → 0 < b → 0 < c → 3 ≤ x → 3 ≤ y → 3 ≤ z →
+        a ^ x + b ^ y = c ^ z → 1 < Nat.gcd (Nat.gcd a b) c := by
+  constructor
+  · rintro h a b c x y z ha hb hc hx hy hz heq
+    obtain ⟨p, hp, hpa, hpb, hpc⟩ := h a b c x y z ha hb hc hx hy hz heq
+    have hpg : p ∣ Nat.gcd (Nat.gcd a b) c :=
+      Nat.dvd_gcd (Nat.dvd_gcd hpa hpb) hpc
+    have hg0 : 0 < Nat.gcd (Nat.gcd a b) c :=
+      Nat.gcd_pos_of_pos_left c (Nat.gcd_pos_of_pos_left b ha)
+    have h2 : 2 ≤ p := hp.two_le
+    have := Nat.le_of_dvd hg0 hpg
+    omega
+  · rintro h a b c x y z ha hb hc hx hy hz heq
+    have hg : 1 < Nat.gcd (Nat.gcd a b) c := h a b c x y z ha hb hc hx hy hz heq
+    obtain ⟨p, hp, hpd⟩ :=
+      Nat.exists_prime_and_dvd (by omega : Nat.gcd (Nat.gcd a b) c ≠ 1)
+    have hpab : p ∣ Nat.gcd a b := hpd.trans (Nat.gcd_dvd_left _ _)
+    exact ⟨p, hp, hpab.trans (Nat.gcd_dvd_left a b),
+      hpab.trans (Nat.gcd_dvd_right a b), hpd.trans (Nat.gcd_dvd_right _ _)⟩
 
 /-- Beal implies Fermat: the equal-exponent case, after factoring out the
     common divisor so the primitive triple is reached. -/
@@ -969,6 +1108,127 @@ theorem milestonePairs_invariant (primes : List ℕ) :
   rcases List.mem_map.mp hentry with ⟨k, _, rfl⟩
   exact ⟨(invZeta2Product_reverse _).symm, (residualGap_reverse _).symm⟩
 
+/-- `e^7 > 541` from `e > 2.7182818283`. -/
+theorem exp_seven_gt_541 : (541 : ℝ) < Real.exp 7 := by
+  have h1 : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+  have hpow : (2.7182818283 : ℝ) ^ 7 < (Real.exp 1) ^ 7 :=
+    pow_lt_pow_left₀ h1 (by norm_num) (by norm_num)
+  have he : (Real.exp 1) ^ 7 = Real.exp 7 := by
+    rw [← Real.exp_nat_mul]
+    norm_num
+  have h541 : (541 : ℝ) < (2.7182818283 : ℝ) ^ 7 := by norm_num
+  calc (541 : ℝ) < (2.7182818283 : ℝ) ^ 7 := h541
+    _ < (Real.exp 1) ^ 7 := hpow
+    _ = Real.exp 7 := he
+
+/-- `log 541 < 7`, the log bound used by the milestone ratio audit. -/
+theorem log_541_lt_seven : Real.log 541 < 7 := by
+  rw [Real.log_lt_iff_lt_exp (by norm_num)]
+  exact exp_seven_gt_541
+
+/-- Rational core of the milestone positivity audit: at every milestone the
+    finite Euler product stays above `6 / 3.1415²`. -/
+theorem milestone_pos_core (k : ℕ) (hk : k ∈ milestoneLengths) :
+    (6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 < invZeta2Product (first100Primes.take k) := by
+  simp only [milestoneLengths, List.mem_cons, List.mem_nil_iff, or_false] at hk
+  rcases hk with rfl | rfl | rfl | rfl | rfl <;>
+    norm_num [invZeta2Product, first100Primes]
+
+/-- Rational core of the milestone ratio audit: with `π² ≤ 3.1416²` and
+    `log p ≤ 7`, the residual gap is at most `3` tail scales at every milestone. -/
+theorem milestone_ratio_core (k : ℕ) (hk : k ∈ milestoneLengths) :
+    (invZeta2Product (first100Primes.take k) * ((31416 : ℚ) / 10000) ^ 2 - 6) *
+      ((first100Primes.getD (k - 1) 0 : ℚ)) * 7 ≤ 18 := by
+  simp only [milestoneLengths, List.mem_cons, List.mem_nil_iff, or_false] at hk
+  rcases hk with rfl | rfl | rfl | rfl | rfl <;>
+    norm_num [invZeta2Product, first100Primes]
+
+/-- The cutoff prime at each milestone lies in `[2, 541]`. -/
+theorem milestone_prime_bounds (k : ℕ) (hk : k ∈ milestoneLengths) :
+    2 ≤ first100Primes.getD (k - 1) 0 ∧ first100Primes.getD (k - 1) 0 ≤ 541 := by
+  simp only [milestoneLengths, List.mem_cons, List.mem_nil_iff, or_false] at hk
+  rcases hk with rfl | rfl | rfl | rfl | rfl <;> norm_num [first100Primes]
+
+/-- Milestone audit of `ResidualBoundedByPNT`, core step: a rational lower
+    bracket on the Euler product and a rational upper bound on the gap over the
+    tail scale at a cutoff prime `p ∈ [2, 541]` yield positivity and a `3`-fold
+    tail bound for the residual gap. -/
+theorem residualGap_milestone_of_core {ps : List ℕ} {p : ℕ} (hp2 : 2 ≤ p) (hp541 : p ≤ 541)
+    (hpos : (6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 < invZeta2Product ps)
+    (hratio : (invZeta2Product ps * ((31416 : ℚ) / 10000) ^ 2 - 6) * (p : ℚ) * 7 ≤ 18) :
+    0 < residualGap ps ∧ residualGap ps ≤ 3 * pntTailScale p := by
+  have hp0 : (0 : ℝ) < (p : ℝ) := by exact_mod_cast (by linarith : 0 < p)
+  have hp1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast (by linarith : 1 < p)
+  have hlog0 : 0 < Real.log (p : ℝ) := Real.log_pos hp1
+  have hlog7 : Real.log (p : ℝ) ≤ 7 := by
+    have hle : Real.log (p : ℝ) ≤ Real.log 541 :=
+      Real.log_le_log (by positivity) (by exact_mod_cast hp541)
+    linarith [log_541_lt_seven]
+  have hpi_lt : Real.pi ^ 2 < (3.1416 : ℝ) ^ 2 := by
+    nlinarith [Real.pi_lt_d4, Real.pi_pos]
+  have hpi_gt : (3.1415 : ℝ) ^ 2 < Real.pi ^ 2 := by
+    nlinarith [Real.pi_gt_d4, Real.pi_pos]
+  have hposR : 6 / (3.1415 : ℝ) ^ 2 < (invZeta2Product ps : ℝ) := by
+    have hcast : ((6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 : ℝ) < (invZeta2Product ps : ℝ) := by
+      exact_mod_cast hpos
+    push_cast at hcast
+    nlinarith [hcast]
+  have hratioR : ((invZeta2Product ps : ℝ) * (3.1416 : ℝ) ^ 2 - 6) * (p : ℝ) * 7 ≤ 18 := by
+    have hcast : ((invZeta2Product ps * ((31416 : ℚ) / 10000) ^ 2 - 6) * (p : ℚ) * 7 : ℝ) ≤ 18 := by
+      exact_mod_cast hratio
+    push_cast at hcast
+    nlinarith [hcast]
+  constructor
+  · have hsix : 6 / Real.pi ^ 2 < 6 / (3.1415 : ℝ) ^ 2 := by
+      apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+      exact hpi_gt
+    unfold residualGap
+    linarith
+  · have hsix : 6 / (3.1416 : ℝ) ^ 2 < 6 / Real.pi ^ 2 := by
+      apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+      exact hpi_lt
+    have hgap : residualGap ps < (invZeta2Product ps : ℝ) - 6 / (3.1416 : ℝ) ^ 2 := by
+      unfold residualGap
+      linarith
+    have hstep1 :
+        (invZeta2Product ps : ℝ) - 6 / (3.1416 : ℝ) ^ 2 ≤
+          18 / ((3.1416 : ℝ) ^ 2 * p * 7) := by
+      rw [le_div_iff₀ (by positivity : (0 : ℝ) < (3.1416 : ℝ) ^ 2 * p * 7)]
+      have h : ((invZeta2Product ps : ℝ) - 6 / (3.1416 : ℝ) ^ 2) *
+          ((3.1416 : ℝ) ^ 2 * p * 7) =
+          ((invZeta2Product ps : ℝ) * (3.1416 : ℝ) ^ 2 - 6) * p * 7 := by
+        field_simp
+      rw [h]
+      exact hratioR
+    have hstep2 : 18 / ((3.1416 : ℝ) ^ 2 * p * 7) ≤ 3 * pntTailScale p := by
+      unfold pntTailScale
+      have hden1 : (0 : ℝ) < Real.pi ^ 2 * (p : ℝ) * Real.log (p : ℝ) := by positivity
+      have hle : Real.pi ^ 2 * (p : ℝ) * Real.log (p : ℝ) ≤ (3.1416 : ℝ) ^ 2 * (p : ℝ) * 7 := by
+        have h1 : Real.pi ^ 2 * (p : ℝ) ≤ (3.1416 : ℝ) ^ 2 * (p : ℝ) :=
+          mul_le_mul hpi_lt.le le_rfl (by positivity) (by positivity)
+        exact mul_le_mul h1 hlog7 hlog0.le (by positivity)
+      have hinv : 1 / ((3.1416 : ℝ) ^ 2 * (p : ℝ) * 7) ≤
+          1 / (Real.pi ^ 2 * (p : ℝ) * Real.log (p : ℝ)) :=
+        one_div_le_one_div_of_le hden1 hle
+      have h6 : 6 / ((3.1416 : ℝ) ^ 2 * (p : ℝ) * 7) ≤
+          6 / (Real.pi ^ 2 * (p : ℝ) * Real.log (p : ℝ)) := by
+        have hm := mul_le_mul_of_nonneg_left hinv (by norm_num : (0 : ℝ) ≤ 6)
+        simpa [div_eq_mul_inv] using hm
+      calc 18 / ((3.1416 : ℝ) ^ 2 * (p : ℝ) * 7)
+          = 3 * (6 / ((3.1416 : ℝ) ^ 2 * (p : ℝ) * 7)) := by ring
+        _ ≤ 3 * (6 / (Real.pi ^ 2 * (p : ℝ) * Real.log (p : ℝ))) := by linarith
+    linarith
+
+/-- Milestone audit: at each of the five prefix milestones
+    `k ∈ [5, 10, 25, 50, 100]` the residual gap is positive and is at most `3`
+    tail scales `6/(π² p_k log p_k)` at the cutoff prime `p_k`. -/
+theorem residualGap_milestone_audit (k : ℕ) (hk : k ∈ milestoneLengths) :
+    0 < residualGap (first100Primes.take k) ∧
+      residualGap (first100Primes.take k) ≤
+        3 * pntTailScale (first100Primes.getD (k - 1) 0) := by
+  obtain ⟨hp2, hp541⟩ := milestone_prime_bounds k hk
+  exact residualGap_milestone_of_core hp2 hp541 (milestone_pos_core k hk) (milestone_ratio_core k hk)
+
 /-- Monotone descent toward 6 / π² and Basel link. -/
 lemma euler_factor_mem_Ioo {p : ℕ} (hp : p.Prime) :
     (0 : ℝ) < 1 - 1 / ((p : ℝ) ^ 2) ∧ 1 - 1 / ((p : ℝ) ^ 2) < 1 := by
@@ -1146,6 +1406,400 @@ theorem primes_prod_tendsto :
   exact ⟨S, fun T hT => by
     have := hS T hT
     rwa [dist_eq_norm, Real.norm_eq_abs] at this⟩
+
+/-- The prime finset underlying a duplicate-free list of primes: the subtype
+    `Finset Nat.Primes` lift of `ps : List ℕ`. -/
+def toPrimesFinset (ps : List ℕ) (hp : ∀ p ∈ ps, p.Prime) : Finset Nat.Primes :=
+  ps.toFinset.attach.map
+    ⟨fun p => ⟨p.1, hp p.1 (List.mem_toFinset.mp p.2)⟩, fun a b h => by
+      have h' : a.1 = b.1 := congrArg (fun q : Nat.Primes => (q : ℕ)) h
+      exact Subtype.ext h'⟩
+
+/-- Membership in the lifted prime finset is membership of the underlying
+    natural number in the list. -/
+theorem mem_toPrimesFinset {ps : List ℕ} {hp : ∀ p ∈ ps, p.Prime} {q : Nat.Primes} :
+    q ∈ toPrimesFinset ps hp ↔ (q : ℕ) ∈ ps := by
+  rw [toPrimesFinset, Finset.mem_map]
+  constructor
+  · rintro ⟨a, _, ha⟩
+    have hval : (a.1 : ℕ) = (q : ℕ) := congrArg Subtype.val ha
+    rw [← hval]
+    exact List.mem_toFinset.mp a.2
+  · intro hq
+    refine ⟨⟨(q : ℕ), List.mem_toFinset.mpr hq⟩, ?_, Subtype.ext rfl⟩
+    simp
+
+/-- The Euler product over the lifted prime finset is the Euler product over
+    the list's underlying finset. -/
+theorem prod_toPrimesFinset (ps : List ℕ) (hp : ∀ p ∈ ps, p.Prime) :
+    (∏ q ∈ toPrimesFinset ps hp, (1 - 1 / (((q : ℕ) : ℝ) ^ 2))) =
+      ∏ p ∈ ps.toFinset, (1 - 1 / (((p : ℕ) : ℝ) ^ 2)) := by
+  rw [toPrimesFinset, Finset.prod_map]
+  exact Finset.prod_attach ps.toFinset (fun p => (1 - 1 / (((p : ℕ) : ℝ) ^ 2)))
+
+/-- The `List ℕ → Finset Nat.Primes` Euler link: the list Euler product tends
+    to `1 / ζ(2) = 6 / π²` along every duplicate-free list of primes that
+    eventually contains a fixed finite prime set. -/
+theorem invZeta2Product_tendsto :
+    ∀ ε : ℝ, 0 < ε → ∃ S : Finset Nat.Primes,
+      ∀ ps : List ℕ, ps.Nodup → (∀ p ∈ ps, p.Prime) → (∀ q ∈ S, (q : ℕ) ∈ ps) →
+        |(invZeta2Product ps : ℝ) - 6 / Real.pi ^ 2| < ε := by
+  intro ε hε
+  obtain ⟨S, hS⟩ := primes_prod_tendsto ε hε
+  refine ⟨S, fun ps hnd hprime hsub => ?_⟩
+  have hT : S ⊆ toPrimesFinset ps hprime := fun q hq =>
+    mem_toPrimesFinset.mpr (hsub q hq)
+  have h := hS (toPrimesFinset ps hprime) hT
+  rw [prod_toPrimesFinset] at h
+  rwa [invZeta2Product_eq_prod_finset hnd]
+
+theorem first100Primes_prime : ∀ q ∈ first100Primes, q.Prime := by
+  set_option maxRecDepth 100000 in
+  decide
+
+set_option maxRecDepth 100000 in
+theorem first100Primes_get_bounds : ∀ i : Fin first100Primes.length,
+    2 ≤ first100Primes[i.1]'i.2 ∧ first100Primes[i.1]'i.2 ≤ 541 := by decide
+
+theorem invZeta2Product_append_le {ps qs : List ℕ} (hps : ∀ q ∈ ps, q.Prime)
+    (hqs : ∀ q ∈ qs, q.Prime) :
+    invZeta2Product (ps ++ qs) ≤ invZeta2Product ps := by
+  induction qs generalizing ps with
+  | nil => simp
+  | cons q qs ih =>
+      have hq : q.Prime := hqs q (by simp)
+      have hqs' : ∀ r ∈ qs, r.Prime := fun r hr => hqs r (by simp [hr])
+      have hps' : ∀ r ∈ ps ++ [q], r.Prime := by
+        intro r hr
+        rcases List.mem_append.mp hr with h | h
+        · exact hps r h
+        · rw [List.mem_singleton.mp h]
+          exact hq
+      have h1 : invZeta2Product ((ps ++ [q]) ++ qs) ≤ invZeta2Product (ps ++ [q]) :=
+        ih hps' hqs'
+      have h2 : invZeta2Product (ps ++ [q]) ≤ invZeta2Product ps := by
+        exact_mod_cast (invZeta2Product_append_prime_lt hps hq).le
+      simpa [List.append_assoc] using le_trans h1 h2
+
+theorem invZeta2Product_take_anti {m n : ℕ} (hmn : m ≤ n) :
+    invZeta2Product (first100Primes.take n) ≤ invZeta2Product (first100Primes.take m) := by
+  have h : n = m + (n - m) := (Nat.add_sub_cancel' hmn).symm
+  nth_rewrite 1 [h]
+  rw [List.take_add]
+  apply invZeta2Product_append_le
+  · exact fun q hq => first100Primes_prime q (List.mem_of_mem_take hq)
+  · intro q hq
+    exact first100Primes_prime q (List.mem_of_mem_drop (List.mem_of_mem_take hq))
+
+theorem residualBoundedByPNT_first100Primes : ResidualBoundedByPNT first100Primes := by
+  refine ⟨64, by norm_num, ?_⟩
+  intro k hk hk5
+  have hk100 : k < 100 := by simpa [first100Primes_length] using hk
+  have hk1 : k + 1 ≤ 100 := by omega
+  obtain ⟨hpk2, hpk541⟩ := first100Primes_get_bounds ⟨k, hk⟩
+  have hp0 : (0 : ℝ) < (first100Primes[k]'hk : ℝ) := by
+    have : 0 < first100Primes[k]'hk := by linarith
+    exact_mod_cast this
+  have hp541 : (first100Primes[k]'hk : ℝ) ≤ 541 := by exact_mod_cast hpk541
+  have hp1 : (1 : ℝ) < (first100Primes[k]'hk : ℝ) := by
+    have : 1 < first100Primes[k]'hk := by linarith
+    exact_mod_cast this
+  have hlog0 : 0 < Real.log (first100Primes[k]'hk : ℝ) := Real.log_pos hp1
+  have hlog7 : Real.log (first100Primes[k]'hk : ℝ) ≤ 7 := by
+    have hle : Real.log (first100Primes[k]'hk : ℝ) ≤ Real.log 541 :=
+      Real.log_le_log (by positivity) (by exact_mod_cast hpk541)
+    linarith [log_541_lt_seven]
+  have hK : (0 : ℝ) < (3.1416 : ℝ) ^ 2 := by norm_num
+  have hpi_lt : Real.pi ^ 2 < (3.1416 : ℝ) ^ 2 := by
+    nlinarith [Real.pi_lt_d4, Real.pi_pos]
+  have hpi_gt : (3.1415 : ℝ) ^ 2 < Real.pi ^ 2 := by
+    nlinarith [Real.pi_gt_d4, Real.pi_pos]
+  have hsixU : 6 / Real.pi ^ 2 < 6 / (3.1415 : ℝ) ^ 2 := by
+    apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+    exact hpi_gt
+  have hsixL : 6 / (3.1416 : ℝ) ^ 2 < 6 / Real.pi ^ 2 := by
+    apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+    exact hpi_lt
+  have h100 : (6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 <
+      invZeta2Product (first100Primes.take 100) := by
+    norm_num [invZeta2Product, first100Primes]
+  have hL : (6 : ℝ) / (3.1415 : ℝ) ^ 2 <
+      (invZeta2Product (first100Primes.take 100) : ℝ) := by
+    have hcast : ((6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 : ℝ) <
+        (invZeta2Product (first100Primes.take 100) : ℝ) := by exact_mod_cast h100
+    have hc : ((6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 : ℝ) = 6 / (3.1415 : ℝ) ^ 2 := by
+      norm_num
+    rwa [hc] at hcast
+  constructor
+  · have hanti := invZeta2Product_take_anti (m := k + 1) (n := 100) (by omega)
+    have h2 : (invZeta2Product (first100Primes.take 100) : ℝ) ≤
+        (invZeta2Product (first100Primes.take (k + 1)) : ℝ) := by exact_mod_cast hanti
+    unfold residualGap
+    linarith
+  · have hanti := invZeta2Product_take_anti (m := 6) (n := k + 1) (by omega)
+    have h6_le : (invZeta2Product (first100Primes.take (k + 1)) : ℝ) ≤
+        (invZeta2Product (first100Primes.take 6) : ℝ) := by exact_mod_cast hanti
+    have hP6 : (6 : ℝ) / (3.1416 : ℝ) ^ 2 < (invZeta2Product (first100Primes.take 6) : ℝ) := by
+      have hanti6 := invZeta2Product_take_anti (m := 6) (n := 100) (by norm_num)
+      have h2 : (invZeta2Product (first100Primes.take 100) : ℝ) ≤
+          (invZeta2Product (first100Primes.take 6) : ℝ) := by exact_mod_cast hanti6
+      have hsix : 6 / (3.1416 : ℝ) ^ 2 < 6 / (3.1415 : ℝ) ^ 2 := by
+        apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+        nlinarith [Real.pi_gt_d4, Real.pi_pos, Real.pi_lt_d4]
+      linarith
+    have hG : 0 ≤ (invZeta2Product (first100Primes.take 6) : ℝ) * (3.1416 : ℝ) ^ 2 - 6 := by
+      have h6 : (6 : ℝ) < (invZeta2Product (first100Primes.take 6) : ℝ) * (3.1416 : ℝ) ^ 2 :=
+        (div_lt_iff₀ hK).mp hP6
+      linarith
+    have hcore : ((invZeta2Product (first100Primes.take 6) : ℚ) *
+        ((31416 : ℚ) / 10000) ^ 2 - 6) * 541 * 7 ≤ 384 := by
+      norm_num [invZeta2Product, first100Primes]
+    have hcoreR : ((invZeta2Product (first100Primes.take 6) : ℝ) *
+        (3.1416 : ℝ) ^ 2 - 6) * 541 * 7 ≤ 384 := by
+      have h : (((invZeta2Product (first100Primes.take 6) * ((31416 : ℚ) / 10000) ^ 2 -
+        6) * 541 * 7 : ℚ) : ℝ) ≤ 384 := by exact_mod_cast hcore
+      push_cast at h
+      nlinarith [h]
+    have hgap : residualGap (first100Primes.take (k + 1)) <
+        (invZeta2Product (first100Primes.take (k + 1)) : ℝ) - 6 / (3.1416 : ℝ) ^ 2 := by
+      unfold residualGap
+      linarith
+    have hstep1 : (invZeta2Product (first100Primes.take (k + 1)) : ℝ) -
+        6 / (3.1416 : ℝ) ^ 2 ≤
+        384 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7) := by
+      have hden : (0 : ℝ) < (3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7 :=
+        mul_pos (mul_pos hK hp0) (by norm_num)
+      rw [le_div_iff₀ hden]
+      have hpk7 : (first100Primes[k]'hk : ℝ) * 7 ≤ 541 * 7 := by nlinarith
+      have hbound : ((invZeta2Product (first100Primes.take 6) : ℝ) *
+          (3.1416 : ℝ) ^ 2 - 6) * (first100Primes[k]'hk : ℝ) * 7 ≤ 384 := by
+        calc ((invZeta2Product (first100Primes.take 6) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+              (first100Primes[k]'hk : ℝ) * 7
+            = ((invZeta2Product (first100Primes.take 6) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+              ((first100Primes[k]'hk : ℝ) * 7) := by ring
+          _ ≤ ((invZeta2Product (first100Primes.take 6) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+              (541 * 7) := mul_le_mul_of_nonneg_left hpk7 hG
+          _ ≤ 384 := by linarith
+      calc ((invZeta2Product (first100Primes.take (k + 1)) : ℝ) -
+            6 / (3.1416 : ℝ) ^ 2) * ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7)
+          ≤ ((invZeta2Product (first100Primes.take 6) : ℝ) -
+            6 / (3.1416 : ℝ) ^ 2) * ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7) := by
+              apply mul_le_mul_of_nonneg_right _ hden.le
+              linarith
+        _ = ((invZeta2Product (first100Primes.take 6) : ℝ) *
+              (3.1416 : ℝ) ^ 2 - 6) * (first100Primes[k]'hk : ℝ) * 7 := by
+              field_simp
+        _ ≤ 384 := hbound
+    have hstep2 : 384 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7) ≤
+        64 * pntTailScale (first100Primes[k]'hk) := by
+      unfold pntTailScale
+      have hden1 : (0 : ℝ) < Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) *
+          Real.log (first100Primes[k]'hk : ℝ) :=
+        mul_pos (mul_pos (by positivity) hp0) hlog0
+      have hle : Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) * Real.log (first100Primes[k]'hk : ℝ) ≤
+          (3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7 := by
+        have h1 : Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) ≤
+            (3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) :=
+          mul_le_mul hpi_lt.le le_rfl hp0.le (by positivity)
+        exact mul_le_mul h1 hlog7 hlog0.le (by positivity)
+      have hinv : 1 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7) ≤
+          1 / (Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) *
+            Real.log (first100Primes[k]'hk : ℝ)) :=
+        one_div_le_one_div_of_le hden1 hle
+      calc 384 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7)
+          = 64 * (6 * (1 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7))) := by ring
+        _ ≤ 64 * (6 * (1 / (Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) *
+              Real.log (first100Primes[k]'hk : ℝ)))) := by
+            have hm := mul_le_mul_of_nonneg_left hinv (by norm_num : (0 : ℝ) ≤ 6)
+            linarith
+        _ = 64 * (6 / (Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) *
+              Real.log (first100Primes[k]'hk : ℝ))) := by ring
+    linarith
+
+set_option maxHeartbeats 4000000 in
+/-- The four-wide bucket audit: for each bucket start `b = 5 + 4i`, the prefix
+    Euler product at the bucket's lower edge and the largest prime at its upper
+    edge satisfy the rational core `(G·3.1416² - 6)·p·7 ≤ 24`. -/
+theorem bucket_core (i : ℕ) (hi : i < 24) :
+    ((invZeta2Product (first100Primes.take (5 + 4 * i)) : ℚ) *
+        ((31416 : ℚ) / 10000) ^ 2 - 6) *
+      (first100Primes.getD (min (5 + 4 * i + 3) 99) 0 : ℚ) * 7 ≤ 24 := by
+  have hi' : i ∈ Finset.range 24 := Finset.mem_range.mpr hi
+  fin_cases hi' <;> norm_num [invZeta2Product, first100Primes]
+
+/-- The prime list is monotone: index order is value order. -/
+theorem first100Primes_mono :
+    ∀ i j : Fin 100, i ≤ j → first100Primes[i.1]'i.2 ≤ first100Primes[j.1]'j.2 := by
+  decide
+
+/-- P1: the residual gap is bounded by `4` tail scales for every cutoff `k ≥ 5`,
+    tightening the `64` of `residualBoundedByPNT_first100Primes`. The five-wide
+    buckets use the prefix product at the bucket's lower edge (the largest in
+    the bucket) and the largest prime at its upper edge. -/
+theorem residualBoundedByPNT_four : ResidualBoundedByPNT first100Primes := by
+  refine ⟨4, by norm_num, ?_⟩
+  intro k hk hk5
+  have hk100 : k < 100 := by simpa [first100Primes_length] using hk
+  have hk1 : k + 1 ≤ 100 := by omega
+  obtain ⟨hpk2, hpk541⟩ := first100Primes_get_bounds ⟨k, hk⟩
+  have hp0 : (0 : ℝ) < (first100Primes[k]'hk : ℝ) := by
+    have : 0 < first100Primes[k]'hk := by linarith
+    exact_mod_cast this
+  have hp1 : (1 : ℝ) < (first100Primes[k]'hk : ℝ) := by
+    have : 1 < first100Primes[k]'hk := by linarith
+    exact_mod_cast this
+  have hlog0 : 0 < Real.log (first100Primes[k]'hk : ℝ) := Real.log_pos hp1
+  have hlog7 : Real.log (first100Primes[k]'hk : ℝ) ≤ 7 := by
+    have hle : Real.log (first100Primes[k]'hk : ℝ) ≤ Real.log 541 :=
+      Real.log_le_log (by positivity) (by exact_mod_cast hpk541)
+    linarith [log_541_lt_seven]
+  have hK : (0 : ℝ) < (3.1416 : ℝ) ^ 2 := by norm_num
+  have hpi_lt : Real.pi ^ 2 < (3.1416 : ℝ) ^ 2 := by
+    nlinarith [Real.pi_lt_d4, Real.pi_pos]
+  have hpi_gt : (3.1415 : ℝ) ^ 2 < Real.pi ^ 2 := by
+    nlinarith [Real.pi_gt_d4, Real.pi_pos]
+  -- the four-wide bucket containing `k`
+  set b : ℕ := 5 + 4 * ((k - 5) / 4) with hb
+  have hdm := Nat.div_add_mod (k - 5) 4
+  have hmod := Nat.mod_lt (k - 5) (by norm_num : 0 < 4)
+  have hb_le : b ≤ k := by
+    rw [hb]
+    omega
+  have hb_lt : k < b + 4 := by
+    rw [hb]
+    omega
+  have hb5 : 5 ≤ b := by
+    rw [hb]
+    omega
+  have hb97 : b ≤ 97 := by
+    have : (k - 5) / 4 ≤ 23 := by omega
+    rw [hb]
+    omega
+  set hi : ℕ := min (b + 3) 99 with hhi
+  have hhi_lt : hi < 100 := by
+    rw [hhi]
+    omega
+  have hk_hi : k ≤ hi := by
+    rw [hhi]
+    omega
+  have hanti : invZeta2Product (first100Primes.take (k + 1)) ≤
+      invZeta2Product (first100Primes.take b) :=
+    invZeta2Product_take_anti (by omega)
+  have hpk_le : first100Primes[k]'hk ≤ first100Primes[hi]'hhi_lt :=
+    first100Primes_mono ⟨k, hk⟩ ⟨hi, hhi_lt⟩ (by rw [Fin.le_def]; exact hk_hi)
+  -- rational core for the bucket
+  have hi24 : (k - 5) / 4 < 24 := by omega
+  have hcore := bucket_core ((k - 5) / 4) hi24
+  rw [← hb] at hcore
+  rw [← hhi] at hcore
+  rw [List.getD_eq_getElem (l := first100Primes) (d := 0) hhi_lt] at hcore
+  -- positivity of the bucket prefix above 6/3.1415²
+  have h100 : (6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 <
+      invZeta2Product (first100Primes.take 100) := by
+    norm_num [invZeta2Product, first100Primes]
+  have hL : (6 : ℝ) / (3.1415 : ℝ) ^ 2 <
+      (invZeta2Product (first100Primes.take 100) : ℝ) := by
+    have hcast : ((6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 : ℝ) <
+        (invZeta2Product (first100Primes.take 100) : ℝ) := by exact_mod_cast h100
+    have hc : ((6 : ℚ) / ((31415 : ℚ) / 10000) ^ 2 : ℝ) = 6 / (3.1415 : ℝ) ^ 2 := by
+      norm_num
+    rwa [hc] at hcast
+  have hB : (6 : ℝ) / (3.1416 : ℝ) ^ 2 <
+      (invZeta2Product (first100Primes.take b) : ℝ) := by
+    have hanti100 : (invZeta2Product (first100Primes.take 100) : ℝ) ≤
+        (invZeta2Product (first100Primes.take b) : ℝ) := by
+      exact_mod_cast (invZeta2Product_take_anti (m := b) (n := 100) (by omega))
+    have hsix : 6 / (3.1416 : ℝ) ^ 2 < 6 / (3.1415 : ℝ) ^ 2 := by
+      apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+      nlinarith [Real.pi_gt_d4, Real.pi_pos, Real.pi_lt_d4]
+    linarith
+  have hG : 0 ≤ (invZeta2Product (first100Primes.take b) : ℝ) * (3.1416 : ℝ) ^ 2 - 6 := by
+    have := (div_lt_iff₀ hK).mp hB
+    linarith
+  -- the core, cast to ℝ
+  have hcoreR : ((invZeta2Product (first100Primes.take b) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+      (first100Primes[hi]'hhi_lt : ℝ) * 7 ≤ 24 := by
+    have h : (((invZeta2Product (first100Primes.take b) * ((31416 : ℚ) / 10000) ^ 2 - 6) *
+        (first100Primes[hi]'hhi_lt : ℚ) * 7 : ℚ) : ℝ) ≤ 24 := by exact_mod_cast hcore
+    push_cast at h
+    nlinarith [h]
+  have hgap : residualGap (first100Primes.take (k + 1)) <
+      (invZeta2Product (first100Primes.take (k + 1)) : ℝ) - 6 / (3.1416 : ℝ) ^ 2 := by
+    unfold residualGap
+    have hsix : 6 / (3.1416 : ℝ) ^ 2 < 6 / Real.pi ^ 2 := by
+      apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+      exact hpi_lt
+    linarith
+  constructor
+  · have hsix : 6 / Real.pi ^ 2 < 6 / (3.1415 : ℝ) ^ 2 := by
+      apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+      exact hpi_gt
+    have : 6 / (3.1415 : ℝ) ^ 2 < (invZeta2Product (first100Primes.take (k + 1)) : ℝ) := by
+      have hanti100 : (invZeta2Product (first100Primes.take 100) : ℝ) ≤
+          (invZeta2Product (first100Primes.take (k + 1)) : ℝ) := by
+        exact_mod_cast (invZeta2Product_take_anti (m := k + 1) (n := 100) (by omega))
+      linarith
+    unfold residualGap
+    linarith
+  · have hstep1 : (invZeta2Product (first100Primes.take (k + 1)) : ℝ) -
+        6 / (3.1416 : ℝ) ^ 2 ≤
+        24 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7) := by
+      have hden : (0 : ℝ) < (3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7 :=
+        mul_pos (mul_pos hK hp0) (by norm_num)
+      rw [le_div_iff₀ hden]
+      have hpk7 : (first100Primes[k]'hk : ℝ) * 7 ≤ (first100Primes[hi]'hhi_lt : ℝ) * 7 := by
+        have hc : (first100Primes[k]'hk : ℝ) ≤ (first100Primes[hi]'hhi_lt : ℝ) := by
+          exact_mod_cast hpk_le
+        nlinarith
+      have hbound : ((invZeta2Product (first100Primes.take b) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+          (first100Primes[k]'hk : ℝ) * 7 ≤ 24 := by
+        calc ((invZeta2Product (first100Primes.take b) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+              (first100Primes[k]'hk : ℝ) * 7
+            = ((invZeta2Product (first100Primes.take b) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+              ((first100Primes[k]'hk : ℝ) * 7) := by ring
+          _ ≤ ((invZeta2Product (first100Primes.take b) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+              ((first100Primes[hi]'hhi_lt : ℝ) * 7) := mul_le_mul_of_nonneg_left hpk7 hG
+          _ ≤ 24 := by
+              have h' : ((invZeta2Product (first100Primes.take b) : ℝ) * (3.1416 : ℝ) ^ 2 - 6) *
+                  (first100Primes[hi]'hhi_lt : ℝ) * 7 ≤ 24 := hcoreR
+              nlinarith
+      calc ((invZeta2Product (first100Primes.take (k + 1)) : ℝ) -
+            6 / (3.1416 : ℝ) ^ 2) * ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7)
+          ≤ ((invZeta2Product (first100Primes.take b) : ℝ) -
+            6 / (3.1416 : ℝ) ^ 2) * ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7) := by
+              apply mul_le_mul_of_nonneg_right _ hden.le
+              have hc : (invZeta2Product (first100Primes.take (k + 1)) : ℝ) ≤
+                  (invZeta2Product (first100Primes.take b) : ℝ) := by exact_mod_cast hanti
+              linarith
+        _ = ((invZeta2Product (first100Primes.take b) : ℝ) *
+              (3.1416 : ℝ) ^ 2 - 6) * (first100Primes[k]'hk : ℝ) * 7 := by
+              field_simp
+        _ ≤ 24 := hbound
+    have hstep2 : 24 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7) ≤
+        4 * pntTailScale (first100Primes[k]'hk) := by
+      unfold pntTailScale
+      have hden1 : (0 : ℝ) < Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) *
+          Real.log (first100Primes[k]'hk : ℝ) :=
+        mul_pos (mul_pos (by positivity) hp0) hlog0
+      have hle : Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) * Real.log (first100Primes[k]'hk : ℝ) ≤
+          (3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7 := by
+        have h1 : Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) ≤
+            (3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) :=
+          mul_le_mul hpi_lt.le le_rfl hp0.le (by positivity)
+        exact mul_le_mul h1 hlog7 hlog0.le (by positivity)
+      have hinv : 1 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7) ≤
+          1 / (Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) *
+            Real.log (first100Primes[k]'hk : ℝ)) :=
+        one_div_le_one_div_of_le hden1 hle
+      calc 24 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7)
+          = 4 * (6 * (1 / ((3.1416 : ℝ) ^ 2 * (first100Primes[k]'hk : ℝ) * 7))) := by ring
+        _ ≤ 4 * (6 * (1 / (Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) *
+              Real.log (first100Primes[k]'hk : ℝ)))) := by
+            have hm := mul_le_mul_of_nonneg_left hinv (by norm_num : (0 : ℝ) ≤ 6)
+            linarith
+        _ = 4 * (6 / (Real.pi ^ 2 * (first100Primes[k]'hk : ℝ) *
+              Real.log (first100Primes[k]'hk : ℝ))) := by ring
+    linarith
 
 /-- Trivial-zero archimedean smoothing margin ∑_{m=1}^M x^(-2m) / (2m). -/
 noncomputable def trivialZeroMargin (x : ℝ) (M : ℕ) : ℝ :=
@@ -1387,6 +2041,24 @@ theorem zero_wobble_of_resonance_bounds (M : PrimeResonanceModel)
   have h2 := h_dom x hxX₀
   linarith
 
+/-- The two resonance principles bundled as one hypothesis: the von Koch
+    envelope under zero wobble, and the off-line spike under positive wobble. -/
+def CoherentResonanceAxioms (M : PrimeResonanceModel) : Prop :=
+  BoundedCoherentResonance M ∧ OffLineResonanceSpike M
+
+/-- Two-way von Koch resonance equivalence: under the coherent resonance
+    axioms, zero wobble at every zero is equivalent to the prime-side von Koch
+    envelope. -/
+theorem zero_wobble_iff_vonKoch_of_coherent_resonance (M : PrimeResonanceModel)
+    (h : CoherentResonanceAxioms M) :
+    (∀ s : ℂ, M.isNontrivialZero s → Wobble s = 0) ↔
+      ∃ C > 0, ∀ x ≥ 2, |M.psiError x| ≤ C * Real.sqrt x * (Real.log x) ^ 2 := by
+  constructor
+  · intro hz
+    exact h.1 hz
+  · intro hk
+    exact zero_wobble_of_resonance_bounds M h.2 hk
+
 /-- Direct bridge from prime-side von Koch bound + OffLineResonanceSpike to
     `riemann_invariance_42i`. -/
 theorem riemann_invariance_42i_of_resonance_bounds (M : PrimeResonanceModel)
@@ -1400,5 +2072,63 @@ theorem riemann_invariance_42i_of_resonance_bounds (M : PrimeResonanceModel)
   rw [hw', zero_mul, Real.exp_zero]
 
 end Analytic
+
+/-! ### Perron representation of `-ζ'/ζ`
+
+The Mellin/Perron integral representation in the half-plane of convergence.
+Mathlib already has Mellin inversion and the von Mangoldt L-series; what it
+lacks is the contour shift (residue theorem on rectangles) that turns this into
+the explicit formula with truncation error. -/
+
+namespace Perron
+
+theorem sum_Icc_eq_psi (n : ℕ) :
+    (∑ k ∈ Finset.Icc 1 n, ArithmeticFunction.vonMangoldt k) = Chebyshev.psi (n:ℝ) := by
+  unfold Chebyshev.psi
+  rw [Nat.floor_natCast]
+  rw [show Finset.Ioc 0 n = Finset.Icc 1 n by
+    ext k
+    simp only [Finset.mem_Ioc, Finset.mem_Icc]
+    omega]
+
+theorem psi_nonneg (x : ℝ) : 0 ≤ Chebyshev.psi x := by
+  unfold Chebyshev.psi
+  exact Finset.sum_nonneg (fun k _ => ArithmeticFunction.vonMangoldt_nonneg)
+
+/-- Perron's representation of `-ζ'/ζ` in the half-plane of convergence:
+    the integral of `ψ(t) t^{-(s+1)}` against `s` is `-ζ'/ζ`. This is the
+    inversion half of X2; the contour shift that gives the explicit formula
+    with truncation error is not formalized. -/
+theorem perron_vonMangoldt {s : ℂ} (hs : 1 < s.re) :
+    - deriv riemannZeta s / riemannZeta s =
+      s * ∫ t in Set.Ioi (1 : ℝ), (Chebyshev.psi t : ℂ) * (t : ℂ) ^ (-(s + 1)) := by
+  rw [← ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hs]
+  have h := LSeries_eq_mul_integral_of_nonneg (fun n => ArithmeticFunction.vonMangoldt n)
+    zero_le_one hs ?_ (fun n => ArithmeticFunction.vonMangoldt_nonneg)
+  · rw [h]
+    congr 1
+    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+    intro t _
+    change (∑ k ∈ Finset.Icc 1 ⌊t⌋₊, (ArithmeticFunction.vonMangoldt k : ℂ)) *
+        (t : ℂ) ^ (-(s + 1)) =
+      ((∑ n ∈ Finset.Ioc 0 ⌊t⌋₊, ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) *
+        (t : ℂ) ^ (-(s + 1))
+    have hI : Finset.Ioc 0 ⌊t⌋₊ = Finset.Icc 1 ⌊t⌋₊ := by
+      ext k
+      simp only [Finset.mem_Ioc, Finset.mem_Icc]
+      omega
+    rw [hI]
+    push_cast
+    rfl
+  · refine Asymptotics.IsBigO.of_bound (Real.log 4 + 4) ?_
+    filter_upwards [Filter.eventually_ge_atTop (0:ℕ)] with n hn
+    rw [Real.norm_eq_abs,
+      abs_of_nonneg (Finset.sum_nonneg (fun k _ => ArithmeticFunction.vonMangoldt_nonneg)),
+      sum_Icc_eq_psi]
+    rw [Real.rpow_one, Real.norm_of_nonneg (Nat.cast_nonneg n)]
+    exact Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg n)
+
+
+end Perron
 
 end FortyTwoI
