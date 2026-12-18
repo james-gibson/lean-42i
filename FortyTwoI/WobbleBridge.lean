@@ -5089,6 +5089,113 @@ theorem exists_norm_sum_zeroOscillator_le_of_abs_im_le :
     _ ≤ K₁ * x * (Real.log T + 1) ^ 2 + K₁ * x * (Real.log T + 1) ^ 2 := add_le_add hSp hSn
     _ = 2 * K₁ * x * (Real.log T + 1) ^ 2 := by ring
 
+set_option maxHeartbeats 1000000 in
+/-- **A good height.** Given a finite set of zeros in the window `|im - T| ≤ 1`
+    (`T ≥ 5`), there is `t ∈ [T, T+1]` at distance at least `δ = 1/(8(C+1))`
+    from every zero, where `C = K (log T + 1)` bounds the count. The `N + 1`
+    equally spaced heights cannot all be close to one of at most `N` zeros. -/
+theorem exists_good_height :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T → ∀ S : Finset ℂ,
+      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ |ρ.im - T| ≤ 1) →
+      ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+        ∀ ρ ∈ S, 1 / (8 * (K * (Real.log T + 1) + 1)) ≤ |t - ρ.im| := by
+  obtain ⟨K, hK, hK'⟩ := exists_nontrivialZero_count_le
+  refine ⟨K, hK, fun T hT S hS => ?_⟩
+  set C : ℝ := K * (Real.log T + 1) with hC
+  have hC0 : (0:ℝ) < C := by
+    have : (0:ℝ) < Real.log T + 1 := by
+      linarith [Real.log_nonneg (by linarith : (1:ℝ) ≤ T)]
+    positivity
+  have hC1 : (0:ℝ) ≤ C := hC0.le
+  set N : ℕ := ⌈C⌉₊ with hN
+  have hcard : S.card ≤ N := by
+    have h1 : (S.card : ℝ) ≤ C := hK' T hT S hS
+    have h2 : C ≤ (N : ℝ) := Nat.le_ceil C
+    exact_mod_cast (h1.trans h2)
+  set δ : ℝ := 1 / (8 * (C + 1)) with hδ
+  have hδ0 : (0:ℝ) < δ := by rw [hδ]; positivity
+  have hN1 : (0:ℝ) < (N:ℝ) + 1 := by positivity
+  have h2δ : 2 * δ < ((N:ℝ) + 1)⁻¹ := by
+    have hNle : (N:ℝ) ≤ C + 1 := by
+      have := Nat.ceil_lt_add_one hC1
+      linarith
+    have hlt : (N:ℝ) + 1 < 4 * (C + 1) := by nlinarith
+    rw [hδ, show 2 * (1 / (8 * (C + 1))) = 1 / (4 * (C + 1)) by field_simp; ring]
+    simpa only [one_div] using one_div_lt_one_div_of_lt hN1 hlt
+  by_contra hcon
+  push Not at hcon
+  -- every equally spaced height is within δ of a zero
+  have hex : ∀ k ∈ Finset.range (N + 1), ∃ ρ ∈ S, |(T + (k:ℝ) / ((N:ℝ) + 1)) - ρ.im| < δ := by
+    intro k hk
+    rw [Finset.mem_range] at hk
+    have hk0 : (0:ℝ) ≤ k := Nat.cast_nonneg k
+    have hkN : (k:ℝ) ≤ N := by exact_mod_cast Nat.le_of_lt_succ hk
+    have hfrac1 : (k:ℝ) / ((N:ℝ) + 1) ≤ 1 := by
+      rw [div_le_one hN1]
+      linarith
+    have ht1 : T ≤ T + (k:ℝ) / ((N:ℝ) + 1) := by
+      have : (0:ℝ) ≤ (k:ℝ) / ((N:ℝ) + 1) := by positivity
+      linarith
+    have ht2 : T + (k:ℝ) / ((N:ℝ) + 1) ≤ T + 1 := by linarith
+    exact hcon _ ht1 ht2
+  -- choose one zero per height
+  choose f hfS hfδ using hex
+  -- distinct heights give distinct chosen zeros
+  have hinj : ∀ k hk k' hk', f k hk = f k' hk' → k = k' := by
+    intro k hk k' hk' heq
+    by_contra hne
+    have hdiff : (1:ℝ) ≤ |(k:ℝ) - (k':ℝ)| := by
+      have hz : ((1:ℤ) ≤ |(k:ℤ) - (k':ℤ)|) := by
+        apply Int.one_le_abs
+        exact sub_ne_zero.mpr (by exact_mod_cast hne)
+      have hcast : ((|(k:ℤ) - (k':ℤ)| : ℤ) : ℝ) = |(k:ℝ) - (k':ℝ)| := by
+        rw [Int.cast_abs]
+        push_cast
+        rfl
+      rw [← hcast]
+      exact_mod_cast hz
+    have hspace : ((N:ℝ) + 1)⁻¹ ≤
+        |(T + (k:ℝ) / ((N:ℝ) + 1)) - (T + (k':ℝ) / ((N:ℝ) + 1))| := by
+      rw [show (T + (k:ℝ) / ((N:ℝ) + 1)) - (T + (k':ℝ) / ((N:ℝ) + 1)) =
+        ((k:ℝ) - k') / ((N:ℝ) + 1) by ring]
+      rw [abs_div, abs_of_pos hN1, div_eq_mul_inv]
+      have := mul_le_mul_of_nonneg_right hdiff (le_of_lt (inv_pos.mpr hN1))
+      simpa [one_mul] using this
+    have hsum : |(T + (k:ℝ) / ((N:ℝ) + 1)) - (T + (k':ℝ) / ((N:ℝ) + 1))| ≤
+        |(T + (k:ℝ) / ((N:ℝ) + 1)) - (f k hk).im| +
+          |(f k hk).im - (T + (k':ℝ) / ((N:ℝ) + 1))| := by
+      calc |(T + (k:ℝ) / ((N:ℝ) + 1)) - (T + (k':ℝ) / ((N:ℝ) + 1))|
+          = |((T + (k:ℝ) / ((N:ℝ) + 1)) - (f k hk).im) +
+              ((f k hk).im - (T + (k':ℝ) / ((N:ℝ) + 1)))| := by ring_nf
+        _ ≤ _ := abs_add_le _ _
+    have hlt : |(T + (k:ℝ) / ((N:ℝ) + 1)) - (f k hk).im| +
+          |(f k hk).im - (T + (k':ℝ) / ((N:ℝ) + 1))| < 2 * δ := by
+      have h1 := hfδ k hk
+      have h2 := hfδ k' hk'
+      rw [← heq] at h2
+      rw [abs_sub_comm] at h2
+      linarith
+    linarith [hspace, hsum, hlt, h2δ]
+  -- an injection from N+1 points into S, whose card is at most N
+  let F : ℕ → ℂ := fun k => if hk : k ∈ Finset.range (N + 1) then f k hk else 0
+  have hFinj : ∀ k ∈ Finset.range (N + 1), ∀ k' ∈ Finset.range (N + 1), F k = F k' → k = k' := by
+    intro k hk k' hk' heq
+    simp only [F, dite_eq_left hk, dite_eq_left hk'] at heq
+    exact hinj k hk k' hk' heq
+  have himg : (Finset.range (N + 1)).image F ⊆ S := by
+    intro ρ hρ
+    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hρ
+    simp only [F, dite_eq_left hk]
+    exact hfS k hk
+  have hcimg : ((Finset.range (N + 1)).image F).card = N + 1 := by
+    rw [Finset.card_image_of_injOn]
+    · simp
+    · intro k hk k' hk' heq
+      exact hFinj k hk k' hk' heq
+  have hle := Finset.card_le_card himg
+  rw [hcimg] at hle
+  omega
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

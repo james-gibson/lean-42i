@@ -88,6 +88,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.exists_norm_sum_zeroOscillator_le
   have _ := @FortyTwoI.WobbleBridge.exists_norm_sum_zeroOscillator_le_of_im_le
   have _ := @FortyTwoI.WobbleBridge.exists_norm_sum_zeroOscillator_le_of_abs_im_le
+  have _ := @FortyTwoI.WobbleBridge.exists_good_height
   have _ := @FortyTwoI.WobbleBridge.zeroCount_le_of_xi_growth
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.rpow_mul_exp_neg_le
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.exists_kernel_bound

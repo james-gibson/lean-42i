@@ -449,3 +449,14 @@ gives `‖Σ x^ρ/ρ‖ ≤ K x (log T + 1)²`.
 `S` by sign of `im`; the upper half is the statement above, and the lower half
 is conjugated (`conj (x^(conj ρ)/(conj ρ)) = x^ρ/ρ` for real `x > 0`, via
 `Complex.cpow_conj`) and then counted at positive height.
+
+### X2: a good height
+
+`exists_good_height` : for `T ≥ 5` and a finite set `S` of non-trivial zeros with
+`|im ρ - T| ≤ 1`, there is `t ∈ [T, T+1]` with `|t - im ρ| ≥ 1/(8(C+1))` for
+every `ρ ∈ S`, where `C = K (log T + 1)` bounds the count. Proof: if all the
+`N + 1` equally spaced heights `T + k/(N+1)` were within `δ` of a zero, the
+assignment would be injective (the heights are more than `2δ` apart), giving
+`N + 1 ≤ |S| ≤ N`. This is the height-selection input of a contour shift: the
+vertical line can be moved to a height that avoids every zero by a definite
+margin.
