@@ -198,6 +198,12 @@ theorem tumble_fixes_iff (s : ℂ) : tumble s = s ↔ s = 1 / 2 := by
   · rintro rfl
     norm_num [tumble]
 
+/-- The reference point is the midpoint of every tumble pair, so `1/2` falls
+    out of the involution rather than being chosen: `1/2 = (s + tumble s) / 2`. -/
+theorem tumble_midpoint (s : ℂ) : (s + tumble s) / 2 = 1 / 2 := by
+  unfold tumble
+  ring
+
 /-- The tumble fixes a unique point, while the Klein tumble fixes a whole line:
     the two mirrors are not the same kind of object. -/
 theorem tumble_fixed_unique : {s : ℂ | tumble s = s} = {(1 / 2 : ℂ)} := by

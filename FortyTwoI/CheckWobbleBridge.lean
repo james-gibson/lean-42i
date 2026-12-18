@@ -119,6 +119,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.ConjugateWaveClosure.wobble_not_multiplicative
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_fixes_iff
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_fixed_unique
+  have _ := @FortyTwoI.ConjugateWaveClosure.tumble_midpoint
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_comp_self
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_image_null_set
   have _ := @FortyTwoI.ConjugateWaveClosure.referenceWave_tumble
