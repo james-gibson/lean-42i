@@ -117,6 +117,7 @@ theorem wobble_chain_receipt : True := by
   have _ := @FortyTwoI.Perron.sum_Icc_eq_psi
   have _ := @FortyTwoI.Perron.psi_nonneg
   have _ := @FortyTwoI.Perron.perron_vonMangoldt
+  have _ := @FortyTwoI.Perron.residue_perron_pole
   have _ := @FortyTwoI.PrimorialRecurrence.trivialZeroMargin_pos
   have _ := @FortyTwoI.ConjugateWaveClosure.strip_zero_within_margin
   have _ := @FortyTwoI.ConjugateWaveClosure.projected_wave_decomposition_ge

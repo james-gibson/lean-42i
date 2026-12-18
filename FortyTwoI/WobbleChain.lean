@@ -1,4 +1,5 @@
 import Mathlib
+import PrimeNumberTheoremAnd.ZetaBounds
 
 /-!
 # Wobble chain: primorial recurrence, margin closure, reverse-RH resonance
@@ -2127,6 +2128,78 @@ theorem perron_vonMangoldt {s : ℂ} (hs : 1 < s.re) :
       sum_Icc_eq_psi]
     rw [Real.rpow_one, Real.norm_of_nonneg (Nat.cast_nonneg n)]
     exact Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg n)
+
+/-- The residue at the pole `s = 1` of the Perron integrand `-ζ'/ζ · xˢ / s` is `x`. -/
+theorem residue_perron_pole {x : ℝ} (hx : 0 < x) :
+    residue ((fun s : ℂ => -deriv riemannZeta s / riemannZeta s) *
+      fun s => (x:ℂ)^s / s) 1 = x := by
+  apply residue_eq_of_tendsto
+  have hU : IsOpen ({0}ᶜ : Set ℂ) := isOpen_compl_singleton
+  have hUmem : ({0}ᶜ : Set ℂ) ∈ nhds (1:ℂ) := hU.mem_nhds (by simp : (1:ℂ) ≠ 0)
+  have hcp : Differentiable ℂ (fun s : ℂ => (x:ℂ)^s) := by
+    have h : (fun s : ℂ => (x:ℂ)^s) = fun s => Complex.exp (s * Complex.log x) := by
+      funext s
+      rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast hx.ne')]
+      ring_nf
+    rw [h]
+    fun_prop
+  have hg : HolomorphicOn (fun s : ℂ => (x:ℂ)^s / s) ({0}ᶜ : Set ℂ) := by
+    refine DifferentiableOn.div hcp.differentiableOn differentiableOn_id ?_
+    intro z hz
+    simpa using hz
+  have hA : ((fun s : ℂ => -deriv riemannZeta s / riemannZeta s) -
+      fun s => (1:ℂ) * (s - 1)⁻¹) =O[nhdsWithin (1:ℂ) {(1:ℂ)}ᶜ] (1 : ℂ → ℂ) := by
+    have hfun : (fun s : ℂ => -deriv riemannZeta s / riemannZeta s) =
+        -deriv riemannZeta / riemannZeta := by
+      funext s
+      rfl
+    have hfun2 : (fun s : ℂ => (1:ℂ) * (s - 1)⁻¹) = fun z => (z - 1)⁻¹ := by
+      funext s
+      rw [one_mul]
+    rw [hfun, hfun2]
+    exact riemannZetaLogDerivResidueBigO
+  have hRes := ResidueMult (p := 1) (A := 1)
+    (f := fun s : ℂ => -deriv riemannZeta s / riemannZeta s)
+    (g := fun s : ℂ => (x:ℂ)^s / s) (U := {0}ᶜ) hg hUmem hA
+  have hsplit : (fun s : ℂ => (s - 1) *
+      (((fun s : ℂ => -deriv riemannZeta s / riemannZeta s) *
+        fun s => (x:ℂ)^s / s) s)) =ᶠ[nhdsWithin (1:ℂ) {(1:ℂ)}ᶜ]
+      (fun s => (s - 1) * ((1 * ((fun s : ℂ => (x:ℂ)^s / s) 1)) * (s - 1)⁻¹)) +
+        fun s => (s - 1) *
+          ((((fun s : ℂ => -deriv riemannZeta s / riemannZeta s) *
+            fun s => (x:ℂ)^s / s) s) - (1 * ((fun s : ℂ => (x:ℂ)^s / s) 1)) * (s - 1)⁻¹) := by
+    filter_upwards with s
+    simp only [Pi.mul_apply, Pi.add_apply]
+    ring
+  have hmain : Filter.Tendsto (fun s : ℂ =>
+      (s - 1) * ((1 * ((fun s : ℂ => (x:ℂ)^s / s) 1)) * (s - 1)⁻¹)) (nhdsWithin (1:ℂ) {(1:ℂ)}ᶜ)
+      (nhds (1 * ((fun s : ℂ => (x:ℂ)^s / s) 1))) := by
+    have heq : (fun s : ℂ =>
+        (s - 1) * ((1 * ((fun s : ℂ => (x:ℂ)^s / s) 1)) * (s - 1)⁻¹))
+        =ᶠ[nhdsWithin (1:ℂ) {(1:ℂ)}ᶜ] fun _ => 1 * ((fun s : ℂ => (x:ℂ)^s / s) 1) := by
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      have h : (s - 1) ≠ 0 := sub_ne_zero.mpr hs
+      field_simp
+    exact Filter.Tendsto.congr' heq.symm tendsto_const_nhds
+  have hzero : Filter.Tendsto (fun s : ℂ => (s - 1) *
+      ((((fun s : ℂ => -deriv riemannZeta s / riemannZeta s) *
+        fun s => (x:ℂ)^s / s) s) - (1 * ((fun s : ℂ => (x:ℂ)^s / s) 1)) * (s - 1)⁻¹))
+      (nhdsWithin (1:ℂ) {(1:ℂ)}ᶜ) (nhds 0) := by
+    have hmul : (fun s : ℂ => (s - 1) *
+        ((((fun s : ℂ => -deriv riemannZeta s / riemannZeta s) *
+          fun s => (x:ℂ)^s / s) s) - (1 * ((fun s : ℂ => (x:ℂ)^s / s) 1)) * (s - 1)⁻¹))
+        =O[nhdsWithin (1:ℂ) {(1:ℂ)}ᶜ] (fun s : ℂ => (s - 1)) := by
+      have h := hRes.mul (Asymptotics.isBigO_refl (fun s : ℂ => s - 1) _)
+      simpa [mul_comm, mul_sub, sub_mul] using h
+    refine hmul.trans_tendsto ?_
+    have h : Filter.Tendsto (fun s : ℂ => s - 1) (nhds (1:ℂ)) (nhds ((1:ℂ) - 1)) :=
+      (Filter.tendsto_id.sub tendsto_const_nhds)
+    rw [sub_self] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  have hfin := (hmain.add hzero).congr' hsplit.symm
+  have hgx : 1 * ((fun s : ℂ => (x:ℂ)^s / s) 1) = x := by
+    simp
+  simpa [hgx] using hfin
 
 
 end Perron
