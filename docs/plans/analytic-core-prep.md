@@ -425,3 +425,16 @@ zeros in the window, `S.card ≤ K (log T + 1)`.
 This is a local count `N(T + 2) - N(T - 2) = O(log T)` in a bounded window, the
 input the Perron change-of-height argument needs (Z2 gives only the global
 `N(T) = O(T log T)`).
+
+### X2: the zero-side oscillator block
+
+`exists_norm_sum_zeroOscillator_le` : for a finite set `S` of non-trivial zeros
+with `|im ρ - T| ≤ 1`, `T ≥ 5` and `x ≥ 1`,
+
+`‖Σ_{ρ ∈ S} x^ρ / ρ‖ ≤ K (log T + 1) x / (T - 1)`.
+
+Each oscillator is `x^ρ = x^re ρ · e^{i im ρ · log x}`, so `‖x^ρ‖ ≤ x` on the
+strip; every `ρ` in the window has `‖ρ‖ ≥ T - 1`; and the window count bounds
+`S.card`. The block is the unit of the explicit-formula zero sum: dyadically
+summing the blocks converts `N(T) = O(T log T)` (or the local count) into a
+bound on `Σ_{|im ρ| ≤ T} x^ρ / ρ`.

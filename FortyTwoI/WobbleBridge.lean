@@ -4828,6 +4828,48 @@ theorem exists_nontrivialZero_count_le :
     exact_mod_cast this
   exact hcardR.trans hbound
 
+set_option maxHeartbeats 1000000 in
+/-- The zero-side oscillator `x ↦ x^ρ`, and the block estimate: the zeros in the
+    window `|im - T| ≤ 1` contribute `O(x log T / T)` to the explicit-formula sum,
+    because there are `O(log T)` of them and each term is at most `x / (T - 1)`. -/
+theorem exists_norm_sum_zeroOscillator_le :
+    ∃ K : ℝ, 0 < K ∧ ∀ (T x : ℝ), 5 ≤ T → 1 ≤ x → ∀ S : Finset ℂ,
+      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ |ρ.im - T| ≤ 1) →
+      ‖∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ‖ ≤ K * (Real.log T + 1) * x / (T - 1) := by
+  obtain ⟨K, hK, hK'⟩ := exists_nontrivialZero_count_le
+  refine ⟨K, hK, fun T x hT hx S hS => ?_⟩
+  have hT0 : (0:ℝ) < T := by linarith
+  have hx0 : (0:ℝ) < x := by linarith
+  have hT1 : (4:ℝ) ≤ T - 1 := by linarith
+  have hden : (0:ℝ) < T - 1 := by linarith
+  have hterm : ∀ ρ ∈ S, ‖(x : ℂ) ^ ρ / ρ‖ ≤ x / (T - 1) := by
+    intro ρ hρ
+    obtain ⟨⟨hζ, hne, hre1, hre2⟩, him⟩ := hS ρ hρ
+    have hρim : |ρ.im| ≤ ‖ρ‖ := Complex.abs_im_le_norm ρ
+    have himle : T - 1 ≤ |ρ.im| := by
+      have hpos : (0:ℝ) ≤ ρ.im := by
+        have := (abs_le.mp him).1
+        linarith
+      rw [abs_of_nonneg hpos]
+      linarith [(abs_le.mp him).1]
+    have hnormρ : (T - 1) ≤ ‖ρ‖ := by linarith
+    have hnormρ0 : (0:ℝ) < ‖ρ‖ := by linarith
+    rw [norm_div]
+    have hxp : ‖(x : ℂ) ^ ρ‖ ≤ x := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+      calc x ^ ρ.re ≤ x ^ (1:ℝ) := Real.rpow_le_rpow_of_exponent_le hx (le_of_lt hre2)
+        _ = x := Real.rpow_one _
+    rw [div_le_div_iff₀ hnormρ0 hden]
+    calc ‖(x : ℂ) ^ ρ‖ * (T - 1) ≤ x * (T - 1) := by gcongr
+      _ ≤ x * ‖ρ‖ := by gcongr
+  calc ‖∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ‖ ≤ ∑ ρ ∈ S, ‖(x : ℂ) ^ ρ / ρ‖ := norm_sum_le _ _
+    _ ≤ ∑ ρ ∈ S, x / (T - 1) := Finset.sum_le_sum hterm
+    _ = (S.card : ℝ) * (x / (T - 1)) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (K * (Real.log T + 1)) * (x / (T - 1)) := by
+        apply mul_le_mul_of_nonneg_right (hK' T hT S hS) (by positivity)
+    _ = K * (Real.log T + 1) * x / (T - 1) := by ring
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
