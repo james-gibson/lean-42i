@@ -460,3 +460,44 @@ assignment would be injective (the heights are more than `2δ` apart), giving
 `N + 1 ≤ |S| ≤ N`. This is the height-selection input of a contour shift: the
 vertical line can be moved to a height that avoids every zero by a definite
 margin.
+
+### The constant ledger
+
+Every constant in the X2 chain is an explicit expression of a few base inputs; none
+of them is a numeral, because the base inputs are not numerals.
+
+**Base (opaque).** From TauCeti's `exists_abs_log_norm_Gamma_vertical_sub_le a b`
+we get `C_Γ` and `T_Γ` for each pair `(a, b)` used: `(3/2, 5/2)` on the left edge
+and `(1/2, 2)` for the strip function. Both are existentially quantified
+upstream, so no numeral can be extracted without changing TauCeti.
+
+**Derived, in order.**
+
+| theorem | constant |
+| --- | --- |
+| `exists_norm_Gamma_bounds a b` | `c₁ = √(2π)·e^{-|C_Γ|}`, `c₂ = √(2π)·e^{|C_Γ|}`, `T = max T_Γ 1` |
+| `exists_norm_riemannZeta_le_on_re_neg_one` | `C_ζ = max M (c₂/π²)`, `M = sup_{re=-1, |im|≤T} ‖ζ‖` (compact, not numeric) |
+| `exists_norm_stripG_le_on_re_neg_one` | `D₋ = 16·C_ζ + 1` |
+| `norm_stripG_le_on_re_two` | `3/8` |
+| `exists_stripG_growth` | `A = 1`, `B = π/4 + 1`, bound `K_g = 4·(2/π + 11/6)·π/(2c₁)` |
+| `exists_norm_stripG_le_on_closed_strip` | `D = max D₋ (3/8)` |
+| `exists_norm_riemannZeta_le_on_strip` | `C_s = 27·D` |
+| `exists_local_zero_count(_shifted)` | `K_N = (max 2 (log(C_s+2) + 2log2 - log(2-π²/6)) + 1) / log(6/5)` |
+| `exists_norm_sum_zeroOscillator_le` | `K_N` |
+| `..._of_im_le` | `2·K_N` |
+| `..._of_abs_im_le` | `4·K_N` |
+| `exists_nontrivialZero_count_le` | `K_N` |
+| `exists_good_height` | margin `δ = 1/(8(K_N(log T + 1) + 1))` |
+
+**Where the numerals come from.**
+
+- `3/8`: `‖ζ‖ ≤ 2` on `re = 2` and `‖s + 2‖ ≥ 4`, then `(‖s+2‖+4)·2 ≤ (3/8)‖s+2‖³`.
+- `27`: `(3|im s|)³ / |im s| = 27|im s|²`.
+- `16`: `2·C·8` from `w·w = |im s|³ ≤ 8‖s+2‖³`, plus one slack.
+- `6/5`: `R/r = 3/(5/2)` in Jensen.
+- `2 - π²/6`: `1` (the `n = 1` term) minus the tail `π²/6 - 1`.
+- `8`: `2·4` in the good-height margin `δ = 1/(4(N+1))` with `N+1 ≤ 2(C+1)`.
+- `π/4`: the Gamma exponential `e^{-π|im s|/4}` at `Γ(s/2+1)`, absorbed into `e^{‖s‖}`.
+
+So the chain is explicit *up to* `(C_Γ, T_Γ, M)`. Any numeral in a final statement
+would be a claimed bound on TauCeti's Stirling error, which this repo does not own.
