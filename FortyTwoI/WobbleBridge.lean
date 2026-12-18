@@ -6077,6 +6077,20 @@ theorem is42iBalanced_nontrivialZero_iff :
       unfold FortyTwoI.Analytic.Departure at h
       linarith
 
+/-- The quarter turn does not preserve the wobble: it swaps the roles of the real
+    and imaginary parts, `Wobble (i s) = |im s + 1/2|`. A "moving lock" is a
+    moving wobble unless the wobble is redefined about the new lock. -/
+theorem wobble_mul_I (s : ℂ) :
+    FortyTwoI.Analytic.Wobble (Complex.I * s) = |s.im + 1/2| := by
+  unfold FortyTwoI.Analytic.Wobble
+  simp only [Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul, one_mul]
+  rw [show (0:ℝ) - s.im - 1/2 = -(s.im + 1/2) by ring, abs_neg]
+
+/-- A concrete witness: the reference point has wobble `0`, its quarter turn `14.5`. -/
+example : FortyTwoI.Analytic.Wobble (Complex.I * ((1/2 : ℂ) + 14 * Complex.I)) = 14.5 := by
+  rw [wobble_mul_I]
+  norm_num
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

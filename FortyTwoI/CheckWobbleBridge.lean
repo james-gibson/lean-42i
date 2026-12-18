@@ -152,6 +152,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.exists_below_and_above_of_not_h_pos
   have _ := @FortyTwoI.WobbleBridge.h_pos_iff_eq_half_add_im
   have _ := @FortyTwoI.WobbleBridge.is42iBalanced_nontrivialZero_iff
+  have _ := @FortyTwoI.WobbleBridge.wobble_mul_I
   have _ := @FortyTwoI.WobbleBridge.norm_riemannZeta_le_tsum_of_three_halves
   have _ := @FortyTwoI.WobbleBridge.exists_norm_logDeriv_le_on_re_two
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_comp_self
