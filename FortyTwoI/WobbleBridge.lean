@@ -2839,6 +2839,8 @@ theorem Gamma_le_self_pow {x : ℝ} (hx : 1 ≤ x) : Real.Gamma x ≤ x ^ x := b
   exact hfacpow.trans hnn
 
 
+
+
 /-- The same bound in the `O(T log T)` envelope. -/
 theorem sum_divisor_le_of_growth' {f : ℂ → ℂ} {M : ℝ → ℝ} {A B : ℝ} (hA : 0 ≤ A)
     (hf : AnalyticOnNhd ℂ f Set.univ) (hf0 : f 0 ≠ 0)
@@ -3809,6 +3811,45 @@ theorem differentiableAt_zetaSubMul {s : ℂ} (hre : -1 ≤ s.re) :
       (fun s : ℂ => 2 * (Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2 + 1)) s :=
     ((differentiableAt_const _).mul hpi).mul hG
   exact hnum.div hden' hden
+
+
+/-- `(s-1)ζ(s)/(s+2)³`, the function the strip Phragmén-Lindelöf argument applies to. -/
+noncomputable def stripG (s : ℂ) : ℂ := zetaSubMul s / (s + 2) ^ 3
+
+theorem norm_stripG_le_on_re_two {s : ℂ} (hs : s.re = 2) : ‖stripG s‖ ≤ 3 / 8 := by
+  have hs1 : s ≠ 1 := by
+    intro h
+    have := congrArg Complex.re h
+    rw [hs] at this
+    norm_num at this
+  have heq := zetaSubMul_eq (by rw [hs]; norm_num) hs1
+  unfold stripG
+  rw [heq, div_eq_mul_inv, norm_mul, norm_inv, norm_pow]
+  have hζ2 : ‖riemannZeta s‖ ≤ 2 := norm_riemannZeta_le_two (by rw [hs])
+  have hR : (4:ℝ) ≤ ‖s + 2‖ := by
+    have h := Complex.re_le_norm (s + 2)
+    simp only [Complex.add_re, Complex.ofReal_re] at h
+    rw [hs] at h
+    norm_num at h
+    linarith
+  have hpos : (0:ℝ) < ‖s + 2‖ := by linarith
+  have h1 : ‖s - 1‖ * ‖riemannZeta s‖ ≤ (‖s + 2‖ + 4) * 2 := by
+    refine mul_le_mul ?_ hζ2 (norm_nonneg _) (by positivity)
+    have h2 : s - 1 = (s + 2) - 3 := by ring
+    calc ‖s - 1‖ = ‖(s + 2) - 3‖ := by rw [h2]
+      _ ≤ ‖s + 2‖ + ‖(3:ℂ)‖ := norm_sub_le _ _
+      _ = ‖s + 2‖ + 3 := by norm_num
+      _ ≤ ‖s + 2‖ + 4 := by linarith
+  have h3 : (‖s + 2‖ + 4) * 2 ≤ 3/8 * ‖s + 2‖ ^ 3 := by
+    have hR0 : (0:ℝ) ≤ ‖s + 2‖ := hpos.le
+    have hR3 : (64:ℝ) ≤ ‖s + 2‖ ^ 3 := by
+      have h := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 4) hR 3
+      norm_num at h
+      exact h
+    nlinarith [sq_nonneg (‖s + 2‖ - 4), hR, hR3, hR0]
+  rw [inv_eq_one_div, ← div_eq_mul_one_div, div_le_iff₀ (by positivity : (0:ℝ) < ‖s + 2‖ ^ 3)]
+  rw [norm_mul]
+  linarith
 
 
 /-- On `re s = -1`, `ζ` is polynomially bounded: the functional equation transports
