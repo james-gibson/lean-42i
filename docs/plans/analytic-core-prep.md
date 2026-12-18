@@ -278,3 +278,14 @@ explicit formula itself (the source of both fields) still cannot be proved.
 integers plus `Γ(n+1) = n!` and `n! ≤ n^n`), i.e. `log Γ x ≤ x log x`. That is
 the second of the three missing inputs for the growth of `ξ`; the remaining one
 is the ζ strip bound.
+
+### X2: residue status
+
+Upstream check (Mathlib): there is still no residue theorem or argument
+principle; Mathlib PR #29588 adds residues at isolated singularities via circle
+integrals (holomorphic ⇒ zero residue, simple-pole formula) but is open and is
+groundwork only. The PrimeNumberTheoremAnd blueprint likewise treats residue
+calculus as a first step. The smallest formalizable version for the explicit
+formula is the rectangle with simple poles: subtract `c/(s-ρ)` for each zero and
+the pole at `1`, apply Cauchy's rectangle theorem to the remainder, and
+integrate `1/(s-ρ)` around the rectangle directly.

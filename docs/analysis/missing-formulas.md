@@ -57,9 +57,11 @@ it is stated e.g. in the *[Zero free regions](https://teorth.github.io/expdb/blu
 chapter of the Analysis of the Riemann Hypothesis blueprint ("Thanks to the
 convexity bound μ(σ) ≤ (1-σ)/2"). Explicit versions with constants:
 *[Explicit bounds on ζ(s) in the critical strip and a zero-free region](https://arxiv.org/abs/2301.03165)*,
-and Trudgian's `ζ(σ+it) ≤ 76.2 |t|^{4.45(1-σ)^{3/2}} log^{2/3}|t|` for
-`1/2 ≤ σ ≤ 1`, `|t| ≥ 3`
-([Proceedings of the LMS](https://doi.org/10.1112/S0024611502013655)).
+and Ford's `ζ(σ+it) ≤ 76.2 |t|^{4.45(1-σ)^{3/2}} log^{2/3}|t|` for
+`1/2 ≤ σ ≤ 1`, `|t| ≥ 3` (Kevin Ford, *Vinogradov's integral and bounds for the
+Riemann zeta function*, Proc. LMS 85 (2002), 565-633,
+[doi:10.1112/S0024611502013655](https://doi.org/10.1112/S0024611502013655),
+[arXiv:1910.08209](https://arxiv.org/abs/1910.08209)).
 
 **What this gives us.** On `-2 ≤ Re s ≤ 3` this bounds `|ζ(s)|` by a polynomial
 in `|Im s|`, which is exactly the a priori growth hypothesis that
@@ -86,14 +88,17 @@ functional equation is used to move `ζ` from `Re ≤ -1` to `Re ≥ 2`.
 | --- | --- | --- |
 | X2 / R2 | `ψ(x) = x - Σ_{|γ|≤T} x^ρ/ρ + O(x log²x/T)` | Davenport Ch. 17; arXiv 2111.10001 |
 | Z2 | `N(T) = O(T log T)`; `ζ(σ+it) = O(t^{(1-σ)/2} log t)`; Stirling for Γ | arXiv 2510.14309; convexity bound; Stirling |
-| X2 residue step | argument principle / residue theorem on a rectangle | still not in Mathlib (Cauchy rectangle theorem only) |
+| X2 residue step | argument principle / residue theorem on a rectangle | still not in Mathlib (Cauchy rectangle theorem only; Mathlib PR #29588 adds residues at isolated singularities but is open and has no residue theorem) |
 
 ## 6. Status
 
 The formulas are collected; the formalization limit is unchanged:
 
 - X2's explicit formula needs a residue theorem and the argument principle,
-  neither in Mathlib.
+  neither in Mathlib. The smallest formalizable version is the special case:
+  a rectangle with simple poles (the zeros `ρ` and the pole at `1`), subtracting
+  the principal part `c/(s-ρ)`, applying Cauchy's rectangle theorem to the
+  remainder and integrating `1/(s-ρ)` directly.
 - Z2's growth estimate needs the strip bound for ζ, which the convexity
   argument above supplies on paper and which could now be formalized using
   `vertical_strip` (Mathlib) plus the already-landed Γ and ζ half-plane bounds.
