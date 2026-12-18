@@ -2129,6 +2129,101 @@ theorem perron_vonMangoldt {s : ℂ} (hs : 1 < s.re) :
     rw [Real.rpow_one, Real.norm_of_nonneg (Nat.cast_nonneg n)]
     exact Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg n)
 
+/-- `s ↦ ∑ ρ ∈ Z, 1 / (s - ρ)` is continuous on any set disjoint from `Z`. -/
+theorem continuousOn_multiset_sum_inv_sub (Z : Multiset ℂ) {S : Set ℂ} (hZ : ∀ ρ ∈ Z, ρ ∉ S) :
+    ContinuousOn (fun s : ℂ ↦ (Z.map fun ρ ↦ (s - ρ)⁻¹).sum) S := by
+  induction Z using Multiset.induction_on with
+  | empty => simpa using continuousOn_const
+  | cons ρ Z ih =>
+    simp only [Multiset.map_cons, Multiset.sum_cons]
+    refine ContinuousOn.add ?_ (ih fun x hx ↦ hZ x (Multiset.mem_cons_of_mem hx))
+    refine (continuousOn_id.sub continuousOn_const).inv₀ fun s hs ↦ sub_ne_zero.2 ?_
+    rintro rfl
+    exact hZ _ (Multiset.mem_cons_self _ Z) hs
+
+/-- A point of a rectangle which is not on its border is an interior point. -/
+theorem rectangle_mem_nhds_of_notMem_border {z w ρ : ℂ} (hre : z.re ≤ w.re)
+    (him : z.im ≤ w.im) (hρ : ρ ∈ Complex.Rectangle z w) (hρb : ρ ∉ RectangleBorder z w) :
+    Complex.Rectangle z w ∈ nhds ρ := by
+  rw [rectangle_mem_nhds_iff, Complex.mem_reProdIm, Set.uIoo_of_le hre, Set.uIoo_of_le him]
+  rw [Complex.Rectangle, Complex.mem_reProdIm, Set.uIcc_of_le hre, Set.uIcc_of_le him] at hρ
+  have hre' : ρ.re ∈ Set.uIcc z.re w.re := by rw [Set.uIcc_of_le hre]; exact hρ.1
+  have him' : ρ.im ∈ Set.uIcc z.im w.im := by rw [Set.uIcc_of_le him]; exact hρ.2
+  refine ⟨⟨lt_of_le_of_ne hρ.1.1 fun h ↦ hρb ?_, lt_of_le_of_ne hρ.1.2 fun h ↦ hρb ?_⟩,
+    ⟨lt_of_le_of_ne hρ.2.1 fun h ↦ hρb ?_, lt_of_le_of_ne hρ.2.2 fun h ↦ hρb ?_⟩⟩
+  · exact Or.inl (Or.inl (Or.inr ⟨h.symm, him'⟩))
+  · exact Or.inr ⟨h, him'⟩
+  · exact Or.inl (Or.inl (Or.inl ⟨hre', h.symm⟩))
+  · exact Or.inl (Or.inr ⟨hre', h⟩)
+
+open Classical in
+/-- The integral of `h s / (s - ρ)` over the boundary of a rectangle, for `h` holomorphic on
+the rectangle and `ρ` not on its border. -/
+theorem rectangleIntegral_inv_sub_mul {z w ρ : ℂ} (hre : z.re ≤ w.re) (him : z.im ≤ w.im)
+    {h : ℂ → ℂ} (hh : HolomorphicOn h (Complex.Rectangle z w)) (hρ : ρ ∉ RectangleBorder z w) :
+    RectangleIntegral (fun s ↦ (s - ρ)⁻¹ * h s) z w =
+      if ρ ∈ Complex.Rectangle z w then 2 * Real.pi * Complex.I * h ρ else 0 := by
+  split_ifs with hmem
+  · have hnhds := rectangle_mem_nhds_of_notMem_border hre him hmem hρ
+    have key := ResidueTheoremOnRectangleWithSimplePole (f := fun s ↦ (s - ρ)⁻¹ * h s)
+      (g := dslope h ρ) (A := h ρ) hre him hnhds ((Complex.differentiableOn_dslope hnhds).2 hh) (by
+        intro s hs
+        have hsρ : s ≠ ρ := hs.2
+        have h0 : s - ρ ≠ 0 := sub_ne_zero.2 hsρ
+        simp only [Pi.sub_apply]
+        rw [dslope_of_ne _ hsρ, slope_def_field]
+        field_simp)
+    rw [RectangleIntegral', smul_eq_mul] at key
+    have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
+    rw [← key]
+    field_simp
+  · refine HolomorphicOn.vanishesOnRectangle (U := Complex.Rectangle z w) ?_ subset_rfl
+    refine DifferentiableOn.mul ?_ hh
+    refine (differentiableOn_id.sub (differentiableOn_const _)).inv fun s hs ↦ sub_ne_zero.2 ?_
+    rintro rfl
+    exact hmem hs
+
+open Classical in
+/-- **Residue theorem on a rectangle** for a function `(∑ ρ ∈ Z, 1 / (s - ρ) + φ s) * h s`,
+where `φ` and `h` are holomorphic on the rectangle and no point of `Z` lies on its border. -/
+theorem rectangleIntegral_multiset_sum_inv_sub_add_mul {z w : ℂ} (hre : z.re ≤ w.re)
+    (him : z.im ≤ w.im) {φ h : ℂ → ℂ} (hφ : HolomorphicOn φ (Complex.Rectangle z w))
+    (hh : HolomorphicOn h (Complex.Rectangle z w)) (Z : Multiset ℂ)
+    (hZ : ∀ ρ ∈ Z, ρ ∉ RectangleBorder z w) :
+    RectangleIntegral (fun s ↦ ((Z.map fun ρ ↦ (s - ρ)⁻¹).sum + φ s) * h s) z w =
+      2 * Real.pi * Complex.I * ((Z.filter (· ∈ Complex.Rectangle z w)).map h).sum := by
+  have hsub := rectangleBorder_subset_rectangle z w
+  induction Z using Multiset.induction_on with
+  | empty =>
+    simp only [Multiset.map_zero, Multiset.sum_zero, zero_add, Multiset.filter_zero, mul_zero]
+    exact HolomorphicOn.vanishesOnRectangle (U := Complex.Rectangle z w) (hφ.mul hh) subset_rfl
+  | cons ρ Z ih =>
+    have hZ' : ∀ x ∈ Z, x ∉ RectangleBorder z w := fun x hx ↦ hZ x (Multiset.mem_cons_of_mem hx)
+    have hρ : ρ ∉ RectangleBorder z w := hZ ρ (Multiset.mem_cons_self ρ Z)
+    have hfun : (fun s ↦ (((ρ ::ₘ Z).map fun ρ ↦ (s - ρ)⁻¹).sum + φ s) * h s) =
+        (fun s ↦ (s - ρ)⁻¹ * h s) + fun s ↦ ((Z.map fun ρ ↦ (s - ρ)⁻¹).sum + φ s) * h s := by
+      funext s
+      simp only [Multiset.map_cons, Multiset.sum_cons, Pi.add_apply]
+      ring
+    have hint₁ : RectangleBorderIntegrable (fun s ↦ (s - ρ)⁻¹ * h s) z w := by
+      refine ContinuousOn.rectangleBorder_integrable
+        (ContinuousOn.mul ?_ (hh.continuousOn.mono hsub))
+      refine (continuousOn_id.sub continuousOn_const).inv₀ fun s hs ↦ sub_ne_zero.2 ?_
+      rintro rfl
+      exact hρ hs
+    have hint₂ : RectangleBorderIntegrable
+        (fun s ↦ ((Z.map fun ρ ↦ (s - ρ)⁻¹).sum + φ s) * h s) z w :=
+      ContinuousOn.rectangleBorder_integrable
+        (((continuousOn_multiset_sum_inv_sub Z hZ').add (hφ.continuousOn.mono hsub)).mul
+          (hh.continuousOn.mono hsub))
+    rw [hfun, RectangleBorderIntegrable.add hint₁ hint₂, ih hZ',
+      rectangleIntegral_inv_sub_mul hre him hh hρ]
+    split_ifs with hmem
+    · rw [Multiset.filter_cons_of_pos _ hmem, Multiset.map_cons, Multiset.sum_cons]
+      ring
+    · rw [Multiset.filter_cons_of_neg _ hmem, zero_add]
+
+
 /-- The residue at the pole `s = 1` of the Perron integrand `-ζ'/ζ · xˢ / s` is `x`. -/
 theorem residue_perron_pole {x : ℝ} (hx : 0 < x) :
     residue ((fun s : ℂ => -deriv riemannZeta s / riemannZeta s) *
