@@ -630,3 +630,11 @@ point onto the reference line: an off-line point's orbit stays off it, split
 across the two sides `σ` and `1 - σ` (the half-turn swaps them, conjugation
 keeps them). For a zero this is the counterexample side of the bridge, and the
 twin exclusion records the same pair.
+
+### Bridge: the two sides are the same type
+
+`nontrivialZeroAboveEquivBelow` : `{s // NontrivialZero s ∧ 1/2 < s.re} ≃
+{s // NontrivialZero s ∧ s.re < 1/2}`, via the mirror `s ↦ 1 - s`. The zeros above
+and below the reference line are literally the same type up to the involution, so
+no mirror-invariant property can tell them apart - only the accounting (which
+side a point is on) can. `H_bridge` is the statement that both sides are empty.

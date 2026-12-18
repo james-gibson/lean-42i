@@ -4223,6 +4223,27 @@ theorem norm_riemannZeta_le_of_stripG {D : ℝ}
     ring]
 
 
+/-- The mirror pairs the non-trivial zeros above the reference line with those
+    below it: the two sides are the same type, so only the accounting
+    distinguishes them. -/
+def nontrivialZeroAboveEquivBelow :
+    {s : ℂ // FortyTwoI.Analytic.NontrivialZero s ∧ 1/2 < s.re} ≃
+      {s : ℂ // FortyTwoI.Analytic.NontrivialZero s ∧ s.re < 1/2} where
+  toFun s := ⟨1 - s.1, FortyTwoI.Analytic.h_zero_symmetry s.1 s.2.1, by
+    have := s.2.2
+    simp only [Complex.sub_re, Complex.one_re]
+    linarith⟩
+  invFun s := ⟨1 - s.1, FortyTwoI.Analytic.h_zero_symmetry s.1 s.2.1, by
+    have := s.2.2
+    simp only [Complex.sub_re, Complex.one_re]
+    linarith⟩
+  left_inv s := by
+    apply Subtype.ext
+    simp
+  right_inv s := by
+    apply Subtype.ext
+    simp
+
 section StripGrowth
 
 open Filter Asymptotics Bornology Complex
