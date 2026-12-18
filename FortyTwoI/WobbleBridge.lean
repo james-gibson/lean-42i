@@ -342,6 +342,17 @@ theorem re_ne_half_of_mem_kleinOrbit {s t : ℂ} (hs : s.re ≠ 1/2)
   have := abs_eq_zero.mp h1.symm
   linarith
 
+/-- The tumble is the half-turn about `1/2`: multiplication by `e^{iπ} = -1`. -/
+theorem tumble_eq_half_turn (s : ℂ) :
+    tumble s = 1/2 + (s - 1/2) * Complex.exp (Real.pi * Complex.I) := by
+  rw [Complex.exp_pi_mul_I]
+  unfold tumble
+  ring
+
+/-- `1` is a full turn. -/
+theorem one_eq_exp_two_pi_mul_I : (1:ℂ) = Complex.exp (2 * Real.pi * Complex.I) :=
+  Complex.exp_two_pi_mul_I.symm
+
 theorem abs_im_mem_kleinOrbit {s t : ℂ} (h : t ∈ kleinOrbit s) :
     |t.im| = |s.im| := by
   rcases h with rfl | rfl | rfl | rfl

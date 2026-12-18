@@ -638,3 +638,13 @@ twin exclusion records the same pair.
 and below the reference line are literally the same type up to the involution, so
 no mirror-invariant property can tell them apart - only the accounting (which
 side a point is on) can. `H_bridge` is the statement that both sides are empty.
+
+### The reference pair is a pair of turns
+
+`tumble_eq_half_turn` : `tumble s = 1/2 + (s - 1/2)·e^{iπ}`, i.e. the tumble is the
+half-turn about `1/2` (multiplication by `-1`). `one_eq_exp_two_pi_mul_I` :
+`1 = e^{2πi}`. So the reference pair `{0, 1}` is the two ends of a diameter of the
+circle centered at `1/2`, and `0, 1` are expressed by `π` and `e` rather than being
+primitive. This ties the Klein involution to the period of the scan; it does not
+add arithmetic, since `π` and `e` are the constants already present in the Γ
+factor.
