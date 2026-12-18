@@ -691,3 +691,18 @@ only: the signed displacements balance. The real parts of a mirror pair sum to
 `1`, with one on each side of `1/2` - they never leave the strip (`re ≥ 1` is
 zero-free), so "wobble" spreads zeros inside `(0,1)`, it does not push them past
 `1`.
+
+### 42i: the orbit space is solved
+
+The Klein action `V₄` on `ℂ` is completely classified by the invariant map
+`Φ s = (Wobble s, |im s|)`:
+
+- `orbit_eq_fiber` : `kleinOrbit s = {t | Φ t = Φ s}` - the orbits are exactly
+  the fibers;
+- `exists_wobble_abs_im` : `Φ` is surjective onto the quadrant `[0,∞) × [0,∞)`.
+
+So `ℂ / V₄ ≃ [0,∞) × [0,∞)` as a set, with the reference line `Wobble = 0` as one
+edge and the real axis `|im| = 0` as the other. This is 42i's own target, solved
+independently of anything about `ζ`. What the classification does *not* say is
+where the zeros of `ζ` sit in the quadrant - that is the bridge, and it remains
+open.

@@ -417,6 +417,25 @@ theorem mem_kleinOrbit_iff (s t : ℂ) :
     · exact Or.inr (Or.inr (Or.inr (Complex.ext (by simpa [tumble] using hre) (by simpa [tumble] using him))))
     · exact Or.inr (Or.inl (Complex.ext (by simpa [tumble] using hre) (by simpa [tumble] using him)))
 
+/-- The invariant map is exactly the orbit: two points share `(Wobble, |im|)` iff
+    they are in the same Klein orbit. -/
+theorem orbit_eq_fiber (s : ℂ) :
+    kleinOrbit s = {t : ℂ | (Wobble t, |t.im|) = (Wobble s, |s.im|)} := by
+  ext t
+  rw [mem_kleinOrbit_iff, Set.mem_ofPred_eq, Prod.ext_iff]
+
+/-- The invariant map reaches every point of the quadrant: the orbit space of the
+    Klein action is all of `[0,∞) × [0,∞)`. -/
+theorem exists_wobble_abs_im {w h : ℝ} (hw : 0 ≤ w) (hh : 0 ≤ h) :
+    ∃ s : ℂ, Wobble s = w ∧ |s.im| = h := by
+  refine ⟨(1/2 + w : ℝ) + h * Complex.I, ?_, ?_⟩
+  · unfold Wobble
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
+      Complex.I_re, zero_mul, sub_zero]
+    rw [show 1/2 + w + h * 0 - 1/2 = w by ring, abs_of_nonneg hw]
+  · simp [abs_of_nonneg hh]
+
+
 /-- The Klein orbit is exactly the four sign choices: left/right on the
     departure, up/down on the height. -/
 theorem mem_kleinOrbit_signs (s t : ℂ) :
