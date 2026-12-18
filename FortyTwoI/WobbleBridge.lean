@@ -4068,6 +4068,137 @@ theorem norm_completedRiemannZeta₀_le_on_strip {z : ℂ} (h1 : -2 ≤ z.re) (h
     exact norm_completedRiemannZeta₀_le_on_re_three (by simpa using hz)
 
 
+/-- On the left edge `re s = -1` the strip function is bounded by a constant. -/
+theorem exists_norm_stripG_le_on_re_neg_one :
+    ∃ D : ℝ, 0 < D ∧ ∀ s : ℂ, s.re = -1 → ‖stripG s‖ ≤ D := by
+  obtain ⟨C, hC, hζ⟩ := exists_norm_riemannZeta_le_on_re_neg_one
+  refine ⟨16 * C + 1, by positivity, fun s hs => ?_⟩
+  have hs1 : s ≠ 1 := by
+    intro h
+    have := congrArg Complex.re h
+    rw [hs] at this
+    norm_num at this
+  have hn1 : (1:ℝ) ≤ ‖s + 2‖ := by
+    have h := Complex.abs_re_le_norm (s + 2)
+    simp only [Complex.add_re, Complex.ofReal_re] at h
+    rw [hs] at h
+    norm_num at h
+    exact h
+  have him : |s.im| ≤ ‖s + 2‖ := by
+    have h := Complex.abs_im_le_norm (s + 2)
+    simpa using h
+  have hRpos : (0:ℝ) < ‖s + 2‖ := lt_of_lt_of_le zero_lt_one hn1
+  have heq := zetaSubMul_eq (by rw [hs]) hs1
+  unfold stripG
+  rw [heq, div_eq_mul_inv, norm_mul, norm_inv, norm_pow,
+    inv_eq_one_div, ← div_eq_mul_one_div, div_le_iff₀ (pow_pos hRpos 3)]
+  set u : ℝ := |s.im| + 1 with hu
+  set w : ℝ := u ^ (3/2 : ℝ) with hw
+  have hu1 : (1:ℝ) ≤ u := by rw [hu]; linarith [abs_nonneg s.im]
+  have hu0 : (0:ℝ) < u := lt_of_lt_of_le zero_lt_one hu1
+  have hun : u ≤ 2 * ‖s + 2‖ := by rw [hu]; linarith
+  have hs1u : ‖s - 1‖ ≤ 2 * u := by
+    refine (Complex.norm_le_abs_re_add_abs_im (s - 1)).trans ?_
+    simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im, sub_zero]
+    rw [hs, hu]
+    rw [show (-1 - 1 : ℝ) = -2 by norm_num, abs_neg, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
+    linarith [abs_nonneg s.im]
+  have huw : u ≤ w := by
+    rw [hw]
+    calc u = u ^ (1:ℝ) := (Real.rpow_one _).symm
+      _ ≤ u ^ (3/2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hu1 (by norm_num)
+  have hww : w * w = u ^ 3 := by
+    rw [hw, ← Real.rpow_add hu0]
+    norm_num
+  have h8 : u ^ 3 ≤ 8 * ‖s + 2‖ ^ 3 := by
+    have h := pow_le_pow_left₀ (by positivity : (0:ℝ) ≤ u) hun 3
+    rwa [show (2 * ‖s + 2‖) ^ 3 = 8 * ‖s + 2‖ ^ 3 by ring] at h
+  have hzζ := hζ s (by rw [hs])
+  have hw0 : (0:ℝ) ≤ w := by rw [hw]; positivity
+  have hu0' : (0:ℝ) ≤ u := hu0.le
+  rw [norm_mul]
+  calc ‖s - 1‖ * ‖riemannZeta s‖
+      ≤ (2 * u) * (C * w) :=
+        mul_le_mul hs1u hzζ (norm_nonneg _) (by positivity)
+    _ ≤ (2 * w) * (C * w) := by
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        linarith
+    _ = 2 * C * (w * w) := by ring
+    _ = 2 * C * u ^ 3 := by rw [hww]
+    _ ≤ 2 * C * (8 * ‖s + 2‖ ^ 3) :=
+        mul_le_mul_of_nonneg_left h8 (by positivity)
+    _ ≤ (16 * C + 1) * ‖s + 2‖ ^ 3 := by
+        have hp3 : (0:ℝ) ≤ ‖s + 2‖ ^ 3 := by positivity
+        nlinarith
+
+
+/-- From a bound on the strip function, a polynomial bound for `ζ` on the strip. -/
+theorem norm_riemannZeta_le_of_stripG {D : ℝ}
+    (hD : ∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 → ‖stripG s‖ ≤ D)
+    {s : ℂ} (h1 : -1 ≤ s.re) (h2 : s.re ≤ 2) (ht : 2 ≤ |s.im|) :
+    ‖riemannZeta s‖ ≤ 27 * D * |s.im| ^ 2 := by
+  have hs1 : s ≠ 1 := by
+    intro h
+    have : s.im = 0 := by rw [h]; simp
+    rw [this] at ht
+    simp at ht
+    linarith
+  have heq := zetaSubMul_eq h1 hs1
+  have hD' := hD s h1 h2
+  have hnorm1 : (2:ℝ) ≤ ‖s - 1‖ := by
+    have h := Complex.abs_im_le_norm (s - 1)
+    simp only [Complex.sub_im, Complex.one_im, sub_zero] at h
+    linarith
+  have hnorm2 : ‖s + 2‖ ≤ 3 * |s.im| := by
+    have h := Complex.norm_le_abs_re_add_abs_im (s + 2)
+    have him2 : |(s + 2).im| = |s.im| := by simp
+    have hre : |(s + 2).re| ≤ 4 := by
+      have h2 : (s + 2).re = s.re + 2 := by simp
+      rw [h2]
+      have h' : |s.re| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+      calc |s.re + 2| ≤ |s.re| + |(2:ℝ)| := abs_add_le _ _
+        _ = |s.re| + 2 := by norm_num
+        _ ≤ 4 := by linarith
+    rw [him2] at h
+    linarith [abs_nonneg s.im]
+  have hnpos : (0:ℝ) < ‖s + 2‖ := by
+    have h := Complex.abs_re_le_norm (s + 2)
+    have hre : (s + 2).re = s.re + 2 := by simp
+    rw [hre] at h
+    have h1 : (1:ℝ) ≤ |s.re + 2| := by
+      rw [abs_of_nonneg (by linarith)]
+      linarith
+    linarith
+  have ht0 : (0:ℝ) < |s.im| := by linarith
+  have hpos : (0:ℝ) < ‖s - 1‖ := by linarith
+  have hstep : ‖riemannZeta s‖ = ‖stripG s‖ * ‖s + 2‖ ^ 3 / ‖s - 1‖ := by
+    have hstrip : stripG s = (s - 1) * riemannZeta s / (s + 2) ^ 3 := by
+      unfold stripG
+      rw [heq]
+    rw [hstrip, norm_div, norm_mul, norm_pow]
+    field_simp
+  have hD0 : (0:ℝ) ≤ D := le_trans (norm_nonneg _) hD'
+  have hnum : ‖stripG s‖ * ‖s + 2‖ ^ 3 ≤ D * (3 * |s.im|) ^ 3 :=
+    mul_le_mul hD' (pow_le_pow_left₀ (norm_nonneg _) hnorm2 3) (by positivity) (by positivity)
+  rw [hstep]
+  have hmid : ‖stripG s‖ * ‖s + 2‖ ^ 3 / ‖s - 1‖ ≤ D * (3 * |s.im|) ^ 3 / |s.im| := by
+    rw [div_le_div_iff₀ hpos (by linarith : (0:ℝ) < |s.im|)]
+    have hp1 : ‖stripG s‖ * ‖s + 2‖ ^ 3 * |s.im| ≤ (D * (3 * |s.im|) ^ 3) * |s.im| :=
+      mul_le_mul_of_nonneg_right hnum ht0.le
+    have hp2 : D * (3 * |s.im|) ^ 3 * |s.im| ≤ D * (3 * |s.im|) ^ 3 * ‖s - 1‖ :=
+      mul_le_mul_of_nonneg_left (by simpa using Complex.abs_im_le_norm (s - 1)) (by positivity)
+    linarith [hp1, hp2]
+  refine hmid.trans ?_
+  rw [show D * (3 * |s.im|) ^ 3 / |s.im| = 27 * D * |s.im| ^ 2 by
+    have h3 : (3 * |s.im|) ^ 3 = 27 * |s.im| ^ 3 := by ring
+    rw [h3]
+    have h4 : 27 * |s.im| ^ 3 / |s.im| = 27 * |s.im| ^ 2 := by
+      rw [show (27:ℝ) * |s.im| ^ 3 = 27 * |s.im| ^ 2 * |s.im| by ring]
+      rw [mul_div_cancel_right₀ _ ht0.ne']
+    rw [show D * (27 * |s.im| ^ 3) / |s.im| = D * (27 * |s.im| ^ 3 / |s.im|) by ring, h4]
+    ring]
+
+
 /-! ## The requirements of `H_bridge`
 
 The typed form read in reverse: every field is a necessary consequence of
