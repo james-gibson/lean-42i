@@ -289,3 +289,28 @@ calculus as a first step. The smallest formalizable version for the explicit
 formula is the rectangle with simple poles: subtract `c/(s-ρ)` for each zero and
 the pole at `1`, apply Cauchy's rectangle theorem to the remainder, and
 integrate `1/(s-ρ)` around the rectangle directly.
+
+### Z2: the θ-route (researched, not yet formalized)
+
+With `ψ(t) = Σ_{n≥1} e^{-πn²t}` and `Λ₀(s) = ∫₁^∞ ψ(t)(t^{s/2} + t^{(1-s)/2}) dt/t`,
+`ξ(s) = ½ + ½·s(s-1)·Λ₀(s)` for all `s` (numerically checked by the research
+helper at `3+4i`, `½+14.1347i`, `-2.5+i`). Then `|ξ(s)| ≤ ½ + 1.045·R(R+1)·π^{-a}Γ(a)`
+with `R = |s|`, `a = max(σ,1-σ)/2 ≤ (R+1)/2`, giving
+`|ξ(s)| ≤ exp(½·R·log R + 2.2)` for `R ≥ 2` and `≤ e^{2.87}` for `R ≤ 2`.
+This avoids ζ strip bounds entirely; it needs the θ-Mellin identity, which is
+not in the repo (Mathlib does have the Jacobi theta function and its modular
+transformation, and `completedHurwitzZetaEven` is built from `evenKernel`).
+The `|Γ s| ≤ Γ(re s)` bound is only claimed for `re s > 0`, which is how it is
+stated here (`norm_Gamma_le_Gamma_re`).
+
+### X2: the Lean landscape
+
+Existing Lean work (researched): PNT+ has `PerronFormula.lean`,
+`ResidueCalcOnRectangles.lean` (rectangle residue theorem with simple poles,
+and a rectangle argument principle), `ZetaBounds.lean`;
+TauCeti's truncated Perron (#47547, merged) and a sharp ψ truncation
+(#49268, closed unmerged); Hanke's `analytic-number-theory-lean` v0.4.1 lists
+Davenport's explicit formula and (per its README) the von Koch bound under RH
+as `NTKB.Davenport.psi_sub_self_le_of_riemannHypothesis`; AIOvernight's
+`rh-prime-error` derives von Koch under RH from smoothed ψ and contour shifts.
+None of these are dependencies of this repo (different Mathlib pins).
