@@ -536,3 +536,18 @@ the good-height margin is `δ = 1/(8(C+1))` with `N+1 ≤ 2(C+1)`, i.e. the
 - **The θ-route constants are not results.** `exp (½ R log R + 2.2)` came from a numerical scan and is unproved. What is formalized is the ported bound with existential `A, B`; the θ-route paragraph is superseded.
 - **`‖ζ‖ ≤ C |im s|²` is a polynomial strip bound**, not the convexity exponent.
 - **Dependency pins** for the current build: Mathlib `fc4f59e5`, TauCeti `d91980bd`, PrimeNumberTheoremAnd `471f10c8`. The `nicholasbulka` port is Apache-2.0 and its notice must be retained.
+
+### X2: the good height carried into the contour shift
+
+`exists_height_avoiding_border` : for `T ≥ 5` and a finite set `Z` of non-trivial
+zeros with `|im ρ| ∈ [T - 1/2, T + 3/2]`, some `t ∈ [T, T+1]` makes the border of
+the rectangle `[-1 - t i, 2 + t i]` zero-free. The positive half and the
+conjugated negative half are both fed to `exists_good_height` (centered at
+`T + 1/2`); a zero `ρ` with `0 < re ρ < 1` can only meet that border at
+`im ρ = ±t`.
+
+That border condition is exactly the hypothesis `hZ : ∀ ρ ∈ Z, ρ ∉ RectangleBorder z w`
+of `Perron.rectangleIntegral_multiset_sum_inv_sub_add_mul`, the rectangle residue
+theorem already in the repo. So the height selection is now wired to the shift;
+what is still missing for the explicit formula is the principal-part bookkeeping
+of `ζ'/ζ` and the horizontal-segment estimate.

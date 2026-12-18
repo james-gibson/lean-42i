@@ -5431,6 +5431,109 @@ theorem riemannXi_divisor_le :
   · intro T hT
     exact sum_divisor_le_of_growth' hA hf riemannXi_zero_ne hM1 hMlog hbd hT
 
+set_option maxHeartbeats 1000000 in
+/-- **Carrying the good height forward.** For a finite set `Z` of non-trivial zeros
+    with `|im ρ| ∈ [T - 1/2, T + 3/2]`, some `t ∈ [T, T+1]` makes the border of the
+    rectangle `[-1 - t i, 2 + t i]` zero-free. That border is exactly the side
+    condition `hZ` of the rectangle residue theorem in `Perron`. -/
+theorem exists_height_avoiding_border {T : ℝ} (hT : 5 ≤ T) (Z : Finset ℂ)
+    (hZ : ∀ ρ ∈ Z, FortyTwoI.Analytic.NontrivialZero ρ)
+    (hwin : ∀ ρ ∈ Z, |ρ.im| ∈ Set.Icc (T - 1/2) (T + 3/2)) :
+    ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+      ∀ ρ ∈ Z, ρ ∉ RectangleBorder (-1 - t * Complex.I) (2 + t * Complex.I) := by
+  obtain ⟨K, hK, hK'⟩ := exists_good_height
+  -- the positive half and the conjugated negative half
+  set Zp : Finset ℂ := Z.filter (fun ρ => 0 ≤ ρ.im) with hZp
+  set Zm : Finset ℂ := (Z.filter (fun ρ => ρ.im < 0)).image (starRingEnd ℂ) with hZm
+  have hS : ∀ x ∈ Zp ∪ Zm, FortyTwoI.Analytic.NontrivialZero x ∧ |x.im - (T + 1/2)| ≤ 1 := by
+    intro x hx
+    rw [Finset.mem_union] at hx
+    rcases hx with hx | hx
+    · simp only [Zp, Finset.mem_filter] at hx
+      obtain ⟨hxZ, hxpos⟩ := hx
+      obtain ⟨h2, h3⟩ := hwin x hxZ
+      refine ⟨hZ x hxZ, ?_⟩
+      rw [abs_le]
+      constructor
+      · rw [abs_of_nonneg hxpos] at h2
+        linarith
+      · rw [abs_of_nonneg hxpos] at h3
+        linarith
+    · simp only [Zm, Finset.mem_image] at hx
+      obtain ⟨ρ, hρ, rfl⟩ := hx
+      simp only [Finset.mem_filter] at hρ
+      obtain ⟨hρZ, hρneg⟩ := hρ
+      obtain ⟨h2, h3⟩ := hwin ρ hρZ
+      have hconjnz : FortyTwoI.Analytic.NontrivialZero ((starRingEnd ℂ) ρ) := by
+        obtain ⟨hζ, hne, hre1, hre2⟩ := hZ ρ hρZ
+        refine ⟨?_, ?_, ?_, ?_⟩
+        · rw [riemannZeta_conj, hζ, map_zero]
+        · intro h
+          apply hne
+          have := congrArg (starRingEnd ℂ) h
+          simpa using this
+        · simpa using hre1
+        · simpa using hre2
+      refine ⟨hconjnz, ?_⟩
+      have him : ((starRingEnd ℂ) ρ).im = -ρ.im := by simp
+      rw [him, abs_le]
+      constructor
+      · rw [abs_of_neg hρneg] at h2
+        linarith
+      · rw [abs_of_neg hρneg] at h3
+        linarith
+  obtain ⟨t, ht1, ht2, hgood⟩ := hK' T hT (Zp ∪ Zm) hS
+  have ht0 : (0:ℝ) < t := by linarith
+  have hδ0 : (0:ℝ) < 1 / (8 * (K * (Real.log (T + 1/2) + 1) + 1)) := by
+    have hlog : (0:ℝ) ≤ Real.log (T + 1/2) := Real.log_nonneg (by linarith)
+    positivity
+  have hbchar : ∀ ρ ∈ Z, ρ ∈ RectangleBorder (-1 - t * Complex.I) (2 + t * Complex.I) →
+      ρ.im = -t ∨ ρ.im = t := by
+    intro ρ hρ hb
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨hζ, hne, hre1, hre2⟩ := hZ ρ hρ
+    rw [RectangleBorder] at hb
+    simp only [Set.mem_union, Complex.mem_reProdIm, Set.mem_singleton_iff] at hb
+    simp only [Complex.sub_re, Complex.add_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.neg_re, sub_zero, mul_one] at hb
+    have hre1' : ρ.re ≠ -1 := by linarith
+    have hre2' : ρ.re ≠ 2 := by linarith
+    simp [hcon.1, hcon.2, hre1', hre2'] at hb
+  refine ⟨t, ht1, ht2, fun ρ hρ => ?_⟩
+  intro hb
+  obtain ⟨hζ, hne, hre1, hre2⟩ := hZ ρ hρ
+  rcases le_or_gt 0 ρ.im with hpos | hneg
+  · have hmem : ρ ∈ Zp ∪ Zm := by
+      apply Finset.mem_union.mpr
+      left
+      simp only [Zp, Finset.mem_filter]
+      exact ⟨hρ, hpos⟩
+    have hm := hgood ρ hmem
+    rcases hbchar ρ hρ hb with h | h
+    · linarith
+    · rw [h] at hm
+      simp at hm
+      have : (0:ℝ) < 8⁻¹ * (K * (Real.log (T + 1/2) + 1) + 1)⁻¹ := by
+        have hlog : (0:ℝ) ≤ Real.log (T + 1/2) := Real.log_nonneg (by linarith)
+        positivity
+      linarith
+  · have hmem : (starRingEnd ℂ) ρ ∈ Zp ∪ Zm := by
+      apply Finset.mem_union.mpr
+      right
+      exact Finset.mem_image.mpr ⟨ρ, by simp only [Finset.mem_filter]; exact ⟨hρ, hneg⟩, rfl⟩
+    have hm := hgood ((starRingEnd ℂ) ρ) hmem
+    have him : ((starRingEnd ℂ) ρ).im = -ρ.im := by simp
+    rw [him] at hm
+    rcases hbchar ρ hρ hb with h | h
+    · rw [h] at hm
+      simp at hm
+      have : (0:ℝ) < 8⁻¹ * (K * (Real.log (T + 1/2) + 1) + 1)⁻¹ := by
+        have hlog : (0:ℝ) ≤ Real.log (T + 1/2) := Real.log_nonneg (by linarith)
+        positivity
+      linarith
+    · linarith
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
