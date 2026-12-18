@@ -438,3 +438,10 @@ strip; every `ρ` in the window has `‖ρ‖ ≥ T - 1`; and the window count b
 `S.card`. The block is the unit of the explicit-formula zero sum: dyadically
 summing the blocks converts `N(T) = O(T log T)` (or the local count) into a
 bound on `Σ_{|im ρ| ≤ T} x^ρ / ρ`.
+
+Summing the blocks: `exists_norm_sum_zeroOscillator_le_of_im_le` groups the
+zeros with `5 ≤ im ρ ≤ T` by `k = ⌊im ρ⌋`. The window at height `k + 1` holds
+`O(log k)` zeros, each at most `x/k`, so the block is `O(x log k / k)`; the
+harmonic bound `Σ_{k ≤ T} 1/k ≤ 1 + log T` (`harmonic_floor_le_one_add_log`)
+gives `‖Σ x^ρ/ρ‖ ≤ K x (log T + 1)²`. The conjugate half is the same statement
+by `ρ ↦ conj ρ`, and is not yet summed in.

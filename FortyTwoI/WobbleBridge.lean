@@ -1,6 +1,7 @@
 import FortyTwoI.Analytic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
 import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
+import Mathlib.NumberTheory.Harmonic.Bounds
 import FortyTwoI.WobbleChain
 import FortyTwoI.WobbleWavePipeline
 
@@ -4869,6 +4870,141 @@ theorem exists_norm_sum_zeroOscillator_le :
     _ ≤ (K * (Real.log T + 1)) * (x / (T - 1)) := by
         apply mul_le_mul_of_nonneg_right (hK' T hT S hS) (by positivity)
     _ = K * (Real.log T + 1) * x / (T - 1) := by ring
+
+set_option maxHeartbeats 1000000 in
+/-- Summing the unit-window oscillator blocks: over the zeros with
+    `5 ≤ im ρ ≤ T`, `‖Σ x^ρ/ρ‖ = O(x (log T)²)`. The window at height `k` has
+    `O(log k)` zeros, each at most `x/k`. -/
+theorem exists_norm_sum_zeroOscillator_le_of_im_le :
+    ∃ K : ℝ, 0 < K ∧ ∀ (T x : ℝ), 5 ≤ T → 1 ≤ x → ∀ S : Finset ℂ,
+      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ 5 ≤ ρ.im ∧ ρ.im ≤ T) →
+      ‖∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ‖ ≤ K * x * (Real.log T + 1) ^ 2 := by
+  obtain ⟨K₀, hK₀, hK⟩ := exists_norm_sum_zeroOscillator_le
+  refine ⟨2 * K₀, by positivity, fun T x hT hx S hS => ?_⟩
+  have hT0 : (0:ℝ) < T := by linarith
+  have hx0 : (0:ℝ) < x := by linarith
+  -- the fiber index
+  set g : ℂ → ℕ := fun ρ => ⌊ρ.im⌋₊ with hgdef
+  -- each fiber is a window
+  have hblock : ∀ k ∈ S.image g,
+      ‖∑ ρ ∈ S.filter (fun ρ => g ρ = k), (x : ℂ) ^ ρ / ρ‖ ≤
+        K₀ * (Real.log ((k:ℝ) + 1) + 1) * x / (k:ℝ) := by
+    intro k hk
+    obtain ⟨ρ₀, hρ₀, hkρ⟩ := Finset.mem_image.mp hk
+    have him5 : (5:ℝ) ≤ ρ₀.im := (hS ρ₀ hρ₀).2.1
+    have hk5 : 5 ≤ k := by
+      rw [← hkρ, hgdef]
+      exact Nat.le_floor (by exact_mod_cast him5)
+    have hk0 : (0:ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+    have hk5' : (5:ℝ) ≤ (k:ℝ) := by exact_mod_cast hk5
+    have hTk : (5:ℝ) ≤ (k:ℝ) + 1 := by linarith
+    have := hK ((k:ℝ) + 1) x hTk hx (S.filter (fun ρ => g ρ = k)) ?_
+    · -- denominator (k+1)-1 = k
+      simpa using this
+    · intro ρ hρ
+      rw [Finset.mem_filter] at hρ
+      obtain ⟨hρS, hρk⟩ := hρ
+      have him := (hS ρ hρS).2.1
+      refine ⟨(hS ρ hρS).1, ?_⟩
+      have hfloor : (k:ℝ) ≤ ρ.im := by
+        rw [← hρk, hgdef]
+        exact Nat.floor_le (by linarith)
+      have hfloor_lt : ρ.im < (k:ℝ) + 1 := by
+        rw [← hρk, hgdef]
+        exact Nat.lt_floor_add_one ρ.im
+      rw [abs_le]
+      constructor <;> linarith
+  -- split the sum into fibers
+  have hsplit : ∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ =
+      ∑ k ∈ S.image g, ∑ ρ ∈ S.filter (fun ρ => g ρ = k), (x : ℂ) ^ ρ / ρ :=
+    (Finset.sum_fiberwise_of_maps_to (fun ρ hρ => Finset.mem_image_of_mem g hρ) _).symm
+  -- each k in the image is at most T and at least 5
+  have hk_le : ∀ k ∈ S.image g, k ≤ ⌊T⌋₊ := by
+    intro k hk
+    obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hk
+    exact Nat.floor_mono ((hS ρ hρ).2.2)
+  have hk_ge : ∀ k ∈ S.image g, 1 ≤ k := by
+    intro k hk
+    obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hk
+    have him5 : (5:ℝ) ≤ ρ.im := (hS ρ hρ).2.1
+    exact le_trans (by norm_num : 1 ≤ 5) (Nat.le_floor (by exact_mod_cast him5))
+  -- bound the harmonic sum by harmonic ⌊T⌋
+  have hharm : ∑ k ∈ S.image g, ((k:ℝ))⁻¹ ≤ ((harmonic ⌊T⌋₊ : ℚ) : ℝ) := by
+    rw [show ((harmonic ⌊T⌋₊ : ℚ) : ℝ) =
+        ∑ i ∈ Finset.Icc 1 ⌊T⌋₊, ((i:ℝ))⁻¹ by
+      rw [harmonic_eq_sum_Icc]
+      push_cast
+      rfl]
+    apply Finset.sum_le_sum_of_subset_of_nonneg _ (fun k _ _ => by positivity)
+    intro k hk
+    rw [Finset.mem_Icc]
+    exact ⟨hk_ge k hk, hk_le k hk⟩
+  have hharm_le : ((harmonic ⌊T⌋₊ : ℚ) : ℝ) ≤ 1 + Real.log T :=
+    harmonic_floor_le_one_add_log T (by linarith)
+  -- the log factor is uniform
+  have hlog_le : ∀ k ∈ S.image g, Real.log ((k:ℝ) + 1) + 1 ≤ Real.log (T + 1) + 1 := by
+    intro k hk
+    have hk0 : (0:ℝ) < k := by
+      exact_mod_cast (lt_of_lt_of_le (by norm_num) (hk_ge k hk))
+    have hkT : (k:ℝ) ≤ T :=
+      le_trans (by exact_mod_cast hk_le k hk) (Nat.floor_le (by linarith))
+    have hx1 : (0:ℝ) < (k:ℝ) + 1 := by linarith
+    have hxy : (k:ℝ) + 1 ≤ T + 1 := by linarith
+    simpa [add_comm] using add_le_add_right (Real.log_le_log hx1 hxy) 1
+  have hlogT1 : Real.log (T + 1) + 1 ≤ 2 * (Real.log T + 1) := by
+    have h1 : Real.log (T + 1) ≤ Real.log (2 * T) :=
+      Real.log_le_log (by linarith) (by linarith)
+    rw [Real.log_mul (by norm_num) hT0.ne'] at h1
+    have h2 : Real.log 2 ≤ 1 := by
+      have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+      linarith
+    have hlogT : 0 ≤ Real.log T := Real.log_nonneg (by linarith)
+    linarith
+  calc ‖∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ‖
+      = ‖∑ k ∈ S.image g, ∑ ρ ∈ S.filter (fun ρ => g ρ = k), (x : ℂ) ^ ρ / ρ‖ := by rw [hsplit]
+    _ ≤ ∑ k ∈ S.image g, ‖∑ ρ ∈ S.filter (fun ρ => g ρ = k), (x : ℂ) ^ ρ / ρ‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ k ∈ S.image g, K₀ * (Real.log ((k:ℝ) + 1) + 1) * x / (k:ℝ) :=
+        Finset.sum_le_sum hblock
+    _ = ∑ k ∈ S.image g, K₀ * x * ((Real.log ((k:ℝ) + 1) + 1) * ((k:ℝ))⁻¹) := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        rw [div_eq_mul_inv]
+        ring
+    _ ≤ ∑ k ∈ S.image g, K₀ * x * ((Real.log (T + 1) + 1) * ((k:ℝ))⁻¹) := by
+        apply Finset.sum_le_sum
+        intro k hk
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right (hlog_le k hk) (by positivity)) (by positivity)
+    _ = K₀ * x * (Real.log (T + 1) + 1) * ∑ k ∈ S.image g, ((k:ℝ))⁻¹ := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro k hk
+        ring
+    _ ≤ K₀ * x * (Real.log (T + 1) + 1) * (1 + Real.log T) := by
+        apply mul_le_mul_of_nonneg_left (hharm.trans hharm_le)
+        have h1 : (0:ℝ) ≤ Real.log (T + 1) + 1 := by
+          linarith [Real.log_nonneg (by linarith : (1:ℝ) ≤ T + 1)]
+        positivity
+    _ ≤ 2 * K₀ * x * (Real.log T + 1) ^ 2 := by
+        have hstep : K₀ * x * (Real.log (T + 1) + 1) * (1 + Real.log T) ≤
+            (2 * K₀ * x) * (Real.log T + 1) ^ 2 := by
+          have h2 : (1 + Real.log T) = Real.log T + 1 := by ring
+          rw [h2]
+          have hnn : (0:ℝ) ≤ Real.log T + 1 := by
+            linarith [Real.log_nonneg (by linarith : (1:ℝ) ≤ T)]
+          have hlogT' : (0:ℝ) ≤ Real.log T + 1 := by
+            linarith [Real.log_nonneg (by linarith : (1:ℝ) ≤ T)]
+          have hmid : (Real.log (T + 1) + 1) * (Real.log T + 1) ≤
+              (2 * (Real.log T + 1)) * (Real.log T + 1) :=
+            mul_le_mul_of_nonneg_right hlogT1 hlogT'
+          have hAx : (0:ℝ) ≤ K₀ * x := by positivity
+          calc K₀ * x * (Real.log (T + 1) + 1) * (Real.log T + 1)
+              = K₀ * x * ((Real.log (T + 1) + 1) * (Real.log T + 1)) := by ring
+            _ ≤ K₀ * x * ((2 * (Real.log T + 1)) * (Real.log T + 1)) :=
+                mul_le_mul_of_nonneg_left hmid hAx
+            _ = (2 * K₀ * x) * (Real.log T + 1) ^ 2 := by ring
+        simpa using hstep
 
 end StripGrowth
 
