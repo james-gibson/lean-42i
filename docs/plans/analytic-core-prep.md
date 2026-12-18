@@ -621,3 +621,12 @@ are not full turns (they are not rational multiples of `π`).
   preserves the strip and rotation only avoids zeros. A positive lower bound
   for `|ζ|` there is a zero-free region, and the best known ones stop short of
   `1/2`.
+
+### Orbit: forcing `re ≠ 1/2`
+
+`re_ne_half_of_mem_kleinOrbit` : if `s.re ≠ 1/2`, every point of `kleinOrbit s`
+also has real part `≠ 1/2`. The scan preserves `Wobble`, so it can never rotate a
+point onto the reference line: an off-line point's orbit stays off it, split
+across the two sides `σ` and `1 - σ` (the half-turn swaps them, conjugation
+keeps them). For a zero this is the counterexample side of the bridge, and the
+twin exclusion records the same pair.

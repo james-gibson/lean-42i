@@ -327,6 +327,21 @@ theorem wobble_mem_kleinOrbit {s t : ℂ} (h : t ∈ kleinOrbit s) :
     unfold Wobble
     simp
 
+/-- The scan preserves the wobble, so a point forced off the reference line stays
+    off it through the whole Klein orbit: rotation cannot reach `re = 1/2`. -/
+theorem re_ne_half_of_mem_kleinOrbit {s t : ℂ} (hs : s.re ≠ 1/2)
+    (h : t ∈ kleinOrbit s) : t.re ≠ 1/2 := by
+  intro ht
+  apply hs
+  have h1 : Wobble t = Wobble s := wobble_mem_kleinOrbit h
+  have ht0 : Wobble t = 0 := by
+    unfold Wobble
+    rw [ht, sub_self, abs_zero]
+  rw [ht0] at h1
+  unfold Wobble at h1
+  have := abs_eq_zero.mp h1.symm
+  linarith
+
 theorem abs_im_mem_kleinOrbit {s t : ℂ} (h : t ∈ kleinOrbit s) :
     |t.im| = |s.im| := by
   rcases h with rfl | rfl | rfl | rfl
