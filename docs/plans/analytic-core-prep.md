@@ -598,3 +598,11 @@ The all-`n` address is `zeta_eq_tsum_one_div_nat_add_one_cpow` (equivalently
 `riemannZeta_eulerProduct_tprod` (`Mathlib.NumberTheory.EulerProduct.DirichletLSeries`).
 A previous note said the analytic Euler product was missing at this pin; that was
 wrong, it is upstream, and the repo now imports it and records the identity.
+
+### X2: a full scan closes
+
+`exp_mul_I_add_int_mul_two_pi` : `e^{i(θ + 2πk)} = e^{iθ}` for `k ∈ ℤ`, and
+`integral_exp_mul_I` : `∫₀^{2π} e^{iθ} dθ = 0`. A complete turn of the prime
+oscillation returns to itself and averages to zero. This is exact periodicity,
+not an estimate: it does not shorten the path to `H_bridge`, and `π^e` / `e^π`
+are not full turns (they are not rational multiples of `π`).

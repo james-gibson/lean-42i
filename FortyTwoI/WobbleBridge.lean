@@ -5758,6 +5758,42 @@ theorem riemannZeta_sum_eq_eulerProduct {s : ℂ} (hs : 1 < s.re) :
         (zeta_eq_tsum_one_div_nat_add_one_cpow hs).symm
     _ = ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s))⁻¹ := (riemannZeta_eulerProduct_tprod hs).symm
 
+/-- A full scan closes: the prime oscillation is `2π`-periodic in the angle. -/
+theorem exp_mul_I_add_int_mul_two_pi (θ : ℝ) (k : ℤ) :
+    Complex.exp ((θ + 2 * Real.pi * k) * Complex.I) = Complex.exp (θ * Complex.I) := by
+  have h := Complex.exp_periodic.int_mul k
+  have harg : (↑θ + 2 * ↑Real.pi * ↑k : ℂ) * Complex.I =
+      ↑θ * Complex.I + ↑k * (2 * ↑Real.pi * Complex.I) := by ring
+  rw [harg]
+  exact h _
+
+/-- The mean of one full turn of the oscillation is zero. -/
+theorem integral_exp_mul_I :
+    ∫ θ in (0:ℝ)..(2 * Real.pi), Complex.exp (θ * Complex.I) = 0 := by
+  have hderiv : ∀ θ ∈ Set.uIcc (0:ℝ) (2 * Real.pi), HasDerivAt
+      (fun θ : ℝ => -Complex.I * Complex.exp (θ * Complex.I))
+      (Complex.exp (θ * Complex.I)) θ := by
+    intro θ _
+    have h2 : HasDerivAt (fun θ : ℝ => (θ : ℂ) * Complex.I) Complex.I θ := by
+      simpa using ((hasDerivAt_id θ).ofReal_comp.mul_const Complex.I)
+    have h3 : HasDerivAt (fun θ : ℝ => Complex.exp ((θ : ℂ) * Complex.I))
+        (Complex.exp ((θ : ℂ) * Complex.I) * Complex.I) θ :=
+      (Complex.hasDerivAt_exp _).comp θ h2
+    have h4 := h3.const_mul (-Complex.I)
+    have hderiv_eq : -Complex.I * (Complex.exp (↑θ * Complex.I) * Complex.I) =
+        Complex.exp (↑θ * Complex.I) := by
+      rw [show -Complex.I * (Complex.exp (↑θ * Complex.I) * Complex.I) =
+        -(Complex.I * Complex.I) * Complex.exp (↑θ * Complex.I) by ring, Complex.I_mul_I]
+      ring
+    simpa [hderiv_eq] using h4
+  have hint : IntervalIntegrable (fun θ : ℝ => Complex.exp (θ * Complex.I))
+      MeasureTheory.volume 0 (2 * Real.pi) := by
+    apply Continuous.intervalIntegrable
+    fun_prop
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
+  rw [h]
+  simp [Complex.exp_two_pi_mul_I]
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
