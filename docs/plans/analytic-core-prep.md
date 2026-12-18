@@ -655,3 +655,10 @@ factor.
 literal form of "there are no non-trivial zeros without wobble": `Wobble s = 0`
 is `s.re = 1/2`. It is the same proposition as `H_bridge` and as RH
 (`h_bridge_iff_zeros_on_line`).
+
+### Frame reference versus null set
+
+The frame reference is the point `0`; the wobble's null set is the line
+`re = 1/2`. They are different objects, and the line is derived:
+`dist_zero_eq_dist_one` : `dist s 0 = dist s 1 ↔ s.re = 1/2` - the reference line
+is the perpendicular bisector of the null point and its tumble partner.

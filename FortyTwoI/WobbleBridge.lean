@@ -205,6 +205,27 @@ theorem tumble_midpoint (s : ℂ) : (s + tumble s) / 2 = 1 / 2 := by
   unfold tumble
   ring
 
+/-- The reference line is the perpendicular bisector of the null point `0` and
+    its tumble partner `1`: `1/2` is derived from the frame, not chosen. -/
+theorem dist_zero_eq_dist_one (s : ℂ) : dist s 0 = dist s 1 ↔ s.re = 1/2 := by
+  rw [dist_eq_norm, dist_eq_norm, sub_zero]
+  constructor
+  · intro h
+    have h2 : ‖s‖ ^ 2 = ‖s - 1‖ ^ 2 := by rw [h]
+    rw [Complex.sq_norm, Complex.sq_norm] at h2
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re,
+      Complex.one_im, sub_zero] at h2
+    nlinarith
+  · intro h
+    have h2 : ‖s‖ ^ 2 = ‖s - 1‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.sq_norm]
+      simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re,
+        Complex.one_im, sub_zero]
+      nlinarith
+    have h0 : (0:ℝ) ≤ ‖s‖ := norm_nonneg _
+    have h1 : (0:ℝ) ≤ ‖s - 1‖ := norm_nonneg _
+    nlinarith
+
 /-- The tumble fixes a unique point, while the Klein tumble fixes a whole line:
     the two mirrors are not the same kind of object. -/
 theorem tumble_fixed_unique : {s : ℂ | tumble s = s} = {(1 / 2 : ℂ)} := by

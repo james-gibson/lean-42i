@@ -140,6 +140,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_fixes_iff
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_fixed_unique
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_midpoint
+  have _ := @FortyTwoI.ConjugateWaveClosure.dist_zero_eq_dist_one
   have _ := @FortyTwoI.ConjugateWaveClosure.re_ne_half_of_mem_kleinOrbit
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_eq_half_turn
   have _ := @FortyTwoI.ConjugateWaveClosure.one_eq_exp_two_pi_mul_I
