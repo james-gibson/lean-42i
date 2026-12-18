@@ -669,3 +669,15 @@ is the perpendicular bisector of the null point and its tumble partner.
 non-trivial zero's address has departure strictly inside the band `(-1/2, 1/2)`,
 and the bridge is exactly the boundary step from `< 1/2` to `= 0`. The strip
 gives the open band; it does not give the sign or the endpoint.
+
+### X2: `ζ'/ζ` on the right edge
+
+`exists_norm_logDeriv_le_on_re_two` : `ζ'/ζ` is bounded (uniformly in height) on
+`re = 2`. The ball of radius `1/2` about a point of `re = 2` stays in `re ≥ 3/2`,
+where the Dirichlet series bounds `ζ` (`norm_riemannZeta_le_tsum_of_three_halves`,
+finite constant `Σ n^{-3/2}`), and `‖ζ‖ ≥ 2 - π²/6` on `re = 2`. Cauchy's
+estimate (`Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`) bounds `ζ'`, and
+dividing by the lower bound bounds `ζ'/ζ`.
+
+This is one vertical side of the shift. The horizontal segments are still the
+gap: there the lower bound for `ζ` is not available.

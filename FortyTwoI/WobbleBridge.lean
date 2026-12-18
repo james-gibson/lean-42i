@@ -5904,6 +5904,83 @@ theorem wobble_lt_half_of_nontrivialZero {s : ℂ}
   rw [abs_lt]
   constructor <;> linarith
 
+/-- In the half-plane `re ≥ 3/2` the Dirichlet series bounds `ζ` uniformly. -/
+theorem norm_riemannZeta_le_tsum_of_three_halves {s : ℂ} (hs : 3/2 ≤ s.re) :
+    ‖riemannZeta s‖ ≤ ∑' n : ℕ, ((n : ℝ) ^ (3/2 : ℝ))⁻¹ := by
+  refine (norm_riemannZeta_le_tsum (by linarith)).trans ?_
+  have hσ : Summable fun n : ℕ => ((n : ℝ) ^ s.re)⁻¹ :=
+    Real.summable_nat_rpow_inv.mpr (by linarith)
+  have h2 : Summable fun n : ℕ => ((n : ℝ) ^ (3/2 : ℝ))⁻¹ :=
+    Real.summable_nat_rpow_inv.mpr (by norm_num)
+  apply hσ.tsum_le_tsum (g := fun n : ℕ => ((n : ℝ) ^ (3/2 : ℝ))⁻¹) ?_ h2
+  intro n
+  rcases eq_or_ne n 0 with rfl | hn
+  · rw [Nat.cast_zero, Real.zero_rpow (by linarith), Real.zero_rpow (by norm_num)]
+  · have hn1 : (1:ℝ) ≤ n := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
+    have hpos : (0:ℝ) < (n:ℝ) := by linarith
+    exact (inv_le_inv₀ (Real.rpow_pos_of_pos hpos _) (Real.rpow_pos_of_pos hpos _)).mpr
+      (Real.rpow_le_rpow_of_exponent_le hn1 hs)
+
+set_option maxHeartbeats 1000000 in
+/-- **`ζ'/ζ` is bounded on `re = 2`.** The ball of radius `1/2` about a point of
+    `re = 2` stays in `re ≥ 3/2`, where the Dirichlet series bounds `ζ`, and the
+    denominator is bounded below by `2 - π²/6`. Cauchy's estimate gives the
+    derivative. -/
+theorem exists_norm_logDeriv_le_on_re_two :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, s.re = 2 →
+      ‖deriv riemannZeta s / riemannZeta s‖ ≤ C := by
+  set M₀ : ℝ := ∑' n : ℕ, ((n : ℝ) ^ (3/2 : ℝ))⁻¹ with hM₀
+  have hM₀0 : (0:ℝ) ≤ M₀ := tsum_nonneg (fun n => by positivity)
+  have hc0 : (0:ℝ) < 2 - Real.pi ^ 2 / 6 := by
+    nlinarith [Real.pi_lt_d2, Real.pi_pos]
+  refine ⟨2 * max 2 M₀ / (2 - Real.pi ^ 2 / 6) + 1, by positivity, fun s hs => ?_⟩
+  have hlow := norm_riemannZeta_ge_on_re_two hs
+  have hlow0 : (0:ℝ) < ‖riemannZeta s‖ := lt_of_lt_of_le hc0 hlow
+  have hdiff : DiffContOnCl ℂ riemannZeta (Metric.ball s (1/2)) := by
+    have hd' : DifferentiableOn ℂ riemannZeta (Metric.closedBall s (1/2)) := by
+      intro z hz
+      have hzne : z ≠ 1 := by
+        intro h
+        rw [h] at hz
+        have h1 : (1:ℝ) ≤ ‖(1:ℂ) - s‖ := by
+          have := Complex.abs_re_le_norm ((1:ℂ) - s)
+          simp only [Complex.sub_re, Complex.one_re] at this
+          rw [hs] at this
+          norm_num at this
+          exact this
+        have h2 : ‖(1:ℂ) - s‖ ≤ 1/2 := by
+          rw [Metric.mem_closedBall, dist_eq_norm] at hz
+          simpa using hz
+        linarith
+      exact (differentiableAt_riemannZeta hzne).differentiableWithinAt
+    exact (hd'.mono Metric.closure_ball_subset_closedBall).diffContOnCl
+  have hsphere : ∀ z ∈ Metric.sphere s (1/2), ‖riemannZeta z‖ ≤ max 2 M₀ := by
+    intro z hz
+    rw [Metric.mem_sphere, dist_eq_norm] at hz
+    have hre : |z.re - 2| ≤ 1/2 := by
+      have h := Complex.abs_re_le_norm (z - s)
+      rw [hz] at h
+      simpa [hs] using h
+    have hzre : (3/2:ℝ) ≤ z.re := by
+      have := (abs_le.mp hre).1
+      linarith
+    by_cases h2 : 2 ≤ z.re
+    · exact (norm_riemannZeta_le_two h2).trans (le_max_left _ _)
+    · exact (norm_riemannZeta_le_tsum_of_three_halves hzre).trans (le_max_right _ _)
+  have hderiv := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
+    (c := s) (R := 1/2) (C := max 2 M₀) (f := riemannZeta) (by norm_num) hdiff hsphere
+  rw [norm_div]
+  have h1 : ‖deriv riemannZeta s‖ ≤ 2 * max 2 M₀ := by
+    rw [show (max 2 M₀ : ℝ) / (1/2) = 2 * max 2 M₀ by ring] at hderiv
+    exact hderiv
+  calc ‖deriv riemannZeta s‖ / ‖riemannZeta s‖
+      ≤ (2 * max 2 M₀) / (2 - Real.pi ^ 2 / 6) := by
+        rw [div_le_div_iff₀ hlow0 (by positivity)]
+        calc ‖deriv riemannZeta s‖ * (2 - Real.pi ^ 2 / 6)
+            ≤ (2 * max 2 M₀) * (2 - Real.pi ^ 2 / 6) := by gcongr
+          _ ≤ (2 * max 2 M₀) * ‖riemannZeta s‖ := by gcongr
+    _ ≤ 2 * max 2 M₀ / (2 - Real.pi ^ 2 / 6) + 1 := by linarith
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
