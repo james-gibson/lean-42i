@@ -271,3 +271,10 @@ sum is already `√x log²(√x) ≤ √x log²x`.
 
 This is the strongest X statement available without the residue theorem: the
 explicit formula itself (the source of both fields) still cannot be proved.
+
+### Z2: real Gamma growth
+
+`Gamma_le_self_pow` : `Γ x ≤ x^x` for `x ≥ 1` (convexity between consecutive
+integers plus `Γ(n+1) = n!` and `n! ≤ n^n`), i.e. `log Γ x ≤ x log x`. That is
+the second of the three missing inputs for the growth of `ξ`; the remaining one
+is the ζ strip bound.

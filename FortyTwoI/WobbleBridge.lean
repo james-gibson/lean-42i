@@ -2762,6 +2762,82 @@ theorem norm_riemannZeta_le_two {s : ℂ} (hs : 2 ≤ s.re) : ‖riemannZeta s�
   nlinarith [Real.pi_lt_d4, Real.pi_pos]
 
 
+theorem factorial_le_pow_self : ∀ n : ℕ, Nat.factorial n ≤ n ^ n
+  | 0 => by simp
+  | n + 1 => by
+      rw [Nat.factorial_succ]
+      have h1 : Nat.factorial n ≤ (n + 1) ^ n :=
+        (factorial_le_pow_self n).trans (Nat.pow_le_pow_left (by omega) n)
+      calc (n+1) * Nat.factorial n ≤ (n+1) * (n+1)^n := Nat.mul_le_mul_left _ h1
+        _ = (n+1)^(n+1) := by rw [pow_succ, mul_comm]
+
+/-- Real Gamma growth: `Γ x ≤ x^x` for `x ≥ 1`, by convexity between the
+    integers and `Γ(n+1) = n!`. -/
+theorem Gamma_le_self_pow {x : ℝ} (hx : 1 ≤ x) : Real.Gamma x ≤ x ^ x := by
+  set n : ℕ := ⌊x⌋₊ with hn
+  have hx0 : (0:ℝ) < x := by linarith
+  have hn1 : 1 ≤ n := by
+    rw [hn]
+    exact Nat.le_floor (by exact_mod_cast hx)
+  have hxn : (n:ℝ) ≤ x := by
+    rw [hn]
+    exact Nat.floor_le (by linarith)
+  have hxn1 : x < (n:ℝ) + 1 := by
+    rw [hn]
+    exact Nat.lt_floor_add_one x
+  have hnpos : (0:ℝ) < n := by exact_mod_cast hn1
+  have h1 : (n:ℝ) ∈ Set.Ioi (0:ℝ) := by simpa using hnpos
+  have h2 : ((n:ℝ) + 1) ∈ Set.Ioi (0:ℝ) := by
+    simp only [Set.mem_Ioi]
+    linarith
+  have ha : (0:ℝ) ≤ (n:ℝ) + 1 - x := by linarith
+  have hb : (0:ℝ) ≤ x - (n:ℝ) := by linarith
+  have hab : ((n:ℝ) + 1 - x) + (x - (n:ℝ)) = 1 := by ring
+  have h := Real.convexOn_Gamma.2 h1 h2 ha hb hab
+  have hpt : ((n:ℝ) + 1 - x) • (n:ℝ) + (x - (n:ℝ)) • ((n:ℝ) + 1) = x := by
+    rw [smul_eq_mul, smul_eq_mul]
+    ring
+  rw [hpt, smul_eq_mul, smul_eq_mul] at h
+  have hGn : Real.Gamma (n:ℝ) = ((n:ℝ))⁻¹ * Real.Gamma ((n:ℝ) + 1) := by
+    have hg := Real.Gamma_add_one (s := (n:ℝ)) hnpos.ne'
+    rw [hg, inv_mul_cancel_left₀ hnpos.ne']
+  have hGfac : Real.Gamma ((n:ℝ) + 1) = (Nat.factorial n : ℝ) :=
+    Real.Gamma_nat_eq_factorial n
+  rw [hGn, hGfac] at h
+  have hbracket : ((n:ℝ) + 1 - x) * ((n:ℝ)⁻¹ * (Nat.factorial n : ℝ)) +
+      (x - (n:ℝ)) * (Nat.factorial n : ℝ) ≤ (Nat.factorial n : ℝ) := by
+    have hfac0 : (0:ℝ) ≤ (Nat.factorial n : ℝ) := by positivity
+    have hkey : ((n:ℝ) + 1 - x) * (n:ℝ)⁻¹ + (x - (n:ℝ)) ≤ 1 := by
+      have hn0 : (0:ℝ) < n := hnpos
+      rw [show ((n:ℝ) + 1 - x) * (n:ℝ)⁻¹ + (x - (n:ℝ)) =
+          (((n:ℝ) + 1 - x) + (x - (n:ℝ)) * n) / n by field_simp]
+      rw [div_le_one hn0]
+      have hxnn : x - (n:ℝ) - 1 < 0 := by linarith
+      have hnm1 : (0:ℝ) ≤ (n:ℝ) - 1 := by
+        have : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hn1
+        linarith
+      calc ((n:ℝ) + 1 - x) + (x - (n:ℝ)) * n
+          = (n:ℝ) + ((n:ℝ) - 1) * (x - (n:ℝ) - 1) := by ring
+        _ ≤ (n:ℝ) := by
+            have hneg : ((n:ℝ) - 1) * (x - (n:ℝ) - 1) ≤ 0 :=
+              mul_nonpos_of_nonneg_of_nonpos hnm1 hxnn.le
+            linarith
+    calc ((n:ℝ) + 1 - x) * ((n:ℝ)⁻¹ * (Nat.factorial n : ℝ)) +
+        (x - (n:ℝ)) * (Nat.factorial n : ℝ)
+        = (((n:ℝ) + 1 - x) * (n:ℝ)⁻¹ + (x - (n:ℝ))) * (Nat.factorial n : ℝ) := by ring
+      _ ≤ 1 * (Nat.factorial n : ℝ) := mul_le_mul_of_nonneg_right hkey hfac0
+      _ = (Nat.factorial n : ℝ) := one_mul _
+  refine (h.trans hbracket).trans ?_
+  have hfacpow : (Nat.factorial n : ℝ) ≤ (n:ℝ) ^ n := by
+    exact_mod_cast factorial_le_pow_self n
+  have hnn : (n:ℝ) ^ n ≤ x ^ x := by
+    rw [show ((n:ℝ) ^ n : ℝ) = (n:ℝ) ^ (n:ℝ) by rw [Real.rpow_natCast]]
+    calc (n:ℝ) ^ ((n:ℕ) : ℝ) ≤ x ^ ((n:ℕ) : ℝ) :=
+          Real.rpow_le_rpow (by positivity) hxn (by positivity)
+      _ ≤ x ^ x := Real.rpow_le_rpow_of_exponent_le hx hxn
+  exact hfacpow.trans hnn
+
+
 /-- The same bound in the `O(T log T)` envelope. -/
 theorem sum_divisor_le_of_growth' {f : ℂ → ℂ} {M : ℝ → ℝ} {A B : ℝ} (hA : 0 ≤ A)
     (hf : AnalyticOnNhd ℂ f Set.univ) (hf0 : f 0 ≠ 0)
