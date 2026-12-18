@@ -586,3 +586,15 @@ The two pairings are the two bases of the Klein four-group (`V₄ = Z₂ × Z₂
 orbit has one real address (`mem_kleinOrbit_iff`), so the choice of basis cannot
 change a real-valued quantity. This is the symmetry bookkeeping, not the analytic
 gap: it does not supply a sign or a lower bound for `ζ`.
+
+### X2: the two addresses of the all-ones model
+
+`riemannZeta_sum_eq_eulerProduct` : for `re s > 1`,
+
+`Σ_{n ≥ 1} n^{-s} = ∏_p (1 - p^{-s})⁻¹`.
+
+The all-`n` address is `zeta_eq_tsum_one_div_nat_add_one_cpow` (equivalently
+`LSeries_one_eq_riemannZeta`); the prime address is Mathlib's
+`riemannZeta_eulerProduct_tprod` (`Mathlib.NumberTheory.EulerProduct.DirichletLSeries`).
+A previous note said the analytic Euler product was missing at this pin; that was
+wrong, it is upstream, and the repo now imports it and records the identity.

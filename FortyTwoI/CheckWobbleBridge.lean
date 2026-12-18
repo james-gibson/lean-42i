@@ -105,6 +105,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.one_le_divisor_riemannXi_closedBall
   have _ := @FortyTwoI.WobbleBridge.exists_nontrivialZero_card_le
   have _ := @FortyTwoI.WobbleBridge.zeroOscillator_pair_re_eq
+  have _ := @FortyTwoI.WobbleBridge.riemannZeta_sum_eq_eulerProduct
   have _ := @FortyTwoI.WobbleBridge.zeroCount_le_of_xi_growth
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.rpow_mul_exp_neg_le
   have _ := @FortyTwoI.WobbleBridge.XiGrowth.exists_kernel_bound

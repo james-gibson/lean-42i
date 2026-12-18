@@ -2,6 +2,7 @@ import FortyTwoI.Analytic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
 import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
 import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import FortyTwoI.WobbleChain
 import FortyTwoI.WobbleWavePipeline
 
@@ -5747,6 +5748,15 @@ theorem zeroOscillator_pair_re_eq (x : ℝ) (hx : 0 ≤ x) (ρ : ℂ) :
   have hstar : ∀ z : ℂ, ((starRingEnd ℂ) z).re = z.re := fun z => Complex.conj_re z
   simp only [map_add, Complex.add_re, hstar] at h1 ⊢
   linarith
+
+/-- The two addresses of the all-ones model agree for `re s > 1`: the Dirichlet sum
+    over every positive integer and the Euler product over primes. -/
+theorem riemannZeta_sum_eq_eulerProduct {s : ℂ} (hs : 1 < s.re) :
+    (∑' n : ℕ, (1:ℂ) / (n + 1 : ℂ) ^ s) =
+      ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s))⁻¹ := by
+  calc (∑' n : ℕ, (1:ℂ) / (n + 1 : ℂ) ^ s) = riemannZeta s :=
+        (zeta_eq_tsum_one_div_nat_add_one_cpow hs).symm
+    _ = ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s))⁻¹ := (riemannZeta_eulerProduct_tprod hs).symm
 
 end StripGrowth
 
