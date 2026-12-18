@@ -3744,6 +3744,73 @@ theorem norm_completedRiemannZeta₀_le_on_re_neg_two {s : ℂ} (hs : s.re = -2)
   rwa [completedRiemannZeta₀_one_sub] at h
 
 
+/-- `(s - 1) ζ s` written through `Λ₀`, entire on `re s > -2` (the denominator's gamma
+    factor has poles only at `s = -2m - 2`). Unlike `(s-1)ζ s` it is also defined at `1`,
+    where it takes the value `1` (the residue). -/
+noncomputable def zetaSubMul (s : ℂ) : ℂ :=
+  ((s - 1) * s * completedRiemannZeta₀ s - (s - 1) + s) /
+    (2 * (Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2 + 1))
+
+theorem pi_cpow_ne_zero (s : ℂ) : (Real.pi : ℂ) ^ (-s / 2) ≠ 0 := by
+  intro h
+  have h1 : ‖((Real.pi : ℂ) ^ (-s / 2))‖ = 0 := by rw [h]; simp
+  rw [Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos] at h1
+  have h2 : (0:ℝ) < Real.pi ^ ((-s/2).re) := Real.rpow_pos_of_pos Real.pi_pos _
+  linarith
+
+theorem zen_den_ne {s : ℂ} (hre : -1 ≤ s.re) :
+    (2 * (Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2 + 1)) ≠ 0 := by
+  apply mul_ne_zero (mul_ne_zero (by norm_num) (pi_cpow_ne_zero s))
+  apply Complex.Gamma_ne_zero
+  intro m hm
+  have h := congrArg Complex.re hm
+  simp only [Complex.add_re, Complex.div_re, Complex.natCast_re,
+    Complex.neg_re, Complex.one_re] at h
+  norm_num at h
+  have hm0 : (0:ℝ) ≤ m := Nat.cast_nonneg m
+  linarith
+
+set_option maxHeartbeats 1000000 in
+theorem zetaSubMul_eq {s : ℂ} (hre : -1 ≤ s.re) (hs : s ≠ 1) :
+    zetaSubMul s = (s - 1) * riemannZeta s := by
+  rw [zetaSubMul, riemannZeta_eq_mul_completedRiemannZeta₀]
+  have hden := zen_den_ne hre
+  have hs1 : (1 - s) ≠ 0 := sub_ne_zero.mpr (Ne.symm hs)
+  field_simp
+  ring
+
+set_option maxHeartbeats 1000000 in
+theorem differentiableAt_zetaSubMul {s : ℂ} (hre : -1 ≤ s.re) :
+    DifferentiableAt ℂ zetaSubMul s := by
+  have hden := zen_den_ne hre
+  have hpi : DifferentiableAt ℂ (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) s := by
+    have hfun : DifferentiableAt ℂ (fun s : ℂ => -s / 2) s := by fun_prop
+    exact hfun.const_cpow (Or.inl (by exact_mod_cast Real.pi_ne_zero))
+  have hG : DifferentiableAt ℂ (fun s : ℂ => Complex.Gamma (s / 2 + 1)) s := by
+    have hfun : DifferentiableAt ℂ (fun s : ℂ => s / 2 + 1) s := by fun_prop
+    have hgamma : DifferentiableAt ℂ Complex.Gamma (s / 2 + 1) := by
+      apply Complex.differentiableAt_Gamma
+      intro m hm
+      have h := congrArg Complex.re hm
+      simp only [Complex.add_re, Complex.div_re, Complex.natCast_re,
+        Complex.neg_re, Complex.one_re] at h
+      norm_num at h
+      have hm0 : (0:ℝ) ≤ m := Nat.cast_nonneg m
+      linarith
+    have h := hgamma.comp (x := s) hfun
+    simpa [Function.comp_def] using h
+  have hΛ : DifferentiableAt ℂ completedRiemannZeta₀ s := differentiable_completedZeta₀ s
+  have hnum : DifferentiableAt ℂ (fun s : ℂ =>
+      (s - 1) * s * completedRiemannZeta₀ s - (s - 1) + s) s := by
+    have h1 : DifferentiableAt ℂ (fun s : ℂ => (s - 1) * s * completedRiemannZeta₀ s) s :=
+      ((differentiableAt_id.sub (differentiableAt_const _)).mul differentiableAt_id).mul hΛ
+    exact (h1.sub (differentiableAt_id.sub (differentiableAt_const _))).add differentiableAt_id
+  have hden' : DifferentiableAt ℂ
+      (fun s : ℂ => 2 * (Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2 + 1)) s :=
+    ((differentiableAt_const _).mul hpi).mul hG
+  exact hnum.div hden' hden
+
+
 /-- On `re s = -1`, `ζ` is polynomially bounded: the functional equation transports
     the `re = 2` bound, with `Γ` at `re = 2` (Stirling) cancelled by `cos`. -/
 theorem exists_norm_riemannZeta_le_on_re_neg_one :
