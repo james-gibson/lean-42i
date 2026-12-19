@@ -6183,6 +6183,21 @@ theorem nontrivialZero_nonempty_above_iff_below :
   · rintro ⟨x⟩
     exact ⟨nontrivialZeroAboveEquivBelow.symm x⟩
 
+/-- **Exactness of the 42i bridge.** For any predicate closed under the mirror, being
+    42i-balanced is *equivalent* to being contained in the reference line: the
+    bridge is not a weakening. Instantiating `P` at the zeros of an `L`-function
+    gives the corresponding (E)RH statement. -/
+theorem is42iBalanced_iff_subset_half {P : ℂ → Prop}
+    (hP : ∀ s, P s → P (FortyTwoI.Plane.reflect s)) :
+    FortyTwoI.Plane.Is42iBalanced P ↔ ∀ s, P s → s.re = 1/2 := by
+  constructor
+  · intro hbal s hs
+    exact FortyTwoI.Plane.onNominalPlane_of_balanced hbal hs
+  · intro h
+    refine ⟨hP, fun s hs => ?_⟩
+    have := h s hs
+    linarith
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
