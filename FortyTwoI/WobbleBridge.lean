@@ -7898,6 +7898,55 @@ theorem exists_norm_horizontalIntegral_le :
       _ = C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by ring
   exact hstep1.trans hstep2
 
+set_option maxHeartbeats 1000000 in
+/-- On the bounded part of the left edge, `‖ζ'/ζ‖` is bounded: `re s = -1`,
+    `|im s| ≤ 10`. The segment is compact and `ζ` does not vanish on it
+    (`-1` is not a zero: the zeros with `re ≤ 0` are `-2(n+1)`). Together with
+    `exists_norm_logDeriv_le_on_re_neg_one` this covers the whole Perron edge. -/
+theorem exists_norm_logDeriv_le_on_re_neg_one_of_abs_im_le :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, s.re = -1 → |s.im| ≤ 10 → ‖logDeriv riemannZeta s‖ ≤ C := by
+  have hK : IsCompact {z : ℂ | z.re = -1 ∧ |z.im| ≤ 10} := by
+    have h1 : {z : ℂ | z.re = -1 ∧ |z.im| ≤ 10} =
+        (fun t : ℝ => (-1 : ℂ) + t * Complex.I) '' Set.Icc (-10) 10 := by
+      ext z
+      constructor
+      · rintro ⟨hre, him⟩
+        rw [abs_le] at him
+        exact ⟨z.im, ⟨him.1, him.2⟩, by
+          apply Complex.ext <;> simp [hre]⟩
+      · rintro ⟨t, ht, rfl⟩
+        refine ⟨by simp, ?_⟩
+        have him : ((fun t : ℝ => (-1 : ℂ) + t * Complex.I) t).im = t := by simp
+        rw [him, abs_le]
+        exact ht
+    rw [h1]
+    exact isCompact_Icc.image_of_continuousOn (by fun_prop)
+  have hcont : ContinuousOn (logDeriv riemannZeta) {z : ℂ | z.re = -1 ∧ |z.im| ≤ 10} := by
+    intro s hs
+    have hs1 : s ≠ 1 := by
+      intro h
+      subst h
+      have := hs.1
+      norm_num at this
+    have hana : AnalyticAt ℂ riemannZeta s := analyticOn_riemannZeta s (by simpa using hs1)
+    have hz : riemannZeta s ≠ 0 := by
+      intro h0
+      obtain ⟨n, hn⟩ :=
+        (riemannZeta_eq_zero_iff_of_re_nonpos (by rw [hs.1]; norm_num)).mp h0
+      have hre : s.re = -2 * ((n : ℝ) + 1) := by
+        rw [hn]
+        have hcast : (-2 * ((n : ℂ) + 1)) = ((-2 * ((n : ℝ) + 1) : ℝ) : ℂ) := by
+          push_cast
+          ring
+        rw [hcast, Complex.ofReal_re]
+      rw [hs.1] at hre
+      have hn0 : (0:ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+      linarith
+    exact ((hana.deriv.continuousAt).div hana.continuousAt hz).continuousWithinAt
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hcont
+  refine ⟨max C 1, lt_max_of_lt_right one_pos, fun s hs1 hs2 => ?_⟩
+  exact (hC s ⟨hs1, hs2⟩).trans (le_max_left _ _)
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
