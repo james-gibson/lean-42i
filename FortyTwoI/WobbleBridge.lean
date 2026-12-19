@@ -2,6 +2,7 @@ import FortyTwoI.Analytic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
 import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
 import TauCeti.Analysis.Complex.LocalLogDeriv
+import TauCeti.NumberTheory.ArithmeticDirichletSeries.Perron.Formula
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import FortyTwoI.WobbleChain
@@ -7946,6 +7947,44 @@ theorem exists_norm_logDeriv_le_on_re_neg_one_of_abs_im_le :
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hcont
   refine ⟨max C 1, lt_max_of_lt_right one_pos, fun s hs1 hs2 => ?_⟩
   exact (hC s ⟨hs1, hs2⟩).trans (le_max_left _ _)
+
+set_option maxHeartbeats 1000000 in
+/-- **The truncated Perron error for the von Mangoldt series.** For `x > 0`,
+`c > 1`, `T > 0` and `x` not a prime power, the truncated Perron integral of
+`-ζ'/ζ` on the line `re = c` differs from the sharp partial sum of `Λ` below
+`⌈x⌉` by at most the smoothed-step series. This is TauCeti's arithmetic Perron
+formula at `f = Λ`, with `L(Λ) = -ζ'/ζ`. -/
+theorem norm_perronIntegral_vonMangoldt_sub_sum_le
+    {x T c : ℝ} (hx : 0 < x) (hc : 1 < c) (hT : 0 < T)
+    (hoff : ∀ n : ℕ, ArithmeticFunction.vonMangoldt n ≠ 0 → x ≠ n) :
+    ‖(((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ t in -T..T,
+        (-logDeriv riemannZeta ((c : ℂ) + t * Complex.I)) * TauCeti.perronIntegrand x c t) -
+      ∑ n ∈ Finset.Ico 1 ⌈x⌉₊, (ArithmeticFunction.vonMangoldt n : ℂ)‖
+    ≤ ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) *
+        ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)) := by
+  have h := TauCeti.norm_truncatedPerron_LSeries_sub_sum_le
+    (f := fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) hx (by linarith) hT
+    (fun n hn => hoff n (fun h => hn (by rw [h]; simp)))
+    (ArithmeticFunction.LSeriesSummable_vonMangoldt (s := (c : ℂ)) (by simpa using hc))
+  have hint : ∫ t in -T..T,
+      LSeries (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) ((c : ℂ) + t * Complex.I) *
+        TauCeti.perronIntegrand x c t =
+      ∫ t in -T..T, (-logDeriv riemannZeta ((c : ℂ) + t * Complex.I)) *
+        TauCeti.perronIntegrand x c t := by
+    refine intervalIntegral.integral_congr (fun t _ => ?_)
+    have hL := ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div
+      (s := (c : ℂ) + t * Complex.I) (by simp; linarith)
+    rw [hL, logDeriv_apply]
+    ring
+  have hnorm : ∑' n : ℕ, ‖(fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) n‖ *
+        ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)) =
+      ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) *
+        ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)) := by
+    apply tsum_congr
+    intro n
+    rw [Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+  rw [hint, hnorm] at h
+  exact h
 
 end StripGrowth
 
