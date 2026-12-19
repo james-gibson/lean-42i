@@ -168,3 +168,62 @@ the gap.
 
 **Done when.** Either a theorem is committed or the obstruction is written down
 precisely.
+
+---
+
+## Status after the external review (verified locally at the pin)
+
+Checked against the pinned trees in this checkout (Lean `v4.36.0`, Mathlib
+`fc4f59e5`, TauCeti `d91980bd`, PNT+ `471f10c8`). "Verified" means the name was
+found in `.lake/packages`; nothing here was `#check`ed in Lean.
+
+**Task 1 - upstream audit.**
+- Verified in Mathlib: `DirichletCharacter.LSeries_eulerProduct_hasProd`,
+  `_tprod`, `DirichletCharacter.LSeries_eulerProduct` (`Mathlib/NumberTheory/
+  EulerProduct/DirichletLSeries.lean`). The module docstring still says
+  `dirichletLSeries_eulerProduct`; the declarations are the `LSeries_*` names.
+- Verified in Mathlib: `completedLFunction` and `rootNumber`
+  (`Mathlib/NumberTheory/LSeries/DirichletContinuation.lean`), and the
+  functional equation for primitive `χ` at line 292:
+  `completedLFunction χ (1 - s) = N ^ (s - 1/2) * rootNumber χ *
+  completedLFunction χ⁻¹ s`.
+- Not found in the pinned TauCeti: the reflection of Dirichlet L-zeros
+  (`meromorphicOrderAt χ.LFunction ρ = meromorphicOrderAt χ⁻¹.LFunction (1 - ρ)`).
+  It may be an unmerged PR; do not depend on it.
+
+**Task 2 - character mirror.** The single-character set is not closed under
+`s ↦ 1 - s` (the functional equation pairs `χ` with `χ⁻¹`). Use instead the
+composite reflection `s ↦ 1 - s̄`, which preserves the zero set of one
+`L(·, χ)` because `L(χ̄, s̄) = conj (L(χ, s))`; it still sends `Re ρ` to
+`1 - Re ρ`, which is all the wobble statement needs. For imprimitive `χ`, the
+Euler factors at primes dividing the conductor have zeros on `Re s = 0`, so
+restrict to primitive `χ` or define non-trivial as `0 < re < 1`.
+
+**Task 3 - the Li split.** The pair `(-2(k+1), 1+2(k+1))` is not a trivial-zero
+pair (`1+2k` is not a zero of `ζ`). Li's `λₙ` sums over non-trivial zeros only;
+its archimedean term comes from the Gamma factor and is not this pair. Treat
+`trivialLiCoeff` as an auxiliary repo-defined pair sum, rename it, and drop the
+claim `λₙ = trivialLiCoeff n + liCoeff n` from the plan note.
+
+**Task 5 - the horizontal segment.**
+- The missing input is not a lower bound for `‖ζ‖` on `-1 ≤ re < 1`. Landau's
+  lemma (via Borel-Carathéodory) gives the size of `ζ'/ζ - Σ m/(s-ρ)` from a
+  size bound for `ζ` on a disc and a lower bound at its centre.
+- Done (commit `76d79ea`): `exists_norm_riemannZeta_le_on_re_le_neg_one` and
+  `exists_norm_riemannZeta_le_on_disc` - on `‖s - (2 + T i)‖ ≤ 8`, `T ≥ 10`,
+  `‖ζ s‖ = O(T^(13/2))`. With `‖ζ‖ ≥ 2 - π²/6` at the centre this is
+  `log A₁ = O(log T)`.
+- Still missing: Landau's lemma itself. PNT+ has only
+  `borelCaratheodory_zero_closedBall` (`PrimeNumberTheoremAnd/Mathlib/Analysis/
+  Complex/BorelCaratheodory.lean`) and the Hadamard factorization files; the
+  log-derivative lemma is not there. Prove or port it, then assemble the
+  segment estimate with the Jensen zero count (radius 3.5, `R = 7`).
+
+**Task 7 - convexity exponent.** The task note's `O(t^{1/4})` is wrong for the
+current edges: with `p = 3/2` at `re = -1` and `q = 0` at `re = 2`, the
+interpolated exponent is `(2 - σ)/2`, i.e. **3/4** at `σ = 1/2`. The classical
+`1/4` needs edges at `-δ` and `1+δ` with exponents `1/2 + δ` and `0`.
+- Verified in the pinned TauCeti: `norm_le_mul_rpow_interp_of_isFiniteOrder`
+  (`TauCeti/Analysis/Complex/PhragmenLindelof/Polynomial.lean:616`) does
+  interpolate polynomial edges, so the route is available at this pin. Mathlib's
+  constant-edge three-lines cannot.
