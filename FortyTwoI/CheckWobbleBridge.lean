@@ -90,6 +90,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.exists_height_separated
   have _ := @FortyTwoI.WobbleBridge.exists_norm_logDeriv_le_on_segment
   have _ := @FortyTwoI.WobbleBridge.norm_logDeriv_riemannZeta_conj
+  have _ := @FortyTwoI.WobbleBridge.norm_logDeriv_riemannZeta_le_vonMangoldt_sum
   have _ := @FortyTwoI.WobbleBridge.false_of_frequently_zero
   have _ := @FortyTwoI.WobbleBridge.riemannZeta_not_eventually_zero
   have _ := @FortyTwoI.WobbleBridge.one_le_divisor_closedBall

@@ -7313,6 +7313,30 @@ theorem norm_logDeriv_riemannZeta_conj (s : ℂ) :
   rw [hderiv, riemannZeta_conj, norm_div, norm_div, norm_conj, norm_conj]
 
 end
+set_option maxHeartbeats 1000000 in
+/-- On `re s > 1`, `‖ζ'/ζ(s)‖` is bounded by the real von Mangoldt sum at `re s`:
+    `‖ζ'/ζ(s)‖ ≤ Σ' n, Λ n / n^(re s)`. From `ζ'/ζ = -L(Λ)`, the triangle inequality
+    and `LSeries.norm_term_eq` - the imaginary part of `s` drops out. -/
+theorem norm_logDeriv_riemannZeta_le_vonMangoldt_sum {s : ℂ} (hs : 1 < s.re) :
+    ‖logDeriv riemannZeta s‖ ≤
+      ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ s.re := by
+  have h := ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div (s := s) hs
+  have hsum := (ArithmeticFunction.LSeriesSummable_vonMangoldt (s := s) hs).norm
+  calc ‖logDeriv riemannZeta s‖
+      = ‖LSeries (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s‖ := by
+        rw [logDeriv, Pi.div_apply, h, neg_div, norm_neg]
+    _ ≤ ∑' n, ‖LSeries.term (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s n‖ :=
+        norm_tsum_le_tsum_norm hsum
+    _ = ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ s.re := by
+        apply tsum_congr
+        intro n
+        rw [LSeries.norm_term_eq]
+        split_ifs with hn
+        · subst hn
+          rw [show ((0:ℕ):ℝ) = 0 by norm_num,
+            Real.zero_rpow (ne_of_gt (lt_trans zero_lt_one hs)), div_zero]
+        · rw [Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
