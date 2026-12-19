@@ -310,7 +310,18 @@ place where the stale blocks are being marked in the meantime.
 the Perron integral over `[-t, t]` need only the `t ≥ 0` bound, and it is the
 symmetric `±t` lemma the explicit-formula assembly needs.
 
-## Right edge: attempted, not completed
+## Right edge: completed (commit `c1a769b`)
+
+SUPERSEDED: the design below is now proved. `exists_norm_logDeriv_le_on_Ioc_one_two`:
+for `1 < re s ≤ 2`, `‖ζ'/ζ(s)‖ ≤ C/(re s - 1) + C`, uniformly in `im s`.
+The pieces: `norm_term_vonMangoldt` (the term norm is `Λ n / n^(re s)`),
+`vonMangoldt_sum_eq_norm_logDeriv` (the real sum is `‖ζ'/ζ‖` on the real axis,
+via `ofReal_tsum` and `ofReal_cpow`), and the near-`1` Laurent bound
+`log_deriv_riemannZeta_add_inv_sub_bounded` plus monotonicity of the von
+Mangoldt sum for the rest. On the sharp Perron line `σ = 1 + 1/log x` this is
+`O(log x)`.
+
+## Right edge: the original design (kept for history)
 
 Target: `∃ C, 0 < C ∧ ∀ s, 1 < s.re → s.re ≤ 2 → ‖ζ'/ζ(s)‖ ≤ C/(s.re - 1) + C`
 (the sharp Perron line is `σ = 1 + 1/log x`, so this gives `O(log x)`).

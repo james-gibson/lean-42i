@@ -52,9 +52,10 @@ and the `h_pos` chain are conditional on it.
 
 - `H_bridge` itself - the barrier. No 42i-native route exists
   (`no_invariant_separates_half`).
-- The Perron assembly: the right edge at `σ = 1 + 1/log x`
-  (`-ζ'/ζ(σ) ≤ C/(σ-1)` just above `1`), the height drift (`t ∈ [T, T+1]` versus
-  `T` in the cutoff), and the truncated integral itself.
+- The Perron assembly: the height drift (`t ∈ [T, T+1]` versus `T` in the
+  cutoff) and the truncated integral itself. The right edge is done:
+  `exists_norm_logDeriv_le_on_Ioc_one_two` gives `‖ζ'/ζ(s)‖ ≤ C/(re s - 1) + C`
+  for `1 < re s ≤ 2`, i.e. `O(log x)` on `σ = 1 + 1/log x`.
 - A global `N(T) = O(T log T)` for `ζ` from `ξ` (the local counts are done).
 
 **Superseded claims** (marked inline where found; the history stays in git):
