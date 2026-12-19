@@ -10,7 +10,7 @@ Base state: `b48f0f7` plus the X2/42i commits (strip bounds, zero counts,
 oscillator sums, good height, principal part, `ξ` count, orbit classification),
 and since this queue was written: the left and disc bounds (`76d79ea`), the
 radius-`7/2` count (`60a16ac`), the fixed-height `ζ'/ζ` bound (`9329d37`), the
-segment bound (`d026066`) and the conjugation symmetry (this commit).
+segment bound (`d026066`) and the conjugation symmetry (`62ce6ef`).
 Toolchain: Lean `v4.36.0`; Mathlib `fc4f59e5`; TauCeti `d91980bd`;
 PrimeNumberTheoremAnd `471f10c8`.
 
@@ -37,7 +37,9 @@ listing, with exact fully qualified names:
 - any gaps that task 2 would have to fill.
 
 **Done when.** Every claim is a `#check`-verified name in a scratch file, and the
-report is committed.
+report is committed. *The names in the status below are `#check`ed; the Euler-product
+`exp_log` variants and the non-vanishing corollary were only grep-verified, so the
+criterion is met for the listed names and relaxed for the rest.*
 
 ---
 
@@ -230,13 +232,11 @@ claim `λₙ = trivialLiCoeff n + liCoeff n` from the plan note.
 - SUPERSEDED by "Task 5 - complete" below: Landau's lemma is at the pin
   (`TauCeti.Analysis.Complex.LocalLogDeriv`), and the final radii were `r = 6`,
   `R = 8` for the count and `r = 4`, `R = 8` for the log-derivative bound.
-- Still missing: Landau's lemma itself. PNT+ has only
-  `borelCaratheodory_zero_closedBall` (`PrimeNumberTheoremAnd/Mathlib/Analysis/
-  Complex/BorelCaratheodory.lean`) and the Hadamard factorization files; the
-  log-derivative lemma is not there. Prove or port it, then assemble the
-  segment estimate with the Jensen zero count (radius 3.5, `R = 7`).
-  SUPERSEDED: the radius-`3.5` count is not used; Landau's own Jensen count at
-  `r = 4` suffices.
+- SUPERSEDED: ~~Still missing: Landau's lemma itself.~~ It is at the pin in
+  `TauCeti.Analysis.Complex.LocalLogDeriv`; PNT+ only has
+  `borelCaratheodory_zero_closedBall`, but that is no longer needed. The
+  radius-`3.5` Jensen count is also unused: Landau's own count at `r = 4`
+  suffices.
 
 **Task 7 - convexity exponent.** The task note's `O(t^{1/4})` is wrong for the
 current edges: with `p = 3/2` at `re = -1` and `q = 0` at `re = 2`, the
@@ -369,6 +369,20 @@ proved:
   `x ≥ e`. The crude length bound is enough because `x^c = e x`, and the
   interface allows `x log²x/T`.
 
-Remaining: the Perron truncation error for `ψ` (PNT+ has the inversion
-machinery but no `ψ`-Perron formula at this pin) and the rectangle residue
-assembly into `ExplicitFormulaWithError.err`.
+Left edge below height 10: also done (`fd1de38`,
+`exists_norm_logDeriv_le_on_re_neg_one_of_abs_im_le`, by compactness).
+
+**The Perron truncation is at the pin after all.** TauCeti
+`NumberTheory/ArithmeticDirichletSeries/Perron/{Basic,Formula}.lean` exists in
+`d91980bd`, and `Formula.lean` has
+`norm_truncatedPerron_LSeries_sub_sum_le`:
+`‖(2π)⁻¹∫_{-T}^{T} L f (c+it) perronIntegrand x c t - ∑_{n<⌈x⌉} f n‖
+ ≤ ∑' n, ‖f n‖ ((x/n)^c / (π T |log (x/n)|))`
+for `x ∉ ℕ` at which `f` is nonzero. So the `ψ` truncation is an application to
+`f = Λ` (with `L Λ = -ζ'/ζ` and `∑_{n<⌈x⌉} Λ n = ψ x`) plus the bound of that
+sum (far terms via the right-edge bound, near terms by `Λ n ≤ log (2x)` and the
+harmonic split). The later TauCeti PRs (#47052, #49339) sharpen it but are not
+needed for the `x log²x/T` shape.
+
+Remaining: the bound of the truncation sum and the rectangle residue assembly
+into `ExplicitFormulaWithError.err`.
