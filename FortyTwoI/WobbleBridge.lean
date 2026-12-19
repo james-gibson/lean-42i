@@ -5051,6 +5051,155 @@ theorem exists_local_zero_count :
   rw [← hcongr]
   exact hK' T hT
 
+set_option maxHeartbeats 1000000 in
+/-- The local zero count at the radius Landau's lemma needs: zeros of `ζ` in the
+    disc of radius `7/2` about `2 + T i` are `O(log T)`. Jensen on the disc of
+    radius `7`, whose size is the disc bound `O(T^(13/2))`. -/
+theorem exists_local_zero_count_rad_seven_halves :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 10 ≤ T →
+      (∑ᶠ u, MeromorphicOn.divisor (fun w : ℂ => riemannZeta (w + (2 + T * Complex.I)))
+        (Metric.closedBall 0 (7/2)) u) ≤ K * (Real.log T + 1) := by
+  obtain ⟨C, hCpos, hC⟩ := exists_norm_riemannZeta_le_on_disc
+  have hc0 : (0:ℝ) < 2 - Real.pi ^ 2 / 6 := by
+    nlinarith [Real.pi_lt_d2, Real.pi_pos]
+  refine ⟨(max 2 (Real.log (C + 2) + 13 / 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6)) +
+    13 / 2 + 1) / Real.log 2, by positivity, fun T hT => ?_⟩
+  have hT0 : (0:ℝ) < T := by linarith
+  set c : ℂ := 2 + T * Complex.I with hc
+  set g : ℂ → ℂ := fun w => riemannZeta (w + c) with hg
+  have hcre : c.re = 2 := by simp [hc]
+  -- analyticity on the ball of radius 7
+  have hana : AnalyticOnNhd ℂ g (Metric.closedBall 0 7) := by
+    intro w hw
+    have hw7 : ‖w‖ ≤ 7 := by simpa using hw
+    have hsne : w + c ≠ 1 := by
+      intro h
+      have hnorm : w = 1 - c := by rw [← h]; ring
+      have him : (1 - c).im = -T := by simp [hc]
+      have hre : (1 - c).re = -1 := by simp [hc]; norm_num
+      have hle : ‖w‖ ≤ 7 := hw7
+      rw [hnorm] at hle
+      have h' : ‖(1 - c : ℂ)‖ = Real.sqrt (1 + T ^ 2) := by
+        rw [Complex.norm_eq_sqrt_sq_add_sq, hre, him]
+        ring_nf
+      rw [h'] at hle
+      have : (7:ℝ) < Real.sqrt (1 + T ^ 2) := by
+        rw [show (7:ℝ) = Real.sqrt (7^2) by simp]
+        apply Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+      linarith
+    have hanaζ : AnalyticAt ℂ riemannZeta (w + c) :=
+      analyticOn_riemannZeta (w + c) (by simpa using hsne)
+    exact AnalyticAt.comp (x := w) (f := fun w : ℂ => w + c) hanaζ
+      (analyticAt_id.add analyticAt_const)
+  have hg0 : g 0 ≠ 0 := by
+    have h := norm_riemannZeta_ge_on_re_two (s := c) hcre
+    have hne : riemannZeta c ≠ 0 := by
+      intro h0
+      rw [h0] at h
+      simp at h
+      linarith
+    simpa [hg, hc] using hne
+  -- the circle bound, straight from the disc bound
+  have hM1 : (1:ℝ) ≤ max 2 (C * (T + 1) ^ (13/2 : ℝ)) := le_trans (by norm_num) (le_max_left _ _)
+  have hbound : ∀ z ∈ Metric.sphere (0:ℂ) (7:ℝ),
+      ‖g z‖ ≤ max 2 (C * (T + 1) ^ (13/2 : ℝ)) := by
+    intro z hz
+    have hz7 : ‖z‖ = 7 := by simpa using hz
+    have h := hC T hT (z + c) (by simpa [hc] using hz7.le.trans (by norm_num : (7:ℝ) ≤ 8))
+    exact h.trans (le_max_right _ _)
+  -- Jensen
+  have hjensen := AnalyticOnNhd.sum_divisor_le (c := (0:ℂ)) (r := 7/2) (R := 7)
+    (M := max 2 (C * (T + 1) ^ (13/2 : ℝ))) (f := g) (by norm_num) (by norm_num)
+    hM1 hana hg0 hbound
+  rw [show |(7/2:ℝ)| = 7/2 by norm_num,
+    show (7:ℝ) / (7/2) = 2 by norm_num] at hjensen
+  refine hjensen.trans ?_
+  have hge : 2 - Real.pi ^ 2 / 6 ≤ ‖g 0‖ := by
+    have h := norm_riemannZeta_ge_on_re_two (s := c) hcre
+    simpa [hg, hc] using h
+  have hnorm0 : (0:ℝ) < ‖g 0‖ := lt_of_lt_of_le hc0 hge
+  have hMle : max 2 (C * (T + 1) ^ (13/2 : ℝ)) ≤ (C + 2) * (T + 1) ^ (13/2 : ℝ) := by
+    have hT1 : (1:ℝ) ≤ (T + 1) ^ (13/2 : ℝ) := Real.one_le_rpow (by linarith) (by norm_num)
+    have h1 : 2 ≤ (2:ℝ) * (T + 1) ^ (13/2 : ℝ) := by linarith
+    have h2 : C * (T + 1) ^ (13/2 : ℝ) ≤ (C + 2) * (T + 1) ^ (13/2 : ℝ) := by
+      apply mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    exact max_le (h1.trans (by nlinarith [hT1])) h2
+  have hM0 : (0:ℝ) < max 2 (C * (T + 1) ^ (13/2 : ℝ)) := lt_of_lt_of_le zero_lt_one hM1
+  have hlog : Real.log (max 2 (C * (T + 1) ^ (13/2 : ℝ)) / ‖g 0‖) / Real.log 2 ≤
+      (max 2 (Real.log (C + 2) + 13 / 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6)) +
+        13 / 2 + 1) * (Real.log T + 1) / Real.log 2 := by
+    rw [div_le_div_iff₀ (by positivity : (0:ℝ) < Real.log 2)
+      (by positivity : (0:ℝ) < Real.log 2)]
+    have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+    have hlogT : 0 ≤ Real.log T := Real.log_nonneg (by linarith)
+    have hsplit : Real.log (max 2 (C * (T + 1) ^ (13/2 : ℝ)) / ‖g 0‖) =
+        Real.log (max 2 (C * (T + 1) ^ (13/2 : ℝ))) - Real.log ‖g 0‖ :=
+      Real.log_div hM0.ne' hnorm0.ne'
+    have hlogM : Real.log (max 2 (C * (T + 1) ^ (13/2 : ℝ))) ≤
+        Real.log (C + 2) + 13 / 2 * Real.log (T + 1) := by
+      have hpos : (0:ℝ) < (C + 2) * (T + 1) ^ (13/2 : ℝ) := by positivity
+      calc Real.log (max 2 (C * (T + 1) ^ (13/2 : ℝ)))
+          ≤ Real.log ((C + 2) * (T + 1) ^ (13/2 : ℝ)) := Real.log_le_log hM0 hMle
+        _ = Real.log (C + 2) + 13 / 2 * Real.log (T + 1) := by
+            rw [Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity)]
+    have hlogT1 : Real.log (T + 1) ≤ Real.log 2 + Real.log T := by
+      rw [← Real.log_mul (by norm_num) hT0.ne']
+      apply Real.log_le_log (by positivity)
+      linarith
+    have hlower : Real.log (2 - Real.pi ^ 2 / 6) ≤ Real.log ‖g 0‖ := Real.log_le_log hc0 hge
+    have hkey : Real.log (max 2 (C * (T + 1) ^ (13/2 : ℝ)) / ‖g 0‖) ≤
+        (max 2 (Real.log (C + 2) + 13 / 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6))) +
+          13 / 2 * Real.log T := by
+      rw [hsplit]
+      have hmax : Real.log (C + 2) + 13 / 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6) ≤
+          max 2 (Real.log (C + 2) + 13 / 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6)) :=
+        le_max_right _ _
+      linarith [hlogM, hlogT1, hlower]
+    have h2 : (max 2 (Real.log (C + 2) + 13 / 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6)) +
+        13 / 2 * Real.log T) ≤
+        (max 2 (Real.log (C + 2) + 13 / 2 * Real.log 2 - Real.log (2 - Real.pi ^ 2 / 6)) +
+          13 / 2 + 1) * (Real.log T + 1) := by
+      nlinarith [le_max_left (2:ℝ) (Real.log (C + 2) + 13 / 2 * Real.log 2 -
+        Real.log (2 - Real.pi ^ 2 / 6)), hlogT, hlog2]
+    exact mul_le_mul_of_nonneg_right (hkey.trans h2) (by positivity)
+  rw [div_mul_eq_mul_div]
+  exact hlog
+
+set_option maxHeartbeats 1000000 in
+/-- The radius-`7/2` zero count on the actual disc about `2 + T i`. -/
+theorem exists_local_zero_count_seven_halves :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 10 ≤ T →
+      (∑ᶠ u, MeromorphicOn.divisor riemannZeta
+        (Metric.closedBall (2 + T * Complex.I) (7/2)) u) ≤ K * (Real.log T + 1) := by
+  obtain ⟨K, hK, hK'⟩ := exists_local_zero_count_rad_seven_halves
+  refine ⟨K, hK, fun T hT => ?_⟩
+  set c : ℂ := 2 + T * Complex.I with hc
+  have hset : Metric.closedBall (0:ℂ) (7/2) + ({c} : Set ℂ) = Metric.closedBall c (7/2) := by
+    ext x
+    constructor
+    · rintro ⟨y, hy, z, hz, rfl⟩
+      rw [Set.mem_singleton_iff] at hz
+      subst hz
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hy
+    · intro hx
+      refine ⟨x - c, ?_, c, rfl, by ring⟩
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hx
+  have hcongr : (∑ᶠ u, MeromorphicOn.divisor (fun w : ℂ => riemannZeta (w + c))
+        (Metric.closedBall 0 (7/2)) u)
+      = ∑ᶠ v, MeromorphicOn.divisor riemannZeta (Metric.closedBall c (7/2)) v := by
+    have h1 : ∀ u : ℂ, MeromorphicOn.divisor (fun w : ℂ => riemannZeta (w + c))
+        (Metric.closedBall 0 (7/2)) u =
+        MeromorphicOn.divisor riemannZeta (Metric.closedBall c (7/2)) (u + c) := by
+      intro u
+      have h := MeromorphicOn.divisor_comp_add_const_eq_divisor
+        (U := Metric.closedBall (0:ℂ) (7/2)) (c := c) (f := riemannZeta) (x := u + c)
+      rw [hset] at h
+      simpa [Function.comp_def] using h
+    rw [finsum_congr h1]
+    exact finsum_comp (fun u : ℂ => u + c) (Equiv.addRight c).bijective
+  rw [← hcongr]
+  exact hK' T hT
+
 /-- Zeros of `ζ` cannot accumulate at a point away from the pole: the identity
     principle on the connected domain `{1}ᶜ` would make `ζ` vanish at `2`. -/
 theorem false_of_frequently_zero {z : ℂ} (hz : z ≠ 1)

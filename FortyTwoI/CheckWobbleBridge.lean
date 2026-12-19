@@ -83,6 +83,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.norm_riemannZeta_ge_on_re_two
   have _ := @FortyTwoI.WobbleBridge.exists_local_zero_count_shifted
   have _ := @FortyTwoI.WobbleBridge.exists_local_zero_count
+  have _ := @FortyTwoI.WobbleBridge.exists_local_zero_count_seven_halves
   have _ := @FortyTwoI.WobbleBridge.false_of_frequently_zero
   have _ := @FortyTwoI.WobbleBridge.riemannZeta_not_eventually_zero
   have _ := @FortyTwoI.WobbleBridge.one_le_divisor_closedBall
