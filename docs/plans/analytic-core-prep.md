@@ -18,6 +18,67 @@ created: 2026-12-17
 > for upstream theorems. Unproven material from this plan belongs in
 > `lean-42i-lab`, never in `lean-42i` or `42i`.
 
+## Current state (2026-12-18)
+
+This is the live view; §1 (the route board) and everything below the progress
+log are the append-only history and are superseded where marked.
+
+| track | state | anchor section |
+| --- | --- | --- |
+| Li | kernel, pair weight, `liCoeff`, RH → `Re λ ≥ 0`; `trivialLiCoeff` is an auxiliary pair sum, **not** a trivial-zero part | `CORRECTIONS (review pass)` |
+| zero counting | local counts about `2+Ti` (radii 2, 5/2, 7/2, 6) all `O(log T)`; the `ξ` count `Σ divisor ξ (ball T) ≤ C T (log T + 1)` | `Z2: complete`, `CORRECTION: the Z2 count is for Λ₀` |
+| explicit formula | Perron interface, rectangle residue theorem, good height, principal part of `ζ'/ζ`, and `‖ζ'/ζ‖ ≤ C log²T` on `-1 ≤ re ≤ 2` at a good height | `X2: ...`, `Task 5 - complete` in `research-tasks.md` |
+| Robin | statement, finite window, Euler chain; R2 stalls at the explicit formula | §2 |
+| occupancy | full equivalence lattice, no-go | §2 |
+| residual | `ResidualBoundedByPNT` proved (`C = 64`); tightening open | §2 |
+
+**Holds unconditionally** (no `H_bridge`, no `sorry`, no custom axiom):
+
+- the mirror structure and the orbit classification (`ℂ/V₄ ≃ [0,∞)²`, the ring
+  about the null point, the centroid `1/2`, charge conservation);
+- exactness and limits: `Is42iBalanced P ↔ P ⊆ {re = 1/2}` for mirror-closed `P`,
+  and no mirror-invariant predicate decides the side;
+- the interface: `H_bridge ↔ RH`, `H_pos ↔ ∀ s, NontrivialZero s → s.re = 1/2`;
+- the analytic estimates: strip bound for `ζ`, growth and Phragmén-Lindelöf for
+  `stripG`, local and window zero counts, oscillator sums, good height,
+  zero-free border, principal part of `ζ'/ζ` at a zero, the `ξ` count, `ζ'/ζ`
+  bounded on `re = 2`, the left-region and disc bounds, Landau's local lemma
+  applied to `ζ'/ζ` on the segment, and `‖ζ'/ζ(conj s)‖ = ‖ζ'/ζ(s)‖`.
+
+**Conditional:** exactly one proposition, `H_bridge` (equivalent to RH). `H_pos`
+and the `h_pos` chain are conditional on it.
+
+**Open:**
+
+- `H_bridge` itself - the barrier. No 42i-native route exists
+  (`no_invariant_separates_half`).
+- The Perron assembly: the right edge at `σ = 1 + 1/log x`
+  (`-ζ'/ζ(σ) ≤ C/(σ-1)` just above `1`), the height drift (`t ∈ [T, T+1]` versus
+  `T` in the cutoff), and the truncated integral itself.
+- A global `N(T) = O(T log T)` for `ζ` from `ξ` (the local counts are done).
+
+**Superseded claims** (marked inline where found; the history stays in git):
+
+- §1 "zero counting: none", "explicit formula: none", and "no zero counting, no
+  argument principle": superseded - the counts exist and the rectangle residue
+  theorem is in the repo (`Perron.rectangleIntegral_multiset_sum_inv_sub_add_mul`).
+- `Z2: complete`: the count is for `Λ₀`, not for `ξ` - see
+  `CORRECTION: the Z2 count is for Λ₀, not for ξ`.
+- `X2: residue status` ("no residue theorem"): superseded by the rectangle
+  residue theorem and its use in the contour shift.
+- The θ-route constants: not results (`CORRECTIONS (review pass)`).
+- The Li split label: not a trivial-zero split (`CORRECTIONS (review pass)`).
+- `‖ζ‖ ≤ C |im s|²`: a polynomial strip bound, not the convexity exponent. With
+  the current edges the interpolated exponent is `(2 - σ)/2` (3/4 on the critical
+  line); the classical 1/4 needs edges at `-δ` and `1+δ`, and
+  `TauCeti.PhragmenLindelof.norm_le_mul_rpow_interp_of_isFiniteOrder` is available
+  at the pin.
+
+**Pins and attribution.** Lean `v4.36.0`; Mathlib `fc4f59e5`; TauCeti
+`d91980bd`; PrimeNumberTheoremAnd `471f10c8`. The port from
+`nicholasbulka/li-criterion-rh-equivalence-lean` is Apache-2.0 and its notice is
+retained.
+
 Every internal route now converges on the same two missing objects: an
 **explicit formula** tying `ψ` to the zeros, and a **zero-counting measure**.
 This plan sizes that wall, names the first missing lemma per route, and designs
@@ -51,6 +112,8 @@ done-when:   every chosen experiment compiles with zero `sorry`, its receipt pri
 ```
 
 ## 1. Route board
+
+> **SUPERSEDED** by "Current state (2026-12-18)" at the top. Kept for history.
 
 | route | current state | first missing lemma |
 | --- | --- | --- |
@@ -136,6 +199,9 @@ Each wave ends with `bin`-style receipts: build the owning `Check*` file and
 confirm the axiom line before moving on.
 
 ## 6. Next step (exactly one)
+
+> **SUPERSEDED** by "Current state (2026-12-18)": this names L1, which is not the
+> current next step.
 
 **Run Wave L, Experiment `L1`** in `FortyTwoI/WobbleBridge.lean`: prove the
 general-n Li pair bound
@@ -286,6 +352,9 @@ is the ζ strip bound.
 
 ### X2: residue status
 
+> **SUPERSEDED**: the rectangle residue theorem is now in the repo and is used
+> by the contour shift.
+
 Upstream check (Mathlib): there is still no residue theorem or argument
 principle; Mathlib PR #29588 adds residues at isolated singularities via circle
 integrals (holomorphic ⇒ zero residue, simple-pole formula) but is open and is
@@ -321,6 +390,9 @@ as `NTKB.Davenport.psi_sub_self_le_of_riemannHypothesis`; AIOvernight's
 None of these are dependencies of this repo (different Mathlib pins).
 
 ### Z2: complete
+
+> **SUPERSEDED** by "CORRECTION: the Z2 count is for `Λ₀`, not for `ξ`" below:
+> the count is not the count of `ζ`'s zeros.
 
 `XiGrowth.completedRiemannZeta₀_divisor_le` : there is `C > 0` with
 `Σ divisor Λ₀ (ball T) ≤ C·T·(log T + 1)` for `T ≥ 2`. The chain is
