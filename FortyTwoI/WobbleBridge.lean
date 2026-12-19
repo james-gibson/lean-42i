@@ -7832,6 +7832,72 @@ theorem norm_intervalIntegral_logDeriv_mul_cpow_div_le
   · rw [show c - (-1) = c + 1 by ring, abs_of_nonneg (by linarith : (0:ℝ) ≤ c + 1)]
     ring
 
+set_option maxHeartbeats 1000000 in
+/-- **The horizontal-segment contribution at the good height**, with the Perron
+    line `c = 1 + 1/log x`: for `T ≥ 20` there is `t ∈ [T, T+1]` with
+
+    `‖∫_{σ=-1}^{c} -ζ'/ζ(σ+it) x^(σ+it)/(σ+it) dσ‖ ≤ C x (log T + 1)² / T`
+
+    for every `x ≥ e`. Uses `x^c = e x` and `c + 1 ≤ 3`. -/
+theorem exists_norm_horizontalIntegral_le :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 20 ≤ T → ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+      ∀ x : ℝ, Real.exp 1 ≤ x →
+        ‖∫ σ in (-1)..(1 + 1 / Real.log x),
+            (-logDeriv riemannZeta (σ + t * Complex.I)) *
+              (x : ℂ) ^ (σ + t * Complex.I) / (σ + t * Complex.I)‖ ≤
+          C * x * (Real.log T + 1) ^ 2 / T := by
+  obtain ⟨C₁, hC₁pos, hC₁⟩ := exists_norm_logDeriv_le_on_segment
+  have he1 : (1:ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+  refine ⟨C₁ * 3 * Real.exp 1, by positivity, fun T hT => ?_⟩
+  obtain ⟨t, ht1, ht2, ht⟩ := hC₁ T hT
+  refine ⟨t, ht1, ht2, fun x hx => ?_⟩
+  have hx1 : (1:ℝ) < x := lt_of_lt_of_le he1 hx
+  have hx0 : (0:ℝ) < x := by linarith
+  have hlogx : 0 < Real.log x := Real.log_pos hx1
+  have hlogx1 : 1 ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 1) hx
+    rwa [Real.log_exp] at this
+  set c : ℝ := 1 + 1 / Real.log x with hc
+  have hc1 : -1 ≤ c := by have := one_div_pos.mpr hlogx; linarith
+  have hc2 : c ≤ 2 := by
+    have h : 1 / Real.log x ≤ 1 := by
+      rw [div_le_one hlogx]
+      exact hlogx1
+    linarith
+  have hc3 : c + 1 ≤ 3 := by linarith
+  have hB0 : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 := by positivity
+  have hB : ∀ σ : ℝ, -1 ≤ σ → σ ≤ c →
+      ‖logDeriv riemannZeta (σ + t * Complex.I)‖ ≤ C₁ * (Real.log T + 1) ^ 2 := by
+    intro σ hσ1 hσ2
+    exact ht ((σ : ℂ) + t * Complex.I) (by simpa using hσ1) (by simpa using (by linarith : σ ≤ 2))
+      (by simp)
+  have h := norm_intervalIntegral_logDeriv_mul_cpow_div_le hx1 (by linarith : (0:ℝ) < t) hB0 hc1 hB
+  have hxc : x ^ c = x * Real.exp 1 := by
+    rw [hc, Real.rpow_add hx0, Real.rpow_one]
+    congr 1
+    rw [Real.rpow_def_of_pos hx0, one_div, mul_inv_cancel₀ hlogx.ne']
+  rw [hxc] at h
+  refine h.trans ?_
+  have ht0 : (0:ℝ) < t := by linarith
+  have hT0 : (0:ℝ) < T := by linarith
+  have hA : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) := by positivity
+  have hN : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * (c + 1) :=
+    mul_nonneg hA (by linarith)
+  have hstep1 : C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * (c + 1) / t ≤
+      C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t := by
+    apply div_le_div_of_nonneg_right _ ht0.le
+    nlinarith [hA, hc3]
+  have hstep2 : C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t ≤
+      C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by
+    have hN3 : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 := by positivity
+    have h12 : (1:ℝ) / t ≤ 1 / T := one_div_le_one_div_of_le hT0 ht1
+    calc C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t
+        = (C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3) * (1 / t) := by ring
+      _ ≤ (C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3) * (1 / T) :=
+          mul_le_mul_of_nonneg_left h12 hN3
+      _ = C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by ring
+  exact hstep1.trans hstep2
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
