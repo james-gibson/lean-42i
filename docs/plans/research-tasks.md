@@ -255,3 +255,20 @@ so that `δ = 1/(K (log T + 1))` separates `t` from every zero in the window
 `< 1` leaves a choice), then instantiate with `δ`. Note the radius-`7/2` count
 (`exists_local_zero_count_seven_halves`) is not needed for this route: the
 Jensen count inside Landau's lemma gives the count at `r = 4` directly.
+
+## Task 5 - complete (commit `d026066`)
+
+The `log²` statement is now proved:
+
+`exists_norm_logDeriv_le_on_segment`:
+`T ≥ 20 → ∃ t, T ≤ t ∧ t ≤ T+1 ∧ ∀ s, -1 ≤ re s → re s ≤ 2 → im s = t →
+‖ζ'/ζ(s)‖ ≤ C (log T + 1)²`.
+
+Ingredients: `exists_local_zero_count_six` (zeros within `6` of `2+Ti` are
+`O(log T)`, Jensen at `r = 6`, `R = 8`), `nontrivialZero_of_zero_im_ne`
+(non-real zeros are nontrivial: `re ≤ 0` are the trivial ones, none with
+`re ≥ 1`), `exists_height_separated` (a grid of `N+1` heights cannot all be
+within `δ` of `N` zeros), and `exists_norm_logDeriv_le_of_sep`. The separation
+is `1/(8(K(log T + 1) + 1))`, and the zero count in `closedBall (2+iT) 6` is
+the single covering disc: a zero within `4` of `2+it`, `t ∈ [T, T+1]`, is
+within `6` of `2+iT`.
