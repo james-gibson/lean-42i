@@ -5492,6 +5492,435 @@ theorem riemannZeta_not_eventually_zero {z : ℂ} (hz : z ≠ 1) :
   intro h
   exact false_of_frequently_zero hz (h.filter_mono nhdsWithin_le_nhds).frequently
 
+set_option maxHeartbeats 2000000 in
+/-- Zeros of `ζ` in the disc of radius `6` about `2 + T i` are `O(log T)`: Jensen
+    with `r = 6`, `R = 8`, and the disc bound for the size. -/
+theorem exists_local_zero_count_six :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 10 ≤ T →
+      (∑ᶠ u, MeromorphicOn.divisor riemannZeta (Metric.closedBall (2 + T * Complex.I) 6) u) ≤
+        K * (Real.log T + 1) := by
+  obtain ⟨C, hCpos, hC⟩ := exists_norm_riemannZeta_le_on_disc
+  have hc0 : (0:ℝ) < 2 - Real.pi ^ 2 / 6 := by
+    nlinarith [Real.pi_lt_d2, Real.pi_pos]
+  set A : ℝ := max 1 (C / (2 - Real.pi ^ 2 / 6)) with hA
+  have hA1 : (1:ℝ) ≤ A := le_max_left _ _
+  have hA0 : (0:ℝ) < A := lt_of_lt_of_le one_pos hA1
+  have hlogA : (0:ℝ) ≤ Real.log A := Real.log_nonneg hA1
+  have hlog86 : (0:ℝ) < Real.log (8/6) := Real.log_pos (by norm_num)
+  refine ⟨(Real.log A + 13 / 2 * Real.log 2 + 13 / 2) / Real.log (8/6) + 1, by positivity,
+    fun T hT => ?_⟩
+  have ht0 : (0:ℝ) < T := by linarith
+  have ht1 : (1:ℝ) ≤ T := by linarith
+  set z₀ : ℂ := 2 + T * Complex.I with hz₀
+  have hz₀re : z₀.re = 2 := by simp [hz₀]
+  have hf8 : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall z₀ 8) := by
+    intro w hw
+    have hw8 : ‖w - z₀‖ ≤ 8 := by simpa [Metric.mem_closedBall, dist_eq_norm] using hw
+    have hne : w ≠ 1 := by
+      intro h
+      have h1 : ‖(1:ℂ) - z₀‖ = Real.sqrt (1 + T ^ 2) := by
+        rw [Complex.norm_eq_sqrt_sq_add_sq]
+        have hre : ((1:ℂ) - z₀).re = -1 := by
+          simp only [hz₀, Complex.sub_re, Complex.one_re, Complex.add_re, Complex.ofReal_re,
+            Complex.mul_re, Complex.I_re, Complex.I_im, mul_zero, add_zero]
+          norm_num
+        have him : ((1:ℂ) - z₀).im = -T := by
+          simp only [hz₀, Complex.sub_im, Complex.one_im, Complex.add_im, Complex.ofReal_im,
+            Complex.mul_im, Complex.I_re, Complex.I_im, mul_one, zero_add, sub_zero]
+          norm_num
+        rw [hre, him]
+        norm_num
+      have h2 : ‖(1:ℂ) - z₀‖ ≤ ‖(1:ℂ) - w‖ + ‖w - z₀‖ := by
+        rw [show (1:ℂ) - z₀ = ((1:ℂ) - w) + (w - z₀) by ring]
+        exact norm_add_le _ _
+      have h3 : (8:ℝ) < Real.sqrt (1 + T ^ 2) := by
+        rw [show (8:ℝ) = Real.sqrt (8^2) by simp]
+        apply Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+      have hw0 : ‖(1:ℂ) - w‖ = 0 := by rw [h]; simp
+      linarith
+    exact analyticOn_riemannZeta w (by simpa using hne)
+  have hz₀0 : riemannZeta z₀ ≠ 0 := by
+    have h := norm_riemannZeta_ge_on_re_two (s := z₀) hz₀re
+    intro h0
+    rw [h0] at h
+    simp at h
+    linarith
+  set M : ℝ := max 1 (C * (T + 1) ^ (13/2 : ℝ) / (2 - Real.pi ^ 2 / 6)) with hM
+  have hM1 : (1:ℝ) ≤ M := le_max_left _ _
+  have hMpos : (0:ℝ) < M := lt_of_lt_of_le one_pos hM1
+  have hMbound : ∀ w ∈ Metric.sphere z₀ 8, ‖riemannZeta w‖ ≤ M * ‖riemannZeta z₀‖ := by
+    intro w hw
+    have hw8 : ‖w - z₀‖ = 8 := by simpa [Metric.mem_sphere, dist_eq_norm] using hw
+    have hd := hC T hT w (by simpa [hz₀] using hw8.le)
+    have hzc := norm_riemannZeta_ge_on_re_two (s := z₀) hz₀re
+    have h2 : C * (T + 1) ^ (13/2 : ℝ) ≤
+        (C * (T + 1) ^ (13/2 : ℝ) / (2 - Real.pi ^ 2 / 6)) * ‖riemannZeta z₀‖ := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hc0]
+      exact mul_le_mul_of_nonneg_left hzc (by positivity)
+    exact hd.trans (h2.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _)))
+  have h := AnalyticOnNhd.sum_divisor_le_log_div_log (z₀ := z₀) (R := 8) (r := 6) (M := M)
+    hf8 (by norm_num) (by norm_num) hz₀0 hMbound
+  refine h.trans ?_
+  have hlogM : Real.log M ≤ Real.log A + 13 / 2 * Real.log 2 + 13 / 2 * Real.log T := by
+    have hMle : M ≤ A * (T + 1) ^ (13/2 : ℝ) := by
+      rw [hM, hA]
+      refine max_le ?_ ?_
+      · have : (1:ℝ) ≤ (T + 1) ^ (13/2 : ℝ) := Real.one_le_rpow (by linarith) (by norm_num)
+        nlinarith [le_max_left (1:ℝ) (C / (2 - Real.pi ^ 2 / 6))]
+      · rw [show C * (T + 1) ^ (13/2 : ℝ) / (2 - Real.pi ^ 2 / 6) =
+          (C / (2 - Real.pi ^ 2 / 6)) * (T + 1) ^ (13/2 : ℝ) by ring]
+        exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+    have hlog : Real.log M ≤ Real.log (A * (T + 1) ^ (13/2 : ℝ)) :=
+      Real.log_le_log hMpos hMle
+    rw [Real.log_mul hA0.ne' (by positivity), Real.log_rpow (by positivity)] at hlog
+    have hlogT1 : Real.log (T + 1) ≤ Real.log 2 + Real.log T := by
+      rw [← Real.log_mul (by norm_num) ht0.ne']
+      exact Real.log_le_log (by positivity) (by linarith)
+    linarith
+  have hlogT0 : (0:ℝ) ≤ Real.log T := Real.log_nonneg ht1
+  have hML : Real.log M ≤ (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log T + 1) := by
+    have h2 : (0:ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+    have h3 : (13/2 : ℝ) * Real.log T ≤
+        (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * Real.log T :=
+      mul_le_mul_of_nonneg_right (by linarith) hlogT0
+    have h4 : Real.log A + 13 / 2 * Real.log 2 ≤
+        (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * 1 := by linarith
+    nlinarith [hlogM, h3, h4]
+  have hmain : Real.log M / Real.log (8/6) ≤
+      (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) / Real.log (8/6) * (Real.log T + 1) := by
+    calc Real.log M / Real.log (8/6)
+        ≤ (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log T + 1) / Real.log (8/6) :=
+          div_le_div_of_nonneg_right hML hlog86.le
+      _ = (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) / Real.log (8/6) * (Real.log T + 1) := by
+          ring
+  have hfinal : Real.log M / Real.log (8/6) ≤
+      ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) / Real.log (8/6) + 1) * (Real.log T + 1) := by
+    have hx : (0:ℝ) ≤ (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) / Real.log (8/6) * (Real.log T + 1) := by
+      have : (0:ℝ) ≤ (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) / Real.log (8/6) := by positivity
+      exact mul_nonneg this (by linarith)
+    have hy : (0:ℝ) ≤ Real.log T + 1 := by linarith
+    nlinarith [hmain, hy]
+  exact hfinal
+
+
+/-- A zero of `ζ` that is not real is a nontrivial zero: for `re ≤ 0` the zeros are the
+    trivial ones `-2(n+1)`, and for `re ≥ 1` there are none. -/
+theorem nontrivialZero_of_zero_im_ne {ρ : ℂ} (hρ : riemannZeta ρ = 0) (him : ρ.im ≠ 0) :
+    FortyTwoI.Analytic.NontrivialZero ρ := by
+  refine ⟨hρ, ?_, ?_, ?_⟩
+  · intro h
+    subst h
+    simpa using him
+  · rcases le_or_gt ρ.re 0 with h | h
+    · exfalso
+      obtain ⟨n, hn⟩ := (riemannZeta_eq_zero_iff_of_re_nonpos h).mp hρ
+      rw [hn] at him
+      simp at him
+    · exact h
+  · by_contra h
+    exact riemannZeta_ne_zero_of_one_le_re (le_of_not_gt h) hρ
+
+set_option maxHeartbeats 2000000 in
+/-- **A height separated from all zeros within `4`.** For `T ≥ 20` there is
+    `t ∈ [T, T+1]` such that every zero of `ζ` within `4` of `t` is at distance at
+    least `1/(8(K(log T + 1) + 1))` from it. The zeros in the disc of radius `6` about
+    `2 + T i` are at most `K(log T + 1)` in number, and a grid of `N+1` heights
+    cannot all be close to `N` zeros. -/
+theorem exists_height_separated :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 20 ≤ T → ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+      ∀ ρ : ℂ, riemannZeta ρ = 0 → |ρ.im - t| ≤ 4 →
+        1 / (8 * (K * (Real.log T + 1) + 1)) ≤ |t - ρ.im| := by
+  obtain ⟨K, hK, hK'⟩ := exists_local_zero_count_six
+  refine ⟨K, hK, fun T hT => ?_⟩
+  have hT10 : (10:ℝ) ≤ T := by linarith
+  have hT1 : (1:ℝ) ≤ T := by linarith
+  set c : ℂ := 2 + T * Complex.I with hc
+  have hcre : c.re = 2 := by simp [hc]
+  have hcim : c.im = T := by simp [hc]
+  have hf8 : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall c 8) := by
+    intro w hw
+    have hw8 : ‖w - c‖ ≤ 8 := by simpa [Metric.mem_closedBall, dist_eq_norm] using hw
+    have hne : w ≠ 1 := by
+      intro h
+      have h1 : ‖(1:ℂ) - c‖ = Real.sqrt (1 + T ^ 2) := by
+        rw [Complex.norm_eq_sqrt_sq_add_sq]
+        have hre : ((1:ℂ) - c).re = -1 := by
+          simp only [hc, Complex.sub_re, Complex.one_re, Complex.add_re, Complex.ofReal_re,
+            Complex.mul_re, Complex.I_re, Complex.I_im, mul_zero, add_zero]
+          norm_num
+        have him : ((1:ℂ) - c).im = -T := by
+          simp only [hc, Complex.sub_im, Complex.one_im, Complex.add_im, Complex.ofReal_im,
+            Complex.mul_im, Complex.I_re, Complex.I_im, mul_one, zero_add, sub_zero]
+          norm_num
+        rw [hre, him]
+        norm_num
+      have h2 : ‖(1:ℂ) - c‖ ≤ ‖(1:ℂ) - w‖ + ‖w - c‖ := by
+        rw [show (1:ℂ) - c = ((1:ℂ) - w) + (w - c) by ring]
+        exact norm_add_le _ _
+      have h3 : (8:ℝ) < Real.sqrt (1 + T ^ 2) := by
+        rw [show (8:ℝ) = Real.sqrt (8^2) by simp]
+        apply Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+      have hw0 : ‖(1:ℂ) - w‖ = 0 := by rw [h]; simp
+      linarith
+    exact analyticOn_riemannZeta w (by simpa using hne)
+  have hf6 : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall c 6) :=
+    hf8.mono (fun x hx => by
+      simp only [Metric.mem_closedBall, dist_eq_norm] at hx ⊢
+      linarith)
+  set D : Function.locallyFinsuppWithin (Metric.closedBall c 6) ℤ :=
+    MeromorphicOn.divisor riemannZeta (Metric.closedBall c 6) with hD
+  have hdcoe : ∀ x : ℂ, D x = MeromorphicOn.divisor riemannZeta (Metric.closedBall c 6) x := by
+    intro x
+    simp only [hD]
+  have hDnn : ∀ ρ, 0 ≤ D ρ := fun ρ => by
+    rw [hdcoe ρ]
+    exact MeromorphicOn.AnalyticOnNhd.divisor_nonneg hf6 ρ
+  have hSfin : D.support.Finite := D.finiteSupport (isCompact_closedBall c 6)
+  have hcastS : (∑ ρ ∈ hSfin.toFinset, (D ρ : ℝ)) =
+      ((∑ᶠ u, MeromorphicOn.divisor riemannZeta (Metric.closedBall c 6) u : ℤ) : ℝ) := by
+    have h2 : ∑ ρ ∈ hSfin.toFinset, (D ρ : ℝ) = ((∑ ρ ∈ hSfin.toFinset, D ρ : ℤ) : ℝ) := by
+      push_cast
+      ring
+    have h3 : ∑ ρ ∈ hSfin.toFinset, D ρ = ∑ᶠ u, D u :=
+      (finsum_eq_sum_of_support_subset (f := D) (by rw [hSfin.coe_toFinset])).symm
+    have h4 : (∑ᶠ u, D u) = ∑ᶠ u, MeromorphicOn.divisor riemannZeta (Metric.closedBall c 6) u :=
+      finsum_congr (fun x => hdcoe x)
+    rw [h2, h3, h4]
+  have hcard : (hSfin.toFinset.card : ℝ) ≤ K * (Real.log T + 1) := by
+    have h1 : (hSfin.toFinset.card : ℝ) = ∑ ρ ∈ hSfin.toFinset, (1:ℝ) := by simp
+    rw [h1]
+    refine (Finset.sum_le_sum (f := fun _ => (1:ℝ)) (g := fun x => (D x : ℝ)) (fun ρ hρ => ?_)).trans ?_
+    · have hρsupp : ρ ∈ D.support := by
+        rw [← hSfin.coe_toFinset]
+        exact hρ
+      have hρne : D ρ ≠ 0 := Function.mem_support.mp hρsupp
+      have hDpos : (1:ℤ) ≤ D ρ := by
+        have := hDnn ρ
+        omega
+      exact_mod_cast hDpos
+    · rw [hcastS]
+      exact_mod_cast hK' T hT10
+  set N : ℕ := ⌈K * (Real.log T + 1)⌉₊ with hN
+  have hcardN : hSfin.toFinset.card ≤ N := by
+    have h1 := hcard
+    have h2 : K * (Real.log T + 1) ≤ (N : ℝ) := Nat.le_ceil _
+    exact_mod_cast (h1.trans h2)
+  set δ : ℝ := 1 / (8 * (K * (Real.log T + 1) + 1)) with hδdef
+  have hlogT : (0:ℝ) ≤ Real.log T := Real.log_nonneg hT1
+  have hKlog : (0:ℝ) < K * (Real.log T + 1) :=
+    mul_pos hK (by linarith)
+  have hδ0 : (0:ℝ) < δ := by
+    rw [hδdef]
+    exact one_div_pos.mpr (by linarith)
+  have hC0 : (0:ℝ) < K * (Real.log T + 1) + 1 := by linarith
+  have hN1 : (0:ℝ) < (N:ℝ) + 1 := by positivity
+  have h2δ : 2 * δ < ((N:ℝ) + 1)⁻¹ := by
+    have hNle : (N:ℝ) ≤ K * (Real.log T + 1) + 1 := by
+      have := Nat.ceil_lt_add_one hKlog.le
+      linarith
+    have hlt : (N:ℝ) + 1 < 4 * (K * (Real.log T + 1) + 1) := by nlinarith
+    rw [hδdef, show 2 * (1 / (8 * (K * (Real.log T + 1) + 1))) =
+      1 / (4 * (K * (Real.log T + 1) + 1)) by field_simp; ring]
+    simpa only [one_div] using one_div_lt_one_div_of_lt hN1 hlt
+  by_contra hcon
+  push Not at hcon
+  -- every equally spaced height is within `δ` of a zero
+  have hex : ∀ k ∈ Finset.range (N + 1), ∃ ρ ∈ hSfin.toFinset,
+      |(T + (k:ℝ) / ((N:ℝ) + 1)) - ρ.im| < δ := by
+    intro k hk
+    rw [Finset.mem_range] at hk
+    have hk0 : (0:ℝ) ≤ k := Nat.cast_nonneg k
+    have hkN : (k:ℝ) ≤ N := by exact_mod_cast Nat.le_of_lt_succ hk
+    have hfrac1 : (k:ℝ) / ((N:ℝ) + 1) ≤ 1 := by
+      rw [div_le_one hN1]
+      linarith
+    have ht1 : T ≤ T + (k:ℝ) / ((N:ℝ) + 1) := by
+      have : (0:ℝ) ≤ (k:ℝ) / ((N:ℝ) + 1) := by positivity
+      linarith
+    have ht2 : T + (k:ℝ) / ((N:ℝ) + 1) ≤ T + 1 := by linarith
+    obtain ⟨ρ, hρ, himle, hδlt⟩ := hcon _ ht1 ht2
+    have himne : ρ.im ≠ 0 := by
+      intro h0
+      rw [h0] at himle
+      have habs : |(0:ℝ) - (T + (k:ℝ) / ((N:ℝ) + 1))| = T + (k:ℝ) / ((N:ℝ) + 1) := by
+        rw [zero_sub, abs_neg, abs_of_nonneg (by linarith)]
+      rw [habs] at himle
+      linarith
+    obtain ⟨hζ0, hne, hre1, hre2⟩ := nontrivialZero_of_zero_im_ne hρ himne
+    have hmem : ρ ∈ Metric.closedBall c 6 := by
+      rw [Metric.mem_closedBall, dist_eq_norm]
+      have hsq : ‖ρ - c‖ ^ 2 = (ρ.re - 2) ^ 2 + (ρ.im - T) ^ 2 := by
+        have h1 : (ρ - c).re = ρ.re - 2 := by rw [Complex.sub_re, hcre]
+        have h2 : (ρ - c).im = ρ.im - T := by rw [Complex.sub_im, hcim]
+        rw [Complex.sq_norm, Complex.normSq_apply, h1, h2]
+        ring
+      have himT : |ρ.im - T| ≤ 5 := by
+        have h1 : |ρ.im - T| ≤ |ρ.im - (T + (k:ℝ) / ((N:ℝ) + 1))| +
+            |(T + (k:ℝ) / ((N:ℝ) + 1)) - T| := by
+          have h := abs_add_le (ρ.im - (T + (k:ℝ) / ((N:ℝ) + 1)))
+            ((T + (k:ℝ) / ((N:ℝ) + 1)) - T)
+          rw [show ρ.im - (T + (k:ℝ) / ((N:ℝ) + 1)) + ((T + (k:ℝ) / ((N:ℝ) + 1)) - T) =
+            ρ.im - T by ring] at h
+          exact h
+        have h2 : |(T + (k:ℝ) / ((N:ℝ) + 1)) - T| = (k:ℝ) / ((N:ℝ) + 1) := by
+          rw [show T + (k:ℝ) / ((N:ℝ) + 1) - T = (k:ℝ) / ((N:ℝ) + 1) by ring,
+            abs_of_nonneg (div_nonneg (Nat.cast_nonneg k) hN1.le)]
+        rw [h2] at h1
+        linarith [abs_le.mp himle, hfrac1]
+      have hre : |ρ.re - 2| < 2 := by
+        rw [abs_lt]
+        constructor <;> linarith
+      nlinarith [abs_nonneg (ρ.im - T), sq_abs (ρ.re - 2), sq_abs (ρ.im - T),
+        norm_nonneg (ρ - c)]
+    have hsupp : ρ ∈ D.support := by
+      apply Function.mem_support.mpr
+      intro hD0
+      have hρ1 : ρ ≠ 1 := by
+        intro h
+        rw [h] at hmem
+        rw [Metric.mem_closedBall, dist_eq_norm] at hmem
+        have h1c : ‖(1:ℂ) - c‖ = Real.sqrt (1 + T ^ 2) := by
+          rw [Complex.norm_eq_sqrt_sq_add_sq]
+          have hre : ((1:ℂ) - c).re = -1 := by
+            simp only [hc, Complex.sub_re, Complex.one_re, Complex.add_re, Complex.ofReal_re,
+              Complex.mul_re, Complex.I_re, Complex.I_im, mul_zero, add_zero]
+            norm_num
+          have him : ((1:ℂ) - c).im = -T := by
+            simp only [hc, Complex.sub_im, Complex.one_im, Complex.add_im, Complex.ofReal_im,
+              Complex.mul_im, Complex.I_re, Complex.I_im, mul_one, zero_add, sub_zero]
+            norm_num
+          rw [hre, him]
+          norm_num
+        have hgt : (6:ℝ) < Real.sqrt (1 + T ^ 2) := by
+          rw [show (6:ℝ) = Real.sqrt (6^2) by simp]
+          apply Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+        rw [h1c] at hmem
+        linarith
+      have hord : meromorphicOrderAt riemannZeta ρ = 0 := by
+        have h := MeromorphicOn.divisor_apply hf6.meromorphicOn hmem
+        have hD0' : MeromorphicOn.divisor riemannZeta (Metric.closedBall c 6) ρ = 0 := by
+          rw [← hdcoe ρ]
+          exact hD0
+        rw [hD0'] at h
+        have h0 : (meromorphicOrderAt riemannZeta ρ).untop₀ = 0 := h.symm
+        rw [WithTop.untop₀_eq_zero] at h0
+        rcases h0 with h0 | htop
+        · exact h0
+        · exfalso
+          rw [meromorphicOrderAt_eq_top_iff] at htop
+          exact false_of_frequently_zero hρ1 htop.frequently
+      have htend : Tendsto riemannZeta (𝓝[≠] ρ) (𝓝 0) := by
+        simpa only [hζ0] using ((hf6 ρ hmem).continuousAt.mono_left nhdsWithin_le_nhds)
+      have hpos := (tendsto_zero_iff_meromorphicOrderAt_pos (hf6 ρ hmem).meromorphicAt).mp htend
+      rw [hord] at hpos
+      exact lt_irrefl 0 hpos
+    exact ⟨ρ, hSfin.mem_toFinset.mpr hsupp, hδlt⟩
+  -- choose one zero per height
+  choose f hfS hfδ using hex
+  -- distinct heights give distinct chosen zeros
+  have hinj : ∀ k hk k' hk', f k hk = f k' hk' → k = k' := by
+    intro k hk k' hk' heq
+    by_contra hne
+    have hdiff : (1:ℝ) ≤ |(k:ℝ) - (k':ℝ)| := by
+      have hz : ((1:ℤ) ≤ |(k:ℤ) - (k':ℤ)|) := by
+        apply Int.one_le_abs
+        exact sub_ne_zero.mpr (by exact_mod_cast hne)
+      have hcast : ((|(k:ℤ) - (k':ℤ)| : ℤ) : ℝ) = |(k:ℝ) - (k':ℝ)| := by
+        rw [Int.cast_abs]
+        push_cast
+        rfl
+      rw [← hcast]
+      exact_mod_cast hz
+    have hspace : ((N:ℝ) + 1)⁻¹ ≤
+        |(T + (k:ℝ) / ((N:ℝ) + 1)) - (T + (k':ℝ) / ((N:ℝ) + 1))| := by
+      rw [show (T + (k:ℝ) / ((N:ℝ) + 1)) - (T + (k':ℝ) / ((N:ℝ) + 1)) =
+        ((k:ℝ) - k') / ((N:ℝ) + 1) by ring]
+      rw [abs_div, abs_of_pos hN1, div_eq_mul_inv]
+      have := mul_le_mul_of_nonneg_right hdiff (le_of_lt (inv_pos.mpr hN1))
+      simpa [one_mul] using this
+    have hsum : |(T + (k:ℝ) / ((N:ℝ) + 1)) - (T + (k':ℝ) / ((N:ℝ) + 1))| ≤
+        |(T + (k:ℝ) / ((N:ℝ) + 1)) - (f k hk).im| +
+          |(f k hk).im - (T + (k':ℝ) / ((N:ℝ) + 1))| := by
+      calc |(T + (k:ℝ) / ((N:ℝ) + 1)) - (T + (k':ℝ) / ((N:ℝ) + 1))|
+          = |((T + (k:ℝ) / ((N:ℝ) + 1)) - (f k hk).im) +
+              ((f k hk).im - (T + (k':ℝ) / ((N:ℝ) + 1)))| := by ring_nf
+        _ ≤ _ := abs_add_le _ _
+    have hlt : |(T + (k:ℝ) / ((N:ℝ) + 1)) - (f k hk).im| +
+          |(f k hk).im - (T + (k':ℝ) / ((N:ℝ) + 1))| < 2 * δ := by
+      have h1 := hfδ k hk
+      have h2 := hfδ k' hk'
+      rw [← heq] at h2
+      rw [abs_sub_comm] at h2
+      linarith
+    linarith [hspace, hsum, hlt, h2δ]
+  -- an injection from N+1 points into S, whose card is at most N
+  let F : ℕ → ℂ := fun k => if hk : k ∈ Finset.range (N + 1) then f k hk else 0
+  have hFinj : ∀ k ∈ Finset.range (N + 1), ∀ k' ∈ Finset.range (N + 1), F k = F k' → k = k' := by
+    intro k hk k' hk' heq
+    simp only [F, dite_eq_left hk, dite_eq_left hk'] at heq
+    exact hinj k hk k' hk' heq
+  have himg : (Finset.range (N + 1)).image F ⊆ hSfin.toFinset := by
+    intro ρ hρ
+    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hρ
+    simp only [F, dite_eq_left hk]
+    exact hfS k hk
+  have hcimg : ((Finset.range (N + 1)).image F).card = N + 1 := by
+    rw [Finset.card_image_of_injOn]
+    · simp
+    · intro k hk k' hk' heq
+      exact hFinj k hk k' hk' heq
+  have hle := Finset.card_le_card himg
+  rw [hcimg] at hle
+  omega
+
+set_option maxHeartbeats 2000000 in
+/-- **The `ζ'/ζ` segment bound at a good height.** There is an absolute `C` with
+    `‖ζ'/ζ‖ ≤ C log²T` on some horizontal segment `im s = t`, `T ≤ t ≤ T+1`, and on
+    `-1 ≤ re s ≤ 2`. Combines `exists_height_separated` with the fixed-height bound
+    `exists_norm_logDeriv_le_of_sep`. -/
+theorem exists_norm_logDeriv_le_on_segment :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 20 ≤ T → ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+      ∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 → s.im = t →
+        ‖logDeriv riemannZeta s‖ ≤ C * (Real.log T + 1) ^ 2 := by
+  obtain ⟨C, hC, hC'⟩ := exists_norm_logDeriv_le_of_sep
+  obtain ⟨K, hK, hK'⟩ := exists_height_separated
+  refine ⟨C * (8 * K + 9) * 2, by positivity, fun T hT => ?_⟩
+  obtain ⟨t, ht1, ht2, hsep⟩ := hK' T hT
+  refine ⟨t, ht1, ht2, fun s hs1 hs2 hsim => ?_⟩
+  have ht10 : (10:ℝ) ≤ t := by linarith
+  have hlogT0 : (0:ℝ) ≤ Real.log T := Real.log_nonneg (by linarith)
+  set δ : ℝ := 1 / (8 * (K * (Real.log T + 1) + 1)) with hδ
+  have hδ0 : 0 < δ := by rw [hδ]; positivity
+  have hsepδ : ∀ ρ : ℂ, riemannZeta ρ = 0 → |ρ.im - t| ≤ 4 → δ ≤ |ρ.im - t| := by
+    intro ρ hρ him
+    have h := hsep ρ hρ him
+    rw [hδ]
+    simpa only [abs_sub_comm] using h
+  have h := hC' t ht10 δ hδ0 hsepδ s hs1 hs2 hsim
+  refine h.trans ?_
+  have hlogT1 : Real.log (T + 1) ≤ Real.log 2 + Real.log T := by
+    rw [← Real.log_mul (by norm_num) (by linarith : T ≠ 0)]
+    exact Real.log_le_log (by linarith) (by linarith)
+  have htlog : Real.log t ≤ Real.log T + Real.log 2 := by
+    calc Real.log t ≤ Real.log (T + 1) := Real.log_le_log (by linarith) ht2
+      _ ≤ Real.log 2 + Real.log T := hlogT1
+      _ = Real.log T + Real.log 2 := by ring
+  have hlog2 : Real.log 2 ≤ 1 := by
+    have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+    linarith
+  have htlog2 : Real.log t + 1 ≤ 2 * (Real.log T + 1) := by linarith
+  have hinv : 1 / δ = 8 * (K * (Real.log T + 1) + 1) := by
+    rw [hδ]
+    field_simp
+  have h2 : 1 + 1 / δ ≤ (8 * K + 9) * (Real.log T + 1) := by
+    rw [hinv]
+    have h3 : (1:ℝ) ≤ Real.log T + 1 := by linarith
+    nlinarith
+  calc C * (Real.log t + 1) * (1 + 1 / δ)
+      ≤ C * (2 * (Real.log T + 1)) * ((8 * K + 9) * (Real.log T + 1)) := by
+        apply mul_le_mul (mul_le_mul_of_nonneg_left htlog2 hC.le) h2 (by positivity) (by positivity)
+    _ = C * (8 * K + 9) * 2 * (Real.log T + 1) ^ 2 := by ring
+
 set_option maxHeartbeats 1000000 in
 /-- At a zero inside a ball where `ζ` is analytic, the divisor is at least `1`. -/
 theorem one_le_divisor_closedBall {c : ℂ} {R : ℝ} (_hR : 0 < R)
