@@ -742,3 +742,44 @@ explain away the proof's size upstream, and it does not make the bridge any
 closer. The size difference is mostly that 42i assumes the bridge and upstream
 discharges it. Any pitch that says "small therefore close" is the crank shape
 and should be cut.
+
+### What the tree holds without the bridge
+
+Everything here is proved unconditionally (no `H_bridge`, no `sorry`, no custom
+axiom); the bridge appears only as a named hypothesis in the `h_pos` chain and in
+`HBridgeRequirements`.
+
+**The mirror structure (42i's own mathematics).**
+- `mem_kleinOrbit_iff`, `orbit_eq_fiber` : the orbit is exactly the fiber of
+  `(Wobble, |im|)`.
+- `exists_wobble_abs_im` : the orbit space is the whole quadrant, `ℂ/V₄ ≃ [0,∞)²`.
+- `norm_sub_half_mem_kleinOrbit` : the orbit lies on a circle about the null point.
+- `kleinOrbit_centroid`, `sum_departure_eq_zero` : the centroid is `1/2`; signed
+  charges balance on any mirror-invariant set.
+- `tumble_midpoint`, `dist_zero_eq_dist_one`, `tumble_fixes_iff` : `1/2` is derived
+  as the midpoint / bisector / fixed point, not assumed.
+- `departure_zero`, `departure_one`, `abs_departure_lt_half_of_nontrivialZero` :
+  the charge band and its endpoints.
+
+**Exactness and limits.**
+- `is42iBalanced_iff_subset_half` : for every mirror-closed `P`,
+  `Is42iBalanced P ↔ P ⊆ {re = 1/2}` - the reformulation is not a weakening.
+- `no_invariant_separates_half` : no mirror-invariant predicate agrees with
+  one-signedness on the strip.
+
+**The interface (an equivalence, not a claim).**
+- `H_bridge ↔ RH` (`h_bridge_iff_zeros_on_line`), `H_pos ↔ ∀ s, NontrivialZero s →
+  s.re = 1/2` (`h_pos_iff_re_eq_half`), `nontrivialZeroAboveEquivBelow`
+  (the two sides are the same type).
+
+**The analytic estimates (about `ζ`, independent of the bridge).**
+- Strip bound on `ζ` (`exists_norm_riemannZeta_le_on_strip`), growth and
+  Phragmén-Lindelöf for `stripG`, the local zero count and the `O(log T)` window
+  count, the oscillator block and its sum over both halves, the good height, the
+  zero-free rectangle border, the principal part of `ζ'/ζ` at a zero, the `ξ`
+  zero count, and `ζ'/ζ` bounded on `re = 2`.
+
+**What is not held.** One proposition: `H_bridge`. Everything conditional in the
+tree is conditional on it, and it is equivalent to RH. So the held corpus is a
+structural audit of RH plus a body of analytic estimates - a different kind of
+result from the upstream proof, not a weaker copy of it.
