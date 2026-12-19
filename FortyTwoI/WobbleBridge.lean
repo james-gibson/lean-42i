@@ -7293,6 +7293,26 @@ theorem is42iBalanced_iff_subset_half {P : ℂ → Prop}
     have := h s hs
     linarith
 
+section
+open scoped ComplexConjugate
+
+/-- `ζ'/ζ` is conjugation-symmetric: `‖ζ'/ζ(conj s)‖ = ‖ζ'/ζ(s)‖`. So a bound on
+    the upper half-plane covers the lower one, and the Perron integral over
+    `[-t, t]` needs only `t ≥ 0`. -/
+theorem norm_logDeriv_riemannZeta_conj (s : ℂ) :
+    ‖logDeriv riemannZeta (conj s)‖ = ‖logDeriv riemannZeta s‖ := by
+  have hderiv : deriv riemannZeta (conj s) = conj (deriv riemannZeta s) := by
+    have h := deriv_conj_conj (f := riemannZeta)
+    have hf : (conj ∘ riemannZeta ∘ conj) = riemannZeta := by
+      funext z
+      simp only [Function.comp_apply, riemannZeta_conj, conj_conj]
+    rw [hf] at h
+    have := congrArg (fun g : ℂ → ℂ => g (conj s)) h
+    simpa only [Function.comp_apply, conj_conj] using this
+  simp only [logDeriv, Pi.div_apply]
+  rw [hderiv, riemannZeta_conj, norm_div, norm_div, norm_conj, norm_conj]
+
+end
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
