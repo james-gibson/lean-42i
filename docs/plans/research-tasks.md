@@ -7,7 +7,10 @@ no `sorry`, no custom axiom, and any unproved statement is carried as an explici
 hypothesis with an equivalence to the target where possible.
 
 Base state: `b48f0f7` plus the X2/42i commits (strip bounds, zero counts,
-oscillator sums, good height, principal part, `ξ` count, orbit classification).
+oscillator sums, good height, principal part, `ξ` count, orbit classification),
+and since this queue was written: the left and disc bounds (`76d79ea`), the
+radius-`7/2` count (`60a16ac`), the fixed-height `ζ'/ζ` bound (`9329d37`), the
+segment bound (`d026066`) and the conjugation symmetry (this commit).
 Toolchain: Lean `v4.36.0`; Mathlib `fc4f59e5`; TauCeti `d91980bd`;
 PrimeNumberTheoremAnd `471f10c8`.
 
@@ -175,9 +178,20 @@ precisely.
 
 Checked against the pinned trees in this checkout (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, TauCeti `d91980bd`, PNT+ `471f10c8`). "Verified" means the name was
-found in `.lake/packages`; nothing here was `#check`ed in Lean.
+found in `.lake/packages`. The task 1 names have since been `#check`ed at the pin
+(see below); the rest are grep-verified.
 
 **Task 1 - upstream audit.**
+- `#check`ed at the pin: `riemannZeta_eulerProduct_hasProd`, `_tprod`,
+  `riemannZeta_eulerProduct`, `DirichletCharacter.LSeries_eulerProduct_hasProd`,
+  `_tprod`, `DirichletCharacter.LSeries_eulerProduct`,
+  `DirichletCharacter.completedLFunction`, `DirichletCharacter.rootNumber`,
+  `DirichletCharacter.IsPrimitive.completedLFunction_one_sub`
+  (`χ.IsPrimitive → ∀ s, Λ χ (1 - s) = N ^ (s - 1/2) * ε χ * Λ χ⁻¹ s`),
+  `AnalyticOnNhd.norm_logDeriv_sub_finsum_divisor_le_of_two_mul_le`,
+  `TauCeti.PhragmenLindelof.norm_le_mul_rpow_interp_of_isFiniteOrder`.
+  The last two needed their TauCeti modules built first
+  (`LocalLogDeriv`, `PhragmenLindelof.Polynomial`).
 - Verified in Mathlib: `DirichletCharacter.LSeries_eulerProduct_hasProd`,
   `_tprod`, `DirichletCharacter.LSeries_eulerProduct` (`Mathlib/NumberTheory/
   EulerProduct/DirichletLSeries.lean`). The module docstring still says
@@ -213,11 +227,16 @@ claim `λₙ = trivialLiCoeff n + liCoeff n` from the plan note.
   `exists_norm_riemannZeta_le_on_disc` - on `‖s - (2 + T i)‖ ≤ 8`, `T ≥ 10`,
   `‖ζ s‖ = O(T^(13/2))`. With `‖ζ‖ ≥ 2 - π²/6` at the centre this is
   `log A₁ = O(log T)`.
+- SUPERSEDED by "Task 5 - complete" below: Landau's lemma is at the pin
+  (`TauCeti.Analysis.Complex.LocalLogDeriv`), and the final radii were `r = 6`,
+  `R = 8` for the count and `r = 4`, `R = 8` for the log-derivative bound.
 - Still missing: Landau's lemma itself. PNT+ has only
   `borelCaratheodory_zero_closedBall` (`PrimeNumberTheoremAnd/Mathlib/Analysis/
   Complex/BorelCaratheodory.lean`) and the Hadamard factorization files; the
   log-derivative lemma is not there. Prove or port it, then assemble the
   segment estimate with the Jensen zero count (radius 3.5, `R = 7`).
+  SUPERSEDED: the radius-`3.5` count is not used; Landau's own Jensen count at
+  `r = 4` suffices.
 
 **Task 7 - convexity exponent.** The task note's `O(t^{1/4})` is wrong for the
 current edges: with `p = 3/2` at `re = -1` and `q = 0` at `re = 2`, the
@@ -272,3 +291,21 @@ within `δ` of `N` zeros), and `exists_norm_logDeriv_le_of_sep`. The separation
 is `1/(8(K(log T + 1) + 1))`, and the zero count in `closedBall (2+iT) 6` is
 the single covering disc: a zero within `4` of `2+it`, `t ∈ [T, T+1]`, is
 within `6` of `2+iT`.
+
+## Task 4 and task 6 status
+
+**Task 4** - no change since the last review: `ExplicitFormulaWithError`'s `err`
+and `zeroSum_bound` are restricted to `T ≤ x`, which holds at the only use
+(`T = √x`, `x ≥ 4`). The full field comparison with Montgomery-Vaughan and
+Koukoulopoulos is still open.
+
+**Task 6** - not started. The document restructure (current-state table at the
+top, `SUPERSEDED` archive, pins and attribution) remains open; this file is the
+place where the stale blocks are being marked in the meantime.
+
+## Conjugation symmetry (commit after `d026066`)
+
+`norm_logDeriv_riemannZeta_conj : ‖ζ'/ζ(conj s)‖ = ‖ζ'/ζ(s)‖`. With
+`riemannZeta_conj` and `deriv_conj_conj` this is one line on the norms. It makes
+the Perron integral over `[-t, t]` need only the `t ≥ 0` bound, and it is the
+symmetric `±t` lemma the explicit-formula assembly needs.
