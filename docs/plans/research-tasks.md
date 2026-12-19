@@ -359,7 +359,16 @@ either real (far in height, `t ≥ 10`) or nontrivial with `0 < re < 1`, so
 ## Perron contour shift: what is left
 
 The rectangle residue theorem exists (`Perron.rectangleIntegral_multiset_sum_inv_sub_add_mul`),
-and the left edge is now bounded. Remaining: the Perron truncation error for
-`ψ`, the horizontal-segment integral (`‖ζ'/ζ‖ ≤ C log²T` on the segment times
-`∫ x^σ dσ = (x^c - x^{-1})/log x`, giving `O(x log²T/(T log x))`), and the
+the left edge is bounded, and the horizontal-segment contribution is now
+proved:
+
+- `norm_intervalIntegral_logDeriv_mul_cpow_div_le` (`0cb6ced`):
+  `‖∫_{-1}^{c} -ζ'/ζ(σ+it) x^(σ+it)/(σ+it) dσ‖ ≤ B x^c (c+1)/t`;
+- `exists_norm_horizontalIntegral_le` (`8e8b1f1`): at the good height and the
+  Perron line `c = 1 + 1/log x`, this is `≤ C x (log T + 1)²/T` for every
+  `x ≥ e`. The crude length bound is enough because `x^c = e x`, and the
+  interface allows `x log²x/T`.
+
+Remaining: the Perron truncation error for `ψ` (PNT+ has the inversion
+machinery but no `ψ`-Perron formula at this pin) and the rectangle residue
 assembly into `ExplicitFormulaWithError.err`.
