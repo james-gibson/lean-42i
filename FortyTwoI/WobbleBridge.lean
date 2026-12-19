@@ -7775,6 +7775,63 @@ theorem exists_norm_logDeriv_le_on_re_neg_one :
   refine h.trans_eq ?_
   ring
 
+set_option maxHeartbeats 1000000 in
+/-- **The horizontal-segment contribution.** For `x > 1`, `t > 0`, and `ζ'/ζ`
+    bounded by `B` on the horizontal segment `im = t`, `-1 ≤ re ≤ c` (`c ≤ 2`),
+
+    `‖∫_{σ=-1}^{c} -ζ'/ζ(σ+it) · x^(σ+it)/(σ+it) dσ‖ ≤ B x^c (c+1) / t`.
+
+    The crude length bound is enough: with `c = 1 + 1/log x`, `x^c = e x` and
+    `t ≥ T`, so the contribution is `O(x log²T / T)`, inside the
+    `C x log²x / T` error the explicit-formula interface allows. -/
+theorem norm_intervalIntegral_logDeriv_mul_cpow_div_le
+    {x B t c : ℝ} (hx : 1 < x) (ht : 0 < t) (hB0 : 0 ≤ B)
+    (hc1 : -1 ≤ c)
+    (hB : ∀ σ : ℝ, -1 ≤ σ → σ ≤ c →
+      ‖logDeriv riemannZeta (σ + t * Complex.I)‖ ≤ B) :
+    ‖∫ σ in (-1)..c, (-logDeriv riemannZeta (σ + t * Complex.I)) *
+        (x : ℂ) ^ (σ + t * Complex.I) / (σ + t * Complex.I)‖ ≤
+      B * x ^ c * (c + 1) / t := by
+  have hx0 : (0:ℝ) < x := by linarith
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := B * x ^ c / t) ?_).trans_eq ?_
+  · intro σ hσ
+    rw [Set.uIoc_of_le (by linarith)] at hσ
+    obtain ⟨hσ1, hσ2⟩ := hσ
+    have hσ2le : σ ≤ c := by rcases hσ2 with h | h <;> linarith
+    have h1 : ‖logDeriv riemannZeta (σ + t * Complex.I)‖ ≤ B := hB σ (by linarith) hσ2le
+    have h2 : ‖(x : ℂ) ^ (σ + t * Complex.I)‖ = x ^ σ := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+      simp
+    have h3 : t ≤ ‖(σ : ℂ) + t * Complex.I‖ := by
+      have := Complex.abs_im_le_norm ((σ : ℂ) + t * Complex.I)
+      simpa [abs_of_pos ht] using this
+    have h4 : x ^ σ ≤ x ^ c := (Real.rpow_le_rpow_left_iff hx).mpr hσ2le
+    calc ‖(-logDeriv riemannZeta (σ + t * Complex.I)) *
+          (x : ℂ) ^ (σ + t * Complex.I) / ((σ : ℂ) + t * Complex.I)‖
+        = ‖logDeriv riemannZeta (σ + t * Complex.I)‖ *
+            ‖(x : ℂ) ^ (σ + t * Complex.I)‖ / ‖(σ : ℂ) + t * Complex.I‖ := by
+          rw [norm_div, norm_mul, norm_neg]
+      _ = ‖logDeriv riemannZeta (σ + t * Complex.I)‖ * x ^ σ /
+            ‖(σ : ℂ) + t * Complex.I‖ := by rw [h2]
+      _ ≤ B * x ^ c / t := by
+          have hnum : ‖logDeriv riemannZeta (σ + t * Complex.I)‖ * x ^ σ ≤ B * x ^ c :=
+            mul_le_mul h1 h4 (by positivity) (by positivity)
+          have hN : 0 ≤ B * x ^ c := mul_nonneg hB0 (by positivity)
+          have hNt : 0 ≤ B * x ^ c / t := div_nonneg hN ht.le
+          have hkey : (B * x ^ c / t) * t ≤ (B * x ^ c / t) * ‖(σ : ℂ) + t * Complex.I‖ :=
+            mul_le_mul_of_nonneg_left h3 hNt
+          have hid : (B * x ^ c / t) * t = B * x ^ c := by field_simp
+          have hne : (σ : ℂ) + t * Complex.I ≠ 0 := by
+            intro h
+            have him := congrArg Complex.im h
+            simp at him
+            linarith
+          rw [div_le_iff₀ (norm_pos_iff.mpr hne)]
+          rw [← hid] at hnum
+          exact hnum.trans hkey
+  · rw [show c - (-1) = c + 1 by ring, abs_of_nonneg (by linarith : (0:ℝ) ≤ c + 1)]
+    ring
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

@@ -97,6 +97,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.exists_norm_logDeriv_le_on_Ioc_one_two
   have _ := @FortyTwoI.WobbleBridge.exists_norm_logDeriv_le_of_sep_norm
   have _ := @FortyTwoI.WobbleBridge.exists_norm_logDeriv_le_on_re_neg_one
+  have _ := @FortyTwoI.WobbleBridge.norm_intervalIntegral_logDeriv_mul_cpow_div_le
   have _ := @FortyTwoI.WobbleBridge.false_of_frequently_zero
   have _ := @FortyTwoI.WobbleBridge.riemannZeta_not_eventually_zero
   have _ := @FortyTwoI.WobbleBridge.one_le_divisor_closedBall
