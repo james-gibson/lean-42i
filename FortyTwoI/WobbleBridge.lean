@@ -7337,6 +7337,148 @@ theorem norm_logDeriv_riemannZeta_le_vonMangoldt_sum {s : ℂ} (hs : 1 < s.re) :
             Real.zero_rpow (ne_of_gt (lt_trans zero_lt_one hs)), div_zero]
         · rw [Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
 
+/-- The norm of the von Mangoldt term depends only on `re s`, and equals
+    `Λ n / n^(re s)`. -/
+theorem norm_term_vonMangoldt {s : ℂ} (hs : 1 < s.re) (n : ℕ) :
+    ‖LSeries.term (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s n‖ =
+      (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ s.re := by
+  rw [LSeries.norm_term_eq]
+  split_ifs with hn
+  · subst hn
+    rw [show ((0:ℕ):ℝ) = 0 by norm_num, Real.zero_rpow (ne_of_gt (lt_trans zero_lt_one hs)),
+      div_zero]
+  · rw [Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+
+set_option maxHeartbeats 2000000 in
+/-- The real von Mangoldt sum is the norm of `ζ'/ζ` on the real axis. -/
+theorem vonMangoldt_sum_eq_norm_logDeriv {σ : ℝ} (hσ : 1 < σ) :
+    (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ) =
+      ‖logDeriv riemannZeta (σ : ℂ)‖ := by
+  have hσc : (1:ℝ) < ((σ : ℂ)).re := by simpa using hσ
+  have hcast : ((∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ : ℝ) : ℂ) =
+      LSeries (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) (σ : ℂ) := by
+    rw [Complex.ofReal_tsum]
+    exact tsum_congr (fun n => by
+      simp only [LSeries.term, ofReal_div, ofReal_cpow (Nat.cast_nonneg n), ofReal_natCast]
+      split_ifs with hn
+      · simp [hn]
+      · rfl)
+  have hL := ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div (s := (σ : ℂ)) hσc
+  have hζ : logDeriv riemannZeta (σ : ℂ) = - ((∑' n : ℕ,
+      (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ : ℝ) : ℂ) := by
+    rw [logDeriv, Pi.div_apply, hcast, hL]
+    ring
+  have hpos : ∀ n : ℕ, (0:ℝ) ≤ (n : ℝ) ^ σ := fun n => Real.rpow_nonneg (Nat.cast_nonneg n) σ
+  have hnn : (0:ℝ) ≤ ∑' n : ℕ,
+      (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ :=
+    tsum_nonneg (fun n => div_nonneg ArithmeticFunction.vonMangoldt_nonneg (hpos n))
+  rw [hζ, norm_neg, Complex.norm_real, Real.norm_of_nonneg hnn]
+
+set_option maxHeartbeats 2000000 in
+/-- The real-axis bound for `ζ'/ζ`: on `(1, 2]`,
+    `‖ζ'/ζ(σ)‖ ≤ C/(σ-1) + C`. Near `1` the Laurent expansion of `ζ'/ζ` is
+    `-1/(s-1) + O(1)` (`log_deriv_riemannZeta_add_inv_sub_bounded`); the rest of
+    the range follows from the von Mangoldt sum being antitone in `σ`. -/
+theorem exists_norm_logDeriv_le_on_Ioc_one_two_real :
+    ∃ C : ℝ, 0 < C ∧ ∀ σ : ℝ, 1 < σ → σ ≤ 2 →
+      ‖logDeriv riemannZeta (σ : ℂ)‖ ≤ C / (σ - 1) + C := by
+  obtain ⟨B, hB⟩ := log_deriv_riemannZeta_add_inv_sub_bounded
+  have hBfac : ∀ᶠ s : ℂ in 𝓝[≠] (1:ℂ),
+      ‖logDeriv riemannZeta s + (s - 1)⁻¹‖ ≤ B := by
+    filter_upwards [hB.bound] with s hs
+    simpa only [logDeriv, Pi.div_apply, norm_one, mul_one] using hs
+  obtain ⟨ε, hε0, hε⟩ :=
+    Metric.eventually_nhds_iff.mp (eventually_nhdsWithin_iff.mp hBfac)
+  have key : ∀ σ : ℝ, 1 < σ → σ < 1 + ε → ‖logDeriv riemannZeta (σ : ℂ)‖ ≤ B + 1/(σ-1) := by
+    intro σ h1 h2
+    have hσ0 : (0:ℝ) < σ - 1 := by linarith
+    have hne : (σ : ℂ) ≠ 1 := by
+      intro h
+      have := congrArg Complex.re h
+      simp at this
+      linarith
+    have hcast : (σ : ℂ) - 1 = ((σ - 1 : ℝ) : ℂ) := by push_cast; ring
+    have hdist : dist (σ : ℂ) (1 : ℂ) < ε := by
+      rw [dist_eq_norm, hcast, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hσ0]
+      linarith
+    have hb := hε hdist hne
+    rw [hcast] at hb
+    have hnorm : ‖(((σ - 1 : ℝ)) : ℂ)⁻¹‖ = 1/(σ-1) := by
+      rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hσ0, one_div]
+    calc ‖logDeriv riemannZeta (σ : ℂ)‖
+        = ‖(logDeriv riemannZeta (σ : ℂ) + ((σ - 1 : ℝ) : ℂ)⁻¹) - ((σ - 1 : ℝ) : ℂ)⁻¹‖ := by
+          ring_nf
+      _ ≤ ‖logDeriv riemannZeta (σ : ℂ) + ((σ - 1 : ℝ) : ℂ)⁻¹‖ + ‖((σ - 1 : ℝ) : ℂ)⁻¹‖ :=
+          norm_sub_le _ _
+      _ ≤ B + 1/(σ-1) := by rw [hnorm]; linarith [hb]
+  have hsumm : ∀ {x : ℝ}, 1 < x → Summable (fun n : ℕ =>
+      (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ x) := by
+    intro x hx
+    have hxc : (1:ℝ) < ((x : ℂ)).re := by simpa using hx
+    exact ((ArithmeticFunction.LSeriesSummable_vonMangoldt (s := (x : ℂ)) hxc).norm).congr
+      (fun n => norm_term_vonMangoldt hxc n)
+  refine ⟨max 1 (B + 2/ε), lt_max_of_lt_left one_pos, fun σ hσ1 hσ2 => ?_⟩
+  set C : ℝ := max 1 (B + 2/ε) with hC
+  have hC1 : (1:ℝ) ≤ C := le_max_left _ _
+  have hCB : B ≤ C := by
+    have h2 : B ≤ B + 2/ε := by
+      have : 0 < 2/ε := by positivity
+      linarith
+    exact h2.trans (le_max_right _ _)
+  have hσ0 : (0:ℝ) < σ - 1 := by linarith
+  rcases lt_or_ge σ (1 + ε/2) with hlt | hge
+  · have h := key σ hσ1 (by linarith)
+    refine h.trans ?_
+    have hdiv : 1/(σ-1) ≤ C/(σ-1) := div_le_div_of_nonneg_right hC1 hσ0.le
+    linarith
+  · have hA := norm_logDeriv_riemannZeta_le_vonMangoldt_sum (s := (σ : ℂ)) (by simpa using hσ1)
+    have hBσ := vonMangoldt_sum_eq_norm_logDeriv hσ1
+    rw [← hBσ] at hA
+    have hmono : (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ) ≤
+        ∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (1 + ε/2) := by
+      have hfg : (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ σ) ≤
+          (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (1 + ε/2)) := by
+        intro n
+        rcases Nat.eq_zero_or_pos n with hn | hn
+        · subst hn
+          change (ArithmeticFunction.vonMangoldt 0 : ℝ) / ((0:ℕ) : ℝ) ^ σ ≤
+            (ArithmeticFunction.vonMangoldt 0 : ℝ) / ((0:ℕ) : ℝ) ^ (1 + ε/2)
+          rw [show ((0:ℕ):ℝ) = 0 by norm_num,
+            Real.zero_rpow (ne_of_gt (lt_trans zero_lt_one hσ1)),
+            Real.zero_rpow (ne_of_gt (by linarith : (0:ℝ) < 1 + ε/2))]
+        · apply div_le_div_of_nonneg_left ArithmeticFunction.vonMangoldt_nonneg
+            (by positivity)
+          exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) hge
+      exact Summable.tsum_le_tsum hfg (hsumm hσ1) (hsumm (by linarith))
+    have hmid : (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ (1 + ε/2)) ≤
+        B + 2/ε := by
+      have hk := key (1 + ε/2) (by linarith) (by linarith [hε0])
+      have heq : B + 1/((1 + ε/2) - 1) = B + 2/ε := by
+        have h : (1 + ε/2) - 1 = ε/2 := by ring
+        rw [h]
+        field_simp
+      rw [heq] at hk
+      rw [vonMangoldt_sum_eq_norm_logDeriv (by linarith : (1:ℝ) < 1 + ε/2)]
+      exact hk
+    have hC2 : B + 2/ε ≤ C := le_max_right _ _
+    have hfin : C ≤ C/(σ-1) + C := by
+      have : 0 ≤ C/(σ-1) := by positivity
+      linarith
+    linarith
+
+set_option maxHeartbeats 1000000 in
+/-- The right-edge bound: for `1 < re s ≤ 2`,
+    `‖ζ'/ζ(s)‖ ≤ C/(re s - 1) + C`, uniformly in `im s`. On the sharp Perron line
+    `σ = 1 + 1/log x` this is `O(log x)`; `σ = 2` is covered as well. -/
+theorem exists_norm_logDeriv_le_on_Ioc_one_two :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, 1 < s.re → s.re ≤ 2 →
+      ‖logDeriv riemannZeta s‖ ≤ C / (s.re - 1) + C := by
+  obtain ⟨C, hC0, hC⟩ := exists_norm_logDeriv_le_on_Ioc_one_two_real
+  refine ⟨C, hC0, fun s hs1 hs2 => ?_⟩
+  have hA := norm_logDeriv_riemannZeta_le_vonMangoldt_sum hs1
+  rw [vonMangoldt_sum_eq_norm_logDeriv hs1] at hA
+  exact hA.trans (hC s.re hs1 hs2)
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
