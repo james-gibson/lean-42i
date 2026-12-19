@@ -706,3 +706,39 @@ edge and the real axis `|im| = 0` as the other. This is 42i's own target, solved
 independently of anything about `ζ`. What the classification does *not* say is
 where the zeros of `ζ` sit in the quadrant - that is the bridge, and it remains
 open.
+
+### Positioning: two personas (durable framing)
+
+Not a result - a framing, kept here so it doesn't get re-litigated in chat.
+
+**Upstream, the set-first persona.**
+Starts from the whole object: the completed zeta, the L-functions, the full
+analytic apparatus. The proof is a construction *over the entire set*, so it is
+large because the set is large. Its virtue is that it proves, and it is the
+proof of record. Its cost is that the size hides the shape: the reader cannot
+see which part of the proof is the mirror and which is the barrier.
+
+**42i, the null-first persona.**
+Starts from the null reference: the frame point `0`, the involution that fixes
+`1/2`, and the four-copy orbit. `1/2` is *derived* (`tumble_fixes_iff`,
+`tumble_midpoint`, `dist_zero_eq_dist_one`), never assumed. The development is
+small because it is a coordinate choice plus exact equivalences - not because
+it skips the hard part. The hard part is carried openly as `H_bridge`.
+
+**The honest pitch.**
+Upstream *proves the theorem*; 42i *makes the theorem's shape auditable*. Small
+is not stronger - it is navigable, and it localizes the difficulty:
+
+- exactness: `Is42iBalanced P ↔ P ⊆ {re = 1/2}` - the reformulation is not a
+  weakening;
+- completeness: the orbit space is classified (`ℂ/V₄ ≃ [0,∞)²`);
+- limit: no mirror-invariant predicate decides the side
+  (`no_invariant_separates_half`).
+
+**Where the "built from null" story must stop.**
+The null-first choice does explain why the geometry is short: the classification
+is a handful of lines once the involution is the primitive. It does *not*
+explain away the proof's size upstream, and it does not make the bridge any
+closer. The size difference is mostly that 42i assumes the bridge and upstream
+discharges it. Any pitch that says "small therefore close" is the crank shape
+and should be cut.
