@@ -386,3 +386,31 @@ needed for the `x log²x/T` shape.
 
 Remaining: the bound of the truncation sum and the rectangle residue assembly
 into `ExplicitFormulaWithError.err`.
+
+## The Perron error sum near `n = x`: a real obstruction
+
+Applying `norm_truncatedPerron_LSeries_sub_sum_le` (`41c1372`) to `f = Λ`, the
+error sum is `Σ' n, Λ n · (x/n)^c / (π T |log (x/n)|)`. Splitting at `n ∈ [x/2, 2x]`
+works for the far terms, but the near terms expose a problem:
+
+- For `n = ⌊x⌋` and `x = k + ε`, the ratio is `x/n = 1 + ε/k` and the bound is
+  `Λ k · (x/k)^c / (π T · ε/k) ≈ Λ k · e k / (π T ε)`.
+- This is `O(x log²x/T)` only when `ε ≳ 1/log x`. For `x` within `1/log x` of an
+  integer the pin's bound is far too lossy.
+- The true kernel error is small there (`|I(y,T) - step| ≈ T log y` for
+  `T log y ≪ 1`), so the sharp formula is fine; the *bound* at the pin is not.
+- This matches the known shape: Montgomery-Vaughan's explicit formula carries a
+  `min(1, x/(T⟨x⟩))` term (`⟨x⟩` the distance to the nearest integer), which the
+  `C x log²x/T` field of `ExplicitFormulaWithError.err` does not have.
+
+Consequences:
+
+1. `ExplicitFormulaWithError.err` as stated may be too strong to derive from
+   Perron. Either it needs the `min(1, x/(T⟨x⟩))` term, or the assembly must
+   handle `x` near an integer separately (the jump of `ψ` is `Λ(⌊x⌋)`, and the
+   zero sum is continuous, so the error is dominated by the jump - which is
+   `O(log x)`, harmless; the problem is only the Perron-integral estimate).
+2. A min-style kernel bound is not at the pin: `Perron/Basic.lean` gives
+   `x^c/(π T |log x|)` and a `T`-free bound, not `min(1, x^c/(T log x))`.
+3. This is the item to settle before the residue assembly: it changes the
+   interface, so it is upstream of the contour shift.
