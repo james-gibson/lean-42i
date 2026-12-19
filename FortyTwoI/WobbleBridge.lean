@@ -1,6 +1,7 @@
 import FortyTwoI.Analytic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
 import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
+import TauCeti.Analysis.Complex.LocalLogDeriv
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import FortyTwoI.WobbleChain
@@ -4867,6 +4868,276 @@ theorem norm_riemannZeta_ge_on_re_two {s : ℂ} (hs : s.re = 2) :
   linarith
 
 
+
+set_option maxHeartbeats 2000000 in
+/-- **The `ζ'/ζ` segment bound at a fixed height with a zero gap.** If every zero of
+    `ζ` within `4` of the height `t ≥ 10` is at distance at least `δ` from it, then on
+    the horizontal segment `im s = t`, `-1 ≤ re s ≤ 2`,
+
+    `‖ζ'/ζ(s)‖ ≤ C (log t + 1) (1 + 1/δ)`
+
+    with `C` absolute. Landau's local lemma on the disc of radius `8` about `2 + t i`
+    (inner radius `4`), the disc bound for the size and the Jensen count for the
+    number of zeros. -/
+theorem exists_norm_logDeriv_le_of_sep :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 10 ≤ t → ∀ δ : ℝ, 0 < δ →
+      (∀ ρ : ℂ, riemannZeta ρ = 0 → |ρ.im - t| ≤ 4 → δ ≤ |ρ.im - t|) →
+      ∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 → s.im = t →
+        ‖logDeriv riemannZeta s‖ ≤ C * (Real.log t + 1) * (1 + 1 / δ) := by
+  obtain ⟨C, hCpos, hC⟩ := exists_norm_riemannZeta_le_on_disc
+  have hc0 : (0:ℝ) < 2 - Real.pi ^ 2 / 6 := by
+    nlinarith [Real.pi_lt_d2, Real.pi_pos]
+  set A : ℝ := max 1 (C / (2 - Real.pi ^ 2 / 6)) with hA
+  have hA1 : (1:ℝ) ≤ A := le_max_left _ _
+  have hA0 : (0:ℝ) < A := lt_of_lt_of_le one_pos hA1
+  have hlogA : (0:ℝ) ≤ Real.log A := Real.log_nonneg hA1
+  refine ⟨28 * (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * 2, by positivity,
+    fun t ht δ hδ hsep s hs1 hs2 hsim => ?_⟩
+  have ht0 : (0:ℝ) < t := by linarith
+  have ht1 : (1:ℝ) ≤ t := by linarith
+  set z₀ : ℂ := 2 + t * Complex.I with hz₀
+  have hz₀re : z₀.re = 2 := by simp [hz₀]
+  have hz₀im : z₀.im = t := by simp [hz₀]
+  -- analyticity on the disc of radius 8: the pole is at distance `√(1+t²) > 8`
+  have hf : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall z₀ 8) := by
+    intro w hw
+    have hw8 : ‖w - z₀‖ ≤ 8 := by simpa [Metric.mem_closedBall, dist_eq_norm] using hw
+    have hne : w ≠ 1 := by
+      intro h
+      have h1 : ‖(1:ℂ) - z₀‖ = Real.sqrt (1 + t ^ 2) := by
+        rw [Complex.norm_eq_sqrt_sq_add_sq]
+        simp [hz₀re, hz₀im]
+        ring_nf
+      have h2 : ‖(1:ℂ) - z₀‖ ≤ ‖(1:ℂ) - w‖ + ‖w - z₀‖ := by
+        rw [show (1:ℂ) - z₀ = ((1:ℂ) - w) + (w - z₀) by ring_nf]
+        exact norm_add_le _ _
+      have h3 : (8:ℝ) < Real.sqrt (1 + t ^ 2) := by
+        rw [show (8:ℝ) = Real.sqrt (8^2) by simp]
+        apply Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+      have hw0 : ‖(1:ℂ) - w‖ = 0 := by rw [h]; simp
+      linarith
+    exact analyticOn_riemannZeta w (by simpa using hne)
+  -- the centre does not vanish
+  have hz₀0 : riemannZeta z₀ ≠ 0 := by
+    have h := norm_riemannZeta_ge_on_re_two (s := z₀) hz₀re
+    intro h0
+    rw [h0] at h
+    simp at h
+    linarith
+  -- the size ratio on the outer sphere
+  set M : ℝ := max 1 (C * (t + 1) ^ (13/2 : ℝ) / (2 - Real.pi ^ 2 / 6)) with hM
+  have hM1 : (1:ℝ) ≤ M := le_max_left _ _
+  have hMpos : (0:ℝ) < M := lt_of_lt_of_le one_pos hM1
+  have hMbound : ∀ w ∈ Metric.sphere z₀ 8, ‖riemannZeta w‖ ≤ M * ‖riemannZeta z₀‖ := by
+    intro w hw
+    have hw8 : ‖w - z₀‖ = 8 := by simpa [Metric.mem_sphere, dist_eq_norm] using hw
+    have hd := hC t ht w (by simpa [hz₀] using hw8.le)
+    have hzc := norm_riemannZeta_ge_on_re_two (s := z₀) hz₀re
+    have h2 : C * (t + 1) ^ (13/2 : ℝ) ≤
+        (C * (t + 1) ^ (13/2 : ℝ) / (2 - Real.pi ^ 2 / 6)) * ‖riemannZeta z₀‖ := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hc0]
+      exact mul_le_mul_of_nonneg_left hzc (by positivity)
+    exact hd.trans (h2.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _)))
+  -- the point is at distance at most 3 from the centre, and not a zero
+  have hz3 : ‖s - z₀‖ ≤ 3 := by
+    have hre : (s - z₀).re = s.re - 2 := by simp [hz₀]
+    have him : (s - z₀).im = 0 := by simp [hz₀, hsim]
+    have h := Complex.norm_le_abs_re_add_abs_im (s - z₀)
+    rw [hre, him, abs_zero, add_zero] at h
+    have h' : |s.re - 2| ≤ 3 := by
+      rw [abs_le]
+      constructor <;> linarith
+    linarith
+  have hz : ‖s - z₀‖ < 4 := by linarith
+  have hfz : riemannZeta s ≠ 0 := by
+    intro h0
+    have him0 : |s.im - t| = 0 := by rw [hsim]; simp
+    have h : δ ≤ |s.im - t| := hsep s h0 (by rw [him0]; norm_num)
+    rw [him0] at h
+    linarith
+  -- Landau's lemma
+  have hlandau := AnalyticOnNhd.norm_logDeriv_sub_finsum_divisor_le_of_two_mul_le
+    (f := riemannZeta) (z₀ := z₀) (R := 8) (r := 4) (M := M) hf (by norm_num) hMbound hz hfz
+  set D : Function.locallyFinsuppWithin (Metric.closedBall z₀ 4) ℤ :=
+    MeromorphicOn.divisor riemannZeta (Metric.closedBall z₀ 4) with hD
+  have hf4 : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall z₀ 4) :=
+    hf.mono (fun x hx => by
+      simp only [Metric.mem_closedBall, dist_eq_norm] at hx ⊢
+      linarith)
+  have hdcoe : ∀ x : ℂ, D x = MeromorphicOn.divisor riemannZeta (Metric.closedBall z₀ 4) x := by
+    intro x
+    simp only [hD]
+  have hDnn : ∀ ρ, 0 ≤ D ρ := fun ρ => by
+    rw [hdcoe ρ]
+    exact MeromorphicOn.AnalyticOnNhd.divisor_nonneg hf4 ρ
+  have hlogM0 : (0:ℝ) ≤ Real.log M := Real.log_nonneg hM1
+  -- the error term
+  have herr : ‖logDeriv riemannZeta s - ∑ᶠ ρ, (D ρ : ℂ) / (s - ρ)‖ ≤ 28 * Real.log M := by
+    refine hlandau.trans ?_
+    have hnum : 4 * (4 + ‖s - z₀‖) ≤ 28 := by linarith [hz3]
+    have hden : (1:ℝ) ≤ (4 - ‖s - z₀‖) ^ 2 := by nlinarith
+    have hfrac : 4 * (4 + ‖s - z₀‖) / (4 - ‖s - z₀‖) ^ 2 ≤ 28 := by
+      rw [div_le_iff₀ (by linarith : (0:ℝ) < (4 - ‖s - z₀‖) ^ 2)]
+      nlinarith
+    exact mul_le_mul_of_nonneg_right hfrac hlogM0
+  -- the zero count by Jensen
+  have hcount : ((∑ᶠ ρ, D ρ : ℤ) : ℝ) ≤ Real.log M / Real.log 2 := by
+    have h := AnalyticOnNhd.sum_divisor_le_log_div_log (z₀ := z₀) (R := 8) (r := 4) (M := M)
+      hf (by norm_num) (by norm_num) hz₀0 hMbound
+    rw [show (8:ℝ) / 4 = 2 by norm_num] at h
+    rw [hD]
+    exact_mod_cast h
+  -- the principal part
+  have hSfin : D.support.Finite :=
+    hf.meromorphicOn.divisor_support_finite_of_subset (isCompact_closedBall z₀ 8)
+      (Metric.closedBall_subset_closedBall (by norm_num))
+  have hsum : ‖∑ᶠ ρ, (D ρ : ℂ) / (s - ρ)‖ ≤ (Real.log M / Real.log 2) / δ := by
+    have hsum_eq : ∑ᶠ ρ, (D ρ : ℂ) / (s - ρ) = ∑ ρ ∈ hSfin.toFinset, (D ρ : ℂ) / (s - ρ) :=
+      finsum_eq_sum_of_support_subset _ (by
+        rw [hSfin.coe_toFinset]
+        intro x hx
+        rw [Function.mem_support] at hx ⊢
+        intro hx0
+        exact hx (by rw [hx0]; simp))
+    rw [hsum_eq]
+    have hcast : (∑ x ∈ hSfin.toFinset, (D x : ℝ)) = ((∑ᶠ x, D x : ℤ) : ℝ) := by
+      have hS_eq : ∑ x ∈ hSfin.toFinset, D x = ∑ᶠ x, D x :=
+        (finsum_eq_sum_of_support_subset (f := D) (by rw [hSfin.coe_toFinset])).symm
+      rw [← hS_eq]
+      push_cast
+      ring
+    calc ‖∑ ρ ∈ hSfin.toFinset, (D ρ : ℂ) / (s - ρ)‖
+        ≤ ∑ ρ ∈ hSfin.toFinset, ‖(D ρ : ℂ) / (s - ρ)‖ := norm_sum_le _ _
+      _ ≤ ∑ ρ ∈ hSfin.toFinset, (D ρ : ℝ) / δ := by
+          apply Finset.sum_le_sum
+          intro ρ hρ
+          have hρsupp : ρ ∈ D.support := by
+            rw [← hSfin.coe_toFinset]
+            exact hρ
+          have hρne : D ρ ≠ 0 := Function.mem_support.mp hρsupp
+          have hρU : ρ ∈ Metric.closedBall z₀ 4 := (D.supportWithinDomain hρsupp)
+          have hDne : 0 < D ρ := lt_of_le_of_ne (hDnn ρ) (Ne.symm hρne)
+          have himle : |ρ.im - t| ≤ 4 := by
+            have h := Complex.abs_im_le_norm (ρ - z₀)
+            rw [show (ρ - z₀).im = ρ.im - t by simp [hz₀]] at h
+            have h' : ‖ρ - z₀‖ ≤ 4 := by simpa [Metric.mem_closedBall, dist_eq_norm] using hρU
+            linarith
+          have hzero : riemannZeta ρ = 0 := by
+            have hord : meromorphicOrderAt riemannZeta ρ ≠ 0 := by
+              intro h0
+              apply hρne
+              rw [hdcoe ρ, MeromorphicOn.divisor_apply hf4.meromorphicOn hρU, h0]
+              simp
+            have hnn : 0 ≤ meromorphicOrderAt riemannZeta ρ :=
+              (hf4 ρ hρU).meromorphicOrderAt_nonneg
+            have hpos : 0 < meromorphicOrderAt riemannZeta ρ := lt_of_le_of_ne' hnn hord
+            exact tendsto_nhds_unique
+              ((hf4 ρ hρU).continuousAt.mono_left nhdsWithin_le_nhds)
+              (tendsto_zero_of_meromorphicOrderAt_pos hpos)
+          have hdist : δ ≤ ‖s - ρ‖ := by
+            have h := hsep ρ hzero himle
+            have him : |(s - ρ).im| = |ρ.im - t| := by
+              rw [show (s - ρ).im = -(ρ.im - t) by simp [hsim], abs_neg]
+            have h2 := Complex.abs_im_le_norm (s - ρ)
+            rw [him] at h2
+            linarith
+          have hDpos : (0:ℝ) < (D ρ : ℝ) := by exact_mod_cast hDne
+          calc ‖(D ρ : ℂ) / (s - ρ)‖ = (D ρ : ℝ) / ‖s - ρ‖ := by
+                rw [norm_div, norm_intCast, ← Int.cast_abs, abs_of_nonneg (hDnn ρ)]
+            _ ≤ (D ρ : ℝ) / δ := div_le_div_of_nonneg_left hDpos.le hδ hdist
+      _ = (∑ ρ ∈ hSfin.toFinset, (D ρ : ℝ)) / δ := by rw [Finset.sum_div]
+      _ ≤ (Real.log M / Real.log 2) / δ := by
+          apply div_le_div_of_nonneg_right _ hδ.le
+          rw [hcast]
+          exact hcount
+  -- combine
+  have hsplit : logDeriv riemannZeta s =
+      (logDeriv riemannZeta s - ∑ᶠ ρ, (D ρ : ℂ) / (s - ρ)) + ∑ᶠ ρ, (D ρ : ℂ) / (s - ρ) := by
+    ring
+  rw [hsplit]
+  refine (norm_add_le _ _).trans ?_
+  refine (add_le_add herr hsum).trans ?_
+  -- arithmetic
+  have hlogM : Real.log M ≤ Real.log A + 13 / 2 * Real.log 2 + 13 / 2 * Real.log t := by
+    have hMle : M ≤ A * (t + 1) ^ (13/2 : ℝ) := by
+      rw [hM, hA]
+      refine max_le ?_ ?_
+      · have : (1:ℝ) ≤ (t + 1) ^ (13/2 : ℝ) := Real.one_le_rpow (by linarith) (by norm_num)
+        nlinarith [le_max_left (1:ℝ) (C / (2 - Real.pi ^ 2 / 6))]
+      · have h2 : C * (t + 1) ^ (13/2 : ℝ) / (2 - Real.pi ^ 2 / 6) ≤
+            max 1 (C / (2 - Real.pi ^ 2 / 6)) * (t + 1) ^ (13/2 : ℝ) := by
+          rw [show C * (t + 1) ^ (13/2 : ℝ) / (2 - Real.pi ^ 2 / 6) =
+            (C / (2 - Real.pi ^ 2 / 6)) * (t + 1) ^ (13/2 : ℝ) by ring_nf]
+          exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+        exact h2
+    have hlog : Real.log M ≤ Real.log (A * (t + 1) ^ (13/2 : ℝ)) :=
+      Real.log_le_log hMpos hMle
+    rw [Real.log_mul hA0.ne' (by positivity), Real.log_rpow (by positivity)] at hlog
+    have hlogt1 : Real.log (t + 1) ≤ Real.log 2 + Real.log t := by
+      rw [← Real.log_mul (by norm_num) ht0.ne']
+      exact Real.log_le_log (by positivity) (by linarith)
+    linarith
+  have hlog2 : (0:ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog2' : (1/2 : ℝ) ≤ Real.log 2 := by
+    have := Real.log_two_gt_d9
+    linarith
+  have hlogt0 : (0:ℝ) ≤ Real.log t := Real.log_nonneg ht1
+  have hL0 : (0:ℝ) ≤ Real.log A + 13 / 2 * Real.log 2 + 13 / 2 := by
+    have h2 : (0:ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+    linarith
+  have hLM : Real.log M ≤ (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) := by
+    have h2 : (0:ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+    have h3 : (13/2 : ℝ) * Real.log t ≤
+        (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * Real.log t :=
+      mul_le_mul_of_nonneg_right (by linarith) hlogt0
+    have h4 : Real.log A + 13 / 2 * Real.log 2 ≤
+        (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * 1 := by linarith
+    nlinarith [hlogM, h3, h4]
+  have hLx : (0:ℝ) ≤ (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) :=
+    mul_nonneg hL0 (by linarith)
+  have hinv : (1:ℝ) / Real.log 2 ≤ 2 := by
+    rw [div_le_iff₀ hlog2]
+    linarith
+  have hmain1 : 28 * Real.log M ≤ 28 * (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) *
+      (Real.log t + 1) := by nlinarith [hLM]
+  have hmain2 : Real.log M / Real.log 2 / δ ≤ 2 * (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) *
+      (Real.log t + 1) / δ := by
+    have hstep : Real.log M / Real.log 2 = Real.log M * (1 / Real.log 2) := by ring_nf
+    rw [hstep]
+    apply div_le_div_of_nonneg_right _ hδ.le
+    nlinarith [mul_le_mul_of_nonneg_left hinv hlogM0]
+  have h1δ : (1:ℝ) ≤ 1 + 1 / δ := by
+    have : (0:ℝ) < 1 / δ := by positivity
+    linarith
+  have hδ' : (0:ℝ) ≤ 1 / δ := le_of_lt (by positivity)
+  calc 28 * Real.log M + Real.log M / Real.log 2 / δ
+      ≤ 28 * (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) +
+        2 * (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) / δ :=
+        add_le_add hmain1 hmain2
+    _ ≤ 56 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) * (1 + 1 / δ) := by
+        calc 28 * (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) +
+              2 * (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) / δ
+            = 28 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) +
+              2 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) / δ := by ring
+          _ ≤ 56 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) * (1 + 1 / δ) := by
+              have hX : 0 ≤ (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) / δ :=
+                div_nonneg hLx hδ.le
+              have h1 : 28 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) ≤
+                  56 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) := by
+                nlinarith [hLx]
+              have h2 : 2 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) / δ) ≤
+                  56 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) / δ) := by
+                linarith
+              rw [show 28 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) +
+                  2 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) / δ =
+                  28 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) +
+                  2 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) / δ) by ring,
+                show 56 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) * (1 + 1 / δ) =
+                  56 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1)) +
+                  56 * ((Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * (Real.log t + 1) / δ) by ring]
+              linarith
+    _ = 28 * (Real.log A + 13 / 2 * Real.log 2 + 13 / 2) * 2 *
+        (Real.log t + 1) * (1 + 1 / δ) := by ring
 
 set_option maxHeartbeats 1000000 in
 /-- A local zero count for `ζ` near height `T`: the zeros in the disc of radius `2`

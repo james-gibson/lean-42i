@@ -81,6 +81,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.exists_norm_stripG_le_on_closed_strip
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta_le_on_strip
   have _ := @FortyTwoI.WobbleBridge.norm_riemannZeta_ge_on_re_two
+  have _ := @FortyTwoI.WobbleBridge.exists_norm_logDeriv_le_of_sep
   have _ := @FortyTwoI.WobbleBridge.exists_local_zero_count_shifted
   have _ := @FortyTwoI.WobbleBridge.exists_local_zero_count
   have _ := @FortyTwoI.WobbleBridge.exists_local_zero_count_seven_halves
