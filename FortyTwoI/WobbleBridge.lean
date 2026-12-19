@@ -451,6 +451,24 @@ theorem kleinOrbit_centroid (s : ℂ) :
   unfold tumble
   ring
 
+/-- **Limit of the mirror.** No predicate invariant under the tumble can agree with
+    one-signedness `1/2 < re s` on the strip: invariance makes the two sides share a
+    value, while the sign flips. So the 42i-invariant data cannot decide the side of
+    a zero. -/
+theorem no_invariant_separates_half :
+    ¬ ∃ P : ℂ → Prop, (∀ s, P s ↔ P (tumble s)) ∧
+      (∀ s : ℂ, 0 < s.re → s.re < 1 → (P s ↔ 1/2 < s.re)) := by
+  rintro ⟨P, hP, h⟩
+  have h1 : P (3/4) := (h (3/4) (by norm_num) (by norm_num)).mpr (by norm_num)
+  have h2 : ¬ P (1/4) := by
+    intro hp
+    have := (h (1/4) (by norm_num) (by norm_num)).mp hp
+    norm_num at this
+  have ht : tumble (3/4) = 1/4 := by unfold tumble; norm_num
+  have h3 : P (3/4) ↔ P (tumble (3/4)) := hP _
+  rw [ht] at h3
+  exact h2 (h3.mp h1)
+
 /-- The invariant map is exactly the orbit: two points share `(Wobble, |im|)` iff
     they are in the same Klein orbit. -/
 theorem orbit_eq_fiber (s : ℂ) :

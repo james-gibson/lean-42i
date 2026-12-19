@@ -145,6 +145,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.ConjugateWaveClosure.orbit_eq_fiber
   have _ := @FortyTwoI.ConjugateWaveClosure.norm_sub_half_mem_kleinOrbit
   have _ := @FortyTwoI.ConjugateWaveClosure.kleinOrbit_centroid
+  have _ := @FortyTwoI.ConjugateWaveClosure.no_invariant_separates_half
   have _ := @FortyTwoI.ConjugateWaveClosure.exists_wobble_abs_im
   have _ := @FortyTwoI.ConjugateWaveClosure.re_ne_half_of_mem_kleinOrbit
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_eq_half_turn
