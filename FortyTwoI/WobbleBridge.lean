@@ -443,6 +443,14 @@ theorem norm_sub_half_mem_kleinOrbit {s t : ℂ} (h : t ∈ kleinOrbit s) :
       simp]
     rw [norm_conj_sub_half, norm_tumble_sub_half]
 
+/-- The centroid of the Klein orbit is the null point: the ring is centered at
+    `1/2`. This is what the symmetry forces; it does not force any single orbit
+    point onto the line. -/
+theorem kleinOrbit_centroid (s : ℂ) :
+    (s + tumble s + (starRingEnd ℂ) s + tumble ((starRingEnd ℂ) s)) / 4 = 1/2 := by
+  unfold tumble
+  ring
+
 /-- The invariant map is exactly the orbit: two points share `(Wobble, |im|)` iff
     they are in the same Klein orbit. -/
 theorem orbit_eq_fiber (s : ℂ) :
