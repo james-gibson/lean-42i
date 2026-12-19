@@ -341,3 +341,25 @@ Where it stalled in Lean: step 2's plumbing - `LSeries` term/norm lemmas
 `Summable (‖·‖)` from `LSeriesSummable_vonMangoldt` by congruence, and identifying
 `‖Σ' Λ n / n^σ‖` with `Σ' Λ n / n^σ` through `Complex.ofReal_tsum`. No mathematical
 gap; the remaining work is the norm-tsum bookkeeping.
+
+## Left edge: complete (commit `bbcf1fa`)
+
+`exists_norm_logDeriv_le_on_re_neg_one`: on `re s = -1`, `im s = t ≥ 10`,
+`‖ζ'/ζ(s)‖ ≤ C (log t + 1)` for **every** height, no good-height choice. This is
+the left vertical edge of the Perron contour (`(-1, 2) × (-t, t)`), so it was
+needed after all: the segment theorem only covers `re = -1` at the one assembled
+height.
+
+Built on `exists_norm_logDeriv_le_of_sep_norm`, the same Landau assembly with
+the gap stated as `‖s - ρ‖ ≥ δ` over the disc instead of `|t - im ρ| ≥ δ`.
+With `δ = 1` the gap comes from the zero structure: a zero in the disc is
+either real (far in height, `t ≥ 10`) or nontrivial with `0 < re < 1`, so
+`‖s - ρ‖ ≥ 1`.
+
+## Perron contour shift: what is left
+
+The rectangle residue theorem exists (`Perron.rectangleIntegral_multiset_sum_inv_sub_add_mul`),
+and the left edge is now bounded. Remaining: the Perron truncation error for
+`ψ`, the horizontal-segment integral (`‖ζ'/ζ‖ ≤ C log²T` on the segment times
+`∫ x^σ dσ = (x^c - x^{-1})/log x`, giving `O(x log²T/(T log x))`), and the
+assembly into `ExplicitFormulaWithError.err`.
