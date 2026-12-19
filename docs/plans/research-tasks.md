@@ -309,3 +309,24 @@ place where the stale blocks are being marked in the meantime.
 `riemannZeta_conj` and `deriv_conj_conj` this is one line on the norms. It makes
 the Perron integral over `[-t, t]` need only the `t ≥ 0` bound, and it is the
 symmetric `±t` lemma the explicit-formula assembly needs.
+
+## Right edge: attempted, not completed
+
+Target: `∃ C, 0 < C ∧ ∀ s, 1 < s.re → s.re ≤ 2 → ‖ζ'/ζ(s)‖ ≤ C/(s.re - 1) + C`
+(the sharp Perron line is `σ = 1 + 1/log x`, so this gives `O(log x)`).
+
+Design that works on paper:
+
+1. `ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div (hs : 1 < s.re)`:
+   `L(Λ) = -ζ'/ζ`, so `‖ζ'/ζ(s)‖ ≤ Σ ‖Λ n / n^s‖`.
+2. `‖Λ n / n^s‖ = Λ n / n^(re s)` for `n ≥ 1`, so the norm sum is independent of
+   `im s`: `‖ζ'/ζ(s)‖ ≤ ‖ζ'/ζ(re s)‖` (the real-axis value is a nonnegative real).
+3. On the real axis `-ζ'/ζ(σ) ≤ 1/(σ-1) + O(1)`: the Laurent expansion at `1`
+   (`Mathlib/NumberTheory/Harmonic/ZetaAsymp.lean` has the `(deriv ζ)/ζ` asymptotics)
+   on `(1, 1+η]`, and compactness plus `ζ ≠ 0` for `re > 1` on `[1+η, 2]`.
+
+Where it stalled in Lean: step 2's plumbing - `LSeries` term/norm lemmas
+(`norm_div`, `Complex.norm_natCast_cpow_of_pos`, `Complex.ofReal_cpow`), getting
+`Summable (‖·‖)` from `LSeriesSummable_vonMangoldt` by congruence, and identifying
+`‖Σ' Λ n / n^σ‖` with `Σ' Λ n / n^σ` through `Complex.ofReal_tsum`. No mathematical
+gap; the remaining work is the norm-tsum bookkeeping.
