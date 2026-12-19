@@ -227,3 +227,31 @@ interpolated exponent is `(2 - σ)/2`, i.e. **3/4** at `σ = 1/2`. The classical
   (`TauCeti/Analysis/Complex/PhragmenLindelof/Polynomial.lean:616`) does
   interpolate polynomial edges, so the route is available at this pin. Mathlib's
   constant-edge three-lines cannot.
+
+## Task 5 - resolved at the fixed height (commit `9329d37`)
+
+**Landau's lemma is at the pin.** Verified in `.lake/packages/TauCeti`:
+`TauCeti/Analysis/Complex/LocalLogDeriv.lean` contains
+
+`AnalyticOnNhd.norm_logDeriv_sub_finsum_divisor_le_of_two_mul_le`
+
+and `AnalyticOnNhd.sum_divisor_le_log_div_log` (in `JensenFormula.lean`).
+`#print axioms` on both: `[propext, Classical.choice, Quot.sound]`. The module
+now builds and is imported by `WobbleBridge.lean`, so nothing had to be ported.
+
+**Proved:** `exists_norm_logDeriv_le_of_sep`: for `t ≥ 10`, `δ > 0`, and every
+zero within `4` of `t` at distance at least `δ`,
+
+`‖ζ'/ζ(s)‖ ≤ C (log t + 1)(1 + 1/δ)` on `im s = t`, `-1 ≤ re s ≤ 2`.
+
+Assembly: disc of radius `8` about `2 + t i`, inner radius `4`; `‖s - z₀‖ ≤ 3`
+on the segment so the coefficient is at most `28`; `M = O(t^(13/2))` from
+`exists_norm_riemannZeta_le_on_disc` over `‖ζ(z₀)‖ ≥ 2 - π²/6`; the principal
+part is `≤ (log M / log 2)/δ` from the Jensen count and the gap.
+
+**Remaining for the `log²` statement:** choose the good height `t ∈ [T, T+1]`
+so that `δ = 1/(K (log T + 1))` separates `t` from every zero in the window
+(the zeros in `[T-5, T+6]` are `O(log T)`, so a forbidden set of total length
+`< 1` leaves a choice), then instantiate with `δ`. Note the radius-`7/2` count
+(`exists_local_zero_count_seven_halves`) is not needed for this route: the
+Jensen count inside Landau's lemma gives the count at `r = 4` directly.
