@@ -436,3 +436,13 @@ This makes the 42i statement GRH-shaped, not just RH-shaped: `Is42iBalanced`
 for the character pair of every primitive character. No conjugation lemma was
 needed - the pair `{χ, χ⁻¹}` already carries both sides of the functional
 equation.
+
+## Task 3 - done: the pair sum is renamed
+
+`trivialLiTerm`/`trivialLiCoeff` are now `auxPairLiTerm`/`auxPairLiCoeff`
+(and the `_re_nonpos`, `_im`, `_re_neg`, `summable_` lemmas with them). The
+docstrings say what the pair is: `-2(k+1)` is a trivial zero, `1 + 2(k+1)` is
+not a zero, and the pair is closed under `s ↦ 1 - s`. The false claim
+`λ_n = trivialLiCoeff n + liCoeff n` is marked `SUPERSEDED` in
+`docs/plans/analytic-core-prep.md` rather than deleted. No mathematics changed:
+`auxPairLiCoeff_re_nonpos` is still a structural fact about the pair.

@@ -2637,19 +2637,22 @@ theorem two_sub_pow_sub_inv_pow_neg {a : ℝ} (ha : 1 < a) {n : ℕ} (hn : 0 < n
   rw [he]
   linarith
 
-/-- The trivial-zero Li term at order `n`, indexed from `k = 0` for the pair
-    `-2(k+1)`, `1 + 2(k+1)`. -/
-noncomputable def trivialLiTerm (n : ℕ) (k : ℕ) : ℂ :=
+/-- The auxiliary pair Li term at order `n`, indexed from `k = 0` for the pair
+    `-2(k+1)`, `1 + 2(k+1)`. The first point is a trivial zero of `ζ`, the second is
+    not a zero at all; the pair is closed under `s ↦ 1 - s`. This is not a
+    trivial-zero contribution to Li's sum (see `CORRECTIONS (review pass)` in
+    `docs/plans/analytic-core-prep.md`). -/
+noncomputable def auxPairLiTerm (n : ℕ) (k : ℕ) : ℂ :=
   liTerm (-(2*((k+1):ℂ))) n + liTerm (1 + 2*((k+1):ℂ)) n
 
-/-- The trivial-zero Li coefficient: the sum of the explicit pair terms. Its
+/-- The auxiliary pair Li coefficient: the sum of the explicit pair terms. Its
     convergence is the same open analytic question as for `liCoeff`. -/
-noncomputable def trivialLiCoeff (n : ℕ) : ℂ :=
-  ∑' k, trivialLiTerm n k
+noncomputable def auxPairLiCoeff (n : ℕ) : ℂ :=
+  ∑' k, auxPairLiTerm n k
 
 set_option maxHeartbeats 1000000 in
-theorem trivialLiTerm_re_nonpos (n k : ℕ) : (trivialLiTerm n k).re ≤ 0 := by
-  unfold trivialLiTerm
+theorem auxPairLiTerm_re_nonpos (n k : ℕ) : (auxPairLiTerm n k).re ≤ 0 := by
+  unfold auxPairLiTerm
   rw [show ((k:ℂ) + 1) = ((k+1 : ℕ) : ℂ) by push_cast; ring]
   exact liTerm_pair_trivial_re_nonpos (k+1) (Nat.succ_ne_zero k) n
 
@@ -2732,17 +2735,17 @@ theorem summable_one_div_succ_sq :
   (Real.summable_nat_pow_inv (p := 2)).mpr (by norm_num) |>.comp_injective
     (fun a b h => by omega)
 
-theorem summable_trivialLiTerm (n : ℕ) : Summable fun k => trivialLiTerm n k := by
-  have hbound : ∀ k, ‖trivialLiTerm n k‖ ≤
+theorem summable_auxPairLiTerm (n : ℕ) : Summable fun k => auxPairLiTerm n k := by
+  have hbound : ∀ k, ‖auxPairLiTerm n k‖ ≤
       ((n:ℝ)^2 * (3/2:ℝ)^(2*n) / 4) * (((((k+1 : ℕ)) : ℝ)^2)⁻¹) := by
     intro k
     set x : ℝ := ((k+1 : ℕ) : ℝ) with hx
     have hx1 : (1:ℝ) ≤ x := by
       rw [hx]
       exact_mod_cast Nat.succ_le_succ (Nat.zero_le k)
-    have heq : trivialLiTerm n k =
+    have heq : auxPairLiTerm n k =
         Complex.ofReal (2 - ((2*x+1)/(2*x))^n - (((2*x+1)/(2*x))⁻¹)^n) := by
-      unfold trivialLiTerm
+      unfold auxPairLiTerm
       rw [show ((k:ℂ)+1) = ((k+1 : ℕ) : ℂ) by push_cast; ring]
       have hp := liTerm_pair_trivial (k+1) (Nat.succ_ne_zero k) n
       rw [← hx] at hp
@@ -2758,34 +2761,34 @@ theorem summable_trivialLiTerm (n : ℕ) : Summable fun k => trivialLiTerm n k :
           ring
   exact Summable.of_norm_bounded (summable_one_div_succ_sq.mul_left _) hbound
 
-theorem trivialLiCoeff_re_nonpos (n : ℕ) : (trivialLiCoeff n).re ≤ 0 := by
-  rw [trivialLiCoeff, Complex.re_tsum (summable_trivialLiTerm n)]
-  exact tsum_nonpos (fun k => trivialLiTerm_re_nonpos n k)
+theorem auxPairLiCoeff_re_nonpos (n : ℕ) : (auxPairLiCoeff n).re ≤ 0 := by
+  rw [auxPairLiCoeff, Complex.re_tsum (summable_auxPairLiTerm n)]
+  exact tsum_nonpos (fun k => auxPairLiTerm_re_nonpos n k)
 
 
 /-- Finite-sum form: any finite set of trivial-zero pairs contributes a
     nonpositive real part. -/
 theorem trivialLi_sum_re_nonpos (s : Finset ℕ) (n : ℕ) :
-    (∑ k ∈ s, trivialLiTerm n k).re ≤ 0 := by
-  have h : (∑ k ∈ s, trivialLiTerm n k).re = ∑ k ∈ s, (trivialLiTerm n k).re := by
+    (∑ k ∈ s, auxPairLiTerm n k).re ≤ 0 := by
+  have h : (∑ k ∈ s, auxPairLiTerm n k).re = ∑ k ∈ s, (auxPairLiTerm n k).re := by
     induction s using Finset.induction_on with
     | empty => simp
     | insert a s ha ih =>
         rw [Finset.sum_insert ha, Finset.sum_insert ha, Complex.add_re, ih]
   rw [h]
-  exact Finset.sum_nonpos (fun k _ => trivialLiTerm_re_nonpos n k)
+  exact Finset.sum_nonpos (fun k _ => auxPairLiTerm_re_nonpos n k)
 
 /-- The trivial-zero pair term is real: the mirror pairs it with its conjugate. -/
-theorem trivialLiTerm_im (n k : ℕ) : (trivialLiTerm n k).im = 0 := by
-  unfold trivialLiTerm
+theorem auxPairLiTerm_im (n k : ℕ) : (auxPairLiTerm n k).im = 0 := by
+  unfold auxPairLiTerm
   rw [show ((k:ℂ) + 1) = ((k+1 : ℕ) : ℂ) by push_cast; ring]
   rw [liTerm_pair_trivial (k+1) (Nat.succ_ne_zero k) n]
   exact Complex.ofReal_im _
 
 /-- At positive order the trivial-zero contribution is strictly negative (an
     "intentional" strict sign, not just nonpositivity). -/
-theorem trivialLiTerm_re_neg {n k : ℕ} (hn : 0 < n) : (trivialLiTerm n k).re < 0 := by
-  unfold trivialLiTerm
+theorem auxPairLiTerm_re_neg {n k : ℕ} (hn : 0 < n) : (auxPairLiTerm n k).re < 0 := by
+  unfold auxPairLiTerm
   rw [show ((k:ℂ) + 1) = ((k+1 : ℕ) : ℂ) by push_cast; ring]
   rw [liTerm_pair_trivial (k+1) (Nat.succ_ne_zero k) n, Complex.ofReal_re]
   have hk : (0:ℝ) < ((k+1 : ℕ) : ℝ) := by positivity

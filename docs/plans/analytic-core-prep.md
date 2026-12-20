@@ -240,7 +240,12 @@ The mirror pair `(-2k, 1+2k)` is closed under `s ↦ 1-s`; its Li term is real,
 nonpositive at every order and strictly negative for `n ≥ 1`. The trivial part
 of the Li sum is the convergent series `trivialLiCoeff n = Σ_k trivialLiTerm n k`
 (`Summable`, comparison with `Σ (k+1)⁻²`), and `(trivialLiCoeff n).re ≤ 0`.
-So the Li split is `λ_n = trivialLiCoeff n + liCoeff n` with the explicit part
+> **SUPERSEDED**: the split below is not a valid identity. `trivialLiCoeff`
+> (now `auxPairLiCoeff`) is an auxiliary pair sum: `1 + 2(k+1)` is not a zero of
+> `ζ`, and Li's `λₙ` sums over non-trivial zeros only. See
+> `CORRECTIONS (review pass)`. The original text:
+>
+> So the Li split is `λ_n = trivialLiCoeff n + liCoeff n` with the explicit part
 signed negative: an off-line pair must overcome it, it cannot borrow from it.
 
 ### Z2 revisited: Jensen is in Mathlib

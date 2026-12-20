@@ -36,20 +36,20 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.liTerm_pair_trivial
   have _ := @FortyTwoI.WobbleBridge.two_sub_pow_sub_inv_pow_nonpos
   have _ := @FortyTwoI.WobbleBridge.liTerm_pair_trivial_re_nonpos
-  have _ := @FortyTwoI.WobbleBridge.trivialLiTerm
-  have _ := @FortyTwoI.WobbleBridge.trivialLiCoeff
-  have _ := @FortyTwoI.WobbleBridge.trivialLiTerm_re_nonpos
-  have _ := @FortyTwoI.WobbleBridge.trivialLiCoeff_re_nonpos
+  have _ := @FortyTwoI.WobbleBridge.auxPairLiTerm
+  have _ := @FortyTwoI.WobbleBridge.auxPairLiCoeff
+  have _ := @FortyTwoI.WobbleBridge.auxPairLiTerm_re_nonpos
+  have _ := @FortyTwoI.WobbleBridge.auxPairLiCoeff_re_nonpos
   have _ := @FortyTwoI.WobbleBridge.trivialLi_sum_re_nonpos
   have _ := @FortyTwoI.WobbleBridge.trivialZeroPair_tumble
   have _ := @FortyTwoI.WobbleBridge.two_sub_pow_sub_inv_pow_neg
-  have _ := @FortyTwoI.WobbleBridge.trivialLiTerm_im
-  have _ := @FortyTwoI.WobbleBridge.trivialLiTerm_re_neg
+  have _ := @FortyTwoI.WobbleBridge.auxPairLiTerm_im
+  have _ := @FortyTwoI.WobbleBridge.auxPairLiTerm_re_neg
   have _ := @FortyTwoI.WobbleBridge.geom_pow_sub_one_le
   have _ := @FortyTwoI.WobbleBridge.two_sub_pow_sub_inv_pow_abs_le
   have _ := @FortyTwoI.WobbleBridge.abs_two_sub_pow_sub_inv_pow_le_one
   have _ := @FortyTwoI.WobbleBridge.summable_one_div_succ_sq
-  have _ := @FortyTwoI.WobbleBridge.summable_trivialLiTerm
+  have _ := @FortyTwoI.WobbleBridge.summable_auxPairLiTerm
   have _ := @FortyTwoI.WobbleBridge.sum_divisor_le_of_growth
   have _ := @FortyTwoI.WobbleBridge.sum_divisor_le_of_growth'
   have _ := @FortyTwoI.WobbleBridge.completedRiemannZeta₀_zero_ne
@@ -444,8 +444,8 @@ example : quarterTurn * (1 - quarterTurn⁻¹ * (2 + 3 * Complex.I)) =
     Complex.I - (2 + 3 * Complex.I) := quarterTurn_conj_tumble _
 
 -- 5. the trivial-zero pair is a negative real at order 2
-example : (trivialLiTerm 2 0).re < 0 := trivialLiTerm_re_neg (by norm_num)
-example : (trivialLiTerm 2 0).im = 0 := trivialLiTerm_im 2 0
+example : (auxPairLiTerm 2 0).re < 0 := auxPairLiTerm_re_neg (by norm_num)
+example : (auxPairLiTerm 2 0).im = 0 := auxPairLiTerm_im 2 0
 
 -- 6. the L3 witness
 example : ((2 - (-2 : ℂ) ^ 3 - (-2 : ℂ)⁻¹ ^ 3).re) > 0 := liPair_re_odd_neg_two 1
