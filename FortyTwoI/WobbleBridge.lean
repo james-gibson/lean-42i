@@ -8767,6 +8767,42 @@ theorem logDeriv_riemannXi_eq {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1)
   · fun_prop
   · exact hdiff
 
+set_option maxHeartbeats 1000000 in
+/-- **The log-derivative of `Λ` splits.** For `re s > 0`, `s ≠ 1` and `ζ s ≠ 0`,
+    `Λ'/Λ = Γℝ'/Γℝ + ζ'/ζ`. (`Λ = Γℝ·ζ` wherever `Γℝ ≠ 0`.) -/
+theorem logDeriv_completedRiemannZeta_eq {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1)
+    (hζ : riemannZeta s ≠ 0) :
+    logDeriv completedRiemannZeta s = logDeriv Gammaℝ s + logDeriv riemannZeta s := by
+  have hs0 : s ≠ 0 := by
+    intro h
+    rw [h] at hs
+    simp at hs
+  have hΓ : Gammaℝ s ≠ 0 := Gammaℝ_ne_zero_of_re_pos hs
+  have heq : completedRiemannZeta =ᶠ[𝓝 s] fun z => Gammaℝ z * riemannZeta z := by
+    have hopen : IsOpen {z : ℂ | (0:ℝ) < z.re} := isOpen_lt continuous_const continuous_re
+    filter_upwards [isOpen_ne.mem_nhds hs0, hopen.mem_nhds hs] with z hz0 hz
+    have h := riemannZeta_def_of_ne_zero hz0
+    rw [h]
+    have hΓ : Gammaℝ z ≠ 0 := Gammaℝ_ne_zero_of_re_pos hz
+    field_simp
+  rw [(logDeriv_congr_nhds heq).eq_of_nhds]
+  have hdiffΓ : DifferentiableAt ℂ Gammaℝ s := by
+    rw [show Gammaℝ = fun z => (Real.pi : ℂ) ^ (-z / 2) * Gamma (z / 2) from
+      funext Gammaℝ_def]
+    refine DifferentiableAt.mul ?_ ?_
+    · exact DifferentiableAt.cpow (differentiableAt_const _) (by fun_prop)
+        (Or.inl (by simpa using Real.pi_pos))
+    · refine DifferentiableAt.comp s (differentiableAt_Gamma (s / 2) (fun m hm => ?_))
+        (differentiableAt_id.div_const 2)
+      have hre := congrArg Complex.re hm
+      simp at hre
+      have hm0 : (0:ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+      linarith
+  rw [show (fun z : ℂ => Gammaℝ z * riemannZeta z) = Gammaℝ * riemannZeta from rfl]
+  rw [logDeriv_mul s hΓ hζ hdiffΓ (differentiableAt_riemannZeta (by
+    rintro rfl
+    exact hs1 rfl))]
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
