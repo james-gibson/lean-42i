@@ -691,3 +691,19 @@ principal character is the `ζ` case at level `1` (`LFunction_modOne_eq` and
 (conductor = level). So for **every** primitive character the pair predicate
 `{χ, χ⁻¹}` is closed under conjugation and the mirror - the full `V₄` orbit -
 and `grh_iff_is42iBalanced` is the ERH-shaped statement with no missing case.
+
+## Where a /6 versus a /4 can come from
+
+Not a result - a checkable observation about normalizations.
+
+- `μ₄`, the units of `ℤ[i]`, order 4: the Gaussian setting, FLT for exponent 4.
+- `μ₆`, the units of `ℤ[ω]`, order 6: the Eisenstein setting, FLT for exponent 3,
+  and the cubic metaplectic frame (the `μ₃` multiplier plus conjugation).
+- `V₄ = ℤ/2 × ℤ/2`, order 4: the address-invariance group of the 42i mirror,
+  which is the sign-change group of `(δ, h)`, not a unit group.
+
+So a factor 6 belongs to the `ℤ[ω]` scene and a factor 4 to either the Gaussian
+or the Klein scene. `ℤ/6` is cyclic and contains no `V₄`, so the two counts
+cannot be identified; the address ramification (4 generic, 2 on the axes, 1 at
+`1/2`) is a `V₄` statement. Nothing here formalizes FLT or Beal; the Beal/abc
+reference in the prep plan is an attribution constraint only.
