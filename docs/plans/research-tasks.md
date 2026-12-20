@@ -669,3 +669,18 @@ preserves the mirror symmetry of `ξ` for every `t`. The 42i orbit is static and
 sees positions, not multiplicities; the flow is where multiplicity enters (via
 the derivative order), and `Λ ≥ 0` / `RH ↔ Λ = 0` is a statement about the
 family, not about any single orbit.
+
+## Task 2 follow-up: the character pair is a full `V₄` orbit
+
+Commits `ed33a32`, `1ce61c6`, `5c77642`:
+
+- `DirichletCharacter.inv_apply_eq_conj : χ⁻¹ n = conj (χ n)` (not in Mathlib);
+- `LFunction_conj : χ ≠ 1 → s ≠ 1 → L(χ⁻¹, s̄) = conj (L(χ, s))`, by the identity
+  theorem on `{1}ᶜ` from the L-series agreement for `re s > 1`;
+- `nonTrivialLZero_conj` and `lZeroPair_conj`: the pair predicate is closed
+  under conjugation, and `nonTrivialLZero_reflect` gives the mirror.
+
+So `{χ, χ⁻¹}` carries the Klein four orbit (mirror and conjugation) for
+`χ ≠ 1`. The principal character - primitive only at `N = 1`, where the pair is
+`{1}` and the statement is the `ζ` case - is not covered by `LFunction_conj`,
+which needs `differentiable_LFunction` (i.e. `χ ≠ 1`).
