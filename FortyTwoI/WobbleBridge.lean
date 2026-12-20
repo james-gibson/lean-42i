@@ -8627,6 +8627,21 @@ theorem neg_logDeriv_riemannZeta_zero :
   rw [logDeriv_apply, deriv_riemannZeta_zero, riemannZeta_zero]
   field_simp
 
+/-- The principal part of `ζ'/ζ` at the pole `s = 1`: there is a function `G`,
+    analytic at `1` with `G 1 = γ`, agreeing with `ζ'/ζ + 1/(s-1)` on a punctured
+    neighbourhood of `1`. So `ζ'/ζ = -1/(s-1) + analytic` with the constant `γ`,
+    which is the `s = 1` entry of the Perron residue ledger. -/
+theorem exists_analyticAt_logDeriv_add_inv_sub :
+    ∃ G : ℂ → ℂ, AnalyticAt ℂ G 1 ∧ G 1 = (Real.eulerMascheroniConstant : ℂ) ∧
+      G =ᶠ[𝓝[≠] 1] (fun s => logDeriv riemannZeta s + (s - 1)⁻¹) := by
+  refine ⟨fun s => deriv riemannZeta₁ s / riemannZeta₁ s, ?_, ?_, ?_⟩
+  · have h1 : AnalyticAt ℂ riemannZeta₁ 1 := differentiable_riemannZeta₁.analyticAt 1
+    exact h1.deriv.div h1 (by simp)
+  · simp [riemannZeta₁_one, deriv_riemannZeta₁_one]
+  · filter_upwards [log_deriv_riemannZeta_eq_neg_inv_sub_add] with s hs
+    rw [logDeriv_apply, hs]
+    ring
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

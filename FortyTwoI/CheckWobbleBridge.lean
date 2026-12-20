@@ -103,6 +103,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.norm_perronIntegral_vonMangoldt_sub_sum_le
   have _ := @FortyTwoI.WobbleBridge.perron_error_sum_le
   have _ := @FortyTwoI.WobbleBridge.neg_logDeriv_riemannZeta_zero
+  have _ := @FortyTwoI.WobbleBridge.exists_analyticAt_logDeriv_add_inv_sub
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta₀_le_interp
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta_le_on_critical_line
   have _ := @FortyTwoI.WobbleBridge.cpow_add_two_pi_I_div_log
