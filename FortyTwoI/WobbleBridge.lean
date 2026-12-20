@@ -8955,6 +8955,39 @@ theorem sq_norm_sub_half_eq_wobble_sq_add_im_sq (s : ℂ) :
   rw [sq_abs]
   ring
 
+section
+open scoped ComplexConjugate
+
+/-- Conjugation of a complex power at a natural base. -/
+theorem conj_natCast_cpow {n : ℕ} (hn : n ≠ 0) (s : ℂ) :
+    (starRingEnd ℂ) ((n : ℂ) ^ s) = (n : ℂ) ^ ((starRingEnd ℂ) s) := by
+  have h := Complex.conj_cpow (n : ℂ) s (by
+    rw [show (n : ℂ) = ((n : ℝ) : ℂ) by push_cast; norm_num,
+      Complex.arg_ofReal_of_nonneg (Nat.cast_nonneg n)]
+    exact Real.pi_ne_zero.symm)
+  rw [Complex.conj_natCast] at h
+  have h2 : (starRingEnd ℂ) ((n : ℂ) ^ s) =
+      (starRingEnd ℂ) ((starRingEnd ℂ) ((n : ℂ) ^ (starRingEnd ℂ) s)) := by
+    rw [h]
+  simpa only [starRingEnd_apply, star_star] using h2
+
+/-- The L-series commutes with conjugation: `L (conj ∘ f) (conj s) = conj (L f s)`. -/
+theorem LSeries_conj (f : ℕ → ℂ) (s : ℂ) :
+    LSeries (fun n => (starRingEnd ℂ) (f n)) ((starRingEnd ℂ) s) =
+      (starRingEnd ℂ) (LSeries f s) := by
+  rw [LSeries, LSeries]
+  have h : ∀ n : ℕ, LSeries.term (fun n => (starRingEnd ℂ) (f n)) ((starRingEnd ℂ) s) n =
+      (starRingEnd ℂ) (LSeries.term f s n) := by
+    intro n
+    rw [LSeries.term_def, LSeries.term_def]
+    rcases eq_or_ne n 0 with hn | hn
+    · simp [hn]
+    · simp only [hn, ite_false]
+      rw [map_div₀, conj_natCast_cpow hn]
+  rw [tsum_congr h, Complex.conj_tsum]
+
+end
+
 end StripGrowth
 
 section HadamardRectangle
