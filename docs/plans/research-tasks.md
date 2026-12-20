@@ -517,3 +517,19 @@ be an input to the barrier; proving the claim in Lean would need the cubic
 Gauss sum theory and the arcsine integral, neither of which is in reach. Keep
 as an experiment, not a dependency. The script is in the session log; rerun
 with a larger bound before trusting the ratios.
+
+Larger runs (same script, `N = 100000`: 4784 primes):
+
+| bound | primes | `I1:I2:I3` | mean `g` | mean Wobble |
+| --- | --- | --- | --- | --- |
+| 6000 | 384 | `2.01:1.45:1` | `+0.208` | `0.592` |
+| 20000 | 1124 | `1.86:1.39:1` | `+0.183 ± 0.020` | `0.605` |
+| 100000 | 4784 | `1.64:1.29:1` | `+0.150 ± 0.010` | `0.629` |
+
+The sign is stable and significant (`15σ`), but the ratios decay toward
+`1:1:1` and the mean shrinks: the bias is a lower-order main term
+(`X^{5/6}/log X` against an average of size `X^{1/2+o(1)}`), so its relative
+size goes to zero. Kummer's `3:2:1` is a finite-`X` impression, not the
+asymptotic ratio. The mean Wobble climbs back toward the arcsine baseline
+`0.718` from below. The claim recorded above survives, but as a statement
+about a relatively vanishing bias.
