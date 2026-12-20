@@ -9274,6 +9274,29 @@ theorem mulOrbit_iff_mulAddress_eq {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) :
 
 end
 
+/-- The 42i orbit space is the quadrant `[0,∞) × [0,∞)` (`orbit_eq_fiber`,
+    `exists_wobble_abs_im`), and a quadrant is convex, hence contractible: as a
+    shape the orbit space is a point. It carries no manifold information. -/
+theorem contractible_orbitSpace :
+    ContractibleSpace ↥(Set.range (fun s : ℂ => (FortyTwoI.ConjugateWaveClosure.Wobble s, |s.im|))) := by
+  have hrange : Set.range (fun s : ℂ => (FortyTwoI.ConjugateWaveClosure.Wobble s, |s.im|)) =
+      Set.Ici (0:ℝ) ×ˢ Set.Ici (0:ℝ) := by
+    ext ⟨w, h⟩
+    constructor
+    · rintro ⟨s, hs⟩
+      have hs' : (FortyTwoI.ConjugateWaveClosure.Wobble s, |s.im|) = (w, h) := hs
+      rw [← hs', Set.mem_prod]
+      simp only [Set.mem_Ici]
+      exact ⟨abs_nonneg _, abs_nonneg _⟩
+    · rintro ⟨hw, hh⟩
+      obtain ⟨s, hs1, hs2⟩ := FortyTwoI.ConjugateWaveClosure.exists_wobble_abs_im hw hh
+      refine ⟨s, ?_⟩
+      show (FortyTwoI.ConjugateWaveClosure.Wobble s, |s.im|) = (w, h)
+      rw [hs1, hs2]
+  rw [hrange]
+  exact ((convex_Ici (0:ℝ)).prod (convex_Ici (0:ℝ))).contractibleSpace
+    ⟨(0, 0), by simp⟩
+
 end StripGrowth
 
 section HadamardRectangle
