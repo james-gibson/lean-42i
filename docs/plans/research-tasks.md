@@ -631,3 +631,30 @@ extending
 
 over the finitely many punctures (the identity holds only off them, which is
 enough for the integral). That patching is the remaining work.
+
+## The patching route: use ξ's Hadamard factorization
+
+Rather than patching values at the finitely many punctures, the analytic
+remainder can be written explicitly using PNT+'s Hadamard factorization of `ξ`
+(at the pin, `PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaHadamard.lean`):
+
+`exists_riemannXi_logDeriv_eq_polynomial_derivative_add_tsum`:
+there is `P : Polynomial ℂ` with `P.degree ≤ 1` and, off the zeros,
+
+`ξ'/ξ(z) = P'(z) + Σ'_ρ (1/(z-ρ) + 1/ρ)`.
+
+With `ξ = 1/2 s(s-1) Λ` and `Λ = Γℝ ζ`:
+
+`ζ'/ζ(s) = ξ'/ξ(s) - 1/s - 1/(s-1) - Γℝ'/Γℝ(s)`.
+
+Then `ξ'/ξ - Σ_{ρ∈R} 1/(s-ρ) = P'(s) + Σ_{ρ∉R} (1/(s-ρ) + 1/ρ)`, whose tail is
+analytic on the rectangle (all its poles are outside), so the analytic part
+of the Perron integrand is explicit:
+
+`φ(s) = (P'(s) + tail(s) - 1/s - 1/(s-1) - Γℝ'/Γℝ(s))/s - Σ c_ρ/(s-ρ) ...`
+
+with the remaining `1/s` and `1/(s-1)` handled by the coefficient terms. This
+replaces the patching by a series identity. What it needs: the Hadamard
+factorization hypothesis for `ξ` (PNT+ has it), the `divisorZeroIndex`
+machinery, the tail split, and `Γℝ'/Γℝ` explicitly (digamma - TauCeti has
+sectorial digamma bounds, check the pin).
