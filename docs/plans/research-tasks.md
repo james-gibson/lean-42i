@@ -608,3 +608,26 @@ set (or the `1/s` handled as another coefficient-`1` term with `h = x^s`). The
 existing proof is an induction on the multiset and should adapt, but it is a
 change to a theorem used elsewhere in `WobbleChain.lean`, so it wants its own
 commit and a re-check of its current users.
+
+## Coefficient residue theorem: done (commit `e1eb0f6`)
+
+`rectangleIntegral_multiset_sum_smul_inv_sub_add_mul` generalizes
+`Perron.rectangleIntegral_multiset_sum_inv_sub_add_mul` to a coefficient
+function `c : ℂ → ℂ`:
+
+`RectangleIntegral ((Σ_{ρ∈Z} c ρ/(s-ρ) + φ) * h) = 2πi * Σ_{ρ∈Z∩R} c ρ * h ρ`
+
+for `h`, `φ` holomorphic on the rectangle and `Z` off the border. The two
+helpers are `rectangleIntegral_const_mul` and
+`continuousOn_multiset_sum_smul_inv_sub`. The earlier blocker note is
+SUPERSEDED.
+
+What the Perron identity still needs: with `h s = x^s` and
+`c ρ = -m_ρ/ρ`, the coefficients are `-m_ρ/ρ` at the zeros, `+1` at `s = 1`
+and `-ζ'/ζ(0)` at `s = 0`, and the analytic part `φ` must be constructed by
+extending
+
+`φ(s) = -ζ'/ζ(s)/s - Σ c_ρ/(s-ρ) - 1/(s-1) - (-ζ'/ζ(0))/s`
+
+over the finitely many punctures (the identity holds only off them, which is
+enough for the integral). That patching is the remaining work.
