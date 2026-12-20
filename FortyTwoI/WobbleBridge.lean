@@ -9076,6 +9076,39 @@ theorem LFunction_conj {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ
 
 end
 
+section
+open scoped ComplexConjugate
+open _root_.DirichletCharacter
+
+/-- Nontrivial zeros of `L(·, χ)` reflect under conjugation to those of `χ⁻¹`. -/
+theorem nonTrivialLZero_conj {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    {s : ℂ} (hs : NonTrivialLZero χ s) : NonTrivialLZero χ⁻¹ ((starRingEnd ℂ) s) := by
+  obtain ⟨h0, h1, hL⟩ := hs
+  have hs1 : s ≠ 1 := by
+    intro h
+    rw [h] at h1
+    norm_num at h1
+  refine ⟨by simpa using h0, by simpa using h1, ?_⟩
+  rw [LFunction_conj hχ s hs1, hL, map_zero]
+
+/-- The character-pair predicate is closed under conjugation as well as the
+    mirror, so `{χ, χ⁻¹}` carries the full `V₄` orbit. -/
+theorem lZeroPair_conj {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) {s : ℂ}
+    (hs : NonTrivialLZero χ s ∨ NonTrivialLZero χ⁻¹ s) :
+    NonTrivialLZero χ ((starRingEnd ℂ) s) ∨ NonTrivialLZero χ⁻¹ ((starRingEnd ℂ) s) := by
+  have hχ' : (χ⁻¹ : DirichletCharacter ℂ N) ≠ 1 := by
+    intro h
+    apply hχ
+    have := congrArg (·⁻¹) h
+    simpa using this
+  rcases hs with h | h
+  · exact Or.inr (nonTrivialLZero_conj hχ h)
+  · have := nonTrivialLZero_conj hχ' h
+    rw [inv_inv] at this
+    exact Or.inl this
+
+end
+
 end StripGrowth
 
 section HadamardRectangle
