@@ -8928,6 +8928,33 @@ theorem iteratedDeriv_even_mirror {f : ℂ → ℂ} (hf : Differentiable ℂ f)
   simp only [one_mul] at h
   rw [← congrFun h s]
 
+/-- The FortyTwoI.ConjugateWaveClosure.tumble is the half-turn about the null point: `FortyTwoI.ConjugateWaveClosure.tumble s = 1/2 - (s - 1/2)`.
+    It is a Möbius map of order `2` with fixed points `1/2` and `∞`, so it lies in
+    the circle of Möbius maps `s ↦ 1/2 + (s - 1/2) z` with `‖z‖ = 1`. -/
+theorem tumble_eq_half_sub (s : ℂ) : FortyTwoI.ConjugateWaveClosure.tumble s = 1/2 - (s - 1/2) := by
+  unfold FortyTwoI.ConjugateWaveClosure.tumble
+  ring
+
+/-- Every map of the circle `s ↦ 1/2 + (s - 1/2) z`, `‖z‖ = 1`, preserves the
+    distance to the null point. The `V₄` orbit is four points of this continuous
+    orbit (the ring), at `z = ±1, ±(conj)`. -/
+theorem norm_half_add_mul_sub {z : ℂ} (hz : ‖z‖ = 1) (s : ℂ) :
+    ‖1/2 + (s - 1/2) * z - 1/2‖ = ‖s - 1/2‖ := by
+  rw [show (1/2 : ℂ) + (s - 1/2) * z - 1/2 = (s - 1/2) * z by ring, norm_mul, hz, mul_one]
+
+/-- The address determines the radius: the ring radius is
+    `√(Wobble² + im²)`. So the continuous quotient (radius only) is coarser than
+    the `V₄` quotient (address). -/
+theorem sq_norm_sub_half_eq_wobble_sq_add_im_sq (s : ℂ) :
+    ‖s - 1/2‖ ^ 2 = FortyTwoI.Plane.Wobble s ^ 2 + s.im ^ 2 := by
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  have h1 : (s - 1/2).re = s.re - 1/2 := by simp
+  have h2 : (s - 1/2).im = s.im := by simp
+  rw [h1, h2]
+  show (s.re - 1/2) * (s.re - 1/2) + s.im * s.im = |s.re - 1/2| ^ 2 + s.im ^ 2
+  rw [sq_abs]
+  ring
+
 end StripGrowth
 
 section HadamardRectangle
