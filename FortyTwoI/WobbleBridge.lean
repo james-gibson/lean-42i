@@ -1,6 +1,7 @@
 import FortyTwoI.Analytic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
 import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
+import TauCeti.Analysis.Complex.PhragmenLindelof.Polynomial
 import TauCeti.Analysis.Complex.LocalLogDeriv
 import TauCeti.NumberTheory.ArithmeticDirichletSeries.Perron.Formula
 import Mathlib.NumberTheory.Harmonic.Bounds
@@ -8199,6 +8200,203 @@ theorem perron_error_sum_le {x T c : ℝ} (hx : 1 < x) (hc : 1 < c) (hT : 0 < T)
     linarith [hmain, hscale]
   rw [hnear]
   linarith [hfar]
+
+set_option maxHeartbeats 2000000 in
+/-- **The convexity bound at the current edges.** On `-1 ≤ re s ≤ 2`,
+    `‖ζ₀ s‖ ≤ C (1+|im s|)^((2-re s)/2)` where `ζ₀ s = ζ s - 1/(s-1)` is entire.
+    Polynomial-edge Phragmén-Lindelöf on the strip with edge exponents `3/2` at
+    `re = -1` and `0` at `re = 2`. -/
+theorem exists_norm_riemannZeta₀_le_interp :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 →
+      ‖riemannZeta₀ s‖ ≤ C * (1 + |s.im|) ^ ((2 - s.re) / 2) := by
+  obtain ⟨Cζ, hCζ, hCζ'⟩ := exists_norm_riemannZeta_le_on_strip
+  obtain ⟨C₁, hC₁, hC₁'⟩ := exists_norm_riemannZeta_le_on_re_neg_one
+  have hd : DiffContOnCl ℂ riemannZeta₀ (Complex.re ⁻¹' Set.Ioo (-1) 2) :=
+    differentiable_riemannZeta₀.diffContOnCl
+  -- `ζ₀ = ζ - 1/(s-1)` away from `1`
+  have hzeta0 : ∀ w : ℂ, w ≠ 1 → riemannZeta₀ w = riemannZeta w - 1/(w - 1) := by
+    intro w hw
+    have h := riemannZeta_eq_inv_sub_add (s := w) hw
+    rw [h]
+    ring
+  -- growth on the strip: a polynomial bound, hence `exp` of `‖w‖`
+  have hgrow : ∃ A B : ℝ, riemannZeta₀ =O[cobounded ℂ ⊓ 𝓟 (Complex.re ⁻¹' Set.Ioo (-1) 2)]
+      (fun w => Real.exp (B * ‖w‖ ^ A)) := by
+    refine ⟨1, 1, ?_⟩
+    refine Asymptotics.IsBigO.of_bound (6 * (Cζ + 2)) ?_
+    have ht : Tendsto (fun w : ℂ => ‖w‖) (cobounded ℂ ⊓ 𝓟 (Complex.re ⁻¹' Set.Ioo (-1) 2))
+        atTop := tendsto_norm_cobounded_atTop.mono_left inf_le_left
+    filter_upwards [ht.eventually (eventually_ge_atTop (4:ℝ)),
+      (eventually_mem_principal (Complex.re ⁻¹' Set.Ioo (-1) 2)).filter_mono
+        (inf_le_right : _ ⊓ 𝓟 (Complex.re ⁻¹' Set.Ioo (-1) 2) ≤ _)]
+      with w hwN hw
+    have hwre1 : -1 ≤ w.re := hw.1.le
+    have hwre2 : w.re ≤ 2 := hw.2.le
+    have him : 2 ≤ |w.im| := by
+      have h := Complex.norm_le_abs_re_add_abs_im w
+      have hre : |w.re| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+      linarith [abs_nonneg w.im]
+    have hw1 : (1:ℝ) ≤ ‖w - 1‖ := by
+      have h := norm_sub_norm_le w 1
+      rw [norm_one] at h
+      linarith
+    have hw1ne : w ≠ 1 := by
+      intro h
+      rw [h] at hw1
+      simp only [sub_self, norm_zero] at hw1
+      linarith
+    have h1 : ‖riemannZeta w‖ ≤ Cζ * |w.im| ^ 2 := hCζ' w hwre1 hwre2 him
+    have h4 : ‖1/(w - 1)‖ ≤ 1 := by
+      rw [norm_div, norm_one]
+      exact div_le_one_of_le₀ hw1 (by positivity)
+    have h3 : ‖riemannZeta₀ w‖ ≤ (Cζ + 1) * (1 + ‖w‖) ^ 2 := by
+      rw [hzeta0 w hw1ne]
+      have himw : |w.im| ≤ ‖w‖ := Complex.abs_im_le_norm w
+      have h5 : |w.im| ^ 2 ≤ ‖w‖ ^ 2 := pow_le_pow_left₀ (abs_nonneg _) himw 2
+      have h6 : ‖w‖ ^ 2 ≤ (1 + ‖w‖) ^ 2 := by nlinarith [norm_nonneg w]
+      have h7 : Cζ * |w.im| ^ 2 ≤ Cζ * ‖w‖ ^ 2 :=
+        mul_le_mul_of_nonneg_left h5 hCζ.le
+      have h8 : Cζ * ‖w‖ ^ 2 ≤ Cζ * (1 + ‖w‖) ^ 2 :=
+        mul_le_mul_of_nonneg_left h6 hCζ.le
+      have h9 := norm_sub_le (riemannZeta w) (1/(w - 1))
+      nlinarith [h1, h4, h7, h8, h9]
+    have hexp : (Cζ + 1) * (1 + ‖w‖) ^ 2 ≤ 6 * (Cζ + 2) * Real.exp (1 * ‖w‖ ^ (1:ℝ)) := by
+      simp only [Real.rpow_one, mul_one, one_mul]
+      have hp := Real.pow_div_factorial_le_exp ‖w‖ (norm_nonneg w) 2
+      have he1 : (1:ℝ) ≤ Real.exp ‖w‖ := Real.one_le_exp (norm_nonneg w)
+      have her : ‖w‖ ≤ Real.exp ‖w‖ := by linarith [Real.add_one_le_exp ‖w‖]
+      have hC0 : (0:ℝ) ≤ Cζ := hCζ.le
+      have hA : (Cζ + 1) * (1 + ‖w‖) ^ 2 = (Cζ + 1) * (1 + 2*‖w‖ + ‖w‖^2) := by ring
+      rw [hA]
+      have hp2 : (Cζ + 1) * ‖w‖ ^ 2 ≤ 2 * (Cζ + 1) * Real.exp ‖w‖ := by nlinarith [hp, hC0]
+      have hp3 : (Cζ + 1) * (2 * ‖w‖) ≤ 2 * (Cζ + 1) * Real.exp ‖w‖ := by nlinarith [her, hC0]
+      have hp4 : (Cζ + 1) * 1 ≤ (Cζ + 1) * Real.exp ‖w‖ := by nlinarith [he1, hC0]
+      have he0 : (0:ℝ) ≤ Real.exp ‖w‖ := (Real.exp_pos _).le
+      have hsum : (Cζ + 1) * (1 + 2*‖w‖ + ‖w‖^2) ≤ 5 * (Cζ + 1) * Real.exp ‖w‖ := by
+        nlinarith [hp2, hp3, hp4]
+      have hfin : 5 * (Cζ + 1) * Real.exp ‖w‖ ≤ 6 * (Cζ + 2) * Real.exp ‖w‖ := by
+        nlinarith [hC0, he0]
+      exact hsum.trans hfin
+    exact h3.trans (hexp.trans (le_of_eq (by rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)])))
+  -- the two edge bounds
+  have ha : (fun t : ℝ => riemannZeta₀ (-1 + t * Complex.I)) =O[cocompact ℝ]
+      (fun t : ℝ => |t| ^ (3/2 : ℝ)) := by
+    refine Asymptotics.IsBigO.of_bound ((C₁ + 1) * 2 ^ (3/2 : ℝ)) ?_
+    filter_upwards [tendsto_norm_cocompact_atTop.eventually (eventually_ge_atTop (1:ℝ))] with t ht
+    have ht1 : (1:ℝ) ≤ |t| := by simpa using ht
+    have hnorm : ‖|t| ^ (3/2 : ℝ)‖ = |t| ^ (3/2 : ℝ) := by
+      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg t) _)]
+    rw [hnorm]
+    have h := hC₁' (-1 + t * Complex.I) (by simp)
+    have him : |(-1 + t * Complex.I).im| = |t| := by simp
+    rw [him] at h
+    have hs1ne : (-1 + t * Complex.I) ≠ 1 := by
+      intro h'
+      have hre := congrArg Complex.re h'
+      norm_num at hre
+    have h4 : ‖1/((-1 + t * Complex.I) - 1)‖ ≤ 1 := by
+      rw [norm_div, norm_one]
+      apply div_le_one_of_le₀ _ (by positivity)
+      have h5 := Complex.abs_re_le_norm ((-1 + t * Complex.I) - 1)
+      have h5' : (2:ℝ) ≤ ‖(-1 + t * Complex.I) - 1‖ := by
+        have hre : ((-1 + t * Complex.I) - 1).re = -2 := by
+          rw [Complex.sub_re]
+          simp
+          norm_num
+        rw [hre] at h5
+        simpa using h5
+      linarith [h5']
+    rw [hzeta0 _ hs1ne]
+    have hpos : (0:ℝ) < |t| ^ (3/2 : ℝ) := Real.rpow_pos_of_pos (by linarith) _
+    have h1 : (1:ℝ) ≤ |t| ^ (3/2 : ℝ) := Real.one_le_rpow ht1 (by norm_num)
+    have h2 : |t| ^ (3/2 : ℝ) ≤ 2 ^ (3/2 : ℝ) * |t| ^ (3/2 : ℝ) := by
+      have h3 : (1:ℝ) ≤ 2 ^ (3/2 : ℝ) := Real.one_le_rpow (by norm_num) (by norm_num)
+      nlinarith
+    have hC1 : (0:ℝ) ≤ C₁ := hC₁.le
+    calc ‖riemannZeta (-1 + t * Complex.I) - 1/((-1 + t * Complex.I) - 1)‖
+        ≤ ‖riemannZeta (-1 + t * Complex.I)‖ + ‖1/((-1 + t * Complex.I) - 1)‖ :=
+          norm_sub_le _ _
+      _ ≤ C₁ * (|t| + 1) ^ (3/2 : ℝ) + 1 := add_le_add h h4
+      _ ≤ (C₁ + 1) * 2 ^ (3/2 : ℝ) * |t| ^ (3/2 : ℝ) := by
+          have h2 : (|t| + 1) ^ (3/2 : ℝ) ≤ 2 ^ (3/2 : ℝ) * |t| ^ (3/2 : ℝ) := by
+            rw [show (2:ℝ) ^ (3/2 : ℝ) * |t| ^ (3/2 : ℝ) = (2 * |t|) ^ (3/2 : ℝ) by
+              rw [Real.mul_rpow (by norm_num) (abs_nonneg t)]]
+            exact Real.rpow_le_rpow (by positivity) (by linarith) (by norm_num)
+          have h1 : (1:ℝ) ≤ |t| ^ (3/2 : ℝ) := Real.one_le_rpow ht1 (by norm_num)
+          have hpos : (0:ℝ) < |t| ^ (3/2 : ℝ) := Real.rpow_pos_of_pos (by linarith) _
+          nlinarith [h2, h1, hpos, hC1]
+
+  have hb : (fun t : ℝ => riemannZeta₀ (2 + t * Complex.I)) =O[cocompact ℝ]
+      (fun t : ℝ => |t| ^ (0:ℝ)) := by
+    refine Asymptotics.IsBigO.of_bound 3 ?_
+    filter_upwards with t
+    have h1 : ‖riemannZeta (2 + t * Complex.I)‖ ≤ 2 :=
+      norm_riemannZeta_le_two (by simp)
+    have hs1ne : (2 + t * Complex.I) ≠ 1 := by
+      intro h'
+      have := congrArg Complex.re h'
+      simp at this
+    have h4 : ‖1/((2 + t * Complex.I) - 1)‖ ≤ 1 := by
+      rw [norm_div, norm_one]
+      apply div_le_one_of_le₀ _ (by positivity)
+      have h5 := Complex.abs_re_le_norm ((2 + t * Complex.I) - 1)
+      have hre : ((2 + t * Complex.I) - 1).re = 1 := by
+        rw [Complex.sub_re]
+        simp
+        norm_num
+      rw [hre] at h5
+      norm_num at h5
+      linarith
+    rw [hzeta0 _ hs1ne, Real.rpow_zero]
+    have h6 := norm_sub_le (riemannZeta (2 + t * Complex.I)) (1/((2 + t * Complex.I) - 1))
+    calc ‖riemannZeta (2 + t * Complex.I) - 1/((2 + t * Complex.I) - 1)‖ ≤ 2 + 1 := by
+          nlinarith [h6, h1, h4]
+      _ = 3 * 1 := by norm_num
+  obtain ⟨C, hCpos, hC⟩ := TauCeti.PhragmenLindelof.exists_norm_le_mul_rpow_interp_of_isBigO_exp_rpow
+    (f := riemannZeta₀) (a := -1) (b := 2) (d := 1) (p := 3/2) (q := 0)
+    (by norm_num) one_pos hd hgrow ha hb
+  refine ⟨C, hCpos, fun s hs1 hs2 => ?_⟩
+  have h := hC s ⟨hs1, hs2⟩
+  refine h.trans_eq ?_
+  congr 1
+  ring_nf
+
+set_option maxHeartbeats 2000000 in
+/-- **The convexity bound on the critical line:** `‖ζ(1/2 + it)‖ ≤ C (1+|t|)^(3/4)`.
+    From the interpolation at `re = 1/2`, where the exponent is
+    `(2 - 1/2)/2 = 3/4`, plus the pole term `1/|s-1| ≤ 2`. -/
+theorem exists_norm_riemannZeta_le_on_critical_line :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, s.re = 1/2 →
+      ‖riemannZeta s‖ ≤ C * (1 + |s.im|) ^ (3/4 : ℝ) := by
+  obtain ⟨C, hC, hC'⟩ := exists_norm_riemannZeta₀_le_interp
+  refine ⟨C + 2, by positivity, fun s hs => ?_⟩
+  have hs1 : s ≠ 1 := by
+    intro h
+    rw [h] at hs
+    simp at hs
+  have h0 := hC' s (by rw [hs]; norm_num) (by rw [hs]; norm_num)
+  rw [hs] at h0
+  norm_num at h0
+  have h2 : (1/2 : ℝ) ≤ ‖s - 1‖ := by
+    have h := Complex.abs_re_le_norm (s - 1)
+    rw [show (s - 1).re = -(1/2) by simp [hs]; norm_num] at h
+    rw [abs_neg] at h
+    linarith
+  have h1 : ‖1/(s - 1)‖ ≤ 2 := by
+    rw [norm_div, norm_one]
+    rw [div_le_iff₀ (by linarith : (0:ℝ) < ‖s - 1‖)]
+    linarith
+  have heq : riemannZeta s = riemannZeta₀ s + 1/(s - 1) := by
+    have h := riemannZeta_eq_inv_sub_add (s := s) hs1
+    rw [h]
+    ring
+  have hpos : (0:ℝ) ≤ (1 + |s.im|) ^ (3/4 : ℝ) := Real.rpow_nonneg (by positivity) _
+  have hone : (1:ℝ) ≤ (1 + |s.im|) ^ (3/4 : ℝ) := Real.one_le_rpow (by linarith [abs_nonneg s.im]) (by norm_num)
+  rw [heq]
+  calc ‖riemannZeta₀ s + 1/(s - 1)‖
+      ≤ ‖riemannZeta₀ s‖ + ‖1/(s - 1)‖ := norm_add_le _ _
+    _ ≤ C * (1 + |s.im|) ^ (3/4 : ℝ) + 2 := by linarith
+    _ ≤ (C + 2) * (1 + |s.im|) ^ (3/4 : ℝ) := by nlinarith
 
 end StripGrowth
 
