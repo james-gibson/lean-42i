@@ -870,3 +870,43 @@ axiom); the bridge appears only as a named hypothesis in the `h_pos` chain and i
 tree is conditional on it, and it is equivalent to RH. So the held corpus is a
 structural audit of RH plus a body of analytic estimates - a different kind of
 result from the upstream proof, not a weaker copy of it.
+
+## 42i-prep handoff (next)
+
+```text
+42i-prep handoff (next)
+shape:       prep → one wave (the Perron rectangle identity) + one decision (the err field)
+goal:        state and prove the rectangle identity for -ζ'/ζ(s)·xˢ/s; decide
+             the shape of ExplicitFormulaWithError.err; then the truncation error
+
+env:         cwd=/Users/dev/projects/lean-42i   branch=main
+             toolchain=leanprover/lean4:v4.36.0  mathlib=fc4f59e5
+             TauCeti=d91980bd   PrimeNumberTheoremAnd=471f10c8
+             note: TauCeti main is ahead (newer Mathlib) - do not bump
+
+have:        - ζ'/ζ bounded on all three Perron edges (right C/(σ-1)+C, left C log t
+               at every height, horizontal C x log²T/T at the assembled height);
+             - the principal parts at s = 1 (value γ), s = 0 (-log 2π), s = ρ;
+             - the coefficient rectangle residue theorem;
+             - ζ'/ζ = P' + Σ'_ρ (1/(z-ρ) + 1/ρ) - 1/z - 1/(z-1) - Γℝ'/Γℝ (re z > 0);
+             - the arithmetic Perron formula for Λ and the far half of its error.
+
+next:        (1) split Σ'_ρ at the rectangle over Hadamard.divisorZeroIndex₀ and prove
+                 the tail analytic on it (Weierstrass: 1/|z-ρ| ≤ 2/|ρ| and Σ 1/|ρ|² < ∞)
+             (2) move 1/z and 1/(z-1) into the coefficient multiset and assemble
+                 RectangleIntegral (-ζ'/ζ · xˢ/s) from the coefficient theorem
+             (3) DECISION: ExplicitFormulaWithError.err carries C x log²x / T, but the
+                 pin's kernel bound is lossy at n = x (Montgomery-Vaughan carry
+                 min(1, x/(T⟨x⟩))). Choose: add the min term to the field, or prove
+                 a min-style kernel estimate. Nothing downstream can be stated
+                 correctly until this is chosen.
+             (4) then the truncation error sum and the explicit formula.
+
+done-when:   each item compiles with zero `sorry` and a receipt of
+             [propext, Classical.choice, Quot.sound], or is recorded as a stall naming
+             the first missing lemma
+```
+
+The one decision that should not be deferred is (3): the `err` field currently claims
+more than the pin's Perron estimate gives near `n = x`, so the interface has to change
+or the kernel estimate has to improve before the explicit formula is stated.
