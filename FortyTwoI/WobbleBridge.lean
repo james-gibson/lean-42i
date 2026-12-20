@@ -9198,6 +9198,82 @@ theorem mulOrbit_inv_fixed_iff {z : ℂ} (hz : z ≠ 0) : z⁻¹ = z ↔ z = 1 �
 
 end
 
+section
+open scoped ComplexConjugate
+
+/-- The multiplicative orbit is exactly the level set of the multiplicative
+    address: `MulOrbit z w ↔ mulAddress w = mulAddress z` for nonzero `z`, `w`.
+    The two coordinates are `|log ‖z‖|` (which leaves `‖z‖` and `‖z‖⁻¹`) and
+    `cos (arg z)` (which leaves the angle up to sign), so the orbit is the
+    `V₄` fiber, as in the additive frame. -/
+theorem mulOrbit_iff_mulAddress_eq {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) :
+    MulOrbit z w ↔ mulAddress w = mulAddress z := by
+  constructor
+  · intro h
+    exact mulAddress_of_mulOrbit hz h
+  · intro h
+    have h0 : (0:ℝ) < ‖z‖ := norm_pos_iff.mpr hz
+    have h1 : (0:ℝ) < ‖w‖ := norm_pos_iff.mpr hw
+    simp only [mulAddress, Prod.mk.injEq] at h
+    obtain ⟨hlog, hcos⟩ := h
+    have hmod : ‖w‖ = ‖z‖ ∨ ‖w‖ = ‖z‖⁻¹ := by
+      rcases abs_eq_abs.mp hlog with h' | h'
+      · left
+        have := congrArg Real.exp h'
+        rwa [Real.exp_log h1, Real.exp_log h0] at this
+      · right
+        have h2 : Real.exp (Real.log ‖w‖) = Real.exp (-Real.log ‖z‖) := by rw [h']
+        rwa [Real.exp_log h1, Real.exp_neg, Real.exp_log h0] at h2
+    have hsq : ∀ q : ℂ, ‖q‖ ^ 2 = q.re ^ 2 + q.im ^ 2 := by
+      intro q
+      rw [Complex.sq_norm, Complex.normSq_apply]
+      ring
+    rcases hmod with hmod | hmod
+    · have hre : w.re = z.re := by
+        rw [hmod] at hcos
+        exact mul_right_cancel₀ h0.ne' ((div_eq_div_iff h0.ne' h0.ne').mp hcos)
+      have him : w.im = z.im ∨ w.im = -z.im := by
+        have h2 := hsq w
+        have h3 := hsq z
+        rw [hmod, hre] at h2
+        have : w.im ^ 2 = z.im ^ 2 := by linarith
+        exact sq_eq_sq_iff_eq_or_eq_neg.mp this
+      rcases him with him | him
+      · exact Or.inl (Complex.ext hre him)
+      · exact Or.inr (Or.inr (Or.inl (Complex.ext hre (by rw [him]; simp [Complex.conj_im]))))
+    · have hre : w.re = z.re / ‖z‖ ^ 2 := by
+        have h' : w.re = ‖w‖ * (z.re / ‖z‖) := by
+          rw [← hcos]
+          field_simp
+        rw [h', hmod]
+        field_simp
+      have him2 : w.im ^ 2 = (z.im / ‖z‖ ^ 2) ^ 2 := by
+        have h2 := hsq w
+        have h3 := hsq z
+        rw [hmod, hre] at h2
+        have hz2 : (0:ℝ) < ‖z‖ ^ 2 := by positivity
+        field_simp at h2
+        field_simp
+        nlinarith [h2, h3]
+      have hzn : ‖z‖ ^ 2 = z.re * z.re + z.im * z.im := by
+        rw [Complex.sq_norm, Complex.normSq_apply]
+      have hz2 : (0:ℝ) < ‖z‖ ^ 2 := by positivity
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp him2 with him | him
+      · refine Or.inr (Or.inr (Or.inr ?_))
+        apply Complex.ext
+        · rw [hre, Complex.inv_re, Complex.normSq_conj, Complex.conj_re,
+            Complex.normSq_eq_norm_sq]
+        · rw [him, Complex.inv_im, Complex.normSq_conj, Complex.conj_im,
+            Complex.normSq_eq_norm_sq]
+          ring
+      · refine Or.inr (Or.inl ?_)
+        apply Complex.ext
+        · rw [hre, Complex.inv_re, Complex.normSq_eq_norm_sq]
+        · rw [him, Complex.inv_im, Complex.normSq_eq_norm_sq]
+          ring
+
+end
+
 end StripGrowth
 
 section HadamardRectangle
