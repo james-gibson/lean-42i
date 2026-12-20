@@ -487,3 +487,33 @@ constant at `b` is `Σ n^{-b}` (`norm_riemannZeta_le_tsum`), which is finite for
 `b > 1` but blows up at `b = 1` (the pole), so no uniform constant gives `3/8`
 itself. The classical `1/4` needs an edge at `re = 1` of size `O(log t)`
 (`ζ(1+it) = O(log t)`), which is PNT-adjacent and not in the tree.
+
+## Numeric experiment: the 42i address of cubic Gauss sums
+
+Source: Dunn-Radziwill, "Bias in cubic Gauss sums: Patterson's conjecture",
+Ann. of Math. 200 (2024), no. 3, 967-1057 (conditional on GRH for Hecke
+L-functions over Q(omega); built on Kubota's metaplectic forms).
+
+The object: for `p ≡ 1 (mod 3)`, `g_p = S_p/(2√p) = cos(2πθ_p)` with
+`S_p = Σ_{x mod p} e^{2πi x³/p}`. Its 42i address, as a point of the unit
+circle, is `(|g_p - 1/2|, √(1-g_p²))`.
+
+Measured (p ≤ 6000, 384 primes):
+
+| quantity | observed | equidistribution |
+| --- | --- | --- |
+| Kummer `I1:I2:I3` | `173:125:86 = 2.01:1.45:1` | `1:1:1` (Kummer saw `3:2:1`) |
+| mean `g_p` | `+0.208` | `0` |
+| mean `Wobble` | `0.592` | `0.718` (arcsine) |
+| fraction `|g_p| > 1/2` | `0.674` | `0.667` |
+
+Claim the run supports, and which is falsifiable: *the mean address
+coordinate of the normalized cubic Gauss sum is strictly below the arcsine
+baseline* `∫_{-1}^{1} |x - 1/2| / (π√(1-x²)) dx = 0.718...`. The bias is
+visible in the orbit-invariant coordinates, so 42i can express it.
+
+Status: numeric evidence only. Their theorem is GRH-conditional, so it cannot
+be an input to the barrier; proving the claim in Lean would need the cubic
+Gauss sum theory and the arcsine integral, neither of which is in reach. Keep
+as an experiment, not a dependency. The script is in the session log; rerun
+with a larger bound before trusting the ratios.
