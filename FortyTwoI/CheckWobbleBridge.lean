@@ -10,6 +10,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.ConjugateWaveClosure.quarterTumble_fixed
   have _ := @FortyTwoI.ConjugateWaveClosure.quarterTumble_wobble
   have _ := @FortyTwoI.ConjugateWaveClosure.quarterTumble_not_wobble_preserving
+  have _ := @FortyTwoI.ConjugateWaveClosure.quarterTumble_address
   have _ := @FortyTwoI.ConjugateWaveClosure.kleinTumble_involutive
   have _ := @FortyTwoI.ConjugateWaveClosure.wobble_tumble
   have _ := @FortyTwoI.ConjugateWaveClosure.wobble_kleinTumble

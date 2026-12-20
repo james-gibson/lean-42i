@@ -1781,6 +1781,21 @@ theorem norm_cayleyHalf_eq_one_iff {s : ℂ} (hs : s ≠ 1 / 2 - 1) :
       nlinarith
     nlinarith [norm_nonneg (s - 1 / 2 - 1), norm_nonneg (s - 1 / 2 + 1)]
 
+/-- The 90° frame exchanges the two address coordinates: the departure of the
+    rotated point is the height of the original, and its height is the original
+    departure. Only the mirror `V₄` preserves the address; the quarter turn
+    swaps it. -/
+theorem quarterTumble_address (s : ℂ) :
+    ((quarterTumble s).im = s.re - 1/2) ∧
+      (Wobble (quarterTumble s), |(quarterTumble s).im|) = (|s.im|, Wobble s) := by
+  have him : (quarterTumble s).im = s.re - 1/2 := by
+    unfold quarterTumble
+    simp
+  refine ⟨him, ?_⟩
+  rw [quarterTumble_wobble, him]
+  unfold Wobble
+  simp
+
 end FortyTwoI.ConjugateWaveClosure
 
 /-! ## The bridge is zero wobble -/
@@ -9296,6 +9311,7 @@ theorem contractible_orbitSpace :
   rw [hrange]
   exact ((convex_Ici (0:ℝ)).prod (convex_Ici (0:ℝ))).contractibleSpace
     ⟨(0, 0), by simp⟩
+
 
 end StripGrowth
 
