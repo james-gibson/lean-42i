@@ -533,3 +533,17 @@ size goes to zero. Kummer's `3:2:1` is a finite-`X` impression, not the
 asymptotic ratio. The mean Wobble climbs back toward the arcsine baseline
 `0.718` from below. The claim recorded above survives, but as a statement
 about a relatively vanishing bias.
+
+N = 300000 (12970 primes): `I1:I2:I3 = 1.49:1.23:1`, mean `g = 0.1217 ± 0.0061`,
+mean Wobble `0.6453`, fraction `|g| > 1/2` `0.6700`.
+
+Refit on the four points (6000, 20000, 100000, 300000):
+
+- log-log slope of the mean: `-0.135`;
+- log-log slope of the Wobble deficit from the arcsine baseline: `-0.141`;
+- predicted from Patterson's main term (`X^{5/6}/log X` over `X/log X`
+  primes): `-1/6 = -0.167`.
+
+The two summaries agree, and the slope is converging on `≈ -0.14`: `-1/6` is
+within about one standard deviation, `-1/8` also not excluded. The sign and
+the rough size are confirmed; distinguishing `-1/6` needs N = 10^6.
