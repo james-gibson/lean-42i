@@ -104,6 +104,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.perron_error_sum_le
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta₀_le_interp
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta_le_on_critical_line
+  have _ := @FortyTwoI.WobbleBridge.cpow_add_two_pi_I_div_log
   have _ := @FortyTwoI.WobbleBridge.NonTrivialLZero
   have _ := @FortyTwoI.WobbleBridge.GRH
   have _ := @FortyTwoI.WobbleBridge.gammaFactor_ne_zero_of_re

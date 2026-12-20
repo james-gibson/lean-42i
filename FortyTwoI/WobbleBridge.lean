@@ -8398,6 +8398,26 @@ theorem exists_norm_riemannZeta_le_on_critical_line :
     _ ≤ C * (1 + |s.im|) ^ (3/4 : ℝ) + 2 := by linarith
     _ ≤ (C + 2) * (1 + |s.im|) ^ (3/4 : ℝ) := by nlinarith
 
+/-- **A full turn of the angle is invisible.** For `x > 0`, `x ≠ 1`, the Perron
+    weight `s ↦ x^s` is unchanged by `s ↦ s + 2πi/log x`: the added term is one
+    whole turn `exp (2πi) = 1`. So the "same angle" identifies exactly these
+    complex exponents, and nothing else. -/
+theorem cpow_add_two_pi_I_div_log {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) (s : ℂ) :
+    (x : ℂ) ^ (s + 2 * Real.pi * Complex.I / Real.log x) = (x : ℂ) ^ s := by
+  have hx0 : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+  have hlog : (Real.log x : ℂ) ≠ 0 := by
+    exact_mod_cast (Real.log_ne_zero_of_pos_of_ne_one hx hx1)
+  have hlog' : Complex.log (x : ℂ) = (Real.log x : ℂ) := by
+    rw [← Complex.ofReal_log hx.le]
+  rw [Complex.cpow_def_of_ne_zero hx0, hlog']
+  have harg : (Real.log x : ℂ) * (s + 2 * Real.pi * Complex.I / (Real.log x : ℂ)) =
+      (Real.log x : ℂ) * s + 2 * Real.pi * Complex.I := by
+    rw [mul_add]
+    congr 1
+    field_simp
+  rw [harg, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+  rw [Complex.cpow_def_of_ne_zero hx0, hlog']
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`

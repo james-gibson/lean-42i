@@ -462,3 +462,13 @@ edges the critical-line exponent is exactly `3/4`. The classical `1/4` needs
 edge bounds at `re = -δ` and `re = 1+δ` with exponents `1/2+δ` and `0`; the
 toolchain is ready (`TauCeti.PhragmenLindelof.norm_le_mul_rpow_interp_of_isFiniteOrder`
 is `#check`ed at the pin), but the edge input at `1+δ` is not in the tree.
+
+## The angle observation (`cpow_add_two_pi_I_div_log`)
+
+A full turn in the angle is exactly invisible to the Perron weight:
+`(x : ℂ) ^ (s + 2πi/log x) = x^s` for `x > 0`, `x ≠ 1`. So "same angle"
+(`7/6 ≡ 1/6 mod 1`) identifies complex exponents that differ by `2πi/log x`,
+and nothing more. It does not identify `1/6` and `7/6` as points of the
+plane: their 42i addresses are `(1/3, 0)` and `(2/3, 0)`. The exponent function
+is also not periodic - `e(σ+1) = e(σ) - 1/2` - so a turn shifts the bound by a
+half, it does not preserve it.
