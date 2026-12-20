@@ -58,6 +58,15 @@ and the `h_pos` chain are conditional on it.
   for `1 < re s ≤ 2`, i.e. `O(log x)` on `σ = 1 + 1/log x`.
 - A global `N(T) = O(T log T)` for `ζ` from `ξ` (the local counts are done).
 
+**Host and guest.** 42i is generic in the zero predicate (`Is42iBalanced P`),
+so the host can host itself at each level: each guest - `ζ`, the Dirichlet pair
+`{χ, χ⁻¹}`, in principle a metaplectic or Hecke zero set - is served by proving
+its mirror closure and instantiating. The metaplectic guest (Dunn-Radziwill's
+setting, Hecke L-functions over `ℚ(ω)`) lacks its L-function API at this pin, so
+it can be cited and tested against the host but not hosted yet; their theorem is
+also GRH-conditional, so it cannot serve the barrier. The one native contact
+point is the theta kernel, which this repo already uses for `Λ₀`.
+
 **Superseded claims** (marked inline where found; the history stays in git):
 
 - §1 "zero counting: none", "explicit formula: none", and "no zero counting, no
