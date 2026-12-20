@@ -588,3 +588,23 @@ multiplier does not supply a non-invariant input about zeros of `ζ`.
 What is left for the rectangle identity is the finite combination: on the
 rectangle, `-ζ'/ζ - Σ_{ρ in R} m_ρ/(s-ρ) - 1/(s-1)` is analytic (each pole is
 removed by its principal part), so the residue theorem applies termwise.
+
+## The rectangle residue theorem needs a coefficient version
+
+`Perron.rectangleIntegral_multiset_sum_inv_sub_add_mul` takes a multiset of
+points, each with coefficient `1`:
+
+`RectangleIntegral ((Z.map fun ρ ↦ (s-ρ)⁻¹).sum + φ s) * h s = 2πi * (Z.filter
+(· ∈ Rectangle)).map h).sum`, with `φ`, `h` holomorphic on the rectangle.
+
+The Perron integrand `-ζ'/ζ · x^s/s` needs:
+
+- coefficients `-m_ρ` at the zeros and `+1` at `s = 1` (the signs differ);
+- `h s = x^s/s`, which has a pole at `s = 0` inside every such rectangle.
+
+So before the assembly, the theorem should be generalized to a multiset of
+`(point, coefficient : ℂ)` pairs and to `h` meromorphic with a controlled pole
+set (or the `1/s` handled as another coefficient-`1` term with `h = x^s`). The
+existing proof is an induction on the multiset and should adapt, but it is a
+change to a theorem used elsewhere in `WobbleChain.lean`, so it wants its own
+commit and a re-check of its current users.
