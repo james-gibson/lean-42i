@@ -101,6 +101,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.norm_intervalIntegral_logDeriv_mul_cpow_div_le
   have _ := @FortyTwoI.WobbleBridge.exists_norm_horizontalIntegral_le
   have _ := @FortyTwoI.WobbleBridge.norm_perronIntegral_vonMangoldt_sub_sum_le
+  have _ := @FortyTwoI.WobbleBridge.perron_error_sum_le
   have _ := @FortyTwoI.WobbleBridge.NonTrivialLZero
   have _ := @FortyTwoI.WobbleBridge.GRH
   have _ := @FortyTwoI.WobbleBridge.gammaFactor_ne_zero_of_re

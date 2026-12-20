@@ -8077,6 +8077,126 @@ theorem grh_iff_is42iBalanced :
 
 end
 
+set_option maxHeartbeats 1000000 in
+/-- **The Perron error sum: far terms bounded.** For `x > 1`, `c > 1`, `T > 0`,
+
+    `∑' n, Λ n · (x/n)^c / (π T |log (x/n)|)`
+      `≤ x^c/(π T log 2) · ‖ζ'/ζ(c)‖ + ∑_{n ∈ [1, 2x]} ...`
+
+    For `n > 2x` the ratio `x/n` is at most `1/2`, so `|log (x/n)| ≥ log 2` and
+    the terms are dominated by the von Mangoldt series at `c`, whose sum is
+    `‖ζ'/ζ(c)‖`. The near terms are left as the finite sum. -/
+theorem perron_error_sum_le {x T c : ℝ} (hx : 1 < x) (hc : 1 < c) (hT : 0 < T) :
+    (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) *
+        ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)))
+      ≤ x ^ c / (Real.pi * T * Real.log 2) * ‖logDeriv riemannZeta (c : ℂ)‖ +
+        ∑ n ∈ Finset.Icc 1 ⌈2 * x⌉₊, (ArithmeticFunction.vonMangoldt n : ℝ) *
+          ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)) := by
+  have hx0 : (0:ℝ) < x := by linarith
+  have hlog2 : (0:ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hc' : (1:ℝ) < ((c : ℂ)).re := by simpa using hc
+  set f : ℕ → ℝ := fun n => (ArithmeticFunction.vonMangoldt n : ℝ) *
+      ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)) with hf
+  set S : Finset ℕ := Finset.Icc 1 ⌈2 * x⌉₊ with hS
+  have hgc : Summable (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) :=
+    ((ArithmeticFunction.LSeriesSummable_vonMangoldt (s := (c : ℂ)) hc').norm).congr
+      (fun n => norm_term_vonMangoldt hc' n)
+  have hbound : ∀ n : ℕ, n ∉ S → f n ≤
+      x ^ c / (Real.pi * T * Real.log 2) * ((ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) := by
+    intro n hnS
+    rcases Nat.eq_zero_or_pos n with hn | hn
+    · subst hn
+      simp [hf]
+    · have hnS' : ¬ (1 ≤ n ∧ n ≤ ⌈2 * x⌉₊) := by
+        simpa [hS, Finset.mem_Icc] using hnS
+      have hle : (2 * x : ℝ) ≤ (⌈2 * x⌉₊ : ℝ) := Nat.le_ceil _
+      have hlt : ((⌈2 * x⌉₊ : ℕ) : ℝ) < n := by
+        have h1 : ¬ n ≤ ⌈2 * x⌉₊ := fun h =>
+          hnS' ⟨Nat.one_le_iff_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hn), h⟩
+        exact_mod_cast lt_of_not_ge h1
+      have hn2x : 2 * x < n := by linarith
+      have hnpos : (0:ℝ) < n := by positivity
+      have hxn0 : (0:ℝ) < x / n := by positivity
+      have hxn : x / n ≤ 1 / 2 := by
+        rw [div_le_iff₀ hnpos]
+        linarith
+      have hlog : Real.log 2 ≤ |Real.log (x / n)| := by
+        have hneg : Real.log (x / n) < 0 := Real.log_neg hxn0 (by linarith)
+        rw [abs_of_neg hneg]
+        have heq : Real.log (x / n) = -Real.log (n / x) := by
+          rw [← Real.log_inv]
+          congr 1
+          field_simp
+        rw [heq, neg_neg]
+        apply Real.log_le_log (by norm_num)
+        rw [le_div_iff₀ hx0]
+        linarith
+      have hrpow : (x / n) ^ c = x ^ c / (n : ℝ) ^ c :=
+        Real.div_rpow hx0.le (Nat.cast_nonneg n) c
+      have hΛ : (0:ℝ) ≤ ArithmeticFunction.vonMangoldt n :=
+        ArithmeticFunction.vonMangoldt_nonneg
+      have hden : Real.pi * T * Real.log 2 ≤ Real.pi * T * |Real.log (x / n)| := by
+        have hπT : (0:ℝ) ≤ Real.pi * T := by positivity
+        exact mul_le_mul_of_nonneg_left hlog hπT
+      rw [hf]
+      simp only
+      rw [hrpow]
+      calc (ArithmeticFunction.vonMangoldt n : ℝ) * (x ^ c / (n : ℝ) ^ c /
+            (Real.pi * T * |Real.log (x / n)|))
+          = (ArithmeticFunction.vonMangoldt n : ℝ) * (x ^ c / (n : ℝ) ^ c) /
+            (Real.pi * T * |Real.log (x / n)|) := by ring
+        _ ≤ (ArithmeticFunction.vonMangoldt n : ℝ) * (x ^ c / (n : ℝ) ^ c) /
+            (Real.pi * T * Real.log 2) :=
+            div_le_div_of_nonneg_left (by positivity) (by positivity) hden
+        _ = x ^ c / (Real.pi * T * Real.log 2) *
+            ((ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) := by ring
+  have h1 : Summable (fun n : ℕ => if n ∈ S then f n else 0) :=
+    summable_of_ne_finset_zero (s := S) (fun n hn => by simp [hn])
+  have h2 : Summable (fun n : ℕ => if n ∈ S then 0 else f n) := by
+    refine Summable.of_nonneg_of_le (fun n => ?_) (fun n => ?_)
+      (hgc.mul_left (x ^ c / (Real.pi * T * Real.log 2)))
+    · split_ifs with hn
+      · exact le_refl 0
+      · positivity
+    · split_ifs with hn
+      · positivity
+      · exact hbound n hn
+  have hsplit : (∑' n, f n) =
+      (∑' n, if n ∈ S then f n else 0) + (∑' n, if n ∈ S then 0 else f n) := by
+    rw [← h1.tsum_add h2]
+    apply tsum_congr
+    intro n
+    split_ifs <;> simp
+  rw [hsplit]
+  have hnear : (∑' n, if n ∈ S then f n else 0) = ∑ n ∈ S, f n := by
+    rw [tsum_eq_sum (s := S) (fun n hn => by rw [if_neg hn])]
+    apply Finset.sum_congr rfl
+    intro n hn
+    rw [if_pos hn]
+  have hfar : (∑' n, if n ∈ S then 0 else f n) ≤
+      x ^ c / (Real.pi * T * Real.log 2) * ‖logDeriv riemannZeta (c : ℂ)‖ := by
+    have hg2 : Summable (fun n : ℕ =>
+        x ^ c / (Real.pi * T * Real.log 2) * ((ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c)) :=
+      hgc.mul_left _
+    have hpt : ∀ n : ℕ, (if n ∈ S then 0 else f n) ≤
+        x ^ c / (Real.pi * T * Real.log 2) *
+          ((ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) := by
+      intro n
+      split_ifs with hn
+      · positivity
+      · exact hbound n hn
+    have hmain := Summable.tsum_le_tsum
+      (f := fun n : ℕ => if n ∈ S then 0 else f n)
+      (g := fun n : ℕ => x ^ c / (Real.pi * T * Real.log 2) *
+        ((ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c)) hpt h2 hg2
+    have hscale : (∑' n : ℕ, x ^ c / (Real.pi * T * Real.log 2) *
+        ((ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c))
+        = x ^ c / (Real.pi * T * Real.log 2) * ‖logDeriv riemannZeta (c : ℂ)‖ := by
+      rw [tsum_mul_left, vonMangoldt_sum_eq_norm_logDeriv hc]
+    linarith [hmain, hscale]
+  rw [hnear]
+  linarith [hfar]
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
