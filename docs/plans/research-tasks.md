@@ -684,3 +684,10 @@ So `{χ, χ⁻¹}` carries the Klein four orbit (mirror and conjugation) for
 `χ ≠ 1`. The principal character - primitive only at `N = 1`, where the pair is
 `{1}` and the statement is the `ζ` case - is not covered by `LFunction_conj`,
 which needs `differentiable_LFunction` (i.e. `χ ≠ 1`).
+
+`lZeroPair_conj_of_isPrimitive` (`82d9cd2`) removes the `χ ≠ 1` caveat: the
+principal character is the `ζ` case at level `1` (`LFunction_modOne_eq` and
+`riemannZeta_conj`), and a primitive character of level `> 1` is nontrivial
+(conductor = level). So for **every** primitive character the pair predicate
+`{χ, χ⁻¹}` is closed under conjugation and the mirror - the full `V₄` orbit -
+and `grh_iff_is42iBalanced` is the ERH-shaped statement with no missing case.
