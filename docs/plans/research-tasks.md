@@ -746,3 +746,17 @@ convergence with positive sum). Then the 42i corollary: a nontrivial zero is
 never real, `NontrivialZero s → s.im ≠ 0` - the converse of the proved
 `nontrivialZero_of_zero_im_ne` - because a real zero is either trivial or
 `1/2`-critical with `ζ(1/2) ≠ 0`.
+
+Checked the ingredients for the eta item: Mathlib has the alternating-series
+machinery (`Antitone.cauchySeq_alternating_series_of_tendsto_zero`,
+`Antitone.alternating_series_le_tendsto`,
+`Antitone.tendsto_le_alternating_series`), so the positivity of the alternating
+limit is provable: with `f i = (i+1)^(-σ)` antitone to `0`, the odd partial sums
+are `≥ 1 - 2^(-σ) > 0`, and the limit is squeezed between odd and even ones.
+
+One wrinkle worth knowing before starting: Mathlib's `∑'` is the
+*unconditional* sum, and `Σ (-1)^n (n+1)^(-σ)` is only conditionally convergent
+for `0 < σ ≤ 1`. So the eta statement must be phrased as a sequential limit
+(`Tendsto (fun n ↦ Σ_{i<n} ...) atTop (𝓝 η)` with `η > 0`), not as a `tsum` -
+and the identity `η(σ) = (1 - 2^(1-σ))ζ(σ)` is only a `tsum` identity for
+`σ > 1`, needing continuation below.
