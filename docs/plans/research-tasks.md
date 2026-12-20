@@ -547,3 +547,32 @@ Refit on the four points (6000, 20000, 100000, 300000):
 The two summaries agree, and the slope is converging on `≈ -0.14`: `-1/6` is
 within about one standard deviation, `-1/8` also not excluded. The sign and
 the rough size are confirmed; distinguishing `-1/6` needs N = 10^6.
+
+## Task: the cubic multiplier (μ₃) - is there a three-fold tumble?
+
+Context. In the quadratic world the multiplier of the theta kernel is `±1`,
+and that is what makes `V₄ = (ℤ/2)²` act: `evenKernel_functional_equation`
+formalizes `θ(1/t) = √t·θ(t)`, i.e. the modular `S` with its `√t` factor, and
+`s ↦ 1-s` is its Mellin image. For Kubota's cubic cover the multiplier takes
+values in `μ₃` (the 3-fold cover; Dunn-Radziwill build on it), so `V₄` is not
+the full symmetry: there is an element of order 3 that the orbit
+classification `ℂ/V₄ ≃ [0,∞)²` does not see.
+
+What is missing is therefore not another involution but a third root of unity.
+The normalized cubic Gauss sum makes it concrete: `g̃(c)³ = μ(c)·c/|c|`, so its
+argument is defined only modulo a cube root of unity (which is why the address
+test used `Re g̃`, which is well defined).
+
+First steps (research, no Lean claim yet):
+
+1. Pin the exact multiplier system of Kubota's cover of `SL₂(ℤ)` from a source
+   (the values on `S` and `T`). Do not guess these.
+2. Decide what space it acts on. It acts on theta functions through a
+   multiplier; it does not move `s`. So the honest analogue of "orbit" is
+   likely a `μ₃`-equivariant object - a line bundle over the orbit space -
+   rather than a larger orbit group.
+3. Only then ask whether the address `(Wobble, |im|)` admits a `μ₃`-twisted
+   version, and whether the bias experiment changes under it.
+
+Status: open, research-grade. Not a dependency for the barrier: the cover's
+multiplier does not supply a non-invariant input about zeros of `ζ`.
