@@ -9396,6 +9396,27 @@ theorem contractible_orbitSpace :
     ⟨(0, 0), by simp⟩
 
 
+/-- On the unit circle the multiplicative address is just the cosine:
+    `(|log 1|, cos) = (0, cos)`. So a charge measured in the multiplicative frame
+    transfers to the additive frame through `cos`. -/
+theorem mulAddress_of_norm_one {z : ℂ} (hz : ‖z‖ = 1) : mulAddress z = (0, z.re) := by
+  simp [mulAddress, hz]
+
+theorem im_sq_of_norm_one {z : ℂ} (hz : ‖z‖ = 1) : z.im ^ 2 = 1 - z.re ^ 2 := by
+  have h := Complex.sq_norm z
+  rw [hz, Complex.normSq_apply] at h
+  norm_num at h
+  linarith
+
+/-- The additive address on the unit circle is determined by the multiplicative
+    one: `(Wobble, |im|) = (|cos - 1/2|, √(1 - cos²))`. -/
+theorem address_of_norm_one {z : ℂ} (hz : ‖z‖ = 1) :
+    (FortyTwoI.ConjugateWaveClosure.Wobble z, |z.im|) =
+      (|z.re - 1/2|, Real.sqrt (1 - z.re ^ 2)) := by
+  have h := im_sq_of_norm_one hz
+  rw [show |z.im| = Real.sqrt (z.im ^ 2) from (Real.sqrt_sq_eq_abs z.im).symm, h]
+  rfl
+
 end StripGrowth
 
 section HadamardRectangle
