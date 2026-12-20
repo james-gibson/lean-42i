@@ -1796,6 +1796,48 @@ theorem quarterTumble_address (s : ℂ) :
   unfold Wobble
   simp
 
+/-- The wobble curve on the real line is `|x - 1/2|`; its derivative is the sign,
+    `±1`, and it kinks at the null point. -/
+theorem deriv_abs_sub_half (x : ℝ) (hx : x ≠ 1/2) :
+    deriv (fun y : ℝ => |y - 1/2|) x = (SignType.sign (x - 1/2) : ℝ) := by
+  have h2 : HasDerivAt (fun y : ℝ => |y|) (↑(SignType.sign (x - 1/2))) (x - 1/2) :=
+    hasDerivAt_abs (sub_ne_zero.mpr hx)
+  have h := h2.comp x ((hasDerivAt_id x).sub_const (1/2))
+  have h' := h.deriv
+  rw [show ((fun y : ℝ => |y|) ∘ fun x : ℝ => id x - 1/2) = fun y : ℝ => |y - 1/2| by
+    funext y
+    simp] at h'
+  simpa using h'
+
+theorem wobble_ofReal (x : ℝ) : Wobble (x : ℂ) = |x - 1/2| := by
+  unfold Wobble
+  simp
+
+/-- The wobble does not see the height: the cone is a cylinder in the imaginary
+    direction. -/
+theorem wobble_im_invariant (σ t t' : ℝ) :
+    Wobble (σ + t * Complex.I) = Wobble (σ + t' * Complex.I) := by
+  unfold Wobble
+  simp
+
+/-- The wobble is constant along vertical lines, so its vertical derivative
+    vanishes. -/
+theorem deriv_wobble_vertical (σ t : ℝ) :
+    deriv (fun t : ℝ => Wobble (σ + t * Complex.I)) t = 0 := by
+  have h : (fun t : ℝ => Wobble (σ + t * Complex.I)) = fun _ => Wobble (σ + 0 * Complex.I) := by
+    funext t'
+    exact wobble_im_invariant σ t' 0
+  rw [h]
+  simp
+
+/-- The horizontal derivative of the wobble is the sign of the departure: `-1` left
+    of the null point, `+1` right of it, undefined at it. -/
+theorem deriv_wobble_horizontal (σ : ℝ) (hσ : σ ≠ 1/2) :
+    deriv (fun x : ℝ => Wobble (x : ℂ)) σ = (SignType.sign (σ - 1/2) : ℝ) := by
+  have h : (fun x : ℝ => Wobble (x : ℂ)) = fun x : ℝ => |x - 1/2| := funext wobble_ofReal
+  rw [h]
+  exact deriv_abs_sub_half σ hσ
+
 end FortyTwoI.ConjugateWaveClosure
 
 /-! ## The bridge is zero wobble -/
