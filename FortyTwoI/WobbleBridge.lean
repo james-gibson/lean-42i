@@ -7986,6 +7986,97 @@ theorem norm_perronIntegral_vonMangoldt_sub_sum_le
   rw [hint, hnorm] at h
   exact h
 
+section
+open DirichletCharacter
+
+/-- Nontrivial zeros of a Dirichlet L-function: zeros in the critical strip. -/
+def NonTrivialLZero {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ) : Prop :=
+  0 < s.re ∧ s.re < 1 ∧ LFunction χ s = 0
+
+/-- The generalized Riemann hypothesis: every nontrivial zero of every primitive
+    Dirichlet L-function lies on the critical line. -/
+def GRH : Prop :=
+  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive →
+    ∀ s : ℂ, NonTrivialLZero χ s → s.re = 1 / 2
+
+/-- The archimedean factor does not vanish in the critical strip. -/
+theorem gammaFactor_ne_zero_of_re {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {s : ℂ}
+    (h0 : 0 < s.re) (h1 : s.re < 1) : χ.gammaFactor s ≠ 0 := by
+  intro hzero
+  rcases even_or_odd χ with he | ho
+  · rw [gammaFactor_eq_zero_iff_of_even he] at hzero
+    obtain ⟨n, hn⟩ := hzero
+    have hre := congrArg Complex.re hn
+    simp at hre
+    have hn0 : (0:ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    linarith
+  · rw [gammaFactor_eq_zero_iff_of_odd ho] at hzero
+    obtain ⟨n, hn⟩ := hzero
+    have hre := congrArg Complex.re hn
+    simp at hre
+    have hn0 : (0:ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    linarith
+
+/-- **The character mirror.** A nontrivial zero of `L(·, χ)` at `s` gives one of
+    `L(·, χ⁻¹)` at `1 - s`: the functional equation pairs the characters, and the
+    archimedean factor is finite and nonzero in the strip. -/
+theorem nonTrivialLZero_reflect {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N}
+    (hχ : χ.IsPrimitive) {s : ℂ} (hs : NonTrivialLZero χ s) :
+    NonTrivialLZero χ⁻¹ (1 - s) := by
+  obtain ⟨h0, h1, hL⟩ := hs
+  have hs0 : s ≠ 0 := by
+    intro h
+    rw [h] at h0
+    simp at h0
+  have h0' : (0:ℝ) < (1 - s).re := by simp; linarith
+  have h1' : (1 - s).re < 1 := by simp; linarith
+  have hs0' : (1 - s) ≠ 0 := by
+    intro h
+    rw [h] at h0'
+    simp at h0'
+  refine ⟨h0', h1', ?_⟩
+  have hΛ : completedLFunction χ s = 0 := by
+    have h := LFunction_eq_completed_div_gammaFactor χ s (Or.inl hs0)
+    rw [hL] at h
+    rcases div_eq_zero_iff.mp h.symm with h' | h'
+    · exact h'
+    · exact absurd h' (gammaFactor_ne_zero_of_re χ h0 h1)
+  have hΛinv : completedLFunction χ⁻¹ (1 - s) = 0 := by
+    have h := hχ.inv.completedLFunction_one_sub s
+    rw [inv_inv, hΛ, mul_zero] at h
+    exact h
+  have h := LFunction_eq_completed_div_gammaFactor χ⁻¹ (1 - s) (Or.inl hs0')
+  rw [h, hΛinv, zero_div]
+
+/-- The 42i bridge for the character pair `{χ, χ⁻¹}` is exactly the on-line
+    statement for both: the pair predicate is closed under `s ↦ 1 - s`. -/
+theorem is42iBalanced_lZeroPair_iff {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    (hχ : χ.IsPrimitive) :
+    FortyTwoI.Plane.Is42iBalanced (fun s => NonTrivialLZero χ s ∨ NonTrivialLZero χ⁻¹ s) ↔
+      ∀ s, (NonTrivialLZero χ s ∨ NonTrivialLZero χ⁻¹ s) → s.re = 1 / 2 := by
+  refine is42iBalanced_iff_subset_half ?_
+  intro s hs
+  rcases hs with h | h
+  · exact Or.inr (by simpa [FortyTwoI.Plane.reflect] using nonTrivialLZero_reflect hχ h)
+  · exact Or.inl (by simpa [FortyTwoI.Plane.reflect] using nonTrivialLZero_reflect hχ.inv h)
+
+/-- `GRH` is exactly the 42i-balanced statement for the character pair of every
+    primitive character. -/
+theorem grh_iff_is42iBalanced :
+    GRH ↔ ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive →
+      FortyTwoI.Plane.Is42iBalanced (fun s => NonTrivialLZero χ s ∨ NonTrivialLZero χ⁻¹ s) := by
+  constructor
+  · intro h N hN χ hχ
+    exact (is42iBalanced_lZeroPair_iff χ hχ).mpr (fun s hs => by
+      rcases hs with h' | h'
+      · exact h N χ hχ s h'
+      · exact h N χ⁻¹ hχ.inv s h')
+  · intro h N hN χ hχ s hs
+    have := (is42iBalanced_lZeroPair_iff χ hχ).mp (h N χ hχ)
+    exact this s (Or.inl hs)
+
+end
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
