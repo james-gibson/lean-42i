@@ -768,3 +768,23 @@ gives convergence, and `Antitone.alternating_series_le_tendsto` gives
 `1 - 2^(-σ) ≤ η`, which is positive. What is still missing for
 `ζ(σ) ≠ 0` on `(0,1)` is the *identity* `η = (1 - 2^(1-σ))ζ(σ)` in that range,
 which is the continuation argument.
+
+Route checked for the eta identity (the paired series). The clean version avoids
+conditional convergence: pair the terms,
+
+`η_p(s) = Σ_k [(2k-1)^(-s) - (2k)^(-s)]`,
+
+which converges absolutely for `re s > 0` (`|(2k-1)^(-s) - (2k)^(-s)| ≤
+|s|·(2k-1)^(-re-1)`), is analytic there, and equals `(1 - 2^(1-s))ζ(s)` for
+`re s > 1` by splitting into the two zeta sums. Then the identity theorem
+extends it to `re s > 0`, since `(1 - 2^(1-s))ζ(s)` is analytic there (the zero
+of the factor at `1` cancels the pole - the same move as `ξ = s(s-1)Λ/2`).
+
+Two pieces of infrastructure are not at the pin:
+
+1. "a locally uniform limit of analytic functions is analytic" - I found no
+   packaged `analyticOn_tsum` / `HasSum.analyticOn` in Mathlib at this pin;
+2. the removable singularity of `(1 - 2^(1-s))ζ(s)` at `s = 1` (value
+   `log 2`), which needs `(exp u - 1)/u` entire.
+
+So the item is genuinely a small project, not a single lemma.
