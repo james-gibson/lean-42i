@@ -109,6 +109,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.rectangleIntegral_multiset_sum_smul_inv_sub_add_mul
   have _ := @FortyTwoI.WobbleBridge.logDeriv_riemannXi_eq
   have _ := @FortyTwoI.WobbleBridge.logDeriv_completedRiemannZeta_eq
+  have _ := @FortyTwoI.WobbleBridge.exists_logDeriv_riemannZeta_eq_polynomial_add_tsum
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta₀_le_interp
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta_le_on_critical_line
   have _ := @FortyTwoI.WobbleBridge.cpow_add_two_pi_I_div_log

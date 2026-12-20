@@ -4,6 +4,7 @@ import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
 import TauCeti.Analysis.Complex.PhragmenLindelof.Polynomial
 import TauCeti.Analysis.Complex.LocalLogDeriv
 import TauCeti.NumberTheory.ArithmeticDirichletSeries.Perron.Formula
+import PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaHadamard
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import FortyTwoI.WobbleChain
@@ -8802,6 +8803,48 @@ theorem logDeriv_completedRiemannZeta_eq {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 
   rw [logDeriv_mul s hΓ hζ hdiffΓ (differentiableAt_riemannZeta (by
     rintro rfl
     exact hs1 rfl))]
+
+set_option maxHeartbeats 1000000 in
+/-- **The zero-series form of `ζ'/ζ`.** Off the zeros and the poles, and in the right
+    half of the plane,
+
+    `ζ'/ζ(z) = P'(z) + Σ'_ρ (1/(z-ρ) + 1/ρ) - 1/z - 1/(z-1) - Γℝ'/Γℝ(z)`
+
+    with `P` the Hadamard polynomial of `ξ` (`degree ≤ 1`). This is the analytic
+    remainder of the Perron integrand made explicit: all the poles on the right are
+    the zeros `ρ`, and the rest is analytic. -/
+theorem exists_logDeriv_riemannZeta_eq_polynomial_add_tsum {z : ℂ} (hz : 0 < z.re)
+    (hz1 : z ≠ 1) (hΛ : completedRiemannZeta z ≠ 0)
+    (hzz : ∀ p : Complex.Hadamard.divisorZeroIndex₀ riemannXi Set.univ,
+      z ≠ Complex.Hadamard.divisorZeroIndex₀_val p) :
+    ∃ P : Polynomial ℂ, P.degree ≤ 1 ∧
+      logDeriv riemannZeta z = Polynomial.eval z P.derivative +
+        (∑' p : Complex.Hadamard.divisorZeroIndex₀ riemannXi Set.univ,
+          (1 / (z - Complex.Hadamard.divisorZeroIndex₀_val p) +
+            1 / Complex.Hadamard.divisorZeroIndex₀_val p))
+        - 1/z - 1/(z-1) - logDeriv Gammaℝ z := by
+  have hxi : Complex.riemannXi = riemannXi := by
+    funext u
+    rw [show Complex.riemannXi u = (u * (u - 1) * completedRiemannZeta₀ u + 1) / 2 from rfl]
+    rw [show riemannXi u = 1/2 + 1/2 * u * (u - 1) * completedRiemannZeta₀ u from rfl]
+    ring
+  rw [← hxi] at hzz
+  obtain ⟨P, hPdeg, hP⟩ := exists_riemannXi_logDeriv_eq_polynomial_derivative_add_tsum (z := z) hzz
+  rw [hxi] at hP
+  have hz0 : z ≠ 0 := by
+    intro h
+    rw [h] at hz
+    simp at hz
+  have hζ : riemannZeta z ≠ 0 := by
+    have h := riemannZeta_def_of_ne_zero hz0
+    rw [h]
+    exact div_ne_zero hΛ (Gammaℝ_ne_zero_of_re_pos hz)
+  have hxi := logDeriv_riemannXi_eq hz0 hz1 hΛ
+  have hLam := logDeriv_completedRiemannZeta_eq hz hz1 hζ
+  rw [hP, hLam] at hxi
+  refine ⟨P, hPdeg, ?_⟩
+  rw [hxi]
+  ring
 
 end StripGrowth
 
