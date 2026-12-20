@@ -8846,7 +8846,107 @@ theorem exists_logDeriv_riemannZeta_eq_polynomial_add_tsum {z : ℂ} (hz : 0 < z
   rw [hxi]
   ring
 
+set_option maxHeartbeats 1000000 in
+/-- **The Perron remainder is analytic off the exceptional set.** For `s` not a zero
+    in `S`, not `0` or `1`, and not a zero of `ζ`, the function
+
+    `φ(u) = -ζ'/ζ(u)/u - Σ_{ρ∈S} c ρ/(u-ρ) - 1/(u-1) - (-ζ'/ζ(0))/u`
+
+    is analytic at `s`. This is the easy half of the patching: the hard half is the
+    extension to the finitely many exceptional points, where the terms cancel. -/
+theorem analyticAt_perronRemainder_of_ne {S : Finset ℂ} {c : ℂ → ℂ} {s : ℂ}
+    (hsS : s ∉ S) (hs1 : s ≠ 1) (hs0 : s ≠ 0) (hζ : riemannZeta s ≠ 0) :
+    AnalyticAt ℂ (fun u => -logDeriv riemannZeta u / u - ∑ ρ ∈ S, c ρ / (u - ρ)
+      - (u - 1)⁻¹ - (-logDeriv riemannZeta 0) / u) s := by
+  have hana : AnalyticAt ℂ riemannZeta s := analyticOn_riemannZeta s (by simpa using hs1)
+  have hld : AnalyticAt ℂ (fun u => logDeriv riemannZeta u) s := by
+    have h := hana.deriv.div hana hζ
+    change AnalyticAt ℂ (deriv riemannZeta / riemannZeta) s
+    exact h
+  refine AnalyticAt.sub (AnalyticAt.sub (AnalyticAt.sub ?_ ?_) ?_) ?_
+  · exact hld.neg.div analyticAt_id (by simpa using hs0)
+  · have h := Finset.analyticAt_sum (𝕜 := ℂ) (N := S)
+      (f := fun ρ : ℂ => fun u : ℂ => c ρ / (u - ρ))
+      (fun ρ hρ => analyticAt_const.div (analyticAt_id.sub analyticAt_const)
+        (show s - ρ ≠ 0 by
+          rw [sub_ne_zero]
+          intro h
+          rw [← h] at hρ
+          exact hsS hρ))
+    exact h.congr (Filter.EventuallyEq.of_eq (by funext u; rw [Finset.sum_apply]))
+  · exact (analyticAt_id.sub analyticAt_const).inv (sub_ne_zero.mpr hs1)
+  · exact analyticAt_const.div analyticAt_id (by simpa using hs0)
+
 end StripGrowth
+
+section HadamardRectangle
+
+open Complex.Hadamard
+
+/-- Zeros of `riemannXi` lying in a rectangle are finite (the rectangle is bounded). -/
+theorem finite_riemannXi_zeroIndex₀_mem_rectangle (z w : ℂ) :
+    Set.Finite {p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) |
+      divisorZeroIndex₀_val p ∈ Complex.Rectangle z w} := by
+  have hcompact : IsCompact (Complex.Rectangle z w) := by
+    simpa [Complex.Rectangle] using (isCompact_uIcc.reProdIm isCompact_uIcc)
+  have hbounded : Bornology.IsBounded (Complex.Rectangle z w) := hcompact.isBounded
+  obtain ⟨B, hBsub⟩ := (Metric.isBounded_iff_subset_closedBall (0 : ℂ)).1 hbounded
+  have hB : ∀ x ∈ Complex.Rectangle z w, ‖x‖ ≤ B := by
+    intro x hx
+    simpa [dist_zero_right] using Metric.mem_closedBall.mp (hBsub hx)
+  have hfin : Finite {p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) //
+      ‖divisorZeroIndex₀_val p‖ ≤ B} :=
+    finite_divisorZeroIndex₀_subtype_norm_le (f := riemannXi) (U := Set.univ) B (by simp)
+  let f : {p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) |
+      divisorZeroIndex₀_val p ∈ Complex.Rectangle z w} →
+      {p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) //
+        ‖divisorZeroIndex₀_val p‖ ≤ B} :=
+    fun p => ⟨p.1, hB _ p.2⟩
+  have hf : Function.Injective f := by
+    intro ⟨a, ha⟩ ⟨b, hb⟩ h
+    simpa [f] using congrArg Subtype.val h
+  exact Finite.of_injective f hf
+
+/-- Weierstrass M-test term bound for the Hadamard zero series:
+`‖1/(z-ρ) + 1/ρ‖ ≤ 2*‖z‖/‖ρ‖²` when `2*‖z‖ ≤ ‖ρ‖`. -/
+theorem norm_one_div_sub_add_one_div_le (z ρ : ℂ) (hρ : ρ ≠ 0) (hz : 2 * ‖z‖ ≤ ‖ρ‖) :
+    ‖1 / (z - ρ) + 1 / ρ‖ ≤ 2 * ‖z‖ / ‖ρ‖ ^ 2 := by
+  have hρ0 : (0 : ℝ) < ‖ρ‖ := norm_pos_iff.mpr hρ
+  have hzne : z - ρ ≠ 0 := by
+    intro h
+    have : ‖ρ‖ ≤ ‖z‖ := by simpa [sub_eq_zero.mp h] using le_rfl
+    linarith
+  have hge : ‖ρ‖ / 2 ≤ ‖z - ρ‖ := by
+    have h1 : ‖ρ‖ - ‖z‖ ≤ ‖ρ - z‖ := by
+      have := norm_sub_norm_le ρ z
+      linarith
+    have h2 : ‖ρ - z‖ = ‖z - ρ‖ := by rw [← norm_neg (ρ - z)]; simp
+    linarith
+  have hcalc : 1 / (z - ρ) + 1 / ρ = z / ((z - ρ) * ρ) := by
+    field_simp
+    ring
+  rw [hcalc, norm_div, norm_mul]
+  have hpos : 0 < ‖z - ρ‖ * ‖ρ‖ := mul_pos (by linarith) hρ0
+  have hρ2 : 0 < ‖ρ‖ ^ 2 := by positivity
+  rw [div_le_div_iff₀ hpos hρ2]
+  have hge' : ‖ρ‖ ≤ 2 * ‖z - ρ‖ := by linarith
+  have hznn : 0 ≤ ‖z‖ := norm_nonneg z
+  have hρnn : 0 ≤ ‖ρ‖ := hρ0.le
+  calc ‖z‖ * ‖ρ‖ ^ 2 = ‖z‖ * ‖ρ‖ * ‖ρ‖ := by ring
+    _ ≤ ‖z‖ * (2 * ‖z - ρ‖) * ‖ρ‖ := by gcongr
+    _ = 2 * ‖z‖ * (‖z - ρ‖ * ‖ρ‖) := by ring
+
+/-- Split a summable tsum over `riemannXi` zero indices at a rectangle: finite
+    interior sum + tail over the complement. -/
+theorem tsum_riemannXi_zeroIndex₀_split_rectangle (z w : ℂ)
+    (f : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) → ℂ) (hf : Summable f) :
+    let S := (finite_riemannXi_zeroIndex₀_mem_rectangle z w).toFinset
+    ∑ p ∈ S, f p + ∑' p : { x : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) // x ∉ S }, f p.1 =
+      ∑' p, f p := by
+  intro S
+  exact hf.sum_add_tsum_compl (s := S)
+
+end HadamardRectangle
 
 /-! ## The requirements of `H_bridge`
 
