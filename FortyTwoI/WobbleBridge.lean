@@ -9022,6 +9022,60 @@ theorem DirichletCharacter.inv_apply_eq_conj {N : ℕ} [NeZero N]
 
 end
 
+section
+open scoped ComplexConjugate
+open _root_.DirichletCharacter
+
+set_option maxHeartbeats 1000000 in
+/-- **Conjugation of a Dirichlet L-function.** For a nontrivial character and
+    `s ≠ 1`, `L(χ⁻¹, s̄) = conj (L(χ, s))`. Both sides agree with the L-series
+    for `re s > 1` and are analytic off `1`, so the identity theorem extends the
+    agreement everywhere. -/
+theorem LFunction_conj {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) :
+    ∀ s : ℂ, s ≠ 1 → LFunction χ⁻¹ ((starRingEnd ℂ) s) =
+      (starRingEnd ℂ) (LFunction χ s) := by
+  have hχ' : (χ⁻¹ : DirichletCharacter ℂ N) ≠ 1 := by
+    intro h
+    apply hχ
+    have := congrArg (·⁻¹) h
+    simpa using this
+  have hU : IsPreconnected ({1}ᶜ : Set ℂ) :=
+    (isConnected_compl_singleton_of_one_lt_rank
+      (Complex.rank_real_complex ▸ Nat.one_lt_ofNat) (1:ℂ)).isPreconnected
+  have hf : AnalyticOnNhd ℂ
+      ((starRingEnd ℂ) ∘ (LFunction χ⁻¹) ∘ (starRingEnd ℂ)) ({1}ᶜ) := by
+    apply DifferentiableOn.analyticOnNhd _ isOpen_compl_singleton
+    intro u _
+    have h := ((differentiable_LFunction hχ').differentiableAt
+      (x := (starRingEnd ℂ) u)).conj_conj
+    have h' : DifferentiableAt ℂ ((starRingEnd ℂ) ∘ (LFunction χ⁻¹) ∘ (starRingEnd ℂ)) u := by
+      simpa only [Complex.conj_conj] using h
+    exact h'.differentiableWithinAt
+  have hg : AnalyticOnNhd ℂ (fun u => LFunction χ u) ({1}ᶜ) := fun u _ =>
+    (differentiable_LFunction hχ).analyticAt u
+  have hevent : ((starRingEnd ℂ) ∘ (LFunction χ⁻¹) ∘ (starRingEnd ℂ))
+      =ᶠ[𝓝 (2:ℂ)] (fun u => LFunction χ u) := by
+    have hopen : IsOpen {u : ℂ | (1:ℝ) < u.re} := isOpen_lt continuous_const continuous_re
+    filter_upwards [hopen.mem_nhds (by norm_num : (1:ℝ) < (2:ℂ).re)] with u hu
+    have hcu : (1:ℝ) < ((starRingEnd ℂ) u).re := by simpa using hu
+    rw [Function.comp_apply, Function.comp_apply,
+      LFunction_eq_LSeries χ⁻¹ hcu, LFunction_eq_LSeries χ hu]
+    have hfun : (fun n : ℕ => χ⁻¹ ((n : ZMod N))) =
+        fun n : ℕ => (starRingEnd ℂ) (χ ((n : ZMod N))) :=
+      funext (fun n => DirichletCharacter.inv_apply_eq_conj χ n)
+    rw [hfun, LSeries_conj]
+    simp
+  have heq := AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq hf hg hU
+    (z₀ := (2:ℂ)) (by norm_num) hevent
+  intro s hs
+  have h1 : (starRingEnd ℂ) (LFunction χ⁻¹ ((starRingEnd ℂ) s)) = LFunction χ s := by
+    have := heq (by simpa using hs)
+    simpa only [Function.comp_apply] using this
+  have h2 := congrArg (starRingEnd ℂ) h1
+  simpa using h2
+
+end
+
 end StripGrowth
 
 section HadamardRectangle

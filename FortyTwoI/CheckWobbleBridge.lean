@@ -119,6 +119,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.conj_natCast_cpow
   have _ := @FortyTwoI.WobbleBridge.LSeries_conj
   have _ := @FortyTwoI.WobbleBridge.DirichletCharacter.inv_apply_eq_conj
+  have _ := @FortyTwoI.WobbleBridge.LFunction_conj
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta₀_le_interp
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta_le_on_critical_line
   have _ := @FortyTwoI.WobbleBridge.cpow_add_two_pi_I_div_log
