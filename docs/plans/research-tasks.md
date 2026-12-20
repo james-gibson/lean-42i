@@ -658,3 +658,14 @@ replaces the patching by a series identity. What it needs: the Hadamard
 factorization hypothesis for `ξ` (PNT+ has it), the `divisorZeroIndex`
 machinery, the tail split, and `Γℝ'/Γℝ` explicitly (digamma - TauCeti has
 sectorial digamma bounds, check the pin).
+
+## The heat flow and the mirror (commit `2e11282`)
+
+`iteratedDeriv_tumble : (f ∘ mirror)⁽ⁿ⁾ = (-1)ⁿ · (f⁽ⁿ⁾ ∘ mirror)` and
+`iteratedDeriv_even_mirror : f ∘ mirror = f → f⁽²ᵏ⁾ ∘ mirror = f⁽²ᵏ⁾`.
+
+So the de Bruijn–Newman heat flow `exp (t ∂²)`, a sum over even derivatives,
+preserves the mirror symmetry of `ξ` for every `t`. The 42i orbit is static and
+sees positions, not multiplicities; the flow is where multiplicity enters (via
+the derivative order), and `Λ ≥ 0` / `RH ↔ Λ = 0` is a statement about the
+family, not about any single orbit.
