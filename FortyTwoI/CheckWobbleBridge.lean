@@ -154,6 +154,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.nonTrivialLZero_reflect
   have _ := @FortyTwoI.WobbleBridge.is42iBalanced_lZeroPair_iff
   have _ := @FortyTwoI.WobbleBridge.grh_iff_is42iBalanced
+  have _ := @FortyTwoI.WobbleBridge.rh_of_grh
   have _ := @FortyTwoI.WobbleBridge.false_of_frequently_zero
   have _ := @FortyTwoI.WobbleBridge.riemannZeta_not_eventually_zero
   have _ := @FortyTwoI.WobbleBridge.one_le_divisor_closedBall

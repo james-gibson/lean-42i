@@ -9417,6 +9417,20 @@ theorem address_of_norm_one {z : ℂ} (hz : ‖z‖ = 1) :
   rw [show |z.im| = Real.sqrt (z.im ^ 2) from (Real.sqrt_sq_eq_abs z.im).symm, h]
   rfl
 
+section
+open _root_.DirichletCharacter
+
+/-- `GRH` implies `RH`: the ζ frame is the level-1 frame, where the Dirichlet
+    L-function is ζ. The hierarchy is an inclusion of quantifiers. -/
+theorem rh_of_grh (h : GRH) {s : ℂ} (hs : FortyTwoI.Analytic.NontrivialZero s) :
+    s.re = 1/2 := by
+  obtain ⟨hζ, hne, h0, h1⟩ := hs
+  refine h 1 1 ?_ s ⟨h0, h1, ?_⟩
+  · rw [isPrimitive_def, conductor_one]
+  · rwa [LFunction_modOne_eq]
+
+end
+
 end StripGrowth
 
 section HadamardRectangle
