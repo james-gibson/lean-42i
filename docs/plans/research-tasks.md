@@ -414,3 +414,25 @@ Consequences:
    `x^c/(π T |log x|)` and a `T`-free bound, not `min(1, x^c/(T log x))`.
 3. This is the item to settle before the residue assembly: it changes the
    interface, so it is upstream of the contour shift.
+
+## Task 2 - the character mirror is done (commit `d7fef5b`)
+
+Proved in `WobbleBridge.lean`:
+
+- `NonTrivialLZero χ s := 0 < re s ∧ re s < 1 ∧ L(χ, s) = 0`, and
+  `GRH := ∀ N, ∀ χ primitive, ∀ s, NonTrivialLZero χ s → re s = 1/2`.
+- `gammaFactor_ne_zero_of_re`: the archimedean factor is nonzero in the strip
+  (`even_or_odd`, then `gammaFactor_eq_zero_iff_of_even/odd`).
+- `nonTrivialLZero_reflect`: a nontrivial zero of `L(·, χ)` at `s` gives one of
+  `L(·, χ⁻¹)` at `1 - s`, from
+  `IsPrimitive.completedLFunction_one_sub` (with `inv_inv`) and
+  `LFunction_eq_completed_div_gammaFactor`.
+- `is42iBalanced_lZeroPair_iff`: for the pair predicate
+  `s ↦ NonTrivialLZero χ s ∨ NonTrivialLZero χ⁻¹ s` the 42i bridge is exactly
+  the on-line statement - the pair is closed under `s ↦ 1 - s`.
+- `grh_iff_is42iBalanced`: `GRH ↔ ∀ χ primitive, Is42iBalanced (the pair)`.
+
+This makes the 42i statement GRH-shaped, not just RH-shaped: `Is42iBalanced`
+for the character pair of every primitive character. No conjugation lemma was
+needed - the pair `{χ, χ⁻¹}` already carries both sides of the functional
+equation.
