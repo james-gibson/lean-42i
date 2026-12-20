@@ -8988,6 +8988,40 @@ theorem LSeries_conj (f : ℕ → ℂ) (s : ℂ) :
 
 end
 
+section
+open scoped ComplexConjugate
+
+/-- For a Dirichlet character with values in `ℂ`, the inverse is the conjugate:
+    `χ⁻¹ n = conj (χ n)`. The character value is `0` off the coprime integers and
+    a root of unity on them (Euler's theorem), where inverse and conjugate agree. -/
+theorem DirichletCharacter.inv_apply_eq_conj {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) (n : ℕ) :
+    (χ⁻¹ : DirichletCharacter ℂ N) n = (starRingEnd ℂ) (χ n) := by
+  have hinv : (χ⁻¹ : DirichletCharacter ℂ N) n = (χ n)⁻¹ := MulChar.inv_apply_eq_inv' χ (n : ZMod N)
+  rw [hinv]
+  rcases eq_or_ne (χ (n : ZMod N)) 0 with h0 | h0
+  · rw [h0]
+    simp
+  · have hunit : IsUnit ((n : ZMod N)) := by
+      by_contra h
+      exact h0 (MulChar.map_nonunit χ h)
+    have hcop : Nat.Coprime n N := (ZMod.isUnit_iff_coprime n N).mp hunit
+    have h2 : ((n ^ N.totient : ℕ) : ZMod N) = 1 := by
+      have h3 : ((n ^ N.totient : ℕ) : ZMod N) = ((1 : ℕ) : ZMod N) :=
+        (ZMod.natCast_eq_natCast_iff _ _ N).mpr (Nat.ModEq.pow_totient hcop)
+      simpa using h3
+    have hpow : (χ (n : ZMod N)) ^ N.totient = 1 := by
+      have hmap : χ ((n : ZMod N) ^ N.totient) = (χ (n : ZMod N)) ^ N.totient :=
+        map_pow χ (n : ZMod N) N.totient
+      rw [← hmap, ← Nat.cast_pow, h2, map_one]
+    have hphi : N.totient ≠ 0 := by
+      have := Nat.totient_pos.mpr (NeZero.pos N)
+      omega
+    have hnorm : ‖χ (n : ZMod N)‖ = 1 := Complex.norm_eq_one_of_pow_eq_one hpow hphi
+    exact Complex.inv_eq_conj hnorm
+
+end
+
 end StripGrowth
 
 section HadamardRectangle
