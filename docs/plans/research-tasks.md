@@ -576,3 +576,15 @@ First steps (research, no Lean claim yet):
 
 Status: open, research-grade. Not a dependency for the barrier: the cover's
 multiplier does not supply a non-invariant input about zeros of `ζ`.
+
+## Perron residue ledger: the three principal parts
+
+- `s = 1`: `exists_analyticAt_logDeriv_add_inv_sub` (`79e6ba1`) - `ζ'/ζ +
+  1/(s-1)` agrees with an analytic `G` with `G 1 = γ` on a punctured
+  neighbourhood. Residue of `-ζ'/ζ·x^s/s` at `1`: `x`.
+- `s = 0`: `neg_logDeriv_riemannZeta_zero` (`0221ca4`) - `-ζ'/ζ(0) = -log 2π`.
+- `s = ρ`: `exists_analyticAt_logDeriv_sub` - the principal part at each zero.
+
+What is left for the rectangle identity is the finite combination: on the
+rectangle, `-ζ'/ζ - Σ_{ρ in R} m_ρ/(s-ρ) - 1/(s-1)` is analytic (each pole is
+removed by its principal part), so the residue theorem applies termwise.
