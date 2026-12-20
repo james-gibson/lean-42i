@@ -707,3 +707,21 @@ or the Klein scene. `ℤ/6` is cyclic and contains no `V₄`, so the two counts
 cannot be identified; the address ramification (4 generic, 2 on the axes, 1 at
 `1/2`) is a `V₄` statement. Nothing here formalizes FLT or Beal; the Beal/abc
 reference in the prep plan is an attribution constraint only.
+
+## The diagonal
+
+The line `|departure| = |height|`, i.e. `|re s - 1/2| = |im s|` - the bisector of
+the two folds of the address (the critical line and the real axis), and the
+locus where the sine and cosine waves cross.
+
+Proved (commit with `wobble_eq_abs_im_iff`):
+
+- `wobble_eq_abs_im_iff : Wobble s = |s.im| ↔ (re s - 1/2)^2 = im s^2`;
+- `cos_two_mul_eq_zero_of_cos_eq_sin : cos θ = sin θ → cos (2θ) = 0`;
+- `cos_eq_sin_or_eq_neg_sin_of_cos_two_mul_eq_zero : cos (2θ) = 0 →
+  cos θ = ± sin θ` - at an intersection the tangent is `±1`, nothing left to
+  predict.
+
+The line is invariant as a set under the `V₄` (sign changes preserve
+`|δ| = |h|`), so it is a structural line of the orbit space alongside the axes
+and the null point.

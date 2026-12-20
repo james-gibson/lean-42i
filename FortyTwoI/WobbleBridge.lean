@@ -1838,6 +1838,47 @@ theorem deriv_wobble_horizontal (σ : ℝ) (hσ : σ ≠ 1/2) :
   rw [h]
   exact deriv_abs_sub_half σ hσ
 
+/-- At an intersection of the sine and cosine waves the double angle is a quarter
+    turn: `cos θ = sin θ → cos (2θ) = 0`. -/
+theorem cos_two_mul_eq_zero_of_cos_eq_sin {θ : ℝ} (h : Real.cos θ = Real.sin θ) :
+    Real.cos (2 * θ) = 0 := by
+  have h2 : Real.cos θ ^ 2 = Real.sin θ ^ 2 := by rw [h]
+  rw [Real.sin_sq] at h2
+  rw [Real.cos_two_mul]
+  linarith
+
+/-- Conversely, a quarter-turn double angle puts the point on one of the two
+    diagonals: `cos (2θ) = 0 → cos θ = ± sin θ`, i.e. the tangent is `±1`. -/
+theorem cos_eq_sin_or_eq_neg_sin_of_cos_two_mul_eq_zero {θ : ℝ}
+    (h : Real.cos (2 * θ) = 0) : Real.cos θ = Real.sin θ ∨ Real.cos θ = -Real.sin θ := by
+  have h2 : Real.sin θ ^ 2 = Real.cos θ ^ 2 := by
+    rw [Real.cos_two_mul] at h
+    rw [Real.sin_sq]
+    linarith
+  have h3 : (Real.cos θ - Real.sin θ) * (Real.cos θ + Real.sin θ) = 0 := by
+    linear_combination -h2
+  rcases mul_eq_zero.mp h3 with h' | h'
+  · left
+    linarith
+  · right
+    linarith
+
+/-- The address diagonal: a point is at equal distance from the two folds exactly
+    when the squared departure equals the squared height. On it the tangent of the
+    phase is `±1`. -/
+theorem wobble_eq_abs_im_iff (s : ℂ) :
+    Wobble s = |s.im| ↔ (s.re - 1/2) ^ 2 = s.im ^ 2 := by
+  unfold Wobble
+  constructor
+  · intro h
+    have h' : |s.re - 1/2| ^ 2 = |s.im| ^ 2 := by rw [h]
+    rwa [sq_abs, sq_abs] at h'
+  · intro h
+    have h' : |s.re - 1/2| ^ 2 = |s.im| ^ 2 := by
+      rw [sq_abs, sq_abs]
+      exact h
+    nlinarith [h', abs_nonneg (s.re - 1/2), abs_nonneg s.im]
+
 end FortyTwoI.ConjugateWaveClosure
 
 /-! ## The bridge is zero wobble -/
