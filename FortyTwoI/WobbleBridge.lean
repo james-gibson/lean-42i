@@ -8620,6 +8620,13 @@ theorem exists_norm_riemannZeta_le_on_critical_line_of_edges {b : ℝ}
     _ ≤ C * (1 + |s.im|) ^ (3/2 * (b - 1/2) / (b + 1)) + 2 := by linarith
     _ ≤ (C + 2) * (1 + |s.im|) ^ (3/2 * (b - 1/2) / (b + 1)) := by nlinarith
 
+/-- The residue of `-ζ'/ζ · x^s/s` at `s = 0` is `-ζ'/ζ(0) = -log (2π)`. This is the
+    `s = 0` term of the Perron residue ledger. -/
+theorem neg_logDeriv_riemannZeta_zero :
+    -logDeriv riemannZeta 0 = -Complex.log (2 * (Real.pi : ℂ)) := by
+  rw [logDeriv_apply, deriv_riemannZeta_zero, riemannZeta_zero]
+  field_simp
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
