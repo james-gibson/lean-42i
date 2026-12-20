@@ -9109,6 +9109,44 @@ theorem lZeroPair_conj {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ
 
 end
 
+section
+open scoped ComplexConjugate
+open _root_.DirichletCharacter
+
+/-- **The character pair carries the full `V₄` orbit for every primitive
+    character.** Conjugation and the mirror both preserve the pair predicate; the
+    principal character is the `ζ` case at level `1` (where `L = ζ`), and a
+    primitive character of level `> 1` is nontrivial. -/
+theorem lZeroPair_conj_of_isPrimitive {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N}
+    (hχ : χ.IsPrimitive) {s : ℂ}
+    (hs : NonTrivialLZero χ s ∨ NonTrivialLZero χ⁻¹ s) :
+    NonTrivialLZero χ ((starRingEnd ℂ) s) ∨ NonTrivialLZero χ⁻¹ ((starRingEnd ℂ) s) := by
+  by_cases hN : N = 1
+  · subst hN
+    have hχ1 : χ = 1 := level_one χ
+    have hs' : NonTrivialLZero χ s := by
+      rcases hs with h | h
+      · exact h
+      · rw [hχ1] at h
+        simp only [inv_one] at h
+        rwa [hχ1]
+    obtain ⟨h0, h1, hz⟩ := hs'
+    have hz' : riemannZeta s = 0 := by
+      rwa [LFunction_modOne_eq] at hz
+    refine Or.inl ⟨?_, ?_, ?_⟩
+    · simpa using h0
+    · simpa using h1
+    · rw [LFunction_modOne_eq, riemannZeta_conj, hz', map_zero]
+  · have hχ1 : χ ≠ 1 := by
+      intro h
+      have hc : χ.conductor = 1 := eq_one_iff_conductor_eq_one.mp h
+      rw [isPrimitive_def] at hχ
+      rw [hχ] at hc
+      exact hN hc
+    exact lZeroPair_conj hχ1 hs
+
+end
+
 end StripGrowth
 
 section HadamardRectangle

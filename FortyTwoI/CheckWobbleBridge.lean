@@ -122,6 +122,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.LFunction_conj
   have _ := @FortyTwoI.WobbleBridge.nonTrivialLZero_conj
   have _ := @FortyTwoI.WobbleBridge.lZeroPair_conj
+  have _ := @FortyTwoI.WobbleBridge.lZeroPair_conj_of_isPrimitive
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta₀_le_interp
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta_le_on_critical_line
   have _ := @FortyTwoI.WobbleBridge.cpow_add_two_pi_I_div_log
