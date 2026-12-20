@@ -8723,6 +8723,50 @@ theorem rectangleIntegral_multiset_sum_smul_inv_sub_add_mul {z w : ℂ} (hre : z
       ring
     · rw [Multiset.filter_cons_of_neg _ hmem, zero_add]
 
+set_option maxHeartbeats 1000000 in
+/-- **The log-derivative of `ξ` against `Λ`.** For `s` not `0`, `1`, and not a zero
+    of `Λ`, `ξ'/ξ = 1/s + 1/(s-1) + Λ'/Λ`. This is the first link of the Hadamard
+    route: `ξ = 1/2·s(s-1)·Λ`, and `Λ`'s zeros are the nontrivial ones. -/
+theorem logDeriv_riemannXi_eq {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1)
+    (hΛ : completedRiemannZeta s ≠ 0) :
+    logDeriv riemannXi s =
+      1/s + 1/(s-1) + logDeriv completedRiemannZeta s := by
+  have hne : riemannXi =ᶠ[𝓝 s] fun z =>
+      (1/2 : ℂ) * (z * (z - 1) * completedRiemannZeta z) := by
+    filter_upwards [isOpen_ne.mem_nhds hs0, isOpen_ne.mem_nhds hs1] with z hz0 hz1
+    rw [riemannXi_eq hz0 hz1]
+    ring
+  have hdiff : DifferentiableAt ℂ completedRiemannZeta s := by
+    have heq : completedRiemannZeta =ᶠ[𝓝 s]
+        fun z => completedRiemannZeta₀ z - 1/z - 1/(1 - z) := by
+      filter_upwards [isOpen_ne.mem_nhds hs0, isOpen_ne.mem_nhds hs1] with z hz0 hz1
+      rw [completedRiemannZeta_eq]
+    refine heq.differentiableAt_iff.mpr ?_
+    have h1 : (1:ℂ) - s ≠ 0 := sub_ne_zero.mpr (Ne.symm hs1)
+    exact ((differentiable_completedZeta₀ s).sub ((differentiableAt_const (1:ℂ)).div differentiableAt_id hs0)).sub
+      ((differentiableAt_const (1:ℂ)).div (differentiableAt_const 1 |>.sub differentiableAt_id) h1)
+  rw [(logDeriv_congr_nhds hne).eq_of_nhds]
+  rw [logDeriv_const_mul (f := fun z : ℂ => z * (z - 1) * completedRiemannZeta z) (a := (1/2:ℂ)) (x := s) (by norm_num)]
+  rw [show (fun z : ℂ => z * (z - 1) * completedRiemannZeta z) =
+      (fun z : ℂ => z * (z - 1)) * completedRiemannZeta from rfl]
+  rw [logDeriv_mul]
+  · rw [show (fun z : ℂ => z * (z - 1)) = id * (fun z : ℂ => z - 1) from rfl]
+    rw [logDeriv_mul]
+    · rw [logDeriv_id]
+      have hsub : logDeriv (fun z : ℂ => z - 1) s = 1/(s-1) := by
+        rw [logDeriv_apply]
+        rw [show deriv (fun z : ℂ => z - 1) s = 1 by simp]
+      rw [hsub]
+    · simpa using hs0
+    · simpa using sub_ne_zero.mpr hs1
+    · fun_prop
+    · fun_prop
+  · have : s * (s - 1) ≠ 0 := mul_ne_zero hs0 (sub_ne_zero.mpr hs1)
+    simpa using this
+  · exact hΛ
+  · fun_prop
+  · exact hdiff
+
 end StripGrowth
 
 /-! ## The requirements of `H_bridge`
