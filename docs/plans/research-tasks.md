@@ -472,3 +472,18 @@ and nothing more. It does not identify `1/6` and `7/6` as points of the
 plane: their 42i addresses are `(1/3, 0)` and `(2/3, 0)`. The exponent function
 is also not periodic - `e(σ+1) = e(σ) - 1/2` - so a turn shifts the bound by a
 half, it does not preserve it.
+
+## Task 7 - sharpened (commit `05e9aea`)
+
+The single-edge version is now a family:
+
+- `exists_norm_riemannZeta₀_le_interp_of_le (hb1 : 1 < b) (hb2 : b ≤ 2)`:
+  on `-1 ≤ re s ≤ b`, `‖ζ₀ s‖ ≤ C (1+|im s|)^(3/2·(b-re s)/(b+1))`;
+- `exists_norm_riemannZeta_le_on_critical_line_of_edges`:
+  `‖ζ(1/2+it)‖ ≤ C (1+|t|)^(3/2·(b-1/2)/(b+1))`.
+
+At `b = 2` this is the old `3/4`; it decreases to `3/8` as `b → 1`. The edge
+constant at `b` is `Σ n^{-b}` (`norm_riemannZeta_le_tsum`), which is finite for
+`b > 1` but blows up at `b = 1` (the pole), so no uniform constant gives `3/8`
+itself. The classical `1/4` needs an edge at `re = 1` of size `O(log t)`
+(`ζ(1+it) = O(log t)`), which is PNT-adjacent and not in the tree.
