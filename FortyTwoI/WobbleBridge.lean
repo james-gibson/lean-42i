@@ -8877,6 +8877,57 @@ theorem analyticAt_perronRemainder_of_ne {S : Finset ℂ} {c : ℂ → ℂ} {s :
   · exact (analyticAt_id.sub analyticAt_const).inv (sub_ne_zero.mpr hs1)
   · exact analyticAt_const.div analyticAt_id (by simpa using hs0)
 
+/-- The mirror `s ↦ 1 - s` acts on the `n`-th derivative by `(-1)^n`: for a
+    differentiable `f`,
+    `(f ∘ mirror)⁽ⁿ⁾ = (-1)ⁿ · (f⁽ⁿ⁾ ∘ mirror)`.
+    Odd derivatives flip sign under the mirror, even ones are mirror-invariant -
+    which is why the de Bruijn-Newman heat flow `exp (t ∂²)`, a sum over even
+    derivatives, preserves the mirror. -/
+theorem iteratedDeriv_tumble : ∀ (n : ℕ) (f : ℂ → ℂ), Differentiable ℂ f →
+    iteratedDeriv n (fun s => f (1 - s)) =
+      fun s => (-1)^n * iteratedDeriv n f (1 - s)
+  | 0, f, hf => by simp
+  | n + 1, f, hf => by
+    have hg : Differentiable ℂ (iteratedDeriv n f) := by
+      induction n with
+      | zero => simpa using hf
+      | succ m ih =>
+        rw [iteratedDeriv_succ]
+        exact ih.deriv
+    have hstep : deriv (fun s => iteratedDeriv n f (1 - s)) =
+        fun s => -(iteratedDeriv (n+1) f (1 - s)) := by
+      funext s
+      rw [show (fun s : ℂ => iteratedDeriv n f (1 - s)) =
+        (iteratedDeriv n f) ∘ (fun s : ℂ => 1 - s) from rfl]
+      rw [deriv_comp s (hg.differentiableAt) (by fun_prop)]
+      have hT : deriv (fun s : ℂ => 1 - s) s = -1 := by simp
+      rw [hT, ← iteratedDeriv_succ]
+      ring
+    rw [iteratedDeriv_succ, iteratedDeriv_tumble n f hf]
+    rw [show deriv (fun s => (-1)^n * iteratedDeriv n f (1 - s)) =
+        fun s => (-1)^n * deriv (fun s => iteratedDeriv n f (1 - s)) s from by
+      funext s
+      exact deriv_const_mul_field _]
+    rw [hstep]
+    funext s
+    rw [pow_succ]
+    ring
+
+/-- A mirror-symmetric function has mirror-symmetric even derivatives. So any
+    even-order differential operator - in particular the de Bruijn-Newman heat
+    flow `exp (t ∂²)` - preserves the mirror symmetry of `ξ`. -/
+theorem iteratedDeriv_even_mirror {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    (hmirror : ∀ s, f (1 - s) = f s) (k : ℕ) (s : ℂ) :
+    iteratedDeriv (2 * k) f (1 - s) = iteratedDeriv (2 * k) f s := by
+  have h := iteratedDeriv_tumble (2 * k) f hf
+  have hfun : (fun s => f (1 - s)) = f := funext hmirror
+  have h1 : ((-1 : ℂ))^(2*k) = 1 := by
+    rw [pow_mul]
+    norm_num
+  rw [hfun, h1] at h
+  simp only [one_mul] at h
+  rw [← congrFun h s]
+
 end StripGrowth
 
 section HadamardRectangle
