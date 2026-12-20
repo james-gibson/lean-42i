@@ -446,3 +446,19 @@ not a zero, and the pair is closed under `s ↦ 1 - s`. The false claim
 `λ_n = trivialLiCoeff n + liCoeff n` is marked `SUPERSEDED` in
 `docs/plans/analytic-core-prep.md` rather than deleted. No mathematics changed:
 `auxPairLiCoeff_re_nonpos` is still a structural fact about the pair.
+
+## Task 7 - done for the current edges (commit `eec6961`)
+
+Proved:
+
+- `exists_norm_riemannZeta₀_le_interp`: for `-1 ≤ re s ≤ 2`,
+  `‖ζ₀ s‖ ≤ C (1+|im s|)^((2-re s)/2)` - polynomial-edge Phragmén-Lindelöf on
+  the strip with `p = 3/2` at `re = -1` and `q = 0` at `re = 2`.
+- `exists_norm_riemannZeta_le_on_critical_line`:
+  `‖ζ(1/2 + it)‖ ≤ C (1+|t|)^(3/4)`.
+
+So the exponent question is settled by proof, not by arithmetic: at these
+edges the critical-line exponent is exactly `3/4`. The classical `1/4` needs
+edge bounds at `re = -δ` and `re = 1+δ` with exponents `1/2+δ` and `0`; the
+toolchain is ready (`TauCeti.PhragmenLindelof.norm_le_mul_rpow_interp_of_isFiniteOrder`
+is `#check`ed at the pin), but the edge input at `1+δ` is not in the tree.
