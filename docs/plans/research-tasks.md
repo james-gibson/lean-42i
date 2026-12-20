@@ -725,3 +725,24 @@ Proved (commit with `wobble_eq_abs_im_iff`):
 The line is invariant as a set under the `V₄` (sign changes preserve
 `|δ| = |h|`), so it is a structural line of the orbit space alongside the axes
 and the null point.
+
+## Task: no zeros on the real segment of the strip (eta)
+
+Goal: `riemannZeta σ ≠ 0` for `0 < σ < 1` (in fact `ζ(σ) < 0`), completing the
+statement "the real zeros of `ζ` are exactly the trivial ones" - the two outer
+regions are already in the tree (`riemannZeta_ne_zero_of_one_lt_re` from the
+Euler product, `riemannZeta_eq_zero_iff_of_re_nonpos` from `Γℝ`).
+
+Route. For `σ > 0` the alternating eta series converges,
+
+`η(σ) = Σ (-1)^{n-1} n^{-σ} = (1 - 2^{1-σ}) ζ(σ)`,
+
+and the alternating series test gives `η(σ) > 0` (terms `n^{-σ}` decrease to
+`0`). For `σ ∈ (0,1)` the factor `1 - 2^{1-σ}` is negative, so `ζ(σ) < 0`.
+
+What is missing at the pin: an alternating-series positivity lemma and the
+identity `η(σ) = (1 - 2^{1-σ}) ζ(σ)` (or a direct proof of the alternating
+convergence with positive sum). Then the 42i corollary: a nontrivial zero is
+never real, `NontrivialZero s → s.im ≠ 0` - the converse of the proved
+`nontrivialZero_of_zero_im_ne` - because a real zero is either trivial or
+`1/2`-critical with `ζ(1/2) ≠ 0`.
