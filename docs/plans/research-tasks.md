@@ -760,3 +760,11 @@ for `0 < σ ≤ 1`. So the eta statement must be phrased as a sequential limit
 (`Tendsto (fun n ↦ Σ_{i<n} ...) atTop (𝓝 η)` with `η > 0`), not as a `tsum` -
 and the identity `η(σ) = (1 - 2^(1-σ))ζ(σ)` is only a `tsum` identity for
 `σ > 1`, needing continuation below.
+
+`exists_pos_alternating_limit` is now proved (in the tree): for `σ > 0` the
+alternating eta partial sums converge to some `η > 0`. Ingredients: `f i =
+(i+1)^(-σ)` is antitone to `0`, `Antitone.cauchySeq_alternating_series_of_tendsto_zero`
+gives convergence, and `Antitone.alternating_series_le_tendsto` gives
+`1 - 2^(-σ) ≤ η`, which is positive. What is still missing for
+`ζ(σ) ≠ 0` on `(0,1)` is the *identity* `η = (1 - 2^(1-σ))ζ(σ)` in that range,
+which is the continuation argument.

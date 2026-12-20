@@ -9431,6 +9431,50 @@ theorem rh_of_grh (h : GRH) {s : ℂ} (hs : FortyTwoI.Analytic.NontrivialZero s)
 
 end
 
+/-- The alternating eta series has a positive limit for `σ > 0`:
+    `0 < η` and `Σ_{i<n} (-1)^i (i+1)^(-σ) → η`. (For `0 < σ ≤ 1` it is only
+    conditionally convergent, so this is a sequential limit, not a `tsum`.) -/
+theorem exists_pos_alternating_limit {σ : ℝ} (hσ : 0 < σ) :
+    ∃ η : ℝ, 0 < η ∧ Tendsto (fun n : ℕ =>
+      ∑ i ∈ Finset.range n, (-1)^i * (((i : ℝ) + 1) ^ (-σ))) atTop (𝓝 η) := by
+  have hanti : Antitone fun i : ℕ => (((i : ℝ) + 1) ^ (-σ)) := by
+    intro m n hmn
+    have h1 : (0:ℝ) < (m : ℝ) + 1 := by positivity
+    have h2 : (0:ℝ) < (n : ℝ) + 1 := by positivity
+    have hmn' : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hmn
+    have h3 : ((m : ℝ) + 1) ^ σ ≤ ((n : ℝ) + 1) ^ σ :=
+      Real.rpow_le_rpow (by positivity) (by linarith) hσ.le
+    change (((n : ℝ) + 1) ^ (-σ)) ≤ (((m : ℝ) + 1) ^ (-σ))
+    rw [Real.rpow_neg h1.le, Real.rpow_neg h2.le]
+    exact (inv_le_inv₀ (by positivity : (0:ℝ) < ((n : ℝ) + 1) ^ σ)
+      (by positivity : (0:ℝ) < ((m : ℝ) + 1) ^ σ)).mpr h3
+  have hbase : Tendsto (fun i : ℕ => ((i : ℝ) + 1)) atTop atTop :=
+    tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
+  have hpow : Tendsto (fun i : ℕ => ((i : ℝ) + 1) ^ σ) atTop atTop :=
+    (tendsto_rpow_atTop hσ).comp hbase
+  have hten : Tendsto (fun i : ℕ => (((i : ℝ) + 1) ^ (-σ))) atTop (𝓝 0) := by
+    have h : (fun i : ℕ => (((i : ℝ) + 1) ^ (-σ))) = fun i : ℕ => (((i : ℝ) + 1) ^ σ)⁻¹ := by
+      funext i
+      rw [Real.rpow_neg (by positivity)]
+    rw [h]
+    exact hpow.inv_tendsto_atTop
+  have hcs := hanti.cauchySeq_alternating_series_of_tendsto_zero hten
+  obtain ⟨η, hη⟩ := cauchySeq_tendsto_of_complete hcs
+  refine ⟨η, ?_, hη⟩
+  have hle := hanti.alternating_series_le_tendsto hη 1
+  have hval : ∑ i ∈ Finset.range (2 * 1), (-1)^i * (((i : ℝ) + 1) ^ (-σ)) = 1 - 2 ^ (-σ) := by
+    rw [show (2 * 1 : ℕ) = 2 by norm_num, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_zero, Real.rpow_neg (by norm_num)]
+    norm_num
+    ring
+  rw [hval] at hle
+  have h2 : (2:ℝ) ^ (-σ) < 1 := by
+    rw [Real.rpow_neg (by norm_num), inv_lt_one_iff₀]
+    right
+    exact Real.one_lt_rpow (by norm_num) hσ
+  have h2p : (0:ℝ) < 2 ^ (-σ) := Real.rpow_pos_of_pos (by norm_num) _
+  linarith
+
 end StripGrowth
 
 section HadamardRectangle
