@@ -515,8 +515,8 @@ visible in the orbit-invariant coordinates, so 42i can express it.
 Status: numeric evidence only. Their theorem is GRH-conditional, so it cannot
 be an input to the barrier; proving the claim in Lean would need the cubic
 Gauss sum theory and the arcsine integral, neither of which is in reach. Keep
-as an experiment, not a dependency. The script is in the session log; rerun
-with a larger bound before trusting the ratios.
+as an experiment, not a dependency. The script is locked in at
+`scripts/cubic-gauss-address.py` (reproducible: `python3 scripts/cubic-gauss-address.py N`).
 
 Larger runs (same script, `N = 100000`: 4784 primes):
 
