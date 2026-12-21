@@ -26,7 +26,7 @@ The real quotient `(-1)/(-2) = 1/2` is verified true, while
 not null.
 
 This is claim-plane/status nomenclature, not a ζ/RH bridge. No analytic bridge
-is discharged; the repo-wide `h_pos_sign` `sorry` in `Analytic` remains.
+is discharged; the repo-wide `H_bridge` hypothesis in `Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.TruthStatus

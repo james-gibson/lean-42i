@@ -41,7 +41,10 @@ theorem two_pi_closure :
   rw [Complex.exp_pi_mul_I]
   ring
 
-/-- Alternative proof of `two_pi_closure` via `reactive_is_pi_offset`. -/
+/-- Alternative proof of `two_pi_closure` via `reactive_is_pi_offset`.
+
+    DUPLICATE of `two_pi_closure` - kept for version compatibility, not part of
+    the core loop. -/
 theorem two_pi_closure_via_offset :
     tickPhaseFactor .proactive + tickPhaseFactor .reactive = 0 := by
   rw [reactive_is_pi_offset]

@@ -1,5 +1,5 @@
 name = "lean-42i"
-version = "0.1.0"
+version = "0.42.0"
 defaultTargets = ["FortyTwoI"]
 
 [[require]]
@@ -9,3 +9,13 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "FortyTwoI"
+
+[[require]]
+name = "PrimeNumberTheoremAnd"
+git = "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd.git"
+rev = "471f10c8164d59ed782680c5cd5d884e632e43c9"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti.git"
+rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"

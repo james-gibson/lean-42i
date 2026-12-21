@@ -22,7 +22,7 @@ the ζ plane:
 This is a checked nomenclature layer, not a proof of ζ, RH, or a bridge between
 the 42i claim plane and the complex critical line. `realityRelation` is not the
 real axis; `rotation` is metadata, not a plane label. No analytic bridge is
-discharged; the repo-wide `h_pos_sign` `sorry` in `Analytic` remains.
+discharged; the repo-wide `H_bridge` hypothesis in `Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.Rotation

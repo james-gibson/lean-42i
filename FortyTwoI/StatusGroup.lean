@@ -14,7 +14,7 @@ The four 42i statuses form a commutative group under `mul`:
 
 This upgrades the 0.16.0 multiplication table from a table to a group. It is a
 finite claim-plane algebra target, independent of ζ and RH. No analytic bridge
-is discharged; the repo-wide `h_pos_sign` `sorry` in `Analytic` remains.
+is discharged; the repo-wide `H_bridge` hypothesis in `Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.StatusGroup

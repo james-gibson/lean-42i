@@ -1,0 +1,22 @@
+import FortyTwoI.TensorWeb
+
+/-- One receipt for the tensor-web layer: every checked theorem is used here,
+    so a single axiom inspection covers the file. -/
+theorem tensor_web_receipt : True := by
+  have _ := @FortyTwoI.TensorWeb.KleinWeb.r_invol
+  have _ := @FortyTwoI.TensorWeb.chi_mul_self
+  have _ := @FortyTwoI.TensorWeb.comp_apply
+  have _ := @FortyTwoI.TensorWeb.comp_sum
+  have _ := @FortyTwoI.TensorWeb.comp_of_invariant
+  have _ := @FortyTwoI.TensorWeb.comp_comp
+  have _ := @FortyTwoI.TensorWeb.comp_precomp_r
+  have _ := @FortyTwoI.TensorWeb.comp_precomp_c
+  have _ := @FortyTwoI.TensorWeb.comp_precomp_r_c
+  have _ := @FortyTwoI.TensorWeb.comp_precomp_c_r
+  have _ := @FortyTwoI.TensorWeb.comp_precomp_r_r
+  have _ := @FortyTwoI.TensorWeb.planeWeb
+  have _ := @FortyTwoI.TensorWeb.wobbleFun
+  have _ := @FortyTwoI.TensorWeb.wobble_comp
+  trivial
+
+#print axioms tensor_web_receipt

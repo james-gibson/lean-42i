@@ -48,9 +48,13 @@ def complement3 (s : Status) : Status :=
 def complement4 (s : Status) : Status :=
   TickRotation.complement (TickRotation.complement (TickRotation.complement (TickRotation.complement s)))
 
+/-- DUPLICATE of `FortyTwoI.NegativeZero.posZero_status` - kept for version
+    compatibility, not part of the core loop. -/
 theorem posZero_status : posZero.status = .verifiedTrue := rfl
+/-- DUPLICATE of `FortyTwoI.NegativeZero.negZero_status`. -/
 theorem negZero_status : negZero.status = .verifiedFalse := rfl
 theorem posZero_magnitude : posZero.magnitude = 0 := rfl
+/-- DUPLICATE of `FortyTwoI.NegativeZero.negZero_magnitude`. -/
 theorem negZero_magnitude : negZero.magnitude = 0 := rfl
 theorem posZero_ne_negZero : posZero ≠ negZero := Ne.symm negZero_ne_posZero
 
@@ -136,10 +140,10 @@ structure ZeroSplitLayer : Prop where
   mirror4_half : (InversionPosture.invert4 (1 / 2 : ℂ)).re = 1 / 2
 
 theorem zero_split_posture : ZeroSplitLayer where
-  posZero_status := posZero_status
-  negZero_status := negZero_status
+  posZero_status := FortyTwoI.NegativeZero.posZero_status
+  negZero_status := FortyTwoI.NegativeZero.negZero_status
   posZero_magnitude := posZero_magnitude
-  negZero_magnitude := negZero_magnitude
+  negZero_magnitude := FortyTwoI.NegativeZero.negZero_magnitude
   posZero_ne_negZero := posZero_ne_negZero
   posZero_register := posZero_register
   negZero_register := negZero_register

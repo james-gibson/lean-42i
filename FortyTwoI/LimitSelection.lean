@@ -19,7 +19,7 @@ does not force that choice.
 
 This is a checked limit component, not a bridge to ζ or BSD. It does not
 formalize L-functions, ranks, BSD, or Faltings, and it discharges no analytic
-bridge. The repo-wide `h_pos_sign` `sorry` in `Analytic` remains.
+bridge. The repo-wide `H_bridge` hypothesis in `Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.LimitSelection

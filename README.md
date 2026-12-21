@@ -1,8 +1,8 @@
 # lean-42i — the Lean scaffold
 
 A Lean 4 scaffold for the 42i proof effort. The abstract interface is recordable as a
-conditional version; the analytic target has one remaining `sorry`, `h_pos_sign`, and the ledger
-refuses that draft.
+conditional version; the analytic target is stated conditionally on `H_bridge` (a hypothesis,
+not a `sorry`), and the ledger refuses that draft.
 
 The ledger that records verified versions is [james-gibson/42i](https://github.com/james-gibson/42i)
 at <https://james-gibson.github.io/42i/>. This repository produces the receipt; the ledger decides
@@ -27,7 +27,7 @@ remains unproved by the ledger's own receipt standard.
 - **`Analytic.lean` states the target** — mathlib's `riemannZeta`, the critical strip, and the
   ledger target's exact theorem. The target theorem is proved from the split `H_pos`: the
   bridge `H_bridge` (folded-charge agreement forces the one-sided sign) and the
-  functional-equation `H_zero_symmetry`. `h_bridge` is `sorry`; `h_zero_symmetry`, the
+  functional-equation `H_zero_symmetry`. `H_bridge` is an unproved hypothesis (no `sorry`); `h_zero_symmetry`, the
   assemblies `h_pos_sign_of_bridge` and `h_pos_of_parts` are proved. The receipt is a
   `draft`, and the ledger's `add-version` refuses it.
 - **The target is not proved.** The bridge is open; the analytic statement is pinned.
@@ -65,7 +65,7 @@ it.
 The per-point calculations are Lean theorems now: `wobble_on_line`, `wobble_fault`, and
 `h_pos_limit` (`H_pos` ⇒ the wobble tends to zero along any sequence of zeros). The involution
 `wobble_one_sub` (`s ↦ 1 - s` preserves the wobble) and `h_zero_symmetry` are proved too. They
-are `sorry`-free; `h_bridge` is the remaining `sorry`.
+are `sorry`-free, and so is the rest of the tree: `H_bridge` is a hypothesis, not a `sorry`.
 
 ## Verified 42i checks (RH not required)
 
@@ -82,7 +82,7 @@ bash scripts/check-42i.sh
 The checker rejects `sorryAx`, `native_decide`, and `UNPARSED` in `Check42i` output.
 It does **not** require `h_pos_sign`, `h_pos`, `riemann_invariance_42i`, `H_bridge`, `H_cal`,
 external `RiemannHypothesis`, or Riemann Hypothesis. **Conditional checks are not unconditional
-`42i` or RH proof; `h_bridge` remains `sorry`.** Full `FortyTwoI/Check.lean` separately checks
+`42i` or RH proof; `H_bridge` remains unproved in this repository.** Full `FortyTwoI/Check.lean` separately checks
 the target and may report `sorryAx`; failure there does not invalidate checked components.
 
 ## What is here
@@ -90,7 +90,7 @@ the target and may report `sorryAx`; failure there does not invalidate checked c
 | Path | What it is |
 | --- | --- |
 | `FortyTwoI/Basic.lean` | the abstract interface (`H_pos`, `H_cal`, `riemann_invariance_42i`), the `LocalZeroAnchor` and `OrdinalCoherence` primitives, and the `isotope#9` one-way tests |
-| `FortyTwoI/Analytic.lean` | the exact target on `riemannZeta`, with the one `sorry` on `h_bridge` |
+| `FortyTwoI/Analytic.lean` | the exact target on `riemannZeta`, stated conditionally on `H_bridge` (no `sorry`) |
 | `FortyTwoI/Check.lean` | `#check` and `#print axioms` for the receipt |
 | `statement.txt` | the exact analytic theorem statement the draft receipt pins |
 | `statement-interface.txt` | the abstract interface statement the conditional receipt pins |
@@ -116,9 +116,10 @@ than hours.
 
 ## What is missing
 
-1. **Prove the remaining part.** `h_pos_sign` is the one-sided half; `h_zero_symmetry` and
-   `h_pos_of_parts` already supply the rest. The 42i side must derive the one-sided sign from the
-   folded charges, not from the analytic shadow `|Re(s) - 1/2|`.
+1. **Prove the remaining part.** `H_bridge` is the one-sided half; `h_pos_sign` follows from it
+   (`h_pos_sign_of_bridge`), and `h_zero_symmetry` and `h_pos_of_parts` supply the rest. The 42i
+   side must derive the one-sided sign from the folded charges, not from the analytic shadow
+   `|Re(s) - 1/2|`.
 2. **Keep the abstract interface recordable.** `Basic.lean` is the conditional skeleton with no
    `sorry`; it is the version the ledger can record as conditional.
 3. **Calibrate `H_cal`.** The weight table is hand-chosen; the calibration is open.
@@ -152,7 +153,7 @@ conditional skeleton version is labelled as such; the RH target stays unproved.
 
 ## What this does not prove
 
-It does not prove RH, and it does not prove `H_pos`. `h_pos_sign` remains a `sorry`; the abstract
-theorem is the conditional interface. RH itself is proved externally by the Alpöge–Claude Lean
-release; this repository is the 42i alternative. The ledger target remains unproved until a
+It does not prove `H_pos`: the abstract theorem is the conditional interface, and `H_bridge` is
+an unproved hypothesis here (there is no `sorry` in the tree). RH itself is proved externally by
+the Alpöge–Claude Lean release; this repository is the 42i alternative. The ledger target remains unproved until a
 `sorry`-free proof of the exact statement lands.

@@ -1,0 +1,6 @@
+import FortyTwoI.QuarterTurn
+
+#print axioms FortyTwoI.QuarterTurn.quarterTurn_linear
+#print axioms FortyTwoI.QuarterTurn.no_quarterTurn_preserves_strip
+#print axioms FortyTwoI.QuarterTurn.antiaffine_not_quarter
+#print axioms FortyTwoI.QuarterTurn.no_quarterTurn_via_inverse_universe

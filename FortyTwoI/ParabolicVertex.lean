@@ -19,7 +19,7 @@ that stationary point the real coordinate is exactly `1/2` for either sign.
 `ParabolicCarrier.calibrated` and `cancellationHolds` are unconstrained `Prop`s
 and `h_bridge` is the only route from them to `ParadoxicalStationary`. No
 discharge of `h_bridge` is claimed. No rendered / verified / RH / verified-target
-claim. Repo-wide `h_pos_sign` `sorry` in `Analytic` remains.
+claim. Repo-wide `H_bridge` hypothesis in `Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.ParabolicVertex

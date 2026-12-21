@@ -19,7 +19,7 @@ A neutral coordinate model of the `1`/`2` window:
 The reflections are geometric real-part maps, **not** the analytic functional
 equations of ζ or BSD. This module does not formalize L-functions, ranks, BSD,
 or Faltings' theorem, and it claims none of them. No analytic bridge is
-discharged; the repo-wide `h_pos_sign` `sorry` in `Analytic` remains.
+discharged; the repo-wide `H_bridge` hypothesis in `Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.CoordinateWindow
