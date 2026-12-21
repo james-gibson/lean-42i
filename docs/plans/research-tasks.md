@@ -1096,3 +1096,13 @@ a duplicate. It has the same name and conclusion text as
 `Analytic.h_zero_symmetry`, but a different `H_zero_symmetry` - over
 `NontrivialZetaZero` (three fields) rather than `NontrivialZero`. They share a
 name, not a statement.
+
+### The tensor web, second wave: the same web in the multiplicative frame
+
+`mulWeb` is the *same* `KleinWeb` with `r := z ↦ z⁻¹` and `c := z ↦ conj z` -
+exactly the generators of `MulOrbit` - so one web covers both frames. On the
+unit circle the two generators coincide (`inv_eq_star_of_norm_one`). The address
+coordinates then sit in different character components: `log ‖z‖` is odd under
+inversion and even under conjugation (`comp_mulWeb_log`), while `z.re / ‖z‖` is
+invariant under the whole web (`comp_mulWeb_cos`). So the multiplicative address
+is a tensor of specific characters, not an arbitrary pair.

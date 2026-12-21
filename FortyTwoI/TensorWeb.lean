@@ -1,4 +1,5 @@
 import FortyTwoI.Plane
+import Mathlib
 
 /-!
 # The tensor web of the wobble
@@ -170,5 +171,67 @@ theorem wobble_comp (εr εc : Bool) :
     unfold wobbleFun
     rw [show planeWeb.c x = starRingEnd ℂ x from rfl]
     simp [FortyTwoI.Plane.Wobble, FortyTwoI.Plane.signedDeparture]
+
+/-- The multiplicative Klein web: inversion and conjugation on `ℂ` - the same
+    group as `planeWeb`, with `z ↦ z⁻¹` in place of `s ↦ 1 - s`. -/
+noncomputable def mulWeb : KleinWeb where
+  r := fun z => z⁻¹
+  c := fun z => starRingEnd ℂ z
+  r_invol := fun z => inv_inv z
+  c_invol := fun z => star_star z
+  commute := fun z => (map_inv₀ (starRingEnd ℂ) z).symm
+
+/-- On the unit circle the two generators coincide: inversion is conjugation. -/
+theorem inv_eq_star_of_norm_one {z : ℂ} (hz : ‖z‖ = 1) : z⁻¹ = starRingEnd ℂ z := by
+  rw [inv_def, ← Complex.sq_norm z, hz]
+  norm_num
+
+/-- The log coordinate is odd under inversion and even under conjugation: it
+    lives in the `(odd, even)` character component of the web. -/
+theorem comp_mulWeb_log (εr εc : Bool) :
+    comp mulWeb εr εc (fun z : ℂ => (Real.log ‖z‖ : ℂ)) =
+      (if εr = false ∧ εc = true then (fun z : ℂ => (Real.log ‖z‖ : ℂ)) else 0) := by
+  funext z
+  have h1 : (Real.log ‖mulWeb.c z‖ : ℂ) = (Real.log ‖z‖ : ℂ) := by
+    rw [show mulWeb.c z = starRingEnd ℂ z from rfl, Complex.norm_conj]
+  have h2 : (Real.log ‖mulWeb.r z‖ : ℂ) = -(Real.log ‖z‖ : ℂ) := by
+    rw [show mulWeb.r z = z⁻¹ from rfl]
+    rcases eq_or_ne z 0 with h | h
+    · simp [h]
+    · rw [norm_inv, Real.log_inv]
+      push_cast
+      ring
+  have h3 : (Real.log ‖mulWeb.r (mulWeb.c z)‖ : ℂ) = -(Real.log ‖z‖ : ℂ) := by
+    rw [show mulWeb.r (mulWeb.c z) = (starRingEnd ℂ z)⁻¹ from rfl]
+    rcases eq_or_ne z 0 with h | h
+    · simp [h]
+    · rw [norm_inv, Complex.norm_conj, Real.log_inv]
+      push_cast
+      ring
+  rw [comp_apply, h1, h2, h3]
+  cases εr <;> cases εc <;> simp [chi] <;> ring
+
+/-- The cosine coordinate is invariant under the whole web: it is the trivial
+    character component. -/
+theorem comp_mulWeb_cos (εr εc : Bool) :
+    comp mulWeb εr εc (fun z : ℂ => (z.re / ‖z‖ : ℂ)) =
+      (if εr = true ∧ εc = true then (fun z : ℂ => (z.re / ‖z‖ : ℂ)) else 0) := by
+  funext z
+  have key : ∀ t : ℂ, ((t⁻¹).re / ‖t⁻¹‖ : ℝ) = t.re / ‖t‖ := by
+    intro t
+    rcases eq_or_ne t 0 with h | h
+    · simp [h]
+    · rw [norm_inv, inv_re, ← Complex.sq_norm t]
+      have ht : (0:ℝ) < ‖t‖ := norm_pos_iff.mpr h
+      field_simp
+  have h1 : ((mulWeb.c z).re / ‖mulWeb.c z‖ : ℂ) = (z.re / ‖z‖ : ℂ) := by
+    rw [show mulWeb.c z = starRingEnd ℂ z from rfl, conj_re, Complex.norm_conj]
+  have h2 : ((mulWeb.r z).re / ‖mulWeb.r z‖ : ℂ) = (z.re / ‖z‖ : ℂ) := by
+    rw [show mulWeb.r z = z⁻¹ from rfl, ← Complex.ofReal_div, ← Complex.ofReal_div, key z]
+  have h3 : ((mulWeb.r (mulWeb.c z)).re / ‖mulWeb.r (mulWeb.c z)‖ : ℂ) = (z.re / ‖z‖ : ℂ) := by
+    rw [show mulWeb.r (mulWeb.c z) = (starRingEnd ℂ z)⁻¹ from rfl, ← Complex.ofReal_div,
+      ← Complex.ofReal_div, key, conj_re, Complex.norm_conj]
+  rw [comp_apply, h1, h2, h3]
+  cases εr <;> cases εc <;> simp [chi] <;> ring
 
 end FortyTwoI.TensorWeb
