@@ -810,3 +810,26 @@ So the item is genuinely a small project, not a single lemma.
   `nontrivialZero_of_zero_im_ne`.
 
 So the real zeros of `ζ` are exactly the trivial ones, and the task is closed.
+
+## The axis point `1/2` - locked, and not an RH claim
+
+`1/2` is the centre of the address: the fixed point of the reflection
+`s ↦ 1 - s`, the null of the wobble, the singleton orbit of the Klein group,
+the null ordinal state - and, newly, not a zero of `ζ`. These are theorems
+about the point itself, independent of any statement about where the zeros
+are:
+
+| fact | theorem |
+| --- | --- |
+| fixed by the reflection | `reflect_half` |
+| the *unique* fixed point | `reflect_eq_self_iff : Plane.reflect s = s ↔ s = 1/2` |
+| singleton Klein orbit | `kleinOrbit_half : kleinOrbit (1/2) = {1/2}` |
+| null ordinal reading | `ordinalState_half : ordinalState (1/2) = .null` |
+| not a zero of `ζ` | `riemannZeta_ne_zero_at_half` |
+| `Γ(1/2) = √π` | `Gamma_half` (already in the tree) |
+
+None of these is RH and none implies it: they pin what `1/2` *is* in the
+plane, not where the nontrivial zeros lie. `ζ(1/2) ≠ 0` is the one that the
+eta work newly made unconditional (`riemannZeta_ne_zero_of_mem_Ioo` at the
+centre); the rest were already true and are now declared together so the
+centre has its own receipt.

@@ -10825,4 +10825,40 @@ theorem NontrivialZero.im_ne_zero {ρ : ℂ} (hρ : FortyTwoI.Analytic.Nontrivia
 
 end Eta
 
+section Axis
+
+/-- `1/2` is fixed by the reflection `s ↦ 1 - s`. -/
+theorem reflect_half : FortyTwoI.Plane.reflect (1 / 2) = 1 / 2 := by
+  unfold FortyTwoI.Plane.reflect
+  norm_num
+
+/-- `1/2` is the unique fixed point of the reflection: it is the centre of the plane. -/
+theorem reflect_eq_self_iff (s : ℂ) : FortyTwoI.Plane.reflect s = s ↔ s = 1 / 2 := by
+  unfold FortyTwoI.Plane.reflect
+  constructor
+  · intro h
+    have h2 : (2 : ℂ) * s = 1 := by linear_combination -h
+    rw [eq_div_iff (by norm_num : (2 : ℂ) ≠ 0), mul_comm]
+    exact h2
+  · rintro rfl
+    norm_num
+
+/-- The orbit of `1/2` under the Klein group is the singleton: nothing is left to
+    tumble at the centre. -/
+theorem kleinOrbit_half : FortyTwoI.ConjugateWaveClosure.kleinOrbit (1 / 2) = {1 / 2} :=
+  (FortyTwoI.ConjugateWaveClosure.kleinOrbit_singleton_iff _).mpr rfl
+
+/-- The 42i ordinal reading of `1/2` is `null`: the axis point is the null state. -/
+theorem ordinalState_half : FortyTwoI.Plane.ordinalState (1 / 2) = .null := by
+  unfold FortyTwoI.Plane.ordinalState FortyTwoI.Plane.Wobble FortyTwoI.Plane.signedDeparture
+  norm_num
+
+/-- `ζ(1/2) ≠ 0`: the centre of the strip is not a zero. This is a statement about
+    the point `1/2` itself, unconditional and independent of RH. -/
+theorem riemannZeta_ne_zero_at_half : riemannZeta (1 / 2) ≠ 0 := by
+  simpa using riemannZeta_ne_zero_of_mem_Ioo (σ := 1 / 2)
+    (by norm_num) (by norm_num)
+
+end Axis
+
 end FortyTwoI.WobbleBridge
