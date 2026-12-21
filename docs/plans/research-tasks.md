@@ -788,3 +788,25 @@ Two pieces of infrastructure are not at the pin:
    `log 2`), which needs `(exp u - 1)/u` entire.
 
 So the item is genuinely a small project, not a single lemma.
+
+**Done.** The eta identity is complete in the tree:
+
+- `etaPairTerm` / `etaPairSeries` - the paired series `Σ_k [(2k+1)^(-s) - (2k+2)^(-s)]`,
+  absolutely convergent for `re s > 0` (`summable_etaPairTerm`, via the mean-value
+  bound `norm_cpow_sub_cpow_succ_le`);
+- `differentiableOn_etaPairSeries` - analytic on `re s > 0`
+  (`differentiableOn_tsum_of_summable_norm` on balls, since `‖s‖` is not bounded on
+  the whole half-plane);
+- `etaPairSeries_eq_zeta` - equals `(1 - 2^(1-s)) ζ(s)` for `re s > 1`
+  (even/odd split `tsum_even_add_odd`, `ζ(s) = Σ (n+1)^(-s)`);
+- `etaPairSeries_eq_zeta_of_pos` - the same on `re s > 0`, `s ≠ 1`, by the identity
+  theorem on the convex half-plane for `(s-1)η` and `(1-2^(1-s))·riemannZeta₁`
+  (`riemannZeta₁` is Mathlib's entire completion of `(s-1)ζ`, so no removable-point
+  work is needed);
+- `etaPairSeries_ofReal_ne_zero` - at real `σ > 0` the paired series is a positive
+  real (`hterm` casts each term, the alternating limit is positive);
+- `riemannZeta_ne_zero_of_mem_Ioo` - `ζ(σ) ≠ 0` for `0 < σ < 1` (indeed `ζ(σ) < 0`);
+- `NontrivialZero.im_ne_zero` - a nontrivial zero is never real, the converse of
+  `nontrivialZero_of_zero_im_ne`.
+
+So the real zeros of `ζ` are exactly the trivial ones, and the task is closed.

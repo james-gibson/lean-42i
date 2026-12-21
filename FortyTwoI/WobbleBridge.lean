@@ -10470,4 +10470,359 @@ theorem exists_unique_gaussian_cell (s : ℂ) :
   · rintro g ⟨⟨m', n', rfl⟩, hm', hn'⟩
     rw [hmu m' (by simpa using hm'), hnu n' (by simpa using hn')]
 
+section Eta
+
+open Complex Set Filter Asymptotics Bornology
+open scoped Topology Pointwise
+
+/-- The paired alternating eta term `(2k+1)^(-s) - (2k+2)^(-s)`. The pairing is what
+    makes the series absolutely convergent for `re s > 0`. -/
+noncomputable def etaPairTerm (k : ℕ) (s : ℂ) : ℂ :=
+  (((2 * k + 1 : ℕ) : ℂ) ^ (-s)) - (((2 * k + 2 : ℕ) : ℂ) ^ (-s))
+
+/-- The paired alternating eta series `Σ_k [(2k+1)^(-s) - (2k+2)^(-s)]`, equal to
+    `Σ_n (-1)^(n-1) n^(-s)` when the latter converges. -/
+noncomputable def etaPairSeries (s : ℂ) : ℂ := ∑' k, etaPairTerm k s
+
+/-- A difference of consecutive Dirichlet monomials is bounded by `‖s‖` times the
+    lower base to the `-re s - 1` (mean value theorem along the real segment). -/
+theorem norm_cpow_sub_cpow_succ_le {s : ℂ} (hs : 0 < s.re) {a : ℕ} (ha : 1 ≤ a) :
+    ‖(a : ℂ) ^ (-s) - ((a + 1 : ℕ) : ℂ) ^ (-s)‖ ≤ ‖s‖ * (a : ℝ) ^ (-s.re - 1) := by
+  have ha0 : (0 : ℝ) < a := by exact_mod_cast ha
+  have hderiv : ∀ x ∈ Set.Icc (a : ℝ) ((a : ℝ) + 1),
+      HasDerivWithinAt (fun t : ℝ => (t : ℂ) ^ (-s))
+        ((-s) * (x : ℂ) ^ (-s - 1)) (Set.Icc (a : ℝ) ((a : ℝ) + 1)) x := by
+    intro x hx
+    have hx0 : (0 : ℝ) < x := lt_of_lt_of_le ha0 hx.1
+    have hs0 : s ≠ 0 := by intro h; rw [h] at hs; simp at hs
+    exact (hasDerivAt_ofReal_cpow_const hx0.ne' (neg_ne_zero.mpr hs0)).hasDerivWithinAt
+  have hbound : ∀ x ∈ Set.Ico (a : ℝ) ((a : ℝ) + 1),
+      ‖(-s) * (x : ℂ) ^ (-s - 1)‖ ≤ ‖s‖ * (a : ℝ) ^ (-s.re - 1) := by
+    intro x hx
+    have hx0 : (0 : ℝ) < x := lt_of_lt_of_le ha0 hx.1
+    have hxa : (a : ℝ) ≤ x := hx.1
+    rw [norm_mul, norm_neg, Complex.norm_cpow_eq_rpow_re_of_pos hx0, sub_re, one_re, neg_re]
+    refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg s)
+    exact Real.rpow_le_rpow_of_nonpos ha0 hxa (by linarith)
+  have h := norm_image_sub_le_of_norm_deriv_le_segment' (a := (a : ℝ)) (b := (a : ℝ) + 1)
+    (f := fun t : ℝ => (t : ℂ) ^ (-s)) (f' := fun x => (-s) * (x : ℂ) ^ (-s - 1))
+    (C := ‖s‖ * (a : ℝ) ^ (-s.re - 1)) hderiv hbound ((a : ℝ) + 1) ⟨by linarith, le_refl _⟩
+  rw [show ((a : ℝ) + 1) - (a : ℝ) = 1 by ring, mul_one] at h
+  have h1 : ((a : ℝ) : ℂ) = (a : ℂ) := Complex.ofReal_natCast a
+  have h2 : (((a : ℝ) + 1 : ℝ) : ℂ) = ((a + 1 : ℕ) : ℂ) := by push_cast; ring
+  rw [h1, h2, norm_sub_rev] at h
+  exact h
+
+/-- Termwise bound for the paired eta series. -/
+theorem norm_etaPairTerm_le {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
+    ‖etaPairTerm k s‖ ≤ ‖s‖ * (((2 * k + 1 : ℕ) : ℝ) ^ (-s.re - 1)) := by
+  have ha : (1 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) := by
+    have : (1 : ℕ) ≤ 2 * k + 1 := by omega
+    exact_mod_cast this
+  have h := norm_cpow_sub_cpow_succ_le (s := s) hs (a := 2 * k + 1) (by omega)
+  rw [show 2 * k + 1 + 1 = 2 * k + 2 by omega] at h
+  unfold etaPairTerm
+  exact h
+
+/-- `Σ_k (2k+1)^(-p)` converges for `p > 1`. -/
+theorem summable_odd_nat_rpow {p : ℝ} (hp : 1 < p) :
+    Summable fun k : ℕ => (((2 * k + 1 : ℕ) : ℝ) ^ (-p)) := by
+  have h1 : Summable fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ p :=
+    Real.summable_one_div_nat_rpow.mpr hp
+  have h2 : Summable fun n : ℕ => (1 : ℝ) / ((n + 1 : ℕ) : ℝ) ^ p := by
+    simpa using (summable_nat_add_iff (f := fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ p) 1).mpr h1
+  apply h2.of_nonneg_of_le
+  · intro k
+    positivity
+  · intro k
+    have hk : (0 : ℝ) < ((2 * k + 1 : ℕ) : ℝ) := by positivity
+    have hkn : ((k + 1 : ℕ) : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) := by
+      have : (k + 1 : ℕ) ≤ 2 * k + 1 := by omega
+      exact_mod_cast this
+    have hk1 : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
+    rw [show ((2 * k + 1 : ℕ) : ℝ) ^ (-p) = 1 / ((2 * k + 1 : ℕ) : ℝ) ^ p by
+      rw [Real.rpow_neg hk.le, one_div]]
+    exact one_div_le_one_div_of_le (by positivity) (Real.rpow_le_rpow hk1.le hkn (by linarith : 0 ≤ p))
+
+/-- The paired eta series is absolutely convergent for `re s > 0`. -/
+theorem summable_etaPairTerm {s : ℂ} (hs : 0 < s.re) :
+    Summable fun k => etaPairTerm k s := by
+  have hodd : Summable fun k : ℕ => (((2 * k + 1 : ℕ) : ℝ) ^ (-s.re - 1)) := by
+    have hodd := summable_odd_nat_rpow (p := s.re + 1) (by linarith)
+    have h : (fun k : ℕ => (((2 * k + 1 : ℕ) : ℝ) ^ (-s.re - 1)))
+        = fun k : ℕ => (((2 * k + 1 : ℕ) : ℝ) ^ (-(s.re + 1))) := by
+      funext k
+      rw [show -s.re - 1 = -(s.re + 1) by ring]
+    rw [h]
+    exact hodd
+  have hdom : Summable fun k : ℕ => ‖s‖ * (((2 * k + 1 : ℕ) : ℝ) ^ (-s.re - 1)) :=
+    hodd.mul_left ‖s‖
+  exact Summable.of_norm_bounded (f := fun k => etaPairTerm k s)
+    (g := fun k => ‖s‖ * (((2 * k + 1 : ℕ) : ℝ) ^ (-s.re - 1))) hdom
+    (fun k => norm_etaPairTerm_le hs k)
+
+/-- Each paired eta term is entire in `s`. -/
+theorem differentiableAt_etaPairTerm (k : ℕ) (s : ℂ) :
+    DifferentiableAt ℂ (etaPairTerm k) s := by
+  unfold etaPairTerm
+  apply DifferentiableAt.sub
+  · exact DifferentiableAt.const_cpow (differentiableAt_id (x := s)).neg
+      (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+  · exact DifferentiableAt.const_cpow (differentiableAt_id (x := s)).neg
+      (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+
+/-- The paired eta series is analytic in the half-plane `re s > 0`. -/
+theorem differentiableAt_etaPairSeries {s₀ : ℂ} (hs₀ : 0 < s₀.re) :
+    DifferentiableAt ℂ etaPairSeries s₀ := by
+  set r : ℝ := s₀.re / 2 with hrdef
+  have hr : 0 < r := by positivity
+  have hball : Metric.ball s₀ r ⊆ {s : ℂ | r < s.re} := by
+    intro w hw
+    have h2 : ‖w - s₀‖ < r := by simpa [dist_eq_norm] using Metric.mem_ball.mp hw
+    have h1 : |(w - s₀).re| ≤ ‖w - s₀‖ := Complex.abs_re_le_norm _
+    have h3 : (w - s₀).re = w.re - s₀.re := by simp
+    have h4 := abs_le.mp h1
+    simp only [Set.mem_setOf_eq]
+    have : s₀.re - r = r := by rw [hrdef]; ring
+    linarith [h4.1, h4.2]
+  have hnorm : ∀ w ∈ Metric.ball s₀ r, ‖w‖ ≤ ‖s₀‖ + r := by
+    intro w hw
+    have h2 : ‖w - s₀‖ < r := by simpa [dist_eq_norm] using Metric.mem_ball.mp hw
+    calc ‖w‖ = ‖s₀ + (w - s₀)‖ := by ring_nf
+      _ ≤ ‖s₀‖ + ‖w - s₀‖ := norm_add_le _ _
+      _ ≤ ‖s₀‖ + r := by linarith
+  have hu : Summable fun k : ℕ => (‖s₀‖ + r) * (((2 * k + 1 : ℕ) : ℝ) ^ (-r - 1)) := by
+    have hodd : Summable fun k : ℕ => (((2 * k + 1 : ℕ) : ℝ) ^ (-r - 1)) := by
+      have hodd := summable_odd_nat_rpow (p := r + 1) (by linarith)
+      have h : (fun k : ℕ => (((2 * k + 1 : ℕ) : ℝ) ^ (-r - 1)))
+          = fun k : ℕ => (((2 * k + 1 : ℕ) : ℝ) ^ (-(r + 1))) := by
+        funext k
+        rw [show -r - 1 = -(r + 1) by ring]
+      rw [h]
+      exact hodd
+    exact hodd.mul_left (‖s₀‖ + r)
+  have hdiff : DifferentiableOn ℂ etaPairSeries (Metric.ball s₀ r) := by
+    apply differentiableOn_tsum_of_summable_norm
+      (u := fun k : ℕ => (‖s₀‖ + r) * (((2 * k + 1 : ℕ) : ℝ) ^ (-r - 1)))
+      hu _ Metric.isOpen_ball
+    · intro k w hw
+      have hwr : r < w.re := hball hw
+      have hw0 : 0 < w.re := lt_trans hr hwr
+      refine (norm_etaPairTerm_le hw0 k).trans ?_
+      have hbase : (1 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) := by
+        have : (1 : ℕ) ≤ 2 * k + 1 := by omega
+        exact_mod_cast this
+      have hexp : -w.re - 1 ≤ -r - 1 := by linarith
+      have hb : (((2 * k + 1 : ℕ) : ℝ) ^ (-w.re - 1)) ≤ (((2 * k + 1 : ℕ) : ℝ) ^ (-r - 1)) :=
+        Real.rpow_le_rpow_of_exponent_le hbase hexp
+      have hw' : ‖w‖ ≤ ‖s₀‖ + r := hnorm w hw
+      exact mul_le_mul hw' hb (by positivity) (by positivity)
+    · intro k w hw
+      exact (differentiableAt_etaPairTerm k w).differentiableWithinAt
+  exact hdiff.differentiableAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hr))
+
+/-- The paired eta series is differentiable in the half-plane `re s > 0`. -/
+theorem differentiableOn_etaPairSeries :
+    DifferentiableOn ℂ etaPairSeries {s : ℂ | 0 < s.re} :=
+  fun _s hs => (differentiableAt_etaPairSeries hs).differentiableWithinAt
+
+
+/-- The Dirichlet series of zeta as a sum of the monomials `(n+1)^(-s)`. -/
+theorem tsum_cpow_add_one_eq_riemannZeta {s : ℂ} (hs : 1 < s.re) :
+    (∑' n : ℕ, ((n : ℂ) + 1) ^ (-s)) = riemannZeta s := by
+  rw [zeta_eq_tsum_one_div_nat_add_one_cpow hs]
+  congr 1 with n
+  rw [Complex.cpow_neg, inv_eq_one_div]
+
+/-- The Dirichlet monomials `(n+1)^(-s)` are summable for `re s > 1`. -/
+theorem summable_cpow_add_one {s : ℂ} (hs : 1 < s.re) :
+    Summable fun n : ℕ => ((n : ℂ) + 1) ^ (-s) := by
+  have hg : Summable fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1) ^ s.re := by
+    have h1 : Summable fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ s.re :=
+      Real.summable_one_div_nat_rpow.mpr hs
+    have h2 : Summable fun n : ℕ => (1 : ℝ) / ((n + 1 : ℕ) : ℝ) ^ s.re := by
+      simpa using (summable_nat_add_iff (f := fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ s.re) 1).mpr h1
+    simpa [Nat.cast_add, Nat.cast_one] using h2
+  refine Summable.of_norm_bounded (g := fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1) ^ s.re) hg ?_
+  intro n
+  have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  have hcast : ((n : ℂ) + 1) = (((n : ℝ) + 1 : ℝ) : ℂ) := by push_cast; ring
+  rw [hcast, Complex.norm_cpow_eq_rpow_re_of_pos hn, Complex.neg_re,
+    Real.rpow_neg hn.le, one_div]
+
+/-- The paired eta series equals `(1 - 2^(1-s)) ζ(s)` on `re s > 1`. -/
+theorem etaPairSeries_eq_zeta {s : ℂ} (hs : 1 < s.re) :
+    etaPairSeries s = (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s := by
+  have hsum := summable_cpow_add_one hs
+  have heven : Summable fun k : ℕ => (((2 * k : ℕ) : ℂ) + 1) ^ (-s) :=
+    hsum.comp_injective (f := fun n : ℕ => ((n : ℂ) + 1) ^ (-s))
+      (i := fun k : ℕ => 2 * k) (mul_right_injective₀ (by norm_num))
+  have hodd : Summable fun k : ℕ => (((2 * k + 1 : ℕ) : ℂ) + 1) ^ (-s) :=
+    hsum.comp_injective (f := fun n : ℕ => ((n : ℂ) + 1) ^ (-s))
+      (i := fun k : ℕ => 2 * k + 1)
+      (fun a b h => mul_right_injective₀ (by norm_num) (Nat.succ.inj h))
+  have hsplit := tsum_even_add_odd (f := fun n : ℕ => ((n : ℂ) + 1) ^ (-s)) heven hodd
+  have hodd_eq : (∑' k : ℕ, (((2 * k + 1 : ℕ) : ℂ) + 1) ^ (-s))
+      = (2 : ℂ) ^ (-s) * riemannZeta s := by
+    have hterm : ∀ k : ℕ, (((2 * k + 1 : ℕ) : ℂ) + 1) ^ (-s)
+        = (2 : ℂ) ^ (-s) * (((k : ℕ) : ℂ) + 1) ^ (-s) := by
+      intro k
+      have hcast : ((2 * k + 1 : ℕ) : ℂ) + 1 = ((2 : ℕ) : ℂ) * ((k + 1 : ℕ) : ℂ) := by
+        push_cast; ring
+      rw [hcast, Complex.natCast_mul_natCast_cpow]
+      push_cast
+      ring
+    simp_rw [hterm]
+    rw [hsum.tsum_mul_left, tsum_cpow_add_one_eq_riemannZeta hs]
+  have heven_eq : (∑' k : ℕ, (((2 * k : ℕ) : ℂ) + 1) ^ (-s))
+      = (1 - (2 : ℂ) ^ (-s)) * riemannZeta s := by
+    have h := hsplit
+    rw [hodd_eq, ← tsum_cpow_add_one_eq_riemannZeta hs] at h
+    have := eq_sub_of_add_eq h
+    rw [this, tsum_cpow_add_one_eq_riemannZeta hs]
+    ring
+  have heta : etaPairSeries s
+      = (∑' k : ℕ, (((2 * k : ℕ) : ℂ) + 1) ^ (-s)) - ∑' k : ℕ, (((2 * k + 1 : ℕ) : ℂ) + 1) ^ (-s) := by
+    rw [← heven.tsum_sub hodd]
+    apply tsum_congr
+    intro k
+    unfold etaPairTerm
+    rw [show ((2 * k : ℕ) : ℂ) + 1 = ((2 * k + 1 : ℕ) : ℂ) by push_cast; ring,
+      show ((2 * k + 1 : ℕ) : ℂ) + 1 = ((2 * k + 2 : ℕ) : ℂ) by push_cast; ring]
+  rw [heta, heven_eq, hodd_eq]
+  have h2 : (2 : ℂ) ^ (1 - s) = 2 * (2 : ℂ) ^ (-s) := by
+    rw [show (1 - s : ℂ) = 1 + (-s) by ring,
+      Complex.cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0), Complex.cpow_one]
+  rw [h2]
+  ring
+
+/-- The paired eta series equals `(1 - 2^(1-s)) ζ(s)` on the punctured half-plane
+    `re s > 0`, `s ≠ 1`, by analytic continuation from `re s > 1`. -/
+theorem etaPairSeries_eq_zeta_of_pos {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
+    etaPairSeries s = (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s := by
+  have hU : IsOpen {s : ℂ | 0 < s.re} := isOpen_lt continuous_const continuous_re
+  have hconn : IsPreconnected {s : ℂ | 0 < s.re} := (convex_halfSpace_re_gt 0).isPreconnected
+  have hF : AnalyticOnNhd ℂ (fun s => (s - 1) * etaPairSeries s) {s : ℂ | 0 < s.re} := by
+    apply DifferentiableOn.analyticOnNhd _ hU
+    intro z hz
+    exact ((differentiableAt_id.sub (differentiableAt_const 1)).mul
+      (differentiableAt_etaPairSeries hz)).differentiableWithinAt
+  have hG : AnalyticOnNhd ℂ (fun s => (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta₁ s)
+      {s : ℂ | 0 < s.re} := by
+    apply DifferentiableOn.analyticOnNhd _ hU
+    intro z hz
+    refine (DifferentiableAt.mul ?_ differentiable_riemannZeta₁.differentiableAt).differentiableWithinAt
+    exact (differentiableAt_const (1 : ℂ)).sub
+      (DifferentiableAt.const_cpow ((differentiableAt_const (1 : ℂ)).sub differentiableAt_id)
+        (Or.inl (by norm_num)))
+  have hEqOn : Set.EqOn (fun s => (s - 1) * etaPairSeries s)
+      (fun s => (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta₁ s) {s : ℂ | 1 < s.re} := by
+    intro z hz
+    have hz1 : z ≠ 1 := by
+      intro h; rw [h] at hz; simp at hz
+    show (z - 1) * etaPairSeries z = (1 - (2 : ℂ) ^ (1 - z)) * riemannZeta₁ z
+    rw [etaPairSeries_eq_zeta hz]
+    have hζ1 : riemannZeta₁ z = (z - 1) * riemannZeta z := by
+      rw [riemannZeta_eq_inv_sub_mul hz1]
+      field_simp
+    rw [hζ1]
+    ring
+  have hevent : (fun s => (s - 1) * etaPairSeries s)
+      =ᶠ[𝓝 2] (fun s => (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta₁ s) := by
+    filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds
+      (by norm_num : (2 : ℂ) ∈ {s : ℂ | 1 < s.re})] with z hz
+    exact hEqOn hz
+  have hEq := AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq hF hG hconn
+    (z₀ := 2) (by norm_num) hevent
+  have h : (s - 1) * etaPairSeries s = (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta₁ s := hEq hs
+  have hζ1 : (s - 1) * riemannZeta s = riemannZeta₁ s := by
+    rw [riemannZeta_eq_inv_sub_mul hs1]
+    field_simp
+  rw [← hζ1] at h
+  have hs1' : s - 1 ≠ 0 := sub_ne_zero.mpr hs1
+  rw [show (1 - (2 : ℂ) ^ (1 - s)) * ((s - 1) * riemannZeta s)
+      = (s - 1) * ((1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s) by ring] at h
+  exact mul_left_cancel₀ hs1' h
+
+/-- At a real point of the half-plane, the paired eta series is a positive real:
+    every paired term is a positive real. -/
+theorem etaPairSeries_ofReal_ne_zero {σ : ℝ} (h0 : 0 < σ) : etaPairSeries (σ : ℂ) ≠ 0 := by
+  have hterm : ∀ k : ℕ, etaPairTerm k (σ : ℂ)
+      = (((((2 * k + 1 : ℕ) : ℝ) ^ (-σ) - ((2 * k + 2 : ℕ) : ℝ) ^ (-σ)) : ℝ) : ℂ) := by
+    intro k
+    unfold etaPairTerm
+    rw [show (-(σ : ℂ)) = ((-σ : ℝ) : ℂ) by push_cast; ring]
+    have h1 : (((2 * k + 1 : ℕ) : ℝ) : ℂ) = ((2 * k + 1 : ℕ) : ℂ) := Complex.ofReal_natCast _
+    have h2 : (((2 * k + 2 : ℕ) : ℝ) : ℂ) = ((2 * k + 2 : ℕ) : ℂ) := Complex.ofReal_natCast _
+    rw [← h1, ← h2, ← Complex.ofReal_cpow (by positivity) (-σ),
+      ← Complex.ofReal_cpow (by positivity) (-σ), ← ofReal_sub]
+  have hreal_summ : Summable fun k : ℕ =>
+      (((2 * k + 1 : ℕ) : ℝ) ^ (-σ) - ((2 * k + 2 : ℕ) : ℝ) ^ (-σ)) := by
+    have hnorm : Summable fun k : ℕ => ‖etaPairTerm k (σ : ℂ)‖ :=
+      (summable_etaPairTerm h0).norm
+    refine Summable.of_norm_bounded (g := fun k : ℕ => ‖etaPairTerm k (σ : ℂ)‖) hnorm ?_
+    intro k
+    rw [hterm k, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg]
+    have h1 : ((2 * k + 2 : ℕ) : ℝ) ^ (-σ) ≤ ((2 * k + 1 : ℕ) : ℝ) ^ (-σ) := by
+      refine Real.rpow_le_rpow_of_nonpos (by positivity) ?_ (by linarith)
+      have : (2 * k + 1 : ℕ) ≤ 2 * k + 2 := by omega
+      exact_mod_cast this
+    linarith
+  have hfirst : 0 < ((2 * 0 + 1 : ℕ) : ℝ) ^ (-σ) - ((2 * 0 + 2 : ℕ) : ℝ) ^ (-σ) := by
+    have h2 : ((2 : ℝ)) ^ (-σ) < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
+    norm_num
+    linarith
+  have hnonneg : ∀ k : ℕ,
+      0 ≤ ((2 * k + 1 : ℕ) : ℝ) ^ (-σ) - ((2 * k + 2 : ℕ) : ℝ) ^ (-σ) := by
+    intro k
+    have h1 : ((2 * k + 2 : ℕ) : ℝ) ^ (-σ) ≤ ((2 * k + 1 : ℕ) : ℝ) ^ (-σ) := by
+      refine Real.rpow_le_rpow_of_nonpos (by positivity) ?_ (by linarith)
+      have : (2 * k + 1 : ℕ) ≤ 2 * k + 2 := by omega
+      exact_mod_cast this
+    linarith
+  have hpos : 0 < ∑' k : ℕ,
+      (((2 * k + 1 : ℕ) : ℝ) ^ (-σ) - ((2 * k + 2 : ℕ) : ℝ) ^ (-σ) : ℝ) := by
+    have := Summable.tsum_lt_tsum_of_nonneg (f := fun _ : ℕ => (0 : ℝ))
+      (g := fun k : ℕ => (((2 * k + 1 : ℕ) : ℝ) ^ (-σ) - ((2 * k + 2 : ℕ) : ℝ) ^ (-σ)))
+      (fun b => le_refl 0) hnonneg (i := 0) hfirst hreal_summ
+    simpa using this
+  have hcongr : (∑' k : ℕ, etaPairTerm k (σ : ℂ))
+      = ∑' k : ℕ, (((((2 * k + 1 : ℕ) : ℝ) ^ (-σ) - ((2 * k + 2 : ℕ) : ℝ) ^ (-σ)) : ℝ) : ℂ) :=
+    tsum_congr (fun k => hterm k)
+  have hreal : etaPairSeries (σ : ℂ) = (((∑' k : ℕ,
+      (((2 * k + 1 : ℕ) : ℝ) ^ (-σ) - ((2 * k + 2 : ℕ) : ℝ) ^ (-σ))) : ℝ) : ℂ) := by
+    unfold etaPairSeries
+    rw [hcongr, Complex.ofReal_tsum]
+  intro h
+  rw [hreal] at h
+  exact hpos.ne' (Complex.ofReal_eq_zero.mp h)
+
+/-- `ζ` has no zeros on the real segment `(0,1)`: on it `ζ(σ) < 0`. -/
+theorem riemannZeta_ne_zero_of_mem_Ioo {σ : ℝ} (h0 : 0 < σ) (h1 : σ < 1) :
+    riemannZeta (σ : ℂ) ≠ 0 := by
+  have hσ1 : (σ : ℂ) ≠ 1 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+    linarith
+  have h := etaPairSeries_eq_zeta_of_pos (by simpa using h0) hσ1
+  have heta := etaPairSeries_ofReal_ne_zero h0
+  intro hz
+  rw [hz, mul_zero] at h
+  exact heta h
+
+/-- A nontrivial zero is never real - the converse of
+    `nontrivialZero_of_zero_im_ne`: a real nontrivial zero is `ζ(σ) = 0` with
+    `0 < σ < 1`, which `riemannZeta_ne_zero_of_mem_Ioo` forbids. -/
+theorem NontrivialZero.im_ne_zero {ρ : ℂ} (hρ : FortyTwoI.Analytic.NontrivialZero ρ) :
+    ρ.im ≠ 0 := by
+  obtain ⟨hζ, -, h0, h1⟩ := hρ
+  intro h
+  have hreal : ρ = (ρ.re : ℂ) := by
+    apply Complex.ext <;> simp [h]
+  rw [hreal] at hζ
+  exact riemannZeta_ne_zero_of_mem_Ioo h0 h1 hζ
+
+end Eta
+
 end FortyTwoI.WobbleBridge
