@@ -1012,3 +1012,26 @@ the address.
 
 Rule of thumb: use 42i to decide *which case to prove*, never to decide *how
 large the answer is*.
+
+## Boolean inversions: the review
+
+Where 42i can invert a logical boolean, and how the inversions compose. The
+inversion group is the Klein group `(ℤ/2)²` with the character pairing
+`⟨g, ε⟩ = ±1`:
+
+| site | inversion | parity |
+| --- | --- | --- |
+| `Plane.signedDeparture_reflect` | `s ↦ 1 - s` negates the signed departure | odd |
+| `Plane.wobble_reflect` | the wobble is unchanged | even |
+| `Plane.Is42iBalanced.reflect_closed` | a predicate is closed under the mirror | invariant |
+| `TensorWeb.comp_precomp_r` | precomposition by `r` multiplies a component by `χ_εr` | odd iff `εr = false` |
+| `TensorWeb.comp_precomp_c` | precomposition by `c` multiplies by `χ_εc` | odd iff `εc = false` |
+| `TensorWeb.comp_precomp_r_c`, `_c_r` | both at once: the product sign, order-independent | product |
+| `TensorWeb.comp_precomp_r_r`, `chi_mul_self` | two inversions return the component | even |
+| "the two bases of the Klein qubit" (X2) | the two pairings on `V₄` | pairing |
+
+Verdict: every inversion is `±1` (the characters are one-dimensional), each is
+its own inverse, and the only interaction between two inversions is the product
+law - which is commutative, exactly `rc = cr`. So "inverting multiple times
+against other inversions" is the Klein algebra `(ℤ/2)²`, and it is now locked
+for the tensor components (`comp_precomp_*`), not just asserted in prose.

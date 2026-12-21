@@ -100,6 +100,50 @@ theorem comp_comp (W : KleinWeb) (εr εc εr' εc' : Bool) (f : ℂ → ℂ) :
   cases εr <;> cases εc <;> cases εr' <;> cases εc' <;>
     simp [comp, evenR, oddR, evenC, oddC, hr, hc, hcom] <;> ring
 
+/-- One boolean inversion: precomposing with the reflection multiplies the
+    component by the `r`-sign, leaving the `c`-bit alone. -/
+theorem comp_precomp_r (W : KleinWeb) (εr εc : Bool) (f : ℂ → ℂ) :
+    comp W εr εc (fun s => f (W.r s)) = chi εr • comp W εr εc f := by
+  funext s
+  rw [comp_apply, Pi.smul_apply, comp_apply]
+  cases εr <;> cases εc <;>
+    simp [chi, Pi.smul_apply, smul_eq_mul, W.r_invol, W.c_invol, ← W.commute] <;> ring
+
+/-- The other boolean inversion: precomposition by conjugation multiplies by the
+    `c`-sign. -/
+theorem comp_precomp_c (W : KleinWeb) (εr εc : Bool) (f : ℂ → ℂ) :
+    comp W εr εc (fun s => f (W.c s)) = chi εc • comp W εr εc f := by
+  funext s
+  rw [comp_apply, Pi.smul_apply, comp_apply]
+  cases εr <;> cases εc <;>
+    simp [chi, smul_eq_mul, W.r_invol, W.c_invol, ← W.commute] <;> ring
+
+/-- Two inversions at once multiply by the product sign: the character of `r · c`
+    is `χ_εr · χ_εc`. -/
+theorem comp_precomp_r_c (W : KleinWeb) (εr εc : Bool) (f : ℂ → ℂ) :
+    comp W εr εc (fun s => f (W.r (W.c s))) = (chi εr * chi εc) • comp W εr εc f := by
+  calc comp W εr εc (fun s => f (W.r (W.c s)))
+      = comp W εr εc (fun s => (fun t => f (W.r t)) (W.c s)) := rfl
+    _ = chi εc • comp W εr εc (fun t => f (W.r t)) := comp_precomp_c W εr εc (fun t => f (W.r t))
+    _ = chi εc • (chi εr • comp W εr εc f) := by rw [comp_precomp_r]
+    _ = (chi εr * chi εc) • comp W εr εc f := by rw [smul_smul, mul_comm]
+
+/-- The inversions commute - the web relation `rc = cr` read on the components. -/
+theorem comp_precomp_c_r (W : KleinWeb) (εr εc : Bool) (f : ℂ → ℂ) :
+    comp W εr εc (fun s => f (W.c (W.r s))) = (chi εr * chi εc) • comp W εr εc f := by
+  rw [show (fun s => f (W.c (W.r s))) = fun s => f (W.r (W.c s)) by
+    funext s
+    rw [W.commute s]]
+  exact comp_precomp_r_c W εr εc f
+
+/-- Inverting twice returns the component: the sign squares to one. -/
+theorem comp_precomp_r_r (W : KleinWeb) (εr εc : Bool) (f : ℂ → ℂ) :
+    comp W εr εc (fun s => (fun t => f (W.r t)) (W.r s)) = comp W εr εc f := by
+  calc comp W εr εc (fun s => (fun t => f (W.r t)) (W.r s))
+      = chi εr • comp W εr εc (fun t => f (W.r t)) := comp_precomp_r W εr εc (fun t => f (W.r t))
+    _ = chi εr • (chi εr • comp W εr εc f) := by rw [comp_precomp_r]
+    _ = comp W εr εc f := by rw [smul_smul, chi_mul_self, one_smul]
+
 /-- The 42i Klein web: reflection `s ↦ 1 - s` and conjugation. -/
 def planeWeb : KleinWeb where
   r := fun s => 1 - s
