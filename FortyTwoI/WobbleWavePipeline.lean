@@ -769,31 +769,49 @@ theorem primeSideVonKochBound_of_explicitFormula {M : PrimeResonanceModel}
 structure ExplicitFormulaWithError (M : PrimeResonanceModel) where
   /-- The truncated zero sum `Σ_{‖ρ‖ ≤ T} x^ρ / ρ` (abstract). -/
   zeroSum : ℝ → ℝ → ℝ
-  /-- Truncation error of the explicit formula. -/
-  err : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → ∀ T : ℝ, 1 ≤ T → T ≤ x →
-    |M.psiError x + zeroSum x T| ≤ C * x * (Real.log x) ^ 2 / T
+  /-- Truncation error of the explicit formula, stated for `x` at distance `≥ 1/2`
+      from every natural number (the half-integer case). The pinned Perron kernel
+      bound is `‖f n‖ * (x/n)^c / (π*T*|log(x/n)|)` (TauCeti
+      `norm_truncatedPerron_LSeries_sub_sum_le`), which blows up when `n` is near
+      `x`; the classical Montgomery–Vaughan refinement supplies a
+      `min(1, x/(T⟨x⟩))` carry for that near term. Restricting to half-integer `x`
+      makes `|log(x/n)|` bounded below and absorbs the near term into the main
+      `C * x * (Real.log x)^2 / T` shape. (Decision, handoff item 3: add the distance
+      hypothesis rather than claim the closed form for arbitrary real `x`.) -/
+  err : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x → ∀ T : ℝ, 1 ≤ T → T ≤ x →
+    (∀ n : ℕ, (1 / 2 : ℝ) ≤ |x - (n : ℝ)|) →
+      |M.psiError x + zeroSum x T| ≤ C * x * (Real.log x) ^ 2 / T
   /-- The zero sum is von-Koch sized once the zeros have zero wobble. -/
   zeroSum_bound : (∀ s : ℂ, M.isNontrivialZero s → Wobble s = 0) →
     ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → ∀ T : ℝ, 1 ≤ T → T ≤ x →
       |zeroSum x T| ≤ C * Real.sqrt x * (Real.log T) ^ 2
 
-/-- The classical endgame: truncating at `T = √x`, the error `x log²x/T` becomes
-    `√x log²x` and the zero sum is already `√x log²x`. So the sharpened
-    interface, under zero wobble, gives the prime-side von Koch bound. -/
+/-- The prime-side von Koch bound, restricted to half-integer `x` (distance `≥ 1/2`
+    from every natural number). This is the honest conclusion of the Perron
+    truncation shape available at the pin; the unrestricted `PrimeSideVonKochBound`
+    would follow by a monotonicity bridge for `ψ` (a separate step). -/
+def PrimeSideVonKochBoundOnHalfIntegers (M : PrimeResonanceModel) : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x → (∀ n : ℕ, (1 / 2 : ℝ) ≤ |x - (n : ℝ)|) →
+    |M.psiError x| ≤ C * Real.sqrt x * (Real.log x) ^ 2
+
+/-- The classical endgame at half-integer `x`: truncating at `T = √x`, the error
+    `x log²x/T` becomes `√x log²x` and the zero sum is already `√x log²x`. So the
+    sharpened interface, under zero wobble, gives the prime-side von Koch bound on
+    half-integers. -/
 theorem primeSideVonKochBound_of_explicitFormulaWithError {M : PrimeResonanceModel}
     (h : ExplicitFormulaWithError M)
     (hw : ∀ s : ℂ, M.isNontrivialZero s → Wobble s = 0) :
-    PrimeSideVonKochBound M := by
+    PrimeSideVonKochBoundOnHalfIntegers M := by
   obtain ⟨C1, hC1, h1⟩ := h.err
   obtain ⟨C2, hC2, h2⟩ := h.zeroSum_bound hw
-  refine ⟨C1 + C2, by positivity, fun x hx => ?_⟩
+  refine ⟨C1 + C2, by positivity, fun x hx hxhalf => ?_⟩
   have hx1 : (1:ℝ) ≤ x := by linarith
   have hx0 : (0:ℝ) < x := by linarith
   have hT : (1:ℝ) ≤ Real.sqrt x := Real.one_le_sqrt.mpr hx1
   have hTx : Real.sqrt x ≤ x := by
     have h0 : (0:ℝ) ≤ Real.sqrt x := Real.sqrt_nonneg x
     nlinarith [Real.sq_sqrt hx0.le, hx1, h0]
-  have e1 := h1 x hx1 (Real.sqrt x) hT hTx
+  have e1 := h1 x hx (Real.sqrt x) hT hTx hxhalf
   have e2 := h2 x hx1 (Real.sqrt x) hT hTx
   have hlog : Real.log (Real.sqrt x) = Real.log x / 2 := Real.log_sqrt hx0.le
   rw [hlog] at e2
@@ -881,6 +899,45 @@ theorem resonance_contradicts_vonKoch (M : PrimeResonanceModel)
     hdom x hx1
   linarith
 
+/-- A half-integer `x = N + 1/2` is at distance `1/2` from every natural. -/
+private theorem halfInteger_dist_from_nat (N : ℕ) (n : ℕ) :
+    (1 / 2 : ℝ) ≤ |((N : ℝ) + 1 / 2) - (n : ℝ)| := by
+  rcases le_or_gt n N with h | h
+  · have hle : (n : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr h
+    rw [abs_of_nonneg (by linarith)]
+    linarith
+  · have hle : (N : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast (Nat.succ_le_of_lt h)
+    rw [abs_of_nonpos (by linarith)]
+    linarith
+
+/-- The half-integer von Koch bound also contradicts a resonance spike (pick a
+    half-integer witness above the thresholds). -/
+theorem resonance_contradicts_vonKochOnHalfIntegers (M : PrimeResonanceModel)
+    (hspike : OffLineResonanceSpike M)
+    (hkoch : PrimeSideVonKochBoundOnHalfIntegers M) : False := by
+  rcases hspike with ⟨s, _hz, hw, c, hc, X0, hX0⟩
+  rcases hkoch with ⟨C, hC, hCb⟩
+  obtain ⟨X1, hX1, hdom⟩ := eventually_dominates hC hc hw
+  let N := Nat.ceil (max (max X0 X1) 2)
+  set x : ℝ := (N : ℝ) + 1 / 2 with hx
+  have hN : max (max X0 X1) 2 ≤ (N : ℝ) := Nat.le_ceil _
+  have hx0 : X0 ≤ x := by
+    have : X0 ≤ (N : ℝ) := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hN
+    linarith
+  have hx1 : X1 ≤ x := by
+    have : X1 ≤ (N : ℝ) := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hN
+    linarith
+  have hx2 : (2 : ℝ) ≤ x := by
+    have : (2 : ℝ) ≤ (N : ℝ) := le_trans (le_max_right _ _) hN
+    linarith
+  have hxhalf : ∀ n : ℕ, (1 / 2 : ℝ) ≤ |x - (n : ℝ)| := by
+    intro n; simpa [hx] using halfInteger_dist_from_nat N n
+  have hlow : c * x ^ (1 / 2 + Wobble s) ≤ |M.psiError x| := hX0 x hx0
+  have hup : |M.psiError x| ≤ C * Real.sqrt x * Real.log x ^ 2 := hCb x hx2 hxhalf
+  have hdom' : C * Real.sqrt x * Real.log x ^ 2 < c * x ^ (1 / 2 + Wobble s) :=
+    hdom x hx1
+  linarith
+
 /-- The contrapositive trigger: assuming a positive wobble at a zero, the two
     bounds produce a threshold where lower and upper bounds contradict. -/
 theorem wobble_eq_zero_of_bounds (M : PrimeResonanceModel)
@@ -895,6 +952,20 @@ theorem riemann_invariance_42i_of_bounds (M : PrimeResonanceModel)
     (hspike : OffLineResonanceSpike M) (hkoch : PrimeSideVonKochBound M) :
     riemann_invariance_42i M.isNontrivialZero :=
   fun s hz => wobble_eq_zero_of_bounds M hspike hkoch s hz
+
+/-- Half-integer variant of the contrapositive trigger. -/
+theorem wobble_eq_zero_of_bounds_onHalfIntegers (M : PrimeResonanceModel)
+    (hspike : OffLineResonanceSpike M) (hkoch : PrimeSideVonKochBoundOnHalfIntegers M)
+    (s : ℂ) (_hz : M.isNontrivialZero s) : Wobble s = 0 := by
+  by_contra _h
+  exact resonance_contradicts_vonKochOnHalfIntegers M hspike hkoch
+
+/-- Half-integer variant: the parametrized invariance target follows from the
+    half-integer von Koch bound (the shape the pin actually yields). -/
+theorem riemann_invariance_42i_of_bounds_onHalfIntegers (M : PrimeResonanceModel)
+    (hspike : OffLineResonanceSpike M) (hkoch : PrimeSideVonKochBoundOnHalfIntegers M) :
+    riemann_invariance_42i M.isNontrivialZero :=
+  fun s hz => wobble_eq_zero_of_bounds_onHalfIntegers M hspike hkoch s hz
 
 end
 

@@ -918,3 +918,16 @@ done-when:   each item compiles with zero `sorry` and a receipt of
 The one decision that should not be deferred is (3): the `err` field currently claims
 more than the pin's Perron estimate gives near `n = x`, so the interface has to change
 or the kernel estimate has to improve before the explicit formula is stated.
+
+## Progress log (2026-12-18, session)
+
+| ID | outcome | name in the tree |
+| --- | --- | --- |
+| (3) err decision | **done** — `ExplicitFormulaWithError.err` now requires half-integer `x` (`∀ n : ℕ, 1/2 ≤ |x - (n:ℝ)|`), the form provable from the pin's Perron kernel bound (`TauCeti.norm_truncatedPerron_LSeries_sub_sum_le`, per-term `‖f n‖*(x/n)^c/(π*T*|log(x/n)|)`; the classical Montgomery–Vaughan `min(1,x/(T⟨x⟩))` near-integer carry is absorbed by the distance hypothesis). Added `PrimeSideVonKochBoundOnHalfIntegers` and the half-integer endgame/contradiction chain (`primeSideVonKochBound_of_explicitFormulaWithError`, `resonance_contradicts_vonKochOnHalfIntegers`, `wobble_eq_zero_of_bounds_onHalfIntegers`, `riemann_invariance_42i_of_bounds_onHalfIntegers`). The unrestricted `PrimeSideVonKochBound` still needs a separate `ψ`-monotonicity bridge. | `WobbleWavePipeline.lean` |
+| (1) rectangle split | **partial** — three ingredients compiled: `finite_riemannXi_zeroIndex₀_mem_rectangle` (rectangle zeros finite), `norm_one_div_sub_add_one_div_le` (Weierstrass term bound `‖1/(z-ρ)+1/ρ‖ ≤ 2‖z‖/‖ρ‖²` when `2‖z‖ ≤ ‖ρ‖`), `tsum_riemannXi_zeroIndex₀_split_rectangle` (summable tsum split at rectangle into finset + complement). Remaining: tail holomorphy on the rectangle (M-test against `summable_riemannXi_divisorZeroIndex₀_norm_inv_sq`) and packaging for the actual Hadamard term `1/(s-val p)+1/val p` with the `RectangleBorder` exclusion the residue theorem needs. | `WobbleBridge.HadamardRectangle` |
+| (2) rectangle assembly | **open** — blocked on (1) tail-holomorphy/decomposition shape. Note: `(-ζ'/ζ(s)) * x^s/s` carries `1/s` both in the `ζ'/ζ` identity and in the Perron multiplier (0-pole care), so the assembly must be stated against the full integrand. | — |
+| (4) truncation/explicit formula | **open** | — |
+
+Builds: `~/.elan/bin/lake build FortyTwoI.WobbleWavePipeline` and `~/.elan/bin/lake build FortyTwoI.WobbleBridge` pass (lean v4.36.0). No `sorry` added.
+
+Next (still): close (1) tail-holomorphy + Hadamard-term packaging, then assemble (2) via `rectangleIntegral_multiset_sum_inv_sub_add_mul`.
