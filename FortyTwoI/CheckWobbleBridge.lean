@@ -173,6 +173,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.mulAddress_of_norm_one
   have _ := @FortyTwoI.WobbleBridge.im_sq_of_norm_one
   have _ := @FortyTwoI.WobbleBridge.address_of_norm_one
+  have _ := @FortyTwoI.WobbleBridge.additive_address_eq_of_mulAddress_eq
   have _ := @FortyTwoI.WobbleBridge.contractible_orbitSpace
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta₀_le_interp
   have _ := @FortyTwoI.WobbleBridge.exists_norm_riemannZeta_le_on_critical_line
