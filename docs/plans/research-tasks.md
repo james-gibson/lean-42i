@@ -1035,3 +1035,44 @@ its own inverse, and the only interaction between two inversions is the product
 law - which is commutative, exactly `rc = cr`. So "inverting multiple times
 against other inversions" is the Klein algebra `(ℤ/2)²`, and it is now locked
 for the tensor components (`comp_precomp_*`), not just asserted in prose.
+
+## Overlap review of the proved theorems
+
+Method: parse every `theorem`/`lemma` statement in `FortyTwoI/*.lean` (852
+declarations), normalize whitespace and `↔` orientation, cluster by statement;
+then cluster by conclusion and inspect the groups whose hypotheses differ.
+Repeated names are fully qualified separately (the modules use distinct
+namespaces), so these are duplicate *statements*, not redeclaration errors.
+
+**A. Exact duplicates across modules.**
+
+| statement | copies |
+| --- | --- |
+| `sigma_prime`, `abundance_prime`, `invZeta2Product_cons/_append`, `trivialZeroMargin_pos`, `first100Primes_length/_nodup`, `first100Primes_all_prime` vs `_prime` | `WobbleChain` and `WobbleWavePipeline` |
+| `exp_eq_one_iff`, `cosh_eq_one_iff` | `WobbleChain` and `WobbleWavePipeline` |
+| `negZero_status`, `negZero_magnitude`, `posZero_status` | `NegativeZero` and `ZeroSplitPosture` |
+| `h_zero_symmetry` | `Analytic` and `LedgerBridge` |
+| `two_pi_closure` vs `two_pi_closure_via_offset` | same file, `Quadrature` |
+| `exists_wobble_abs_im` vs `address_surjective` | same file, `WobbleBridge` |
+
+**B. Against Mathlib.** `exp_eq_one_iff` is `Real.exp_eq_one_iff` at the pin;
+the repo proves it twice more. (`Real.cosh_eq_one_iff` has no such name at the
+pin.)
+
+**C. Subsumption (a weaker statement kept beside a stronger one).**
+`address s = {s, tumble s}` is a subset of `kleinOrbit s` (four points), so
+`wobble_eq_on_address ⊂ wobble_mem_kleinOrbit` and
+`nontrivialZero_of_mem_address ⊂ nontrivialZero_of_mem_kleinOrbit`;
+`not_h_bridge_of_left_charged` (`Departure < 0`) is a case of
+`not_h_bridge_of_charged_zero` (`Departure ≠ 0`).
+`exists_norm_stripG_le_on_re_neg_one ⊂ ..._on_closed_strip`,
+`exists_norm_sum_zeroOscillator_le_of_im_le ⊂ ..._of_abs_im_le`, and
+`lZeroPair_conj ⊂ lZeroPair_conj_of_isPrimitive` are the same pattern.
+`etaPairSeries_eq_zeta` is also a special case of `..._of_pos` but is the base
+case of its proof - legitimate.
+
+The three unused subsumed theorems (`wobble_eq_on_address`,
+`nontrivialZero_of_mem_address`, `not_h_bridge_of_left_charged`, each with no
+reference outside its declaration) are the safe removals; the cross-module
+copies want one owner (e.g. `WobbleWavePipeline` importing `WobbleChain`) rather
+than deletion in place. No contradictory duplicates were found.
