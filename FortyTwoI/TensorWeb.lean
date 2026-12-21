@@ -1,0 +1,130 @@
+import FortyTwoI.Plane
+
+/-!
+# The tensor web of the wobble
+
+The Klein group `V₄ = C₂ × C₂` acting on the plane by the reflection
+`s ↦ 1 - s` and by conjugation. A function on the plane is contracted by a
+two-stage network - even/odd under `c`, then even/odd under `r` - into four
+character components. This one construction is at once:
+
+- the **isotypic decomposition** of the regular representation
+  (`comp_sum` recomposes `f`, `comp_of_invariant` kills the nontrivial
+  components of an invariant);
+- a **tensor product of two `C₂` frames**: the character formula
+  `comp_apply` carries `χ_εr ⊗ χ_εc`;
+- the **relation web** `r² = c² = 1`, `rc = cr` (the `KleinWeb` fields);
+- the **network**: `comp` is the composition of the two contractions, and the
+  components are projectors (`comp_comp`).
+
+The 42i instance is `planeWeb`, and `wobble_comp` says the wobble is exactly
+the invariant tensor of the web.
+
+No `sorry`, no custom `axiom`.
+-/
+
+open Complex
+
+namespace FortyTwoI.TensorWeb
+
+/-- The Klein web: two commuting involutions of the plane. The fields are the
+    presentation relations `r² = c² = 1`, `rc = cr` - the web's edge rules. -/
+structure KleinWeb where
+  /-- The additive-frame generator (reflection). -/
+  r : ℂ → ℂ
+  /-- The multiplicative-frame generator (conjugation). -/
+  c : ℂ → ℂ
+  r_invol : ∀ s, r (r s) = s
+  c_invol : ∀ s, c (c s) = s
+  commute : ∀ s, r (c s) = c (r s)
+
+/-- The sign assigned to one bit of a character. -/
+def chi (ε : Bool) : ℂ := if ε then 1 else -1
+
+@[simp] theorem chi_true : chi true = 1 := rfl
+@[simp] theorem chi_false : chi false = -1 := rfl
+
+theorem chi_mul_self (ε : Bool) : chi ε * chi ε = 1 := by cases ε <;> simp
+
+/-- The `c`-even contraction. -/
+noncomputable def evenC (W : KleinWeb) (f : ℂ → ℂ) : ℂ → ℂ := fun s => (f s + f (W.c s)) / 2
+
+/-- The `c`-odd contraction. -/
+noncomputable def oddC (W : KleinWeb) (f : ℂ → ℂ) : ℂ → ℂ := fun s => (f s - f (W.c s)) / 2
+
+/-- The `r`-even contraction. -/
+noncomputable def evenR (W : KleinWeb) (f : ℂ → ℂ) : ℂ → ℂ := fun s => (f s + f (W.r s)) / 2
+
+/-- The `r`-odd contraction. -/
+noncomputable def oddR (W : KleinWeb) (f : ℂ → ℂ) : ℂ → ℂ := fun s => (f s - f (W.r s)) / 2
+
+/-- One of the four character components: contract by `c`, then by `r`. -/
+noncomputable def comp (W : KleinWeb) (εr εc : Bool) (f : ℂ → ℂ) : ℂ → ℂ :=
+  (if εr then evenR W else oddR W) ((if εc then evenC W else oddC W) f)
+
+/-- The character formula: the network output is the Fourier transform on the
+    Klein group, with character `χ_εr ⊗ χ_εc`. -/
+theorem comp_apply (W : KleinWeb) (εr εc : Bool) (f : ℂ → ℂ) (s : ℂ) :
+    comp W εr εc f s = (f s + chi εc * f (W.c s) + chi εr * f (W.r s) +
+      chi εr * chi εc * f (W.r (W.c s))) / 4 := by
+  cases εr <;> cases εc <;> simp [comp, evenR, oddR, evenC, oddC, chi, W.commute s] <;> ring
+
+/-- Inversion: the four components recompose `f`. This is the isotypic
+    decomposition `ℂ[V₄] ≅ ⊕_χ` read as functions. -/
+theorem comp_sum (W : KleinWeb) (f : ℂ → ℂ) :
+    comp W true true f + comp W true false f + comp W false true f +
+      comp W false false f = f := by
+  funext s
+  simp only [Pi.add_apply]
+  rw [comp_apply, comp_apply, comp_apply, comp_apply]
+  simp [chi]
+  ring
+
+/-- An invariant function has only its trivial component: it is the
+    `V₄`-invariant tensor. -/
+theorem comp_of_invariant (W : KleinWeb) {f : ℂ → ℂ}
+    (hr : ∀ s, f (W.r s) = f s) (hc : ∀ s, f (W.c s) = f s) (εr εc : Bool) (s : ℂ) :
+    comp W εr εc f s = (if εr ∧ εc then f s else 0) := by
+  rw [comp_apply, hr (W.c s), hc s, hr s]
+  cases εr <;> cases εc <;> simp [chi] <;> ring
+
+/-- The components are projectors indexed by the character group: composing two
+    gives the first one when the characters agree and zero otherwise. This is
+    `ℂ[V₄] ≅ ⊕_χ ℂ` - the web closes on itself. -/
+theorem comp_comp (W : KleinWeb) (εr εc εr' εc' : Bool) (f : ℂ → ℂ) :
+    comp W εr εc (comp W εr' εc' f) =
+      (if εr = εr' ∧ εc = εc' then comp W εr εc f else 0) := by
+  funext s
+  cases W with
+  | mk r c hr hc hcom =>
+  cases εr <;> cases εc <;> cases εr' <;> cases εc' <;>
+    simp [comp, evenR, oddR, evenC, oddC, hr, hc, hcom] <;> ring
+
+/-- The 42i Klein web: reflection `s ↦ 1 - s` and conjugation. -/
+def planeWeb : KleinWeb where
+  r := fun s => 1 - s
+  c := fun s => starRingEnd ℂ s
+  r_invol := by intro s; ring
+  c_invol := by intro s; simp
+  commute := by intro s; simp [sub_eq_add_neg, map_add, map_neg]
+
+/-- The wobble as a complex-valued function. -/
+noncomputable def wobbleFun (s : ℂ) : ℂ := (FortyTwoI.Plane.Wobble s : ℂ)
+
+/-- The wobble is invariant under the whole Klein web, so its only nonzero
+    component is the trivial one: the wobble wave is the invariant tensor. -/
+theorem wobble_comp (εr εc : Bool) :
+    comp planeWeb εr εc wobbleFun =
+      (if εr ∧ εc then wobbleFun else 0) := by
+  funext s
+  rw [comp_of_invariant]
+  · split <;> rfl
+  · intro x
+    unfold wobbleFun
+    rw [show planeWeb.r x = FortyTwoI.Plane.reflect x from rfl, FortyTwoI.Plane.wobble_reflect]
+  · intro x
+    unfold wobbleFun
+    rw [show planeWeb.c x = starRingEnd ℂ x from rfl]
+    simp [FortyTwoI.Plane.Wobble, FortyTwoI.Plane.signedDeparture]
+
+end FortyTwoI.TensorWeb

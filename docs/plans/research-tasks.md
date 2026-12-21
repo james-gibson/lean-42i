@@ -938,3 +938,26 @@ Possible next waves, in increasing size:
    `padicNorm_sum_eq_of_lt`;
 3. the local Euler factor `(1 - p^{-s})⁻¹` for `Padic`-valued / ℂ-valued `s` -
    the p-adic place of the same zeta that the archimedean plane handles.
+
+## The tensor web of the wobble
+
+`FortyTwoI/TensorWeb.lean` (+ `CheckTensorWeb.lean`). The Klein group
+`V₄ = C₂ × C₂` acts on the plane by `r : s ↦ 1 - s` and `c : s ↦ conj s`. A
+function is contracted by a two-stage network - even/odd under `c`, then under
+`r` - into four character components; the construction mixes the four readings:
+
+| reading | theorem |
+| --- | --- |
+| relation web (`r² = c² = 1`, `rc = cr`) | `KleinWeb` fields |
+| network (composition of contractions) | `comp`, `comp_apply` |
+| tensor of two `C₂` frames (`χ_εr ⊗ χ_εc`) | `comp_apply` |
+| isotypic decomposition | `comp_sum` (inversion), `comp_of_invariant` |
+| projectors close (`ℂ[V₄] ≅ ⊕_χ ℂ`) | `comp_comp` |
+
+The 42i instance: `planeWeb`, and `wobble_comp`:
+`comp planeWeb εr εc wobble = if εr ∧ εc then wobble else 0` - the wobble is
+exactly the invariant tensor of the web, since it is fixed by both generators.
+
+Next waves if wanted: the same web over the multiplicative frame
+(`MulOrbit`), and the tensor factor at the unit circle, where the two frames
+meet (`mulAddress_of_norm_one`).
