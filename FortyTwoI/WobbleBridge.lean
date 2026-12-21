@@ -894,7 +894,10 @@ theorem address_mem_quadrant (s : ℂ) :
   ⟨abs_nonneg _, abs_nonneg _⟩
 
 /-- ...and is onto it. Together with `mem_kleinOrbit_iff` (fibers are orbits),
-    this is the quotient map `ℂ / Klein four-group ≅ quadrant`. -/
+    this is the quotient map `ℂ / Klein four-group ≅ quadrant`.
+
+    DUPLICATE of `exists_wobble_abs_im` (same statement, different witness) -
+    kept for version compatibility, not part of the core loop. -/
 theorem address_surjective {w h : ℝ} (hw : 0 ≤ w) (hh : 0 ≤ h) :
     ∃ s : ℂ, Wobble s = w ∧ |s.im| = h := by
   refine ⟨(1 / 2 : ℂ) + (w : ℂ) + (h : ℂ) * Complex.I, ?_, ?_⟩

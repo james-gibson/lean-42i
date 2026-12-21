@@ -1051,7 +1051,6 @@ namespaces), so these are duplicate *statements*, not redeclaration errors.
 | `sigma_prime`, `abundance_prime`, `invZeta2Product_cons/_append`, `trivialZeroMargin_pos`, `first100Primes_length/_nodup`, `first100Primes_all_prime` vs `_prime` | `WobbleChain` and `WobbleWavePipeline` |
 | `exp_eq_one_iff`, `cosh_eq_one_iff` | `WobbleChain` and `WobbleWavePipeline` |
 | `negZero_status`, `negZero_magnitude`, `posZero_status` | `NegativeZero` and `ZeroSplitPosture` |
-| `h_zero_symmetry` | `Analytic` and `LedgerBridge` |
 | `two_pi_closure` vs `two_pi_closure_via_offset` | same file, `Quadrature` |
 | `exists_wobble_abs_im` vs `address_surjective` | same file, `WobbleBridge` |
 
@@ -1074,5 +1073,26 @@ case of its proof - legitimate.
 The three unused subsumed theorems (`wobble_eq_on_address`,
 `nontrivialZero_of_mem_address`, `not_h_bridge_of_left_charged`, each with no
 reference outside its declaration) are the safe removals; the cross-module
-copies want one owner (e.g. `WobbleWavePipeline` importing `WobbleChain`) rather
-than deletion in place. No contradictory duplicates were found.
+copies want one owner rather than deletion in place. No contradictory
+duplicates were found.
+
+**D. Disposition (version tags untouched - nothing is removed).** Every copy
+stays with its name and statement; each is labelled `DUPLICATE of <canonical>`
+in its docstring, and core uses are routed to the canonical copy wherever that
+needs no new import:
+
+- `ZeroSplitPosture`: the three `*Zero_*` copies are labelled and
+  `ZeroSplitLayer` now fills those fields from `FortyTwoI.NegativeZero`;
+- `WobbleChain` and `WobbleWavePipeline`: `exp_eq_one_iff` is labelled a
+  Mathlib duplicate in both, and the internal uses now call
+  `Real.exp_eq_one_iff`; the arithmetic copies are labelled but left in use,
+  because `WobbleWavePipeline` is self-contained by design (it does not import
+  `WobbleChain`);
+- `Quadrature.two_pi_closure_via_offset` and `WobbleBridge.address_surjective`
+  are labelled (`address_surjective` is unused).
+
+One finding was corrected on review: `LedgerBridge.h_zero_symmetry` is **not**
+a duplicate. It has the same name and conclusion text as
+`Analytic.h_zero_symmetry`, but a different `H_zero_symmetry` - over
+`NontrivialZetaZero` (three fields) rather than `NontrivialZero`. They share a
+name, not a statement.

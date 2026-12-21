@@ -164,11 +164,15 @@ theorem projected_wave_decomposition {s : ℂ} (hs : 1 / 2 ≤ s.re) (u : ℝ) :
   conv_lhs => rw [hs']
   ring
 
+/-- DUPLICATE of `Real.exp_eq_one_iff` - kept for version compatibility, not part of the core loop. -/
 theorem exp_eq_one_iff (x : ℝ) : Real.exp x = 1 ↔ x = 0 := by
   rw [show (1 : ℝ) = Real.exp 0 by simp]
   exact Real.exp_eq_exp
 
-/-- `cosh x = 1` exactly at `x = 0`. -/
+/-- `cosh x = 1` exactly at `x = 0`.
+
+    DUPLICATE of `FortyTwoI.ConjugateWaveClosure.cosh_eq_one_iff` - kept for
+    version compatibility, not part of the core loop. -/
 theorem cosh_eq_one_iff (x : ℝ) : Real.cosh x = 1 ↔ x = 0 := by
   rw [Real.cosh_eq]
   have hexp : 0 < Real.exp x := Real.exp_pos x
@@ -181,7 +185,7 @@ theorem cosh_eq_one_iff (x : ℝ) : Real.cosh x = 1 ↔ x = 0 := by
     have hsq : (Real.exp x - 1) ^ 2 = 0 := by nlinarith
     have hd : Real.exp x - 1 = 0 := sq_eq_zero_iff.mp hsq
     have he : Real.exp x = 1 := by linarith
-    exact exp_eq_one_iff x |>.mp he
+    exact Real.exp_eq_one_iff x |>.mp he
   · intro h
     rw [h]
     norm_num [Real.exp_zero]
@@ -193,7 +197,7 @@ theorem wobbleWave_eq_one_iff {s : ℂ} {u : ℝ} (hu : 0 < u) :
   have hcap : marginCapacity defaultMarginVector ≠ 0 :=
     marginCapacity_default_pos.ne'
   unfold wobbleWave normalizedWobble
-  rw [exp_eq_one_iff, mul_eq_zero, div_eq_zero_iff]
+  rw [Real.exp_eq_one_iff, mul_eq_zero, div_eq_zero_iff]
   constructor
   · rintro (h | h)
     · exact Or.inl h
@@ -283,6 +287,7 @@ theorem sigma_one : sigma 1 = 1 := by
   rw [sigma, ArithmeticFunction.sigma_one_apply, Nat.divisors_one]
   simp
 
+/-- DUPLICATE of `FortyTwoI.PrimorialRecurrence.sigma_prime` - kept for version compatibility, not part of the core loop. -/
 theorem sigma_prime {p : ℕ} (hp : p.Prime) : sigma p = p + 1 := by
   rw [sigma, ArithmeticFunction.sigma_one_apply, hp.divisors]
   rw [Finset.sum_pair hp.one_lt.ne]
@@ -303,6 +308,7 @@ theorem abundance_one : abundance 1 = 1 := by
   rw [sigma_one]
   norm_num
 
+/-- DUPLICATE of `FortyTwoI.PrimorialRecurrence.abundance_prime` - kept for version compatibility, not part of the core loop. -/
 theorem abundance_prime {p : ℕ} (hp : p.Prime) : abundance p = (p + 1) / p := by
   unfold abundance
   rw [sigma_prime hp]
@@ -409,10 +415,12 @@ theorem abundance_primorial_two_three_five_seven_eleven :
   norm_num at h
   simpa using h
 
+/-- DUPLICATE of `FortyTwoI.PrimorialRecurrence.invZeta2Product_cons` - kept for version compatibility, not part of the core loop. -/
 theorem invZeta2Product_cons (p : ℕ) (ps : List ℕ) :
     invZeta2Product (p :: ps) = (1 - 1 / (p : ℚ) ^ 2) * invZeta2Product ps := by
   simp [invZeta2Product]
 
+/-- DUPLICATE of `FortyTwoI.PrimorialRecurrence.invZeta2Product_append` - kept for version compatibility, not part of the core loop. -/
 theorem invZeta2Product_append (ps : List ℕ) (p : ℕ) :
     invZeta2Product (ps ++ [p]) =
       invZeta2Product ps * (1 - 1 / (p : ℚ) ^ 2) := by
@@ -520,12 +528,15 @@ def first100PrimesRev : List ℕ := first100Primes.reverse
 /-- Milestone prefix lengths. -/
 def milestoneLengths : List ℕ := [5, 10, 25, 50, 100]
 
+/-- DUPLICATE of `FortyTwoI.PrimorialRecurrence.first100Primes_length` - kept for version compatibility, not part of the core loop. -/
 theorem first100Primes_length : first100Primes.length = 100 := by decide
 
+/-- DUPLICATE of `FortyTwoI.PrimorialRecurrence.first100Primes_nodup` - kept for version compatibility, not part of the core loop. -/
 theorem first100Primes_nodup : first100Primes.Nodup := by decide
 
 theorem first100Primes_sorted : first100Primes.Pairwise (· < ·) := by decide
 
+/-- DUPLICATE of `FortyTwoI.PrimorialRecurrence.first100Primes_all_prime` - kept for version compatibility, not part of the core loop. -/
 theorem first100Primes_prime : ∀ p ∈ first100Primes, p.Prime := by
   have h : first100Primes.all (fun p => decide p.Prime) = true := by decide
   simpa using h
@@ -565,6 +576,7 @@ theorem primorial_first100PrimesRev :
 def trivialZeroMargin (x : ℝ) (M : ℕ) : ℝ :=
   ∑ m ∈ Finset.Icc 1 M, x ^ (-(2 * (m : ℝ))) / (2 * (m : ℝ))
 
+/-- DUPLICATE of `FortyTwoI.PrimorialRecurrence.trivialZeroMargin_pos` - kept for version compatibility, not part of the core loop. -/
 theorem trivialZeroMargin_pos {x : ℝ} (hx : 1 < x) {M : ℕ} (hM : 1 ≤ M) :
     0 < trivialZeroMargin x M := by
   unfold trivialZeroMargin
@@ -850,7 +862,7 @@ theorem eventually_dominates {C c δ : ℝ} (hC : 0 < C) (hc : 0 < c) (hδ : 0 <
 /-- The spike and the von Koch bound cannot both hold. -/
 theorem resonance_contradicts_vonKoch (M : PrimeResonanceModel)
     (hspike : OffLineResonanceSpike M) (hkoch : PrimeSideVonKochBound M) : False := by
-  rcases hspike with ⟨s, hz, hw, c, hc, X0, hX0⟩
+  rcases hspike with ⟨s, _hz, hw, c, hc, X0, hX0⟩
   rcases hkoch with ⟨C, hC, hCb⟩
   obtain ⟨X1, hX1, hdom⟩ := eventually_dominates hC hc hw
   set x : ℝ := max (max X0 X1) 2 with hx

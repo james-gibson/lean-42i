@@ -1902,7 +1902,10 @@ theorem projected_wave_decomposition_ge {s : ℂ} (hs : 1 / 2 ≤ s.re) (u : ℝ
     ring
   · simp
 
-/-- `exp x = 1` exactly at `x = 0`. -/
+/-- `exp x = 1` exactly at `x = 0`.
+
+    DUPLICATE of Mathlib's `Real.exp_eq_one_iff` - kept for version
+    compatibility, not part of the core loop. -/
 theorem exp_eq_one_iff (x : ℝ) : Real.exp x = 1 ↔ x = 0 := by
   rw [show (1 : ℝ) = Real.exp 0 by simp]
   exact Real.exp_eq_exp
@@ -1920,7 +1923,7 @@ theorem cosh_eq_one_iff (x : ℝ) : Real.cosh x = 1 ↔ x = 0 := by
     have hsq : (Real.exp x - 1) ^ 2 = 0 := by nlinarith
     have hd : Real.exp x - 1 = 0 := sq_eq_zero_iff.mp hsq
     have he : Real.exp x = 1 := by linarith
-    exact exp_eq_one_iff x |>.mp he
+    exact Real.exp_eq_one_iff x |>.mp he
   · intro h
     rw [h]
     norm_num [Real.exp_zero]
@@ -1928,7 +1931,7 @@ theorem cosh_eq_one_iff (x : ℝ) : Real.cosh x = 1 ↔ x = 0 := by
 theorem wobbleWave_eq_one_iff (s : ℂ) {u : ℝ} (hu : 0 < u) :
     wobbleWave s u = 1 ↔ normalizedWobble defaultMarginVector s = 0 := by
   unfold wobbleWave normalizedWobble
-  rw [exp_eq_one_iff, mul_eq_zero, div_eq_zero_iff]
+  rw [Real.exp_eq_one_iff, mul_eq_zero, div_eq_zero_iff]
   constructor
   · rintro (h | h)
     · exact Or.inl h
