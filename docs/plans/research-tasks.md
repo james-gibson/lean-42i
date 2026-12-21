@@ -833,3 +833,40 @@ plane, not where the nontrivial zeros lie. `ζ(1/2) ≠ 0` is the one that the
 eta work newly made unconditional (`riemannZeta_ne_zero_of_mem_Ioo` at the
 centre); the rest were already true and are now declared together so the
 centre has its own receipt.
+
+## Numeric experiment: the prime-gap triangle
+
+`scripts/prime-gap-triangles.py`. Plot the primes as the y-value of a step
+function: each jump has vertical leg `g_n = p_{n+1} - p_n`, the plateau to the
+next prime has horizontal leg `g_{n+1}`, and the hypotenuse is the trace to the
+next prime's end. This is not an RH question; it is an experiment on the gap
+sequence, recorded because the geometry exposes a symmetry.
+
+**The one exact fact.** The angle only sees `vertical/horizontal`. In natural
+units both legs are gaps, so exchanging consecutive primes exchanges the legs:
+the angle `θ` and `90° - θ` have the same law, hence mean = median = 45°
+exactly. This is the "inverse triangle has the inverse angle" observation.
+
+**Changing the x-measure changes only the horizontal leg.** For a monotone
+measure `X` the interval is `ΔX ≈ X'(p)·g`, so the angle is `arctan(1/X'(p))`
+asymptotically. Measured below 5·10⁶:
+
+| x measured by | angle |
+| --- | --- |
+| natural | mean 45.00°, q10 11.31°, q90 78.69° |
+| index (unit steps) | mean 82.24° (→ 90° as p grows) |
+| log | 90° |
+| `p²` | 0° |
+
+Only natural units keeps both legs exchangeable; the "inverse triangle"
+symmetry is lost in every other measure.
+
+**How good is the exponential model?** Hardy-Littlewood predicts an
+exponential gap law, `median/mean = log 2 = 0.693` (34.73°). Measured
+`median/mean` is `0.74 → 0.77 → 0.79 → 0.80` as the range grows to 10⁷ - i.e.
+the model under-predicts the median by about 3.5°. The cause is the singular
+series: gaps divisible by 6 are over-represented against the exponential by
+about a factor 2 (empirical/exponential 3.3 vs 1.5 for g = 6 vs g = 2), and
+extra odd factors boost further (g = 30 highest). So the measured ~38° is the
+fact, and 34.7° is the leading-term model; the residual is understood in
+direction, not in exact size - the exact gap distribution is conjectural.
