@@ -916,6 +916,8 @@ the word *radical*). New module `FortyTwoI/Padic.lean` (+ `CheckPadic.lean`):
 | `padicNorm_le_one_iff` | `‖q‖_p ≤ 1 ↔ 0 ≤ v_p q` - the unit ball is the valuation ring |
 | `padicNorm_eq_one_iff` | `‖q‖_p = 1 ↔ v_p q = 0` - the unit circle is the null set of the address |
 | `padicNorm_sum_le` | if every term of a finite sum is bounded by `M ≥ 0`, so is the sum - the strong triangle inequality iterated |
+| `padicNorm_sum_lt` | if every term is strictly below `C > 0`, so is the sum |
+| `padicNorm_sum_eq_of_lt` | a strictly dominating term determines the norm of a finite sum - no p-adic cancellation |
 
 The archimedean counterpart of the address is the wobble `|re s - 1/2|`; here the
 height is the valuation, so the "null set" is the unit circle - the same word in
@@ -930,7 +932,9 @@ What Mathlib already has at the pin (not duplicated in the repo):
 Possible next waves, in increasing size:
 1. the valuation of factorials (`multiplicity` of `n!`) and the binomial -
    the p-adic size of central binomial coefficients;
-2. `padicValRat.add_eq_min`: the valuation of a sum is the min of the terms'
-   valuations when they differ - the exact non-archimedean addition law;
+2. `padicValRat.add_eq_min` / `padicNorm.add_eq_max_of_ne`: the exact
+   non-archimedean addition law - **already at the pin**, locked in
+   `CheckPadic` rather than duplicated. Its iterated form is
+   `padicNorm_sum_eq_of_lt`;
 3. the local Euler factor `(1 - p^{-s})⁻¹` for `Padic`-valued / ℂ-valued `s` -
    the p-adic place of the same zeta that the archimedean plane handles.

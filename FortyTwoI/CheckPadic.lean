@@ -7,6 +7,9 @@ theorem padic_receipt : True := by
   have _ := @FortyTwoI.Padic.padicNorm_le_one_iff
   have _ := @FortyTwoI.Padic.padicNorm_eq_one_iff
   have _ := FortyTwoI.Padic.padicNorm_sum_le (ι := ℕ) (p := 2)
+  have _ := FortyTwoI.Padic.padicNorm_sum_lt (ι := ℕ) (p := 2)
+  have _ := FortyTwoI.Padic.padicNorm_sum_eq_of_lt (ι := ℕ) (p := 2)
+  have _ := @padicNorm.add_eq_max_of_ne
   trivial
 
 #print axioms padic_receipt

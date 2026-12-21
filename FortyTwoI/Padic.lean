@@ -64,4 +64,41 @@ theorem padicNorm_sum_le {ι : Type*} {p : ℕ} [hp : Fact p.Prime] (s : Finset 
     · exact hM a (Finset.mem_insert_self a s)
     · exact ih (fun i hi => hM i (Finset.mem_insert_of_mem hi))
 
+/-- If every term of a finite sum has norm strictly below `C`, so does the sum. -/
+theorem padicNorm_sum_lt {ι : Type*} {p : ℕ} [hp : Fact p.Prime] (s : Finset ι)
+    (f : ι → ℚ) {C : ℚ} (hC : 0 < C) (h : ∀ i ∈ s, padicNorm p (f i) < C) :
+    padicNorm p (∑ i ∈ s, f i) < C := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    rw [Finset.sum_empty, padicNorm.zero]
+    exact hC
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha]
+    refine lt_of_le_of_lt padicNorm.nonarchimedean (max_lt ?_ ?_)
+    · exact h a (Finset.mem_insert_self a s)
+    · exact ih (fun i hi => h i (Finset.mem_insert_of_mem hi))
+
+/-- A strictly dominating term determines the norm of a finite sum: there is no
+    p-adic cancellation. This is `padicNorm.add_eq_max_of_ne` iterated. -/
+theorem padicNorm_sum_eq_of_lt {ι : Type*} {p : ℕ} [hp : Fact p.Prime] (s : Finset ι)
+    (f : ι → ℚ) {j : ι} (hj : j ∈ s)
+    (h : ∀ i ∈ s, i ≠ j → padicNorm p (f i) < padicNorm p (f j)) :
+    padicNorm p (∑ i ∈ s, f i) = padicNorm p (f j) := by
+  classical
+  have hsplit : ∑ i ∈ s, f i = f j + ∑ i ∈ s.erase j, f i := by
+    rw [Finset.add_sum_erase _ f hj]
+  rw [hsplit]
+  rcases Finset.eq_empty_or_nonempty (s.erase j) with he | hne
+  · rw [he, Finset.sum_empty, add_zero]
+  · obtain ⟨i, hi⟩ := hne
+    rw [Finset.mem_erase] at hi
+    have hpos : 0 < padicNorm p (f j) :=
+      lt_of_le_of_lt (padicNorm.nonneg _) (h i hi.2 hi.1)
+    have hlt : padicNorm p (∑ i ∈ s.erase j, f i) < padicNorm p (f j) :=
+      padicNorm_sum_lt _ _ hpos (fun i hi => by
+        rw [Finset.mem_erase] at hi
+        exact h i hi.2 hi.1)
+    rw [padicNorm.add_eq_max_of_ne hlt.ne.symm, max_eq_left hlt.le]
+
 end FortyTwoI.Padic
