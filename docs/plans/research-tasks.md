@@ -990,3 +990,25 @@ rule, recorded so it is checkable:
   (`h_bridge_iff_zeros_on_line`, `no_invariant_separates_half`): a new attempt
   needs a genuinely new invariant, not a renamed one.
 - **Doc work counts only when it is on the board.** Task 6 was; it is closed.
+
+## 42i as "estimation pathing" - the honest split
+
+Suggested use: 42i as a guide for estimation. Two readings, one real:
+
+**Legitimate - symmetry reduction for pathing.** Because the statement is
+`V₄`-invariant, prove it on a representative and transfer:
+- Perron bounds need only `t ≥ 0` (`‖ζ'/ζ(conj s)‖ = ‖ζ'/ζ(s)‖`);
+- the eta identity at real `σ` uses the mirror symmetry of the paired terms;
+- the character work runs over `{s, 1-s, s̄, 1-s̄}` once, not four times;
+- the tensor web says an invariant function is a single isotypic component,
+  so one contracts instead of case-splitting.
+
+**Not legitimate - 42i as a source of bounds.** The address
+`(|re s - 1/2|, |im s|)` is a coordinate change: it reorganizes an estimate but
+cannot produce one, and `no_invariant_separates_half` records that no invariant
+of the symmetries decides the side of the line. Every bound in the tree comes
+from analysis (three-lines, Phragmén-Lindelöf, Perron, Stirling), never from
+the address.
+
+Rule of thumb: use 42i to decide *which case to prove*, never to decide *how
+large the answer is*.
