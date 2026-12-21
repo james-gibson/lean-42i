@@ -965,3 +965,28 @@ exactly the invariant tensor of the web, since it is fixed by both generators.
 Next waves if wanted: the same web over the multiplicative frame
 (`MulOrbit`), and the tensor factor at the unit circle, where the two frames
 meet (`mulAddress_of_norm_one`).
+
+## Session discipline (anti-circling)
+
+A session circles when it re-attempts the same lemma without a new input. The
+rule, recorded so it is checkable:
+
+- **Before proving anything, `#check` at the pin.** Mathlib is usually ahead of
+  the plan (`padicNorm.add_eq_max_of_ne`, `differentiableOn_tsum_of_summable_norm`,
+  `riemannZeta₁` were all found at the pin this way). Finding it is not progress;
+  finding it *late* is the cost.
+- **A lemma attempted twice with no new ingredient becomes a stall**, recorded
+  with the first missing lemma - not a third attempt. The handoff's done-when
+  already says this; it applies per lemma, not only per wave.
+- **Never rename to make a proof easier.** Sharpen the statement or record the
+  obstruction (`trivialLiCoeff → auxPairLiCoeff` was a correctness rename, not a
+  convenience one).
+- **A unification timeout is a stall, not a theorem.** `whnf`/`isDefEq` loops
+  (implicit `f`/exponent in `Summable.mul_left`, `-s.re - 1` versus
+  `-(s.re + 1)`) are recorded with their workaround; they carry no math.
+- **One green build per commit, exit code checked.** Piping the build through
+  `grep` masks a failing exit status.
+- **Do not re-open the barrier.** `H_bridge`/RH has a recorded verdict
+  (`h_bridge_iff_zeros_on_line`, `no_invariant_separates_half`): a new attempt
+  needs a genuinely new invariant, not a renamed one.
+- **Doc work counts only when it is on the board.** Task 6 was; it is closed.
