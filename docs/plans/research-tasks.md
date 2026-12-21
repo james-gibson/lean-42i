@@ -904,3 +904,33 @@ Two elaboration notes for whoever continues: the `Summable.mul_left` /
 exponent or the function is left implicit (give `p := ...` and `f := ...`), and
 `rw`-ing `-s.re - 1` against `-(s.re + 1)` loops as well (bridge with an explicit
 `show ... by ring`).
+
+## p-adic coverage: first wave
+
+Before this wave the repo had no p-adic content at all (the `adic` grep hits were
+the word *radical*). New module `FortyTwoI/Padic.lean` (+ `CheckPadic.lean`):
+
+| theorem | statement |
+| --- | --- |
+| `mem_primeFactors_iff_factorization_ne_zero` | `p ∈ n.primeFactors ↔ p.Prime ∧ n.factorization p ≠ 0` - the radical's support is the support of the p-adic address |
+| `padicNorm_le_one_iff` | `‖q‖_p ≤ 1 ↔ 0 ≤ v_p q` - the unit ball is the valuation ring |
+| `padicNorm_eq_one_iff` | `‖q‖_p = 1 ↔ v_p q = 0` - the unit circle is the null set of the address |
+| `padicNorm_sum_le` | if every term of a finite sum is bounded by `M ≥ 0`, so is the sum - the strong triangle inequality iterated |
+
+The archimedean counterpart of the address is the wobble `|re s - 1/2|`; here the
+height is the valuation, so the "null set" is the unit circle - the same word in
+both places.
+
+What Mathlib already has at the pin (not duplicated in the repo):
+`padicValNat/Int/Rat`, `emultiplicity`, `multiplicity`, the `P`-adic numbers
+`ℚ_[p]` as a complete field (`Padic`, `Padic.nonarchimedean`), `padicNorm` with
+`padicNorm.eq_zpow_of_ne_zero : ‖q‖ = p ^ (-v_p q)`, `padicValRat.add_eq_min`
+(ultrametric addition of valuations), Hensel's lemma, and the local-field API.
+
+Possible next waves, in increasing size:
+1. the valuation of factorials (`multiplicity` of `n!`) and the binomial -
+   the p-adic size of central binomial coefficients;
+2. `padicValRat.add_eq_min`: the valuation of a sum is the min of the terms'
+   valuations when they differ - the exact non-archimedean addition law;
+3. the local Euler factor `(1 - p^{-s})⁻¹` for `Padic`-valued / ℂ-valued `s` -
+   the p-adic place of the same zeta that the archimedean plane handles.
