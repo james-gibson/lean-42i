@@ -1106,3 +1106,19 @@ coordinates then sit in different character components: `log ‖z‖` is odd und
 inversion and even under conjugation (`comp_mulWeb_log`), while `z.re / ‖z‖` is
 invariant under the whole web (`comp_mulWeb_cos`). So the multiplicative address
 is a tensor of specific characters, not an arbitrary pair.
+
+### The tensor web, third wave: degeneration at the fixed points
+
+`comp_eq_zero_of_r_eq_c`: when the two generators agree at a point
+(`r u = c u`), the two mixed character components vanish there - the web
+collapses to the diagonal. Two instances, one at each frame's fixed locus:
+
+- `comp_planeWeb_eq_zero_at_half` - at the axis point `1/2` (the mirror and the
+  conjugation agree there), both mixed components vanish for every `f`;
+- `comp_mulWeb_eq_zero_on_circle` - on the unit circle (inversion is
+  conjugation there, `inv_eq_star_of_norm_one`), likewise.
+
+And the meeting statement for the addresses: `additive_address_eq_of_mulAddress_eq`
+- on the unit circle the multiplicative address determines the additive one,
+because both are functions of `z.re` and the multiplicative address already
+fixes it.

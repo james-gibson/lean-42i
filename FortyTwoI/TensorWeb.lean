@@ -234,4 +234,26 @@ theorem comp_mulWeb_cos (εr εc : Bool) :
   rw [comp_apply, h1, h2, h3]
   cases εr <;> cases εc <;> simp [chi] <;> ring
 
+
+/-- When the two generators agree at a point, the two mixed character components
+    vanish there: the web degenerates to the diagonal. -/
+theorem comp_eq_zero_of_r_eq_c (W : KleinWeb) {u : ℂ} (hu : W.r u = W.c u) (f : ℂ → ℂ) :
+    comp W true false f u = 0 ∧ comp W false true f u = 0 := by
+  rw [comp_apply, comp_apply, W.commute u, hu, W.c_invol]
+  constructor <;> simp [chi] <;> ring
+
+/-- At the axis point `1/2` the additive web degenerates - the mirror and the
+    conjugation agree there - so both mixed components vanish for every `f`. -/
+theorem comp_planeWeb_eq_zero_at_half (f : ℂ → ℂ) :
+    comp planeWeb true false f (1 / 2) = 0 ∧ comp planeWeb false true f (1 / 2) = 0 :=
+  comp_eq_zero_of_r_eq_c planeWeb (by apply Complex.ext <;> simp [planeWeb] <;> norm_num) f
+
+/-- On the unit circle the multiplicative web degenerates - inversion is
+    conjugation there - so both mixed components vanish for every `f`. -/
+theorem comp_mulWeb_eq_zero_on_circle {u : ℂ} (hu : ‖u‖ = 1) (f : ℂ → ℂ) :
+    comp mulWeb true false f u = 0 ∧ comp mulWeb false true f u = 0 :=
+  comp_eq_zero_of_r_eq_c mulWeb (by
+    rw [show mulWeb.r u = u⁻¹ from rfl, show mulWeb.c u = starRingEnd ℂ u from rfl]
+    exact inv_eq_star_of_norm_one hu) f
+
 end FortyTwoI.TensorWeb

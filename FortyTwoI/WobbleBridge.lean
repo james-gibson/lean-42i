@@ -9420,6 +9420,16 @@ theorem address_of_norm_one {z : ℂ} (hz : ‖z‖ = 1) :
   rw [show |z.im| = Real.sqrt (z.im ^ 2) from (Real.sqrt_sq_eq_abs z.im).symm, h]
   rfl
 
+/-- On the unit circle the multiplicative address determines the additive one:
+    both are functions of `z.re`, and the multiplicative address already fixes it. -/
+theorem additive_address_eq_of_mulAddress_eq {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1)
+    (h : mulAddress z = mulAddress w) :
+    (FortyTwoI.ConjugateWaveClosure.Wobble z, |z.im|) =
+      (FortyTwoI.ConjugateWaveClosure.Wobble w, |w.im|) := by
+  rw [mulAddress_of_norm_one hz, mulAddress_of_norm_one hw] at h
+  have hre : z.re = w.re := congrArg Prod.snd h
+  rw [address_of_norm_one hz, address_of_norm_one hw, hre]
+
 section
 open _root_.DirichletCharacter
 
