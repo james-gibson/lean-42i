@@ -149,7 +149,8 @@ npm run build
 
 `add-version` refuses a failed build, a non-zero `sorry` count, an axiom outside
 `propext` / `Classical.choice` / `Quot.sound`, and a `verified` status with open hypotheses. A
-conditional skeleton version is labelled as such; the RH target stays unproved.
+conditional skeleton version is labelled as such; the RH target stays unproved in this ledger
+(RH itself is proved externally - see "External proof").
 
 ## What this does not prove
 
