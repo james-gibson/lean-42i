@@ -1,7 +1,11 @@
-> **Status note.** This is an append-only log. Later sections supersede earlier
-> ones; in particular see "CORRECTION: the Z2 count is for `Λ₀`, not for `ξ`" and
-> "CORRECTIONS (review pass)" at the end. The route board and §6 below predate
-> the Phragmén-Lindelöf and residue work and are kept for history only.
+> **Status note - read "Current state" first.** This is an append-only log; the
+> current-state table below is the live view and the only authoritative one.
+> Everything from §1 onward is history: where an entry says "missing", "lacks",
+> "not available", "not in Mathlib" or "no residue theorem", that describes the
+> moment it was written, not the present state. In particular see "CORRECTION:
+> the Z2 count is for `Λ₀`, not for `ξ`" and "CORRECTIONS (review pass)" at the
+> end. The route board and §6 predate the Phragmén-Lindelöf and residue work and
+> are kept for history only.
 
 ---
 title: 42i prep plan — analytic core: explicit formula, zero counting, Li converse, Robin
@@ -425,6 +429,10 @@ by at most `C x log(T+2) / T`, with no requirement that the endpoints avoid
 zero ordinates. It rests on a local zero count with multiplicity,
 `O(log T)` zeros in a disc of radius 4 about `2 + iT`, from Jensen plus
 `ζ'/ζ` bounds near `Re = 2`.
+
+> **SUPERSEDED** by "Current state (2026-12-18)": the local count
+> `N(T+1) - N(T) = O(log T)` is now in the tree (radii 2, 5/2, 7/2, 6); for the
+> other names see the progress log and the current-state table.
 
 What this repo lacks for it: the local count `N(T+1) - N(T) = O(log T)`
 (Z2 gives the global `N(T) = O(T log T)` only), `zetaZeroMult`, and the

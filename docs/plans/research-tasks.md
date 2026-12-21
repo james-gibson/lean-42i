@@ -299,9 +299,13 @@ and `zeroSum_bound` are restricted to `T ≤ x`, which holds at the only use
 (`T = √x`, `x ≥ 4`). The full field comparison with Montgomery-Vaughan and
 Koukoulopoulos is still open.
 
-**Task 6** - not started. The document restructure (current-state table at the
-top, `SUPERSEDED` archive, pins and attribution) remains open; this file is the
-place where the stale blocks are being marked in the meantime.
+**Task 6** - done. `analytic-core-prep.md` opens with the status rule ("read
+Current state first; everything from §1 onward is history"), followed by the
+current-state table, the superseded-claims list, and the pins and attribution.
+Stale blocks carry inline `SUPERSEDED by <section>` markers (route board, §6,
+Z2-complete, residue status, Li split, the local-count dependency claim). Old
+text stays in git history instead of a separate archive section, since the note
+is append-only by design.
 
 ## Conjugation symmetry (commit after `d026066`)
 
