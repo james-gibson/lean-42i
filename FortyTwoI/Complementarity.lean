@@ -19,8 +19,8 @@ zero **sign** are complementary invariants of different structures.
   orientation.
 
 This is a checked component, not the `riemann-invariance-42i` target. No
-analytic bridge is discharged here; the repo-wide `h_pos_sign` `sorry` in
-`Analytic` remains.
+analytic bridge is discharged here; the repo-wide `H_bridge` hypothesis in
+`Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.Complementarity

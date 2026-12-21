@@ -15,8 +15,8 @@ either side is absent, and otherwise returns `verum` / `falsum` by `<`.
 This is a checked component, not the `riemann-invariance-42i` target. It does
 not identify `nullable` with `GroundOrdinal.null` or with `AssumedTrue`; the
 nullable value is an absent truth value, while the ordinal floor is a present
-value. No analytic bridge is discharged here; the repo-wide `h_pos_sign`
-`sorry` in `Analytic` remains.
+value. No analytic bridge is discharged here; the repo-wide `H_bridge`
+hypothesis in `Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.Truth

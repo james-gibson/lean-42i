@@ -19,7 +19,7 @@ answer `s.re = 1/2` as a hypothesis and checks the inversion algebra:
 If a model's inversion does not produce these, the posture decries. This does
 not prove RH and does not use the upstream proof; it only checks that the
 declared inversions agree with the known answer. No analytic bridge is
-discharged; the repo-wide `h_pos_sign` `sorry` in `Analytic` remains.
+discharged; the repo-wide `H_bridge` hypothesis in `Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.InversionPosture

@@ -22,8 +22,8 @@ The module also separates two orders on the 0.11.0 truth layer:
 
 This is a checked component, not the `riemann-invariance-42i` target. The
 embedding is a model choice, not an order already present on `GroundOrdinal`.
-No analytic bridge is discharged here; the repo-wide `h_pos_sign` `sorry` in
-`Analytic` remains.
+No analytic bridge is discharged here; the repo-wide `H_bridge` hypothesis in
+`Analytic` remains (there is no `sorry`: `h_pos_sign` takes it as an argument).
 -/
 
 namespace FortyTwoI.NullOrder
