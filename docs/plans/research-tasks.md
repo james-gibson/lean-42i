@@ -870,3 +870,37 @@ about a factor 2 (empirical/exponential 3.3 vs 1.5 for g = 6 vs g = 2), and
 extra odd factors boost further (g = 30 highest). So the measured ~38° is the
 fact, and 34.7° is the leading-term model; the residual is understood in
 direction, not in exact size - the exact gap distribution is conjectural.
+
+## Perron wave: the Hadamard tail is analytic on the rectangle
+
+Progress on item (1) of the 42i-prep handoff (the tail holomorphy half). All in
+`WobbleBridge.HadamardRectangle`, over Mathlib's `Complex.riemannXi` (the PNT+
+summability is stated for it; the repo's `riemannXi` is bridged by `funext`/`ring`
+as elsewhere):
+
+- `rectangleRadius z w = 2(‖z‖+‖w‖)+1` and
+  `norm_le_rectangleRadius : u ∈ Rectangle z w → ‖u‖ ≤ rectangleRadius z w`;
+- `nearZeros R` - the zero indices of modulus `≤ 4R`, a finset built from
+  `finite_divisorZeroIndex₀_subtype_norm_le`, with
+  `mem_nearZeros : p ∈ nearZeros R ↔ ‖val p‖ ≤ 4R`;
+- `differentiableOn_tsum_riemannXi_far` - the zero series restricted to the
+  complement of `nearZeros R` is differentiable on the ball
+  `B(0, R+1) ⊇ Rectangle z w`, by `Complex.differentiableOn_tsum_of_summable_norm`
+  against the dominant `2(R+1)/‖ρ‖²` (summable from
+  `summable_riemannXi_divisorZeroIndex₀_norm_inv_sq`); on the ball every far
+  zero has `2‖u‖ ≤ ‖ρ‖`, which is `norm_one_div_sub_add_one_div_le`;
+- `tsum_riemannXi_eq_finset_add_far` - the split
+  `Σ' = Σ_{near} + Σ'_{complement}` for `u` off the zero set;
+- `differentiableOn_tsum_riemannXi_far_rectangle` - the same tail differentiable
+  on the closed rectangle.
+
+Still open for (1): the finite part `Σ_{p ∈ near \ rectangle}` is analytic on
+the rectangle (its poles lie outside), and the packaging of the actual Hadamard
+term with the `RectangleBorder` exclusion. Then (2), the assembly against
+`rectangleIntegral_multiset_sum_smul_inv_sub_add_mul`.
+
+Two elaboration notes for whoever continues: the `Summable.mul_left` /
+`summable_odd`-style applications loop on higher-order unification when the
+exponent or the function is left implicit (give `p := ...` and `f := ...`), and
+`rw`-ing `-s.re - 1` against `-(s.re + 1)` loops as well (bridge with an explicit
+`show ... by ring`).

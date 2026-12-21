@@ -9544,6 +9544,173 @@ theorem tsum_riemannXi_zeroIndex₀_split_rectangle (z w : ℂ)
   intro S
   exact hf.sum_add_tsum_compl (s := S)
 
+/-- A radius containing the rectangle `[z,w]`. -/
+noncomputable def rectangleRadius (z w : ℂ) : ℝ := 2 * (‖z‖ + ‖w‖) + 1
+
+theorem norm_le_rectangleRadius {z w u : ℂ} (hu : u ∈ Complex.Rectangle z w) :
+    ‖u‖ ≤ rectangleRadius z w := by
+  have key : ∀ {a b x : ℝ}, x ∈ Set.uIcc a b → |x| ≤ |a| + |b| := by
+    intro a b x hx
+    have h2 : |x| ≤ max |a| |b| := by
+      rw [Set.mem_uIcc] at hx
+      rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · rw [abs_le]
+        exact ⟨by linarith [neg_le_abs a, le_max_left |a| |b|],
+          by linarith [le_abs_self b, le_max_right |a| |b|]⟩
+      · rw [abs_le]
+        exact ⟨by linarith [neg_le_abs b, le_max_right |a| |b|],
+          by linarith [le_abs_self a, le_max_left |a| |b|]⟩
+    have h3 : max |a| |b| ≤ |a| + |b| := by
+      apply max_le
+      · linarith [abs_nonneg b]
+      · linarith [abs_nonneg a]
+    linarith
+  have hre := key hu.1
+  have him := key hu.2
+  have hz : |z.re| + |z.im| ≤ 2 * ‖z‖ := by
+    linarith [Complex.abs_re_le_norm z, Complex.abs_im_le_norm z]
+  have hw : |w.re| + |w.im| ≤ 2 * ‖w‖ := by
+    linarith [Complex.abs_re_le_norm w, Complex.abs_im_le_norm w]
+  have h1 : ‖u‖ ≤ |u.re| + |u.im| := Complex.norm_le_abs_re_add_abs_im u
+  unfold rectangleRadius
+  linarith
+
+/-- The zeros of `ξ` of modulus at most `4R`, as a finset of zero indices. -/
+noncomputable def nearZeros (R : ℝ) :
+    Finset (divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ)) := by
+  classical
+  haveI := finite_divisorZeroIndex₀_subtype_norm_le (f := Complex.riemannXi) (U := Set.univ)
+    (B := 4 * R) (by simp)
+  exact (Set.Finite.image Subtype.val (Set.finite_univ (α := {p : divisorZeroIndex₀ Complex.riemannXi
+    (Set.univ : Set ℂ) // ‖divisorZeroIndex₀_val p‖ ≤ 4 * R}))).toFinset
+
+theorem mem_nearZeros {R : ℝ} (p : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ)) :
+    p ∈ nearZeros R ↔ ‖divisorZeroIndex₀_val p‖ ≤ 4 * R := by
+  classical
+  unfold nearZeros
+  rw [Set.Finite.mem_toFinset, Set.mem_image]
+  constructor
+  · rintro ⟨q, -, rfl⟩
+    exact q.2
+  · intro h
+    exact ⟨⟨p, h⟩, Set.mem_univ _, rfl⟩
+
+-- stage 2: the far tail is differentiable on the rectangle
+
+theorem rectangleRadius_pos (z w : ℂ) : 0 < rectangleRadius z w := by
+  unfold rectangleRadius
+  positivity
+
+theorem mem_ball_rectangleRadius_add_one {z w u : ℂ} (hu : u ∈ Complex.Rectangle z w) :
+    u ∈ Metric.ball (0 : ℂ) (rectangleRadius z w + 1) := by
+  rw [Metric.mem_ball, dist_zero_right]
+  have := norm_le_rectangleRadius hu
+  have := rectangleRadius_pos z w
+  linarith
+
+/-- The Hadamard zero series over the zeros beyond the near set is differentiable on the
+    ball containing the rectangle, by the Weierstrass M-test against `Σ 1/‖ρ‖²`. -/
+theorem differentiableOn_tsum_riemannXi_far (z w : ℂ) :
+    DifferentiableOn ℂ
+      (fun u : ℂ => ∑' p : {x : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ) //
+          x ∉ nearZeros (rectangleRadius z w)},
+        (1 / (u - divisorZeroIndex₀_val p.1) + 1 / divisorZeroIndex₀_val p.1))
+      (Metric.ball (0 : ℂ) (rectangleRadius z w + 1)) := by
+  classical
+  set R := rectangleRadius z w with hR
+  have hR0 : 0 < R := rectangleRadius_pos z w
+  have hR1 : 1 ≤ R := by
+    rw [hR]
+    unfold rectangleRadius
+    have hz := norm_nonneg z
+    have hw := norm_nonneg w
+    linarith
+  have hu : Summable fun p : {x : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ) //
+      x ∉ nearZeros R} =>
+      (2 * (R + 1)) * ((fun x => ‖divisorZeroIndex₀_val x‖⁻¹ ^ (2 : ℕ)) ∘ Subtype.val) p :=
+    Summable.mul_left (2 * (R + 1))
+      (summable_riemannXi_divisorZeroIndex₀_norm_inv_sq.subtype
+        (fun x : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ) => x ∉ nearZeros R))
+  have far_of_mem {p : {x : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ) //
+      x ∉ nearZeros R}} : 4 * R ≤ ‖divisorZeroIndex₀_val p.1‖ := by
+    by_contra hc
+    exact p.2 ((mem_nearZeros (R := R) p.1).mpr (le_of_lt (not_le.mp hc)))
+  refine Complex.differentiableOn_tsum_of_summable_norm (F := fun (p : {x : divisorZeroIndex₀ Complex.riemannXi
+      (Set.univ : Set ℂ) // x ∉ nearZeros R}) (u : ℂ) =>
+        1 / (u - divisorZeroIndex₀_val p.1) + 1 / divisorZeroIndex₀_val p.1)
+    (u := fun p => (2 * (R + 1)) * ((fun x => ‖divisorZeroIndex₀_val x‖⁻¹ ^ (2 : ℕ)) ∘ Subtype.val) p) hu
+    ?_ Metric.isOpen_ball ?_
+  · intro p u hu
+    set ρ := divisorZeroIndex₀_val p.1 with hρdef
+    have hfar : 4 * R ≤ ‖ρ‖ := far_of_mem (p := p)
+    have hρ : ρ ≠ 0 := by
+      intro h
+      rw [h] at hfar
+      simp at hfar
+      linarith
+    have hne : u - ρ ≠ 0 := by
+      intro h
+      have hρu : ρ = u := (sub_eq_zero.mp h).symm
+      rw [hρu] at hfar
+      have hu' : ‖u‖ < R + 1 := by
+        have hb := Metric.mem_ball.mp hu
+        rwa [dist_zero_right] at hb
+      linarith
+    fun_prop (disch := assumption)
+  · intro p u hu
+    have hρ0 : (0 : ℝ) < ‖divisorZeroIndex₀_val p.1‖ := by
+      have hfar := far_of_mem (p := p)
+      have : (0 : ℝ) < R := hR0
+      linarith
+    have hfar := far_of_mem (p := p)
+    have hu' : ‖u‖ < R + 1 := by
+      have hb := Metric.mem_ball.mp hu
+      rwa [dist_zero_right] at hb
+    have h2u : 2 * ‖u‖ ≤ ‖divisorZeroIndex₀_val p.1‖ := by linarith
+    have hbound := norm_one_div_sub_add_one_div_le u (divisorZeroIndex₀_val p.1)
+      (norm_ne_zero_iff.mp hρ0.ne') h2u
+    have hρ02 : 0 < ‖divisorZeroIndex₀_val p.1‖ ^ 2 := by positivity
+    have hstep : 2 * ‖u‖ / ‖divisorZeroIndex₀_val p.1‖ ^ 2
+        ≤ (2 * (R + 1)) * (‖divisorZeroIndex₀_val p.1‖⁻¹ ^ (2 : ℕ)) := by
+      rw [inv_pow, div_eq_mul_inv]
+      gcongr
+    exact hbound.trans hstep
+
+/-- The Hadamard zero series splits at the near zeros into a finite sum and a tail,
+    for `u` off the zero set. -/
+theorem tsum_riemannXi_eq_finset_add_far (z w : ℂ) {u : ℂ}
+    (hu : ∀ p : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ),
+      u ≠ divisorZeroIndex₀_val p) :
+    ∑' p : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ),
+        (1 / (u - divisorZeroIndex₀_val p) + 1 / divisorZeroIndex₀_val p) =
+      ∑ p ∈ nearZeros (rectangleRadius z w),
+          (1 / (u - divisorZeroIndex₀_val p) + 1 / divisorZeroIndex₀_val p) +
+        ∑' p : {x : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ) //
+            x ∉ nearZeros (rectangleRadius z w)},
+          (1 / (u - divisorZeroIndex₀_val p.1) + 1 / divisorZeroIndex₀_val p.1) := by
+  classical
+  have key : (∑' p : {x : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ) //
+        x ∉ nearZeros (rectangleRadius z w)},
+      (1 / (u - divisorZeroIndex₀_val p.1) + 1 / divisorZeroIndex₀_val p.1))
+      = ∑' x : {x : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ) //
+          x ∈ ((nearZeros (rectangleRadius z w) : Finset _) : Set _)ᶜ},
+      (1 / (u - divisorZeroIndex₀_val x.1) + 1 / divisorZeroIndex₀_val x.1) := by
+    congr 1
+  rw [key]
+  exact ((summable_riemannXi_logDerivTerms_divisorZeroIndex₀ hu).sum_add_tsum_compl
+    (s := nearZeros (rectangleRadius z w))).symm
+
+/-- The tail beyond the near zeros is differentiable on the rectangle. -/
+theorem differentiableOn_tsum_riemannXi_far_rectangle (z w : ℂ) :
+    DifferentiableOn ℂ
+      (fun u : ℂ => ∑' p : {x : divisorZeroIndex₀ Complex.riemannXi (Set.univ : Set ℂ) //
+          x ∉ nearZeros (rectangleRadius z w)},
+        (1 / (u - divisorZeroIndex₀_val p.1) + 1 / divisorZeroIndex₀_val p.1))
+      (Complex.Rectangle z w) := by
+  refine (differentiableOn_tsum_riemannXi_far z w).mono ?_
+  intro u hu
+  exact mem_ball_rectangleRadius_add_one hu
+
 end HadamardRectangle
 
 /-! ## The requirements of `H_bridge`
