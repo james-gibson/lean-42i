@@ -11091,4 +11091,58 @@ theorem riemannZeta_ne_zero_at_half : riemannZeta (1 / 2) ≠ 0 := by
 
 end Axis
 
+section HeatFlow
+
+open Polynomial
+
+/-- The iterated derivative of a polynomial function is the evaluation of the
+    iterated formal derivative. -/
+theorem iteratedDeriv_polynomial_eval (P : Polynomial ℂ) (n : ℕ) :
+    iteratedDeriv n (fun z => P.eval z) = fun z => (Polynomial.derivative^[n] P).eval z := by
+  induction n with
+  | zero => simp
+  | succ m ih =>
+    rw [iteratedDeriv_succ, ih]
+    funext s
+    rw [((Polynomial.derivative^[m] P).hasDerivAt s).deriv]
+    rw [show Polynomial.derivative^[m + 1] P = Polynomial.derivative (Polynomial.derivative^[m] P)
+      from Function.iterate_succ_apply' _ _ _]
+
+/-- A polynomial's derivatives beyond its degree vanish, so its heat flow is a
+    finite sum. -/
+theorem iteratedDeriv_polynomial_eq_zero {P : Polynomial ℂ} {n : ℕ} (h : P.natDegree < n)
+    (s : ℂ) : iteratedDeriv n (fun z => P.eval z) s = 0 := by
+  rw [iteratedDeriv_polynomial_eval, Polynomial.iterate_derivative_eq_zero h]
+  simp
+
+/-- The heat flow on polynomials: the finite even-derivative sum. -/
+noncomputable def heatFlow (t : ℂ) (P : Polynomial ℂ) : Polynomial ℂ :=
+  ∑ k ∈ Finset.range (P.natDegree + 1),
+    (t ^ k / (k.factorial : ℂ)) • (Polynomial.derivative^[2 * k] P)
+
+/-- Tractability: the heat flow of a polynomial is exactly the finite
+    even-derivative sum of its value function - the series terminates. -/
+theorem heatFlow_eval (t : ℂ) (P : Polynomial ℂ) (s : ℂ) :
+    (heatFlow t P).eval s =
+      ∑ k ∈ Finset.range (P.natDegree + 1),
+        t ^ k / (k.factorial : ℂ) * iteratedDeriv (2 * k) (fun z => P.eval z) s := by
+  unfold heatFlow
+  rw [Polynomial.eval_finsetSum]
+  refine Finset.sum_congr rfl ?_
+  intro k hk
+  rw [Polynomial.eval_smul, smul_eq_mul, iteratedDeriv_polynomial_eval]
+
+/-- The heat flow translates: every term is a derivative, and derivatives
+    commute with translations. -/
+theorem heatFlow_translates (t : ℂ) (P : Polynomial ℂ) (a s : ℂ) :
+    (∑ k ∈ Finset.range (P.natDegree + 1),
+        t ^ k / (k.factorial : ℂ) * iteratedDeriv (2 * k) (fun z => P.eval (z + a)) s) =
+      ∑ k ∈ Finset.range (P.natDegree + 1),
+        t ^ k / (k.factorial : ℂ) * iteratedDeriv (2 * k) (fun z => P.eval z) (s + a) := by
+  refine Finset.sum_congr rfl ?_
+  intro k hk
+  rw [iteratedDeriv_comp_add_const (f := fun w : ℂ => P.eval w) (s := a)]
+
+end HeatFlow
+
 end FortyTwoI.WobbleBridge
