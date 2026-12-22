@@ -9927,6 +9927,15 @@ theorem nontrivialZero_conj {s : ℂ} (hs : FortyTwoI.Analytic.NontrivialZero s)
   · simpa using hpos
   · simpa using hlt
 
+/-- **Time symmetry does not detect a paradox.** The conjugate of a nontrivial zero
+    is a zero of the opposite height, so the `±t` pairing holds whether or not the
+    zero is on the line. The pairing is therefore no evidence for RH - unlike the
+    dissipative arrow (`heat_flow_mirror_blind_to_arrow`), which is a genuine
+    asymmetry of the flow. -/
+theorem time_paired_of_nontrivialZero {s : ℂ} (hs : FortyTwoI.Analytic.NontrivialZero s) :
+    FortyTwoI.Analytic.NontrivialZero (starRingEnd ℂ s) ∧ (starRingEnd ℂ s).im = -s.im :=
+  ⟨nontrivialZero_conj hs, by simp⟩
+
 /-- The Klein twin `1 - conj s` of a non-trivial zero is a non-trivial zero. -/
 theorem nontrivialZero_kleinTumble {s : ℂ} (hs : FortyTwoI.Analytic.NontrivialZero s) :
     FortyTwoI.Analytic.NontrivialZero
