@@ -419,4 +419,34 @@ theorem omega_reflections_product_three (z : ℂ) :
   have h3 : omega * omega * omega = 1 := by linear_combination omega_pow_three
   rw [h3, one_mul]
 
+
+/-- Commuting involutions multiply to an involution: `(r c)² = 1`. -/
+theorem invol_mul_invol_of_commute {r c : ℂ → ℂ} (hr : ∀ z, r (r z) = z) (hc : ∀ z, c (c z) = z)
+    (hcomm : ∀ z, r (c z) = c (r z)) (z : ℂ) : r (c (r (c z))) = z := by
+  calc r (c (r (c z))) = c (r (r (c z))) := hcomm (r (c z))
+    _ = c (c z) := by rw [hr (c z)]
+    _ = z := hc z
+
+/-- So the cube-root rotation can never be a product of commuting involutions - no
+    change of frame makes the pair commute, since conjugation preserves both
+    involution and commutation. -/
+theorem omega_not_product_of_commuting {r c : ℂ → ℂ} (hr : ∀ z, r (r z) = z)
+    (hc : ∀ z, c (c z) = z) (hprod : ∀ z, r (c z) = omega * z) :
+    ¬ ∀ z, r (c z) = c (r z) := by
+  intro hcomm
+  have h2 := invol_mul_invol_of_commute hr hc hcomm 1
+  have h1 : r (c 1) = omega := by
+    rw [hprod]
+    ring
+  rw [h1, hprod] at h2
+  have h3 : omega ^ 2 = 1 := by
+    rw [pow_two]
+    exact h2
+  have h4 : (1 : ℂ) = omega := by
+    have h5 : omega ^ 3 = omega := by
+      rw [pow_succ', h3, mul_one]
+    rw [omega_pow_three] at h5
+    exact h5
+  exact omega_ne_one h4.symm
+
 end FortyTwoI.TensorWeb
