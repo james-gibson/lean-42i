@@ -9799,6 +9799,24 @@ theorem differentiableOn_sum_nearZeros_not_mem_rectangle (z w : ℂ) :
     exact hp.2 (by rw [← sub_eq_zero.mp h]; exact hu)
   fun_prop (disch := assumption)
 
+/-- The residue theorem's `Z` is the finset of zeros read through `Multiset`: the
+    multiset sum is the finset sum with the same coefficients. -/
+theorem multiset_map_sum_eq_finset_sum (S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)))
+    (c : ℂ → ℂ) (s : ℂ) :
+    ((S.val.map divisorZeroIndex₀_val).map (fun ρ => c ρ * (s - ρ)⁻¹)).sum =
+      ∑ p ∈ S, c (divisorZeroIndex₀_val p) * (s - divisorZeroIndex₀_val p)⁻¹ := by
+  rw [Multiset.map_map]
+  rfl
+
+/-- Dividing by `s` and adding `1/ρ` leaves a pure principal part: the constant
+    `1/ρ` cancels against `1/s`, so the coefficient of `(s - ρ)⁻¹` in the
+    integrand `-ζ'/ζ · x^s / s` is `-m_ρ / ρ`. -/
+theorem neg_div_add_inv_div (s ρ : ℂ) (hs : s ≠ 0) (hρ : ρ ≠ 0) (hsρ : s ≠ ρ) :
+    -((1 / (s - ρ) + 1 / ρ) / s) = -(1 / ρ) / (s - ρ) := by
+  have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr hsρ
+  field_simp
+  ring
+
 end HadamardRectangle
 
 /-! ## The requirements of `H_bridge`
