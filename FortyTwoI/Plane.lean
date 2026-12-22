@@ -94,4 +94,22 @@ theorem Is42iBalanced.of_subset {P Q : ℂ → Prop} (hQ : Is42iBalanced Q)
   reflect_closed := hrefl
   left_barrier := fun s hs => hQ.left_barrier s (hsub s hs)
 
+/-- Centering the origin on the null linearizes the mirror: in units
+    `u = s - 1/2` the reflection is the sign flip `u ↦ -u`. -/
+theorem reflect_centered (u : ℂ) : reflect (1 / 2 + u) - 1 / 2 = -u := by
+  unfold reflect
+  ring
+
+/-- An odd function vanishes at the fixed point of the reflection. The parity
+    does the nulling exactly: a quantity that is odd under the mirror is zero at
+    the null without any assumption that it is absent. -/
+theorem odd_at_fixed_eq_zero {f : ℂ → ℂ} (hodd : ∀ s, f (reflect s) = -f s) :
+    f (1 / 2) = 0 := by
+  have h := hodd (1 / 2)
+  rw [show reflect (1 / 2) = 1 / 2 from by unfold reflect; ring] at h
+  have h2 : f (1 / 2) + f (1 / 2) = 0 := by
+    have h3 := congrArg (fun x => x + f (1 / 2)) h
+    simpa using h3
+  exact add_self_eq_zero.mp h2
+
 end FortyTwoI.Plane

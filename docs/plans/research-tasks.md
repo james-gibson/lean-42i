@@ -1175,3 +1175,17 @@ orders are mirror-antisymmetric - the direction of time). The heat operator is
 first order in `t` and second in `s`, so it has an arrow in `t` and a symmetry in
 `s`; a "collapse of time and space" would be making the operator even in `t`,
 which is a change of equation, not of coordinates.
+
+## Nulling by units: what the parity buys
+
+"The unit system can be zeroed to null": `reflect_centered` - centered on the
+null, the mirror is the sign flip `u ↦ -u`, so the choice of origin is what
+makes the involution linear. `odd_at_fixed_eq_zero`: a quantity odd under the
+mirror is *exactly* zero at the null - the nulling is a consequence of the
+parity, not an assumption that the quantity is absent.
+
+The honest limit: a unit change cannot null a nonzero invariant - scaling by
+`λ ≠ 0` preserves `v ≠ 0` (`mul_ne_zero`). So only the odd part is annihilated
+at the null; the even part survives with whatever value it has. Friction falls
+out exactly only if it is modelled as mirror-odd; if it is even, the null says
+nothing about it.

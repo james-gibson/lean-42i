@@ -16,6 +16,8 @@ open FortyTwoI.Plane
 #print axioms FortyTwoI.Plane.onNominalPlane_of_balanced
 #check @FortyTwoI.Plane.is42iBalanced_congr
 #check @FortyTwoI.Plane.Is42iBalanced.of_subset
+#check @FortyTwoI.Plane.reflect_centered
+#check @FortyTwoI.Plane.odd_at_fixed_eq_zero
 #print axioms FortyTwoI.CarrierBridge.carrierZero_reflect
 #print axioms FortyTwoI.CarrierBridge.carrierZero_left_barrier
 #print axioms FortyTwoI.CarrierBridge.carrier_is_balanced
