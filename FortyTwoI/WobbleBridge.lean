@@ -166,6 +166,23 @@ theorem tumble_one : tumble (1 : ℂ) = 0 := by
   norm_num at h
   exact h
 
+/-- The mirror after Euler's half-turn `z ↦ -z` is a translation: the two
+    half-turns do not commute. -/
+theorem tumble_of_neg (s : ℂ) : tumble (-s) = s + 1 := by
+  unfold tumble
+  ring
+
+/-- The Euler half-turn after the mirror is the opposite translation. -/
+theorem neg_tumble (s : ℂ) : -tumble s = s - 1 := by
+  unfold tumble
+  ring
+
+/-- The two orders differ by exactly the period `2`: the pair `{s-1, s+1}` is
+    one orbit of the group the two half-turns generate. -/
+theorem tumble_of_neg_sub_neg_tumble (s : ℂ) : tumble (-s) - (-tumble s) = 2 := by
+  rw [tumble_of_neg, neg_tumble]
+  ring
+
 /-- Positive integers have distinct addresses: the mirror pairs `n` with
     `1 - n`, and those two cannot both be positive. -/
 theorem wobble_nat_injective {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
