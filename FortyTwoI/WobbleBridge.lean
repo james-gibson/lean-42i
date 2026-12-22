@@ -9783,6 +9783,22 @@ theorem differentiableOn_tsum_riemannXi_far_rectangle (z w : ℂ) :
   intro u hu
   exact mem_ball_rectangleRadius_add_one hu
 
+open Classical in
+/-- The near zeros outside the rectangle contribute an analytic function there:
+    their poles lie outside it. -/
+theorem differentiableOn_sum_nearZeros_not_mem_rectangle (z w : ℂ) :
+    DifferentiableOn ℂ
+      (fun u : ℂ => ∑ p ∈ (nearZeros (rectangleRadius z w)).filter
+          (fun p => divisorZeroIndex₀_val p ∉ Complex.Rectangle z w),
+        (1 / (u - divisorZeroIndex₀_val p) + 1 / divisorZeroIndex₀_val p))
+      (Complex.Rectangle z w) := by
+  refine DifferentiableOn.fun_sum fun p hp u hu => ?_
+  rw [Finset.mem_filter] at hp
+  have hne : u - divisorZeroIndex₀_val p ≠ 0 := by
+    intro h
+    exact hp.2 (by rw [← sub_eq_zero.mp h]; exact hu)
+  fun_prop (disch := assumption)
+
 end HadamardRectangle
 
 /-! ## The requirements of `H_bridge`

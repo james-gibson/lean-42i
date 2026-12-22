@@ -142,6 +142,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.differentiableOn_tsum_riemannXi_far
   have _ := @FortyTwoI.WobbleBridge.tsum_riemannXi_eq_finset_add_far
   have _ := @FortyTwoI.WobbleBridge.differentiableOn_tsum_riemannXi_far_rectangle
+  have _ := @FortyTwoI.WobbleBridge.differentiableOn_sum_nearZeros_not_mem_rectangle
   have _ := @FortyTwoI.WobbleBridge.neg_logDeriv_riemannZeta_zero
   have _ := @FortyTwoI.WobbleBridge.exists_analyticAt_logDeriv_add_inv_sub
   have _ := @FortyTwoI.WobbleBridge.rectangleIntegral_const_mul
