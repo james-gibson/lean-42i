@@ -425,6 +425,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.h_pos_iff_h_pos_tumble
   have _ := @FortyTwoI.WobbleBridge.nontrivialZero_conj
   have _ := @FortyTwoI.WobbleBridge.time_paired_of_nontrivialZero
+  have _ := @FortyTwoI.WobbleBridge.im_sum_cpow_div_eq_zero
   have _ := @FortyTwoI.WobbleBridge.nontrivialZero_kleinTumble
   have _ := @FortyTwoI.WobbleBridge.nontrivialZero_of_mem_kleinOrbit
   have _ := @FortyTwoI.WobbleBridge.nontrivialZero_iff_of_mem_kleinOrbit

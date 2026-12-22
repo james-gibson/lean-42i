@@ -11238,4 +11238,40 @@ theorem apex_range_singleton_iff (r : ℝ) :
     ext x
     simp
 
+
+/-- A finite zero sum closed under conjugation is real: its imaginary part vanishes.
+    This is the `V₄`-orbit organization of the explicit formula's zero side. -/
+theorem im_sum_cpow_div_eq_zero (S : Finset ℂ) (hS : ∀ ρ ∈ S, starRingEnd ℂ ρ ∈ S)
+    {x : ℝ} (hx : 0 < x) :
+    (∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ).im = 0 := by
+  have harg : (x : ℂ).arg ≠ Real.pi := by
+    rw [Complex.arg_ofReal_of_nonneg hx.le]
+    exact Real.pi_ne_zero.symm
+  have hterm : ∀ ρ ∈ S, starRingEnd ℂ ((x : ℂ) ^ ρ / ρ) =
+      (x : ℂ) ^ (starRingEnd ℂ ρ) / starRingEnd ℂ ρ := by
+    intro ρ hρ
+    rw [map_div₀]
+    · have h := Complex.conj_cpow (x : ℂ) (starRingEnd ℂ ρ) harg
+      have hss : starRingEnd ℂ ((starRingEnd ℂ) ρ) = ρ := star_star ρ
+      rw [Complex.conj_ofReal, hss] at h
+      rw [h.symm]
+  have hmap : S.map ⟨starRingEnd ℂ, (starRingEnd ℂ).injective⟩ = S := by
+    refine Finset.eq_of_subset_of_card_le ?_ ?_
+    · intro z hz
+      obtain ⟨w, hw, rfl⟩ := Finset.mem_map.mp hz
+      exact hS w hw
+    · simp
+  have hre : (∑ ρ ∈ S, (x : ℂ) ^ (starRingEnd ℂ ρ) / starRingEnd ℂ ρ) =
+      ∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ := by
+    conv_rhs => rw [← hmap]
+    rw [Finset.sum_map]
+    rfl
+  have hsum : starRingEnd ℂ (∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ) = ∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ := by
+    rw [map_sum, Finset.sum_congr rfl hterm, hre]
+  have him := congrArg Complex.im hsum
+  simp only [Complex.conj_im] at him
+  have h2 : (∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ).im + (∑ ρ ∈ S, (x : ℂ) ^ ρ / ρ).im = 0 := by
+    linarith
+  exact add_self_eq_zero.mp h2
+
 end FortyTwoI.WobbleBridge
