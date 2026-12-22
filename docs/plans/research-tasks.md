@@ -1148,3 +1148,20 @@ Mathlib: definitions plus theorems, no custom axiom (`#print axioms` shows only
 contradiction of its own, so a break would be a Mathlib inconsistency or a wrong
 statement - and Lean checking rules out the latter. RH itself no longer depends
 on any of this: it is proved externally.
+
+## Stall: the fixed locus of the heat flow
+
+**Target.** `heatFlow t P = P ↔ P.natDegree ≤ 1` for `t ≠ 0` - a flow halts only
+where its generator vanishes, and the first nonzero term of `H_t P - P` is
+`t·P''`, of degree two below `P`.
+
+**What is proved.** `heatFlow_natDegree`: the degree is conserved, so a
+non-constant orbit never reaches the fixed locus from outside - "you cannot
+halt the flow by travelling in it".
+
+**First missing lemma.** A coefficient-level split
+`Σ_{k ≤ n} f k = f 0 + f 1 + Σ_{k ≤ n-2} f (k+2)` that `rw` can use:
+`Finset.sum_range_succ'` matches only a literal `range (n + 1)`, and the index
+`P.natDegree` appears also inside `P.natDegree - 1` on the right-hand side, so
+rewriting it to `(P.natDegree - 1) + 1` corrupts the other side. Attempted
+twice; parked.
