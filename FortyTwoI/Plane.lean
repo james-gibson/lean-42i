@@ -139,4 +139,30 @@ theorem neg_orbit_singleton_iff (z : ℂ) : ({z, -z} : Set ℂ) = {z} ↔ z = 0 
     rw [h]
     simp
 
+/-- The square does not determine the vector: it is invariant under the half-turn,
+    so `a² = b²` leaves exactly the two candidates `b = a` and `b = -a`. -/
+theorem sq_eq_sq_iff_eq_or_eq_neg (a b : ℂ) : a ^ 2 = b ^ 2 ↔ a = b ∨ a = -b := by
+  constructor
+  · intro h
+    have h2 : (a - b) * (a + b) = 0 := by
+      have h3 : (a - b) * (a + b) = a ^ 2 - b ^ 2 := by ring
+      rw [h3, h, sub_self]
+    rcases mul_eq_zero.mp h2 with h3 | h3
+    · left
+      rwa [sub_eq_zero] at h3
+    · right
+      rw [add_eq_zero_iff_eq_neg] at h3
+      exact h3
+  · rintro (rfl | rfl) <;> ring
+
+/-- "Squaring forces you back onto the real" is exact on the two axes: the square of
+    a complex number is real exactly when the vector lies on the real or the
+    imaginary axis. -/
+theorem im_sq_eq_zero_iff (z : ℂ) : (z ^ 2).im = 0 ↔ z.re = 0 ∨ z.im = 0 := by
+  rw [pow_two, Complex.mul_im, mul_comm z.im z.re]
+  constructor
+  · intro h
+    exact mul_eq_zero.mp (add_self_eq_zero.mp h)
+  · rintro (h | h) <;> simp [h]
+
 end FortyTwoI.Plane

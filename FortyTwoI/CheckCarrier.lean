@@ -21,6 +21,8 @@ open FortyTwoI.Plane
 #check @FortyTwoI.Plane.neg_fixed_iff
 #check @FortyTwoI.Plane.neg_one_ne_one
 #check @FortyTwoI.Plane.neg_orbit_singleton_iff
+#check @FortyTwoI.Plane.sq_eq_sq_iff_eq_or_eq_neg
+#check @FortyTwoI.Plane.im_sq_eq_zero_iff
 #print axioms FortyTwoI.CarrierBridge.carrierZero_reflect
 #print axioms FortyTwoI.CarrierBridge.carrierZero_left_barrier
 #print axioms FortyTwoI.CarrierBridge.carrier_is_balanced
