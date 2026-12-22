@@ -24,6 +24,7 @@ theorem tensor_web_receipt : True := by
   have _ := @FortyTwoI.TensorWeb.planeWeb
   have _ := @FortyTwoI.TensorWeb.wobbleFun
   have _ := @FortyTwoI.TensorWeb.wobble_comp
+  have _ := @FortyTwoI.TensorWeb.r_even_iff_comp_odd_eq_zero
   trivial
 
 #print axioms tensor_web_receipt

@@ -171,4 +171,28 @@ theorem h_pos_sign_iff_residual_of_cuspidal (D : ThetaSpectralData)
   rw [h_pos_sign_iff_spectral D]
   exact ⟨fun h => h.2, fun h => ⟨hcus, h⟩⟩
 
+/-- `H_bridge` and `H_pos_sign` are the same statement: the one-sided sign gives
+    the two-sided wobble through the functional-equation symmetry, and the
+    wobble at zero gives the departure's sign. -/
+theorem h_bridge_iff_h_pos_sign : H_bridge ↔ H_pos_sign := by
+  constructor
+  · exact h_pos_sign_of_bridge
+  · intro hps s hs
+    have hw : Wobble s = 0 := h_pos_of_parts hps h_zero_symmetry s hs
+    have hre : s.re = 1 / 2 := re_eq_half_of_wobble_eq_zero hw
+    unfold Departure
+    linarith
+
+/-- **The spectral form of the 42i balance.** `Is42iBalanced NontrivialZero` - the
+    42i framework's condition, whose instance for the zeros is `H_bridge` - is
+    exactly the conjunction of the cuspidal and residual line-statements. So a
+    theta guest that proves those two has proved the framework's balance
+    condition, and nothing more is asked of it. -/
+theorem is42iBalanced_iff_spectral (D : ThetaSpectralData) :
+    FortyTwoI.Plane.Is42iBalanced NontrivialZero ↔
+      (∀ s : ℂ, NontrivialZero s → D.is_cuspidal s → Wobble s = 0) ∧
+      (∀ s : ℂ, NontrivialZero s → D.is_residual s → Wobble s = 0) := by
+  rw [FortyTwoI.WobbleBridge.is42iBalanced_nontrivialZero_iff, h_bridge_iff_h_pos_sign]
+  exact h_pos_sign_iff_spectral D
+
 end FortyTwoI.ThetaBridge

@@ -256,4 +256,36 @@ theorem comp_mulWeb_eq_zero_on_circle {u : ℂ} (hu : ‖u‖ = 1) (f : ℂ → 
     rw [show mulWeb.r u = u⁻¹ from rfl, show mulWeb.c u = starRingEnd ℂ u from rfl]
     exact inv_eq_star_of_norm_one hu) f
 
+/-- A function is invariant under `r` exactly when its two `r`-odd character
+    components vanish. This is the bridge from the web to the `42i` balance
+    condition, whose mirror closure is `Is42iBalanced.reflect_closed`. -/
+theorem r_even_iff_comp_odd_eq_zero (W : KleinWeb) (f : ℂ → ℂ) :
+    (∀ s, f (W.r s) = f s) ↔ comp W false true f = 0 ∧ comp W false false f = 0 := by
+  constructor
+  · intro h
+    constructor
+    · funext s
+      rw [comp_apply, h s, h (W.c s)]
+      simp [chi]
+    · funext s
+      rw [comp_apply, h s, h (W.c s)]
+      simp [chi]
+  · rintro ⟨h1, h2⟩ s
+    have hf : f = evenC W f + oddC W f := by
+      funext x
+      simp only [evenC, oddC, Pi.add_apply]
+      ring
+    have hadd : oddR W (evenC W f + oddC W f) =
+        oddR W (evenC W f) + oddR W (oddC W f) := by
+      funext x
+      simp only [oddR, Pi.add_apply]
+      ring
+    have hodd : oddR W f = 0 := by
+      rw [hf, hadd, show oddR W (evenC W f) = comp W false true f from rfl,
+        show oddR W (oddC W f) = comp W false false f from rfl, h1, h2, add_zero]
+    have h := congrFun hodd s
+    unfold oddR at h
+    have hsub : f s - f (W.r s) = 0 := (div_eq_zero_iff.mp h).resolve_right two_ne_zero
+    exact (sub_eq_zero.mp hsub).symm
+
 end FortyTwoI.TensorWeb

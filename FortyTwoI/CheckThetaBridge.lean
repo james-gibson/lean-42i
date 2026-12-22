@@ -17,6 +17,8 @@ theorem theta_bridge_receipt : True := by
   have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_spectral
   have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_cuspidal_of_residual
   have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_residual_of_cuspidal
+  have _ := @FortyTwoI.ThetaBridge.h_bridge_iff_h_pos_sign
+  have _ := @FortyTwoI.ThetaBridge.is42iBalanced_iff_spectral
   trivial
 
 #print axioms theta_bridge_receipt
