@@ -11308,4 +11308,879 @@ theorem im_sum_cpow_div_eq_zero (S : Finset ℂ) (hS : ∀ ρ ∈ S, starRingEnd
     linarith
   exact add_self_eq_zero.mp h2
 
+section PerronStitching
+
+open Classical Filter Complex.Hadamard
+open scoped Topology
+
+/-- The Perron residue coefficient at a point of the zero ledger: the pole at `0`
+    contributes `-ζ'/ζ(0)`, the pole at `1` contributes `1`, and a zero `ρ`
+    contributes `-1/ρ`. -/
+noncomputable def perronCoeff (ρ : ℂ) : ℂ :=
+  if ρ = 0 then -logDeriv riemannZeta 0 else if ρ = 1 then 1 else -(1 / ρ)
+
+/-- The zero ledger used by the Perron residue theorem: every zero index of `ξ`
+    (with multiplicity) together with the two special points `0` and `1`. -/
+noncomputable def perronZ (S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ))) :
+    Multiset ℂ :=
+  S.val.map divisorZeroIndex₀_val + ({0, 1} : Multiset ℂ)
+
+/-- The raw analytic remainder of the Perron integrand after removing all principal
+    parts in `perronZ S`. Its value at the finitely many poles is immaterial; the
+    holomorphic extension is constructed separately. -/
+noncomputable def perronPhiRaw
+    (S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ))) (s : ℂ) : ℂ :=
+  -logDeriv riemannZeta s / s -
+    ((perronZ S).map fun ρ => perronCoeff ρ * (s - ρ)⁻¹).sum
+
+/-- Splitting `perronZ` into the zero-index sum and the explicit `0`/`1` terms. -/
+theorem perronZ_sum_terms {S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ))}
+    (s : ℂ) :
+    ((perronZ S).map fun ρ => perronCoeff ρ * (s - ρ)⁻¹).sum =
+      (∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) *
+          (s - divisorZeroIndex₀_val p)⁻¹) +
+        (-logDeriv riemannZeta 0) / s + 1 / (s - 1) := by
+  classical
+  unfold perronZ
+  rw [Multiset.map_add, Multiset.sum_add,
+    multiset_map_sum_eq_finset_sum S perronCoeff s]
+  simp [perronCoeff]
+  ring
+
+/-- **The Perron residue stitching, pointwise.** For every `s` and `x`, the
+    logarithmic derivative of `ζ` is the sum of the principal parts packaged in
+    `perronZ S` and the remainder `perronPhiRaw S`, times `x^s`. -/
+theorem perron_residue_identity
+    (S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ))) (s : ℂ) (x : ℂ) :
+    -logDeriv riemannZeta s * x ^ s / s =
+      (((perronZ S).map fun ρ => perronCoeff ρ * (s - ρ)⁻¹).sum +
+        perronPhiRaw S s) * x ^ s := by
+  unfold perronPhiRaw
+  ring
+
+/-- The local `riemannXi` agrees with `Complex.riemannXi`. -/
+theorem riemannXi_eq_Complex_riemannXi : riemannXi = Complex.riemannXi := by
+  funext s
+  unfold riemannXi Complex.riemannXi
+  ring
+
+/-- Reflection symmetry for the local `riemannXi`. -/
+theorem riemannXi_reflection (s : ℂ) : riemannXi (1 - s) = riemannXi s := by
+  rw [riemannXi_eq_Complex_riemannXi]
+  exact Complex.riemannXi_one_sub s
+
+/-- `ξ` has no zeros on or to the right of the line `re s = 1`. -/
+theorem riemannXi_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) : riemannXi s ≠ 0 := by
+  by_cases hs1 : s = 1
+  · subst hs1
+    rw [riemannXi_one]
+    norm_num
+  have hs0 : s ≠ 0 := by
+    intro h
+    rw [h] at hs
+    have h10 : (1 : ℝ) ≤ 0 := by simpa using hs
+    norm_num at h10
+  intro hξ
+  rw [riemannXi_eq hs0 hs1] at hξ
+  have hζ : riemannZeta s ≠ 0 := riemannZeta_ne_zero_of_one_le_re hs
+  have hcomp : completedRiemannZeta s ≠ 0 := by
+    intro hc
+    apply hζ
+    rw [riemannZeta_def_of_ne_zero hs0, hc]
+    simp
+  exact mul_ne_zero
+    (mul_ne_zero (mul_ne_zero (by norm_num) hs0) (sub_ne_zero.mpr hs1)) hcomp hξ
+
+/-- A zero index of `ξ` has value a zero of `ξ`. -/
+theorem divisorZeroIndex₀_riemannXi_val_eq_zero
+    (p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :
+    riemannXi (divisorZeroIndex₀_val p) = 0 := by
+  have hsupp : MeromorphicOn.divisor riemannXi (Set.univ : Set ℂ)
+      (divisorZeroIndex₀_val p) ≠ 0 :=
+    divisorZeroIndex₀_val_mem_divisor_support p
+  have hord : analyticOrderNatAt riemannXi (divisorZeroIndex₀_val p) ≠ 0 := by
+    intro h
+    apply hsupp
+    rw [divisor_univ_eq_analyticOrderNatAt_int differentiable_riemannXi, h]
+    simp
+  exact apply_eq_zero_of_analyticOrderNatAt_ne_zero hord
+
+/-- A zero index of `ξ` has value in the open critical strip: it is a non-trivial
+    zero of `ζ`. -/
+theorem divisorZeroIndex₀_riemannXi_val_nontrivialZero
+    (p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :
+    FortyTwoI.Analytic.NontrivialZero (divisorZeroIndex₀_val p) := by
+  have hξ : riemannXi (divisorZeroIndex₀_val p) = 0 :=
+    divisorZeroIndex₀_riemannXi_val_eq_zero p
+  have hρ0 : divisorZeroIndex₀_val p ≠ 0 := divisorZeroIndex₀_val_ne_zero p
+  have hρ1 : divisorZeroIndex₀_val p ≠ 1 := by
+    intro h
+    rw [h, riemannXi_one] at hξ
+    norm_num at hξ
+  have hΛ : completedRiemannZeta (divisorZeroIndex₀_val p) = 0 := by
+    rw [riemannXi_eq hρ0 hρ1] at hξ
+    have h0 : (1 / 2 : ℂ) * divisorZeroIndex₀_val p *
+        (divisorZeroIndex₀_val p - 1) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (by norm_num) hρ0) (sub_ne_zero.mpr hρ1)
+    exact (mul_eq_zero.mp hξ).resolve_left h0
+  have hζ : riemannZeta (divisorZeroIndex₀_val p) = 0 := by
+    rw [riemannZeta_def_of_ne_zero hρ0, hΛ, zero_div]
+  refine ⟨hζ, hρ1, ?_, ?_⟩
+  · by_contra hre
+    have hle : (divisorZeroIndex₀_val p).re ≤ 0 := le_of_not_gt hre
+    obtain ⟨n, hn⟩ := (riemannZeta_eq_zero_iff_of_re_nonpos hle).mp hζ
+    have hqre : 1 ≤ (1 - divisorZeroIndex₀_val p).re := by
+      rw [hn]
+      norm_num
+      positivity
+    have hq : riemannXi (1 - divisorZeroIndex₀_val p) ≠ 0 :=
+      riemannXi_ne_zero_of_one_le_re hqre
+    exact hq (by rw [riemannXi_reflection, hξ])
+  · by_contra hre
+    exact riemannZeta_ne_zero_of_one_le_re (le_of_not_gt hre) hζ
+
+/-- Values of zero indices of `ξ` are never `1`. -/
+theorem divisorZeroIndex₀_riemannXi_val_ne_one
+    (p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :
+    divisorZeroIndex₀_val p ≠ 1 :=
+  (divisorZeroIndex₀_riemannXi_val_nontrivialZero p).2.1
+
+set_option maxHeartbeats 1000000 in
+/-- A continuous function is eventually bounded near a point. -/
+theorem eventually_norm_le_of_continuousAt {g : ℂ → ℂ} {c : ℂ} (hg : ContinuousAt g c) :
+    ∃ B : ℝ, ∀ᶠ z in 𝓝 c, ‖g z‖ ≤ B := by
+  refine ⟨‖g c‖ + 1, ?_⟩
+  have hlt := hg.norm.eventually_lt (continuousAt_const : ContinuousAt (fun _ : ℂ => ‖g c‖ + 1) c)
+    (by linarith)
+  filter_upwards [hlt] with z hz
+  exact le_of_lt hz
+
+set_option maxHeartbeats 1000000 in
+/-- If `f` agrees with an analytic function on a punctured neighbourhood of `c`, then
+    `f` is bounded there. -/
+theorem eventually_bound_of_eventuallyEq_analyticAt {f g : ℂ → ℂ} {c : ℂ}
+    (hg : AnalyticAt ℂ g c) (heq : f =ᶠ[𝓝[≠] c] g) :
+    ∃ B : ℝ, ∀ᶠ z in 𝓝 c, z ≠ c → ‖f z‖ ≤ B := by
+  obtain ⟨B, hB⟩ := eventually_norm_le_of_continuousAt hg.continuousAt
+  refine ⟨B, ?_⟩
+  filter_upwards [hB, eventually_nhdsWithin_iff.mp heq] with z hBz heqz hzc
+  rw [heqz hzc]
+  exact hBz
+
+set_option maxHeartbeats 1000000 in
+private theorem analyticAt_finset_sum_of_analyticAt {ι : Type*}
+    (S : Finset ι) {f : ι → ℂ → ℂ} {c : ℂ}
+    (hf : ∀ i ∈ S, AnalyticAt ℂ (f i) c) :
+    AnalyticAt ℂ (fun u : ℂ => ∑ i ∈ S, f i u) c := by
+  classical
+  induction S using Finset.induction_on with
+  | empty =>
+      have h : AnalyticAt ℂ (fun _ : ℂ => (0 : ℂ)) c := analyticAt_const
+      simpa using h
+  | insert a S ha ih =>
+      have h1 : AnalyticAt ℂ (f a) c := hf a (Finset.mem_insert_self a S)
+      have h2 : AnalyticAt ℂ (fun u : ℂ => ∑ i ∈ S, f i u) c :=
+        ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))
+      have hsum := h1.add h2
+      refine hsum.congr (Filter.EventuallyEq.of_eq ?_)
+      funext u
+      simp [Finset.sum_insert ha]
+
+set_option maxHeartbeats 1000000 in
+private theorem analyticAt_const_div_sub (a x : ℂ) {s : ℂ} (hs : s ≠ x) :
+    AnalyticAt ℂ (fun u : ℂ => a / (u - x)) s := by
+  have h : AnalyticAt ℂ (fun u : ℂ => u - x) s := analyticAt_id.sub analyticAt_const
+  exact analyticAt_const.div h (sub_ne_zero.mpr hs)
+
+set_option maxHeartbeats 1000000 in
+private theorem analyticAt_const_div_id (a : ℂ) {s : ℂ} (hs : s ≠ 0) :
+    AnalyticAt ℂ (fun u : ℂ => a / u) s := by
+  exact analyticAt_const.div analyticAt_id hs
+
+set_option maxHeartbeats 1000000 in
+private theorem analyticOrderNatAt_riemannXi_eq_riemannZeta_of_nontrivialZero
+    {ρ : ℂ} (hρ : FortyTwoI.Analytic.NontrivialZero ρ) :
+    analyticOrderNatAt riemannXi ρ = analyticOrderNatAt riemannZeta ρ := by
+  obtain ⟨hζ, hρ1, hre1, hre2⟩ := hρ
+  have hρ0 : ρ ≠ 0 := by
+    intro h
+    rw [h] at hre1
+    simp at hre1
+  let F : ℂ → ℂ := fun s => (1 / 2 : ℂ) * s * (s - 1) * Complex.Gammaℝ s
+  have hFdiff : DifferentiableOn ℂ F {z : ℂ | 0 < z.re} := by
+    intro s hs
+    have hgamma : DifferentiableAt ℂ Complex.Gammaℝ s := by
+      rw [show Complex.Gammaℝ = fun z : ℂ =>
+          (Real.pi : ℂ) ^ (-z / 2) * Complex.Gamma (z / 2) from
+        funext Complex.Gammaℝ_def]
+      refine DifferentiableAt.mul ?_ ?_
+      · exact DifferentiableAt.cpow (differentiableAt_const _) (by fun_prop)
+          (Or.inl (by simpa using Real.pi_pos))
+      · refine DifferentiableAt.comp s (Complex.differentiableAt_Gamma (s / 2) (fun m hm => ?_))
+          (differentiableAt_id.div_const 2)
+        have hre := congrArg Complex.re hm
+        simp at hre
+        have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+        have hs' : 0 < s.re := hs
+        linarith
+    have hpoly : DifferentiableAt ℂ (fun z : ℂ => (1 / 2 : ℂ) * z * (z - 1)) s :=
+      ((differentiableAt_const _).mul differentiableAt_id).mul
+        (differentiableAt_id.sub (differentiableAt_const _))
+    exact (hpoly.mul hgamma).differentiableWithinAt
+  have hF : AnalyticAt ℂ F ρ :=
+    hFdiff.analyticAt ((isOpen_lt continuous_const Complex.continuous_re).mem_nhds hre1)
+  have hFne : F ρ ≠ 0 := by
+    have hρsub : ρ - 1 ≠ 0 := sub_ne_zero.mpr hρ1
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hρ0) hρsub)
+      (Complex.Gammaℝ_ne_zero_of_re_pos hre1)
+  have hζan : AnalyticAt ℂ riemannZeta ρ := analyticOn_riemannZeta ρ (by simpa using hρ1)
+  have hxi_eq : riemannXi =ᶠ[𝓝 ρ] (fun s => F s * riemannZeta s) := by
+    have hopen : IsOpen {z : ℂ | 0 < z.re} :=
+      isOpen_lt continuous_const Complex.continuous_re
+    filter_upwards [isOpen_ne.mem_nhds hρ0, isOpen_ne.mem_nhds hρ1,
+      hopen.mem_nhds hre1] with s hs0 hs1 hres
+    rw [riemannXi_eq hs0 hs1]
+    have hdef := riemannZeta_def_of_ne_zero hs0
+    have hG : Complex.Gammaℝ s ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos hres
+    change (1 / 2 : ℂ) * s * (s - 1) * completedRiemannZeta s = F s * riemannZeta s
+    rw [hdef]
+    unfold F
+    field_simp
+  have hord0 : analyticOrderAt F ρ = 0 := by
+    rw [analyticOrderAt_eq_zero]
+    exact Or.inr hFne
+  have hord : analyticOrderAt riemannXi ρ = analyticOrderAt riemannZeta ρ := by
+    rw [analyticOrderAt_congr hxi_eq]
+    have hprod : analyticOrderAt (F * riemannZeta) ρ =
+        analyticOrderAt F ρ + analyticOrderAt riemannZeta ρ :=
+      analyticOrderAt_mul hF hζan
+    rw [show (fun s => F s * riemannZeta s) = F * riemannZeta from rfl, hprod, hord0, zero_add]
+  unfold analyticOrderNatAt
+  rw [hord]
+
+set_option maxHeartbeats 1000000 in
+/-- Away from the exceptional set, `perronPhiRaw S` is analytic. -/
+theorem analyticAt_perronPhiRaw_of_ne
+    {S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ))} {s : ℂ}
+    (hs0 : s ≠ 0) (hs1 : s ≠ 1)
+    (hsS : ∀ p ∈ S, s ≠ divisorZeroIndex₀_val p)
+    (hζ : riemannZeta s ≠ 0) :
+    AnalyticAt ℂ (perronPhiRaw S) s := by
+  classical
+  have hfun : perronPhiRaw S = fun u =>
+      -logDeriv riemannZeta u / u -
+        (∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) /
+          (u - divisorZeroIndex₀_val p)) -
+        (u - 1)⁻¹ - (-logDeriv riemannZeta 0) / u := by
+    funext u
+    unfold perronPhiRaw
+    rw [perronZ_sum_terms]
+    ring
+  rw [hfun]
+  have hana : AnalyticAt ℂ riemannZeta s := analyticOn_riemannZeta s (by simpa using hs1)
+  have hld : AnalyticAt ℂ (fun u => logDeriv riemannZeta u) s := by
+    have h := hana.deriv.div hana hζ
+    change AnalyticAt ℂ (deriv riemannZeta / riemannZeta) s
+    exact h
+  refine AnalyticAt.sub (AnalyticAt.sub (AnalyticAt.sub ?_ ?_) ?_) ?_
+  · exact hld.neg.div analyticAt_id (by simpa using hs0)
+  · exact analyticAt_finset_sum_of_analyticAt (S := S)
+      (f := fun p => fun u : ℂ => perronCoeff (divisorZeroIndex₀_val p) /
+        (u - divisorZeroIndex₀_val p))
+      (fun p hp => analyticAt_const_div_sub _ _ (hsS p hp))
+  · exact (analyticAt_id.sub analyticAt_const).inv (sub_ne_zero.mpr hs1)
+  · exact analyticAt_const.div analyticAt_id (by simpa using hs0)
+
+set_option maxHeartbeats 1000000 in
+/-- The raw remainder is locally analytic (away from its own pole) at `0` after
+    subtracting the Perron pole. -/
+theorem perronPhiRaw_eventuallyEq_analyticAt_zero
+    (S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ))) :
+    ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ perronPhiRaw S =ᶠ[𝓝[≠] 0] g := by
+  classical
+  set f : ℂ → ℂ := fun u => logDeriv riemannZeta u with hf
+  have hana : AnalyticAt ℂ riemannZeta 0 := analyticOn_riemannZeta 0 (by simp)
+  have hζ0 : riemannZeta 0 ≠ 0 := by rw [riemannZeta_zero]; norm_num
+  have hld : AnalyticAt ℂ f 0 := by
+    have h := hana.deriv.div hana hζ0
+    change AnalyticAt ℂ (deriv riemannZeta / riemannZeta) 0
+    exact h
+  let g : ℂ → ℂ := fun s =>
+    - dslope f 0 s -
+      (∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) /
+        (s - divisorZeroIndex₀_val p)) -
+      1 / (s - 1)
+  have hsum : AnalyticAt ℂ (fun s : ℂ =>
+      ∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) /
+        (s - divisorZeroIndex₀_val p)) 0 := by
+    exact analyticAt_finset_sum_of_analyticAt (S := S)
+      (f := fun p => fun u : ℂ => perronCoeff (divisorZeroIndex₀_val p) /
+        (u - divisorZeroIndex₀_val p))
+      (fun p _ => analyticAt_const_div_sub _ _
+        (by simpa using (divisorZeroIndex₀_val_ne_zero p).symm))
+  have hg : AnalyticAt ℂ g 0 := by
+    have hterm : AnalyticAt ℂ (fun s : ℂ => 1 / (s - 1)) 0 :=
+      analyticAt_const_div_sub 1 1 (by norm_num)
+    exact AnalyticAt.sub (AnalyticAt.sub (AnalyticAt.neg (hld.dslope 0)) hsum) hterm
+  refine ⟨g, hg, ?_⟩
+  filter_upwards [self_mem_nhdsWithin] with s hs0
+  have hds : dslope f 0 s = (f s - f 0) / s := by
+    have h := sub_smul_dslope f 0 s
+    rw [sub_zero, smul_eq_mul] at h
+    rw [eq_div_iff hs0]
+    simpa [mul_comm] using h
+  change perronPhiRaw S s = g s
+  unfold perronPhiRaw
+  rw [perronZ_sum_terms]
+  change -f s / s - ((∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) /
+      (s - divisorZeroIndex₀_val p)) + (-logDeriv riemannZeta 0) / s +
+      1 / (s - 1)) = g s
+  unfold g
+  have hf0 : f 0 = logDeriv riemannZeta 0 := rfl
+  rw [hds, hf0]
+  field_simp [hs0]
+  ring
+
+set_option maxHeartbeats 1000000 in
+/-- The raw remainder is locally analytic at `1` after subtracting the Perron pole
+    `1/(s-1)`, using the Euler-Mascheroni Laurent expansion of `ζ'/ζ`. -/
+theorem perronPhiRaw_eventuallyEq_analyticAt_one
+    (S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ))) :
+    ∃ g : ℂ → ℂ, AnalyticAt ℂ g 1 ∧ perronPhiRaw S =ᶠ[𝓝[≠] 1] g := by
+  classical
+  obtain ⟨G, hG, -, hGl⟩ := exists_analyticAt_logDeriv_add_inv_sub
+  let g : ℂ → ℂ := fun s =>
+    - (G s + 1) / s -
+      (∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) /
+        (s - divisorZeroIndex₀_val p)) -
+      (-logDeriv riemannZeta 0) / s
+  have hsum : AnalyticAt ℂ (fun s : ℂ =>
+      ∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) /
+        (s - divisorZeroIndex₀_val p)) 1 := by
+    exact analyticAt_finset_sum_of_analyticAt (S := S)
+      (f := fun p => fun u : ℂ => perronCoeff (divisorZeroIndex₀_val p) /
+        (u - divisorZeroIndex₀_val p))
+      (fun p _ => analyticAt_const_div_sub _ _
+        (fun h => divisorZeroIndex₀_riemannXi_val_ne_one p h.symm))
+  have hg : AnalyticAt ℂ g 1 := by
+    have hterm : AnalyticAt ℂ (fun s : ℂ => - (G s + 1) / s) 1 := by
+      exact (hG.add analyticAt_const).neg.div analyticAt_id (by norm_num)
+    have hterm2 : AnalyticAt ℂ (fun s : ℂ => (-logDeriv riemannZeta 0) / s) 1 :=
+      analyticAt_const_div_id _ (by norm_num)
+    exact AnalyticAt.sub (AnalyticAt.sub hterm hsum) hterm2
+  refine ⟨g, hg, ?_⟩
+  have hnear0 : ∀ᶠ s : ℂ in 𝓝[≠] 1, s ≠ 0 :=
+    eventually_nhdsWithin_of_eventually_nhds
+      (isOpen_ne.mem_nhds (by norm_num : (1 : ℂ) ∈ {y : ℂ | y ≠ 0}))
+  filter_upwards [hGl, self_mem_nhdsWithin, hnear0] with s hGs hs1 hs0
+  have hld : logDeriv riemannZeta s = G s - (s - 1)⁻¹ := by
+    rw [hGs]
+    ring
+  change perronPhiRaw S s = g s
+  unfold perronPhiRaw
+  rw [perronZ_sum_terms]
+  change -logDeriv riemannZeta s / s - ((∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) /
+      (s - divisorZeroIndex₀_val p)) + (-logDeriv riemannZeta 0) / s +
+      1 / (s - 1)) = g s
+  rw [hld]
+  unfold g
+  field_simp [hs0, sub_ne_zero.mpr hs1]
+  ring
+
+set_option maxHeartbeats 1000000 in
+/-- At a zero `c` of `ζ` whose entire multiplicity fiber is included in `S`, the
+    raw remainder extends analytically across `c`: the `m/(s-c)` pole of `ζ'/ζ`
+    cancels against the `m` copies of the zero index in `S`. -/
+theorem perronPhiRaw_eventuallyEq_analyticAt_zero_point
+    {S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ))}
+    {z w : ℂ} {p0 : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)}
+    (hp0 : p0 ∈ S)
+    (hSall : ∀ q : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ),
+      divisorZeroIndex₀_val q ∈ Complex.Rectangle z w → q ∈ S)
+    (hrect : divisorZeroIndex₀_val p0 ∈ Complex.Rectangle z w) :
+    ∃ g : ℂ → ℂ, AnalyticAt ℂ g (divisorZeroIndex₀_val p0) ∧
+      perronPhiRaw S =ᶠ[𝓝[≠] divisorZeroIndex₀_val p0] g := by
+  classical
+  set c : ℂ := divisorZeroIndex₀_val p0 with hcdef
+  have hc0 : c ≠ 0 := divisorZeroIndex₀_val_ne_zero p0
+  have hc1 : c ≠ 1 := divisorZeroIndex₀_riemannXi_val_ne_one p0
+  have hζc : riemannZeta c = 0 :=
+    (divisorZeroIndex₀_riemannXi_val_nontrivialZero p0).1
+  set m : ℕ := analyticOrderNatAt riemannZeta c with hm
+  obtain ⟨h, hhan, hprinc⟩ := exists_analyticAt_logDeriv_sub hζc hc1
+  let FC : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :=
+    S.filter (fun q => divisorZeroIndex₀_val q = c)
+  let Rest : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :=
+    S.filter (fun q => divisorZeroIndex₀_val q ≠ c)
+  have hFC : FC = divisorZeroIndex₀_fiberFinset (f := riemannXi) c := by
+    ext q
+    rw [Finset.mem_filter, mem_divisorZeroIndex₀_fiberFinset]
+    constructor
+    · rintro ⟨-, hq⟩; exact hq
+    · intro hq
+      exact ⟨hSall q (by rw [hq]; exact hrect), hq⟩
+  have hcard : FC.card = m := by
+    rw [hFC]
+    have hξ := divisorZeroIndex₀_fiberFinset_card_eq_analyticOrderNatAt
+      (f := riemannXi) differentiable_riemannXi hc0
+    exact hξ.trans (by
+      simpa [hcdef, hm] using
+        analyticOrderNatAt_riemannXi_eq_riemannZeta_of_nontrivialZero
+          (divisorZeroIndex₀_riemannXi_val_nontrivialZero p0))
+  have hcoeffc : perronCoeff c = -(1 / c) := by
+    simp [perronCoeff, hc0, hc1]
+  let g : ℂ → ℂ := fun s =>
+    (m : ℂ) / (c * s) - h s / s -
+      (∑ q ∈ Rest, perronCoeff (divisorZeroIndex₀_val q) /
+        (s - divisorZeroIndex₀_val q)) -
+      (-logDeriv riemannZeta 0) / s - 1 / (s - 1)
+  have hRest : AnalyticAt ℂ (fun s : ℂ =>
+      ∑ q ∈ Rest, perronCoeff (divisorZeroIndex₀_val q) /
+        (s - divisorZeroIndex₀_val q)) c := by
+    exact analyticAt_finset_sum_of_analyticAt (S := Rest)
+      (f := fun q => fun u : ℂ => perronCoeff (divisorZeroIndex₀_val q) /
+        (u - divisorZeroIndex₀_val q))
+      (fun q hq => by
+        have hqc : divisorZeroIndex₀_val q ≠ c := (Finset.mem_filter.mp hq).2
+        exact analyticAt_const_div_sub _ _ (Ne.symm hqc))
+  have hg : AnalyticAt ℂ g c := by
+    have hterm1 : AnalyticAt ℂ (fun s : ℂ => (m : ℂ) / (c * s)) c := by
+      have hden : AnalyticAt ℂ (fun s : ℂ => c * s) c := analyticAt_const.mul analyticAt_id
+      exact analyticAt_const.div hden (by simpa using mul_ne_zero hc0 hc0)
+    have hterm2 : AnalyticAt ℂ (fun s : ℂ => h s / s) c := hhan.div analyticAt_id hc0
+    have hterm3 : AnalyticAt ℂ (fun s : ℂ => (-logDeriv riemannZeta 0) / s) c :=
+      analyticAt_const_div_id _ hc0
+    have hterm4 : AnalyticAt ℂ (fun s : ℂ => 1 / (s - 1)) c :=
+      analyticAt_const_div_sub 1 1 (by intro h; exact hc1 h)
+    exact (((hterm1.sub hterm2).sub hRest).sub hterm3).sub hterm4
+  refine ⟨g, hg, ?_⟩
+  have hnear0 : ∀ᶠ s in 𝓝[≠] c, s ≠ 0 :=
+    eventually_nhdsWithin_of_eventually_nhds (isOpen_ne.mem_nhds hc0)
+  have hnear1 : ∀ᶠ s in 𝓝[≠] c, s ≠ 1 :=
+    eventually_nhdsWithin_of_eventually_nhds (isOpen_ne.mem_nhds hc1)
+  filter_upwards [hprinc, self_mem_nhdsWithin, hnear0, hnear1] with s hpr hsne hs0 hs1
+  have hld : logDeriv riemannZeta s = h s + (m : ℂ) / (s - c) := by
+    rw [← sub_eq_iff_eq_add]
+    exact hpr
+  have hsplit := Finset.sum_filter_add_sum_filter_not
+    (s := S) (p := fun q : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) =>
+      divisorZeroIndex₀_val q = c)
+    (f := fun q : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) =>
+      perronCoeff (divisorZeroIndex₀_val q) * (s - divisorZeroIndex₀_val q)⁻¹)
+  have hfib : (∑ q ∈ FC, perronCoeff (divisorZeroIndex₀_val q) *
+      (s - divisorZeroIndex₀_val q)⁻¹) =
+      (m : ℂ) * ((-(1 / c)) * (s - c)⁻¹) := by
+    calc (∑ q ∈ FC, perronCoeff (divisorZeroIndex₀_val q) *
+          (s - divisorZeroIndex₀_val q)⁻¹)
+        = ∑ q ∈ FC, (-(1 / c)) * (s - c)⁻¹ := by
+          apply Finset.sum_congr rfl
+          intro q hq
+          have hqval : divisorZeroIndex₀_val q = c := (Finset.mem_filter.mp hq).2
+          rw [hqval, hcoeffc]
+      _ = (FC.card : ℂ) * ((-(1 / c)) * (s - c)⁻¹) := by
+          simp [Finset.sum_const, nsmul_eq_mul]
+      _ = (m : ℂ) * ((-(1 / c)) * (s - c)⁻¹) := by rw [hcard]
+  change perronPhiRaw S s = g s
+  unfold perronPhiRaw
+  rw [perronZ_sum_terms]
+  change -logDeriv riemannZeta s / s -
+      ((∑ q ∈ S, perronCoeff (divisorZeroIndex₀_val q) *
+        (s - divisorZeroIndex₀_val q)⁻¹) +
+        (-logDeriv riemannZeta 0) / s + 1 / (s - 1)) = g s
+  rw [← hsplit]
+  change -logDeriv riemannZeta s / s -
+      (((∑ q ∈ FC, perronCoeff (divisorZeroIndex₀_val q) *
+        (s - divisorZeroIndex₀_val q)⁻¹) +
+        (∑ q ∈ Rest, perronCoeff (divisorZeroIndex₀_val q) *
+        (s - divisorZeroIndex₀_val q)⁻¹)) +
+        (-logDeriv riemannZeta 0) / s + 1 / (s - 1)) = g s
+  rw [hfib, hld]
+  unfold g Rest
+  field_simp [hs0, hs1, hc0, sub_ne_zero.mpr hsne]
+  ring
+
+set_option maxHeartbeats 1000000 in
+/-- A zero of `ξ` at a nonzero point is the value of some zero index of `ξ`. -/
+private theorem exists_divisorZeroIndex₀_val_eq_of_riemannXi_eq_zero
+    {x : ℂ} (hx0 : x ≠ 0) (hξ : riemannXi x = 0) :
+    ∃ p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ),
+      divisorZeroIndex₀_val p = x := by
+  have hnot_top : analyticOrderAt riemannXi x ≠ ⊤ := by
+    intro h
+    rw [analyticOrderAt_eq_top] at h
+    exact false_of_frequently_zero_xi (h.filter_mono nhdsWithin_le_nhds).frequently
+  have hcast : (analyticOrderNatAt riemannXi x : ℕ∞) = analyticOrderAt riemannXi x :=
+    Nat.cast_analyticOrderNatAt hnot_top
+  have hordAt : analyticOrderAt riemannXi x ≠ 0 := by
+    intro h0
+    rcases analyticOrderAt_eq_zero.mp h0 with hnotan | hxne
+    · exact hnotan (differentiable_riemannXi.analyticAt x)
+    · exact hxne hξ
+  have hnat : analyticOrderNatAt riemannXi x ≠ 0 := by
+    intro h0
+    apply hordAt
+    rw [← hcast, h0]
+    rfl
+  have hcard := divisorZeroIndex₀_fiberFinset_card_eq_analyticOrderNatAt
+    (f := riemannXi) differentiable_riemannXi hx0
+  have hpos : 0 < (divisorZeroIndex₀_fiberFinset (f := riemannXi) x).card := by
+    rw [hcard]
+    exact Nat.pos_of_ne_zero hnat
+  obtain ⟨p, hp⟩ := Finset.card_pos.mp hpos
+  refine ⟨p, ?_⟩
+  exact (mem_divisorZeroIndex₀_fiberFinset (f := riemannXi) x p).1 hp
+
+set_option maxHeartbeats 1000000 in
+/-- In the closed left half-plane but to the right of `-2`, a zero of `ζ` is a
+    zero of `ξ`. -/
+private theorem riemannXi_eq_zero_of_riemannZeta_eq_zero
+    {x : ℂ} (hx0 : x ≠ 0) (hx1 : x ≠ 1) (hre : -1 ≤ x.re)
+    (hζ : riemannZeta x = 0) : riemannXi x = 0 := by
+  by_cases hpos : 0 < x.re
+  · have hΛ : completedRiemannZeta x = 0 := by
+      have hdef := riemannZeta_def_of_ne_zero hx0
+      rw [hζ] at hdef
+      have hG : Complex.Gammaℝ x ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos hpos
+      exact (div_eq_zero_iff.mp hdef.symm).resolve_right hG
+    rw [riemannXi_eq hx0 hx1, hΛ, mul_zero]
+  · have hle : x.re ≤ 0 := le_of_not_gt hpos
+    obtain ⟨n, hn⟩ := (riemannZeta_eq_zero_iff_of_re_nonpos hle).mp hζ
+    rw [hn] at hre
+    have hre' : (-2 * ((n : ℂ) + 1)).re = -2 * ((n : ℝ) + 1) := by
+      simp
+    rw [hre'] at hre
+    have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    linarith
+
+set_option maxHeartbeats 1000000 in
+/-- Patch a function at finitely many points where it has analytic local
+    extensions: on a set where it is analytic off those points, it agrees off
+    them with a holomorphic function. -/
+theorem exists_holomorphicOn_of_finite_analytic_extensions
+    {s : Set ℂ} {f : ℂ → ℂ} (E : Finset ℂ)
+    (hE : ∀ c ∈ E, ∃ g : ℂ → ℂ, AnalyticAt ℂ g c ∧ f =ᶠ[𝓝[≠] c] g)
+    (haway : ∀ x ∈ s \ (E : Set ℂ), AnalyticAt ℂ f x) :
+    ∃ g : ℂ → ℂ, HolomorphicOn g s ∧ Set.EqOn f g (s \ (E : Set ℂ)) := by
+  classical
+  let gext : ∀ c ∈ E, ℂ → ℂ := fun c hc => Classical.choose (hE c hc)
+  have hgext_an : ∀ c hc, AnalyticAt ℂ (gext c hc) c := fun c hc =>
+    (Classical.choose_spec (hE c hc)).1
+  have hgext_eq : ∀ c hc, f =ᶠ[𝓝[≠] c] gext c hc := fun c hc =>
+    (Classical.choose_spec (hE c hc)).2
+  let G : ℂ → ℂ := fun z => if hz : z ∈ E then gext z hz z else f z
+  refine ⟨G, ?_, ?_⟩
+  · intro x hx
+    have hGan : AnalyticAt ℂ G x := by
+      by_cases hxE : x ∈ E
+      · have hlocal : G =ᶠ[𝓝 x] gext x hxE := by
+          have hclosed : IsClosed ((E.erase x : Finset ℂ) : Set ℂ) :=
+            (Finset.finite_toSet _).isClosed
+          have havoid : ∀ᶠ z in 𝓝 x, z ∉ ((E.erase x : Finset ℂ) : Set ℂ) :=
+            hclosed.isOpen_compl.mem_nhds (by simp)
+          filter_upwards [havoid, eventually_nhdsWithin_iff.mp (hgext_eq x hxE)] with z hzavoid hzeq
+          by_cases hzx : z = x
+          · subst hzx
+            simp [G, hxE]
+          · have hzE : z ∉ E := by
+              intro hz
+              exact hzavoid (Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hzx, hz⟩))
+            simp [G, hzE, hzeq hzx]
+        exact (hgext_an x hxE).congr hlocal.symm
+      · have hxset : x ∈ s \ (E : Set ℂ) := ⟨hx, hxE⟩
+        have hclosed : IsClosed ((E : Finset ℂ) : Set ℂ) := (Finset.finite_toSet _).isClosed
+        have hG_eq : G =ᶠ[𝓝 x] f := by
+          filter_upwards [hclosed.isOpen_compl.mem_nhds (by simpa using hxE)] with z hz
+          have hzE : z ∉ E := by simpa using hz
+          simp [G, hzE]
+        exact (haway x hxset).congr hG_eq.symm
+    exact hGan.differentiableAt.differentiableWithinAt
+  · intro z hz
+    have hzE : z ∉ E := hz.2
+    simp [G, hzE]
+
+set_option maxHeartbeats 1000000 in
+/-- The finitely many zero indices of `ξ` lying in the closed rectangle. -/
+noncomputable def rectanglePerronZ (z w : ℂ) :
+    Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) := by
+  classical
+  exact (finite_riemannXi_zeroIndex₀_mem_rectangle z w).toFinset
+
+theorem mem_rectanglePerronZ {z w : ℂ}
+    {p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)} :
+    p ∈ rectanglePerronZ z w ↔ divisorZeroIndex₀_val p ∈ Complex.Rectangle z w := by
+  classical
+  rw [rectanglePerronZ, Set.Finite.mem_toFinset]
+  rfl
+
+/-- The exceptional points of the Perron remainder in a rectangle: the two
+    explicit poles `0`, `1` and the zero values in the rectangle. -/
+noncomputable def perronExceptionSet (z w : ℂ) : Finset ℂ :=
+  insert 0 (insert 1 ((rectanglePerronZ z w).image divisorZeroIndex₀_val))
+
+set_option maxHeartbeats 1000000 in
+/-- At every exceptional point, the raw Perron remainder agrees off the point
+    with an analytic function. -/
+theorem eventuallyEq_analyticAt_perronPhiRaw_on_exceptionSet (z w : ℂ) :
+    ∀ c ∈ perronExceptionSet z w,
+      ∃ g : ℂ → ℂ, AnalyticAt ℂ g c ∧
+        perronPhiRaw (rectanglePerronZ z w) =ᶠ[𝓝[≠] c] g := by
+  classical
+  intro c hc
+  simp only [perronExceptionSet, Finset.mem_insert, Finset.mem_image] at hc
+  rcases hc with rfl | rfl | ⟨p, hp, rfl⟩
+  · exact perronPhiRaw_eventuallyEq_analyticAt_zero _
+  · exact perronPhiRaw_eventuallyEq_analyticAt_one _
+  · refine perronPhiRaw_eventuallyEq_analyticAt_zero_point
+      (S := rectanglePerronZ z w) (z := z) (w := w) hp ?_ ?_
+    · intro q hq
+      exact (mem_rectanglePerronZ).mpr hq
+    · exact (mem_rectanglePerronZ).mp hp
+
+set_option maxHeartbeats 1000000 in
+/-- **Holomorphy of the stitched Perron remainder.** For a rectangle whose left
+    side is `re = -1` and right side is `re = 2`, the raw remainder extends
+    holomorphically over all its exceptional points. -/
+theorem exists_perronPhi_holomorphic {z w : ℂ} (hzre : z.re = -1) (hwre : w.re = 2)
+    (him : z.im ≤ w.im) :
+    ∃ φ : ℂ → ℂ, HolomorphicOn φ (Complex.Rectangle z w) ∧
+      Set.EqOn (perronPhiRaw (rectanglePerronZ z w)) φ
+        (Complex.Rectangle z w \ (perronExceptionSet z w : Set ℂ)) := by
+  classical
+  let S := rectanglePerronZ z w
+  have hSall : ∀ p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ),
+      divisorZeroIndex₀_val p ∈ Complex.Rectangle z w → p ∈ S := by
+    intro p hp
+    exact (mem_rectanglePerronZ).mpr hp
+  have haway : ∀ x ∈ (Complex.Rectangle z w) \ (perronExceptionSet z w : Set ℂ),
+      AnalyticAt ℂ (perronPhiRaw S) x := by
+    intro x hx
+    have hxrect := hx.1
+    have hxnotE : x ∉ perronExceptionSet z w := hx.2
+    have hx0 : x ≠ 0 := by
+      intro h
+      apply hxnotE
+      subst h
+      simp [perronExceptionSet]
+    have hx1 : x ≠ 1 := by
+      intro h
+      apply hxnotE
+      subst h
+      simp [perronExceptionSet]
+    have hxS : ∀ p ∈ S, x ≠ divisorZeroIndex₀_val p := by
+      intro p hp hxp
+      apply hxnotE
+      have hmem : x ∈ (insert 0 (insert 1 (S.image divisorZeroIndex₀_val)) : Finset ℂ) := by
+        apply Finset.mem_insert_of_mem
+        apply Finset.mem_insert_of_mem
+        exact Finset.mem_image.mpr ⟨p, hp, hxp.symm⟩
+      simpa [perronExceptionSet] using hmem
+    have hζ : riemannZeta x ≠ 0 := by
+      intro hζ
+      have hmem := (mem_Rect (by rw [hzre, hwre]; norm_num) him x).mp hxrect
+      have hxre : -1 ≤ x.re := by
+        have hzle : z.re ≤ x.re := hmem.1
+        rwa [hzre] at hzle
+      have hxi : riemannXi x = 0 :=
+        riemannXi_eq_zero_of_riemannZeta_eq_zero hx0 hx1 hxre hζ
+      obtain ⟨p, hpval⟩ := exists_divisorZeroIndex₀_val_eq_of_riemannXi_eq_zero hx0 hxi
+      have hpS : p ∈ S := hSall p (by rw [hpval]; exact hxrect)
+      apply hxnotE
+      have hmemE : x ∈ (insert 0 (insert 1 (S.image divisorZeroIndex₀_val)) : Finset ℂ) := by
+        apply Finset.mem_insert_of_mem
+        apply Finset.mem_insert_of_mem
+        exact Finset.mem_image.mpr ⟨p, hpS, hpval⟩
+      simpa [perronExceptionSet] using hmemE
+    exact analyticAt_perronPhiRaw_of_ne (S := S) hx0 hx1 hxS hζ
+  exact exists_holomorphicOn_of_finite_analytic_extensions (perronExceptionSet z w)
+    (eventuallyEq_analyticAt_perronPhiRaw_on_exceptionSet z w) haway
+
+set_option maxHeartbeats 1000000 in
+/-- On the rectangle with corners `-1 - t i` and `2 + t i`, a border point has
+    imaginary part `±t` or real part `-1`, `2`. -/
+private theorem mem_rectangleBorder_neg_one_two (t : ℝ) {c : ℂ}
+    (hb : c ∈ RectangleBorder (-1 - t * Complex.I) (2 + t * Complex.I)) :
+    c.im = -t ∨ c.im = t ∨ c.re = -1 ∨ c.re = 2 := by
+  by_contra hcon
+  push Not at hcon
+  rw [RectangleBorder] at hb
+  simp only [Set.mem_union, Complex.mem_reProdIm, Set.mem_singleton_iff] at hb
+  have h1 : c.im ≠ -t := hcon.1
+  have h2 : c.im ≠ t := hcon.2.1
+  have h3 : c.re ≠ -1 := hcon.2.2.1
+  have h4 : c.re ≠ 2 := hcon.2.2.2
+  simp [h1, h2, h3, h4] at hb
+
+set_option maxHeartbeats 1000000 in
+/-- The values of zero indices of `ξ` in the band
+    `|Im ρ| ∈ [T - 1/2, T + 3/2]` inside the comparison rectangle
+    `[-1 - (T+1)i, 2 + (T+1)i]`. -/
+noncomputable def perronBandZ (T : ℝ) : Finset ℂ := by
+  classical
+  exact ((rectanglePerronZ (-1 - (T + 1) * Complex.I) (2 + (T + 1) * Complex.I)).filter
+    (fun p => |(divisorZeroIndex₀_val p).im| ∈ Set.Icc (T - 1/2) (T + 3/2))).image
+    divisorZeroIndex₀_val
+
+set_option maxHeartbeats 1000000 in
+/-- A zero index of `ξ` whose value lies on the border of a Perron rectangle
+    belongs to the comparison band set. -/
+theorem mem_perronBandZ_of_mem_rectangleBorder {T t : ℝ} (hT : 5 ≤ T)
+    (ht1 : T ≤ t) (ht2 : t ≤ T + 1)
+    {p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)}
+    (hrect : divisorZeroIndex₀_val p ∈
+      Complex.Rectangle (-1 - t * Complex.I) (2 + t * Complex.I))
+    (hborder : divisorZeroIndex₀_val p ∈
+      RectangleBorder (-1 - t * Complex.I) (2 + t * Complex.I)) :
+    divisorZeroIndex₀_val p ∈ perronBandZ T := by
+  classical
+  set ρ : ℂ := divisorZeroIndex₀_val p with hρdef
+  have hnt : FortyTwoI.Analytic.NontrivialZero ρ :=
+    divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+  obtain ⟨-, -, hre0, hre1⟩ := hnt
+  have ht0 : 0 < t := by linarith
+  have him : ρ.im = -t ∨ ρ.im = t := by
+    have h := mem_rectangleBorder_neg_one_two t hborder
+    rcases h with h | h | h | h
+    · exact Or.inl h
+    · exact Or.inr h
+    · exfalso; linarith
+    · exfalso; linarith
+  have hband : |ρ.im| ∈ Set.Icc (T - 1/2) (T + 3/2) := by
+    rcases him with h | h
+    · rw [h, abs_neg, abs_of_pos ht0]
+      exact ⟨by linarith, by linarith⟩
+    · rw [h, abs_of_pos ht0]
+      exact ⟨by linarith, by linarith⟩
+  have hcomp : ρ ∈ Complex.Rectangle (-1 - (T + 1) * Complex.I)
+      (2 + (T + 1) * Complex.I) := by
+    have hsub : Complex.Rectangle (-1 - t * Complex.I) (2 + t * Complex.I) ⊆
+        Complex.Rectangle (-1 - (T + 1) * Complex.I) (2 + (T + 1) * Complex.I) := by
+      refine RectSubRect' ?_ ?_ ?_ ?_ ?_ ?_ <;> simp <;> linarith
+    exact hsub hrect
+  have hpS : p ∈ rectanglePerronZ (-1 - (T + 1) * Complex.I) (2 + (T + 1) * Complex.I) :=
+    (mem_rectanglePerronZ).mpr hcomp
+  rw [perronBandZ, Finset.mem_image]
+  refine ⟨p, Finset.mem_filter.mpr ⟨hpS, ?_⟩, hρdef.symm⟩
+  simpa [hρdef] using hband
+
+set_option maxHeartbeats 1000000 in
+/-- **A height avoiding the Perron border.** For every `T ≥ 5`, there is
+    `t ∈ [T, T+1]` such that the rectangle `[-1 - it, 2 + it]` avoids every
+    zero of `ξ` in the comparison band, and hence avoids the exceptional set
+    `perronExceptionSet` of the Perron stitching. -/
+theorem exists_height_avoiding_perron_border {T : ℝ} (hT : 5 ≤ T) :
+    ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+      ∀ c ∈ perronExceptionSet (-1 - t * Complex.I) (2 + t * Complex.I),
+        c ∉ RectangleBorder (-1 - t * Complex.I) (2 + t * Complex.I) := by
+  classical
+  have hZ : ∀ ρ ∈ perronBandZ T, FortyTwoI.Analytic.NontrivialZero ρ := by
+    intro ρ hρ
+    simp only [perronBandZ, Finset.mem_image, Finset.mem_filter] at hρ
+    obtain ⟨p, ⟨-, _⟩, rfl⟩ := hρ
+    exact divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+  have hwin : ∀ ρ ∈ perronBandZ T,
+      |ρ.im| ∈ Set.Icc (T - 1/2) (T + 3/2) := by
+    intro ρ hρ
+    simp only [perronBandZ, Finset.mem_image, Finset.mem_filter] at hρ
+    obtain ⟨p, ⟨-, hpband⟩, rfl⟩ := hρ
+    exact hpband
+  obtain ⟨t, ht1, ht2, hgood⟩ :=
+    exists_height_avoiding_border hT (perronBandZ T) hZ hwin
+  refine ⟨t, ht1, ht2, ?_⟩
+  have ht0 : 0 < t := by linarith
+  intro c hc hborder
+  simp only [perronExceptionSet, Finset.mem_insert, Finset.mem_image] at hc
+  rcases hc with rfl | rfl | ⟨p, hp, rfl⟩
+  · have h := mem_rectangleBorder_neg_one_two t hborder
+    rcases h with h | h | h | h
+    · simp at h; linarith
+    · simp at h; linarith
+    · norm_num at h
+    · norm_num at h
+  · have h := mem_rectangleBorder_neg_one_two t hborder
+    rcases h with h | h | h | h
+    · simp at h; linarith
+    · simp at h; linarith
+    · norm_num at h
+    · norm_num at h
+  · have hrect : divisorZeroIndex₀_val p ∈
+        Complex.Rectangle (-1 - t * Complex.I) (2 + t * Complex.I) :=
+      (mem_rectanglePerronZ).mp hp
+    have hband := mem_perronBandZ_of_mem_rectangleBorder hT ht1 ht2 hrect hborder
+    exact hgood (divisorZeroIndex₀_val p) hband hborder
+
+set_option maxHeartbeats 1000000 in
+/-- **The Perron rectangle residue theorem.** For `T ≥ 5` and `x ≠ 0`, choose
+    `t ∈ [T, T+1]` avoiding the border zeros. Then the coefficient residue
+    theorem applied to the stitched Perron remainder gives the exact
+    principal-part expansion of the rectangle integral of
+    `-ζ'/ζ(s) · x^s / s`. -/
+theorem perron_rectangle_residue {T : ℝ} (hT : 5 ≤ T) {x : ℂ} (hx : x ≠ 0) :
+    ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+      RectangleIntegral
+        (fun s : ℂ => -logDeriv riemannZeta s * x ^ s / s)
+        (-1 - t * Complex.I) (2 + t * Complex.I) =
+      2 * Real.pi * Complex.I *
+        (((perronZ (rectanglePerronZ (-1 - t * Complex.I) (2 + t * Complex.I))).filter
+            (· ∈ Complex.Rectangle (-1 - t * Complex.I) (2 + t * Complex.I))).map
+          (fun ρ => perronCoeff ρ * x ^ ρ)).sum := by
+  classical
+  obtain ⟨t, ht1, ht2, hborder⟩ := exists_height_avoiding_perron_border hT
+  refine ⟨t, ht1, ht2, ?_⟩
+  set z : ℂ := -1 - t * Complex.I with hz
+  set w : ℂ := 2 + t * Complex.I with hw
+  have ht0 : 0 < t := by linarith
+  have hre : z.re ≤ w.re := by simp [z, w]; norm_num
+  have him : z.im ≤ w.im := by simp [z, w]; linarith
+  have hzre : z.re = -1 := by simp [z]
+  have hwre : w.re = 2 := by simp [w]
+  set S := rectanglePerronZ z w with hS
+  have hE : ∀ c ∈ perronExceptionSet z w, c ∉ RectangleBorder z w := by
+    simpa [z, w] using hborder
+  obtain ⟨φ, hφholo, hφeq⟩ :=
+    exists_perronPhi_holomorphic (z := z) (w := w) hzre hwre him
+  have hh : HolomorphicOn (fun s : ℂ => x ^ s) (Complex.Rectangle z w) := by
+    intro s hs
+    exact ((differentiableAt_id (x := s)).const_cpow (Or.inl hx)).differentiableWithinAt
+  have hZmult : ∀ ρ ∈ perronZ S, ρ ∉ RectangleBorder z w := by
+    intro ρ hρ
+    have hmem := hρ
+    unfold perronZ at hmem
+    rw [Multiset.mem_add, Multiset.mem_map] at hmem
+    rcases hmem with ⟨p, hp, rfl⟩ | h01
+    · have hpS : p ∈ S := Finset.mem_val.mp hp
+      have hrect : divisorZeroIndex₀_val p ∈ Complex.Rectangle z w :=
+        (mem_rectanglePerronZ).mp hpS
+      intro hborderρ
+      have hband : divisorZeroIndex₀_val p ∈ perronBandZ T :=
+        mem_perronBandZ_of_mem_rectangleBorder hT ht1 ht2 hrect hborderρ
+      have hmemE : divisorZeroIndex₀_val p ∈ perronExceptionSet z w := by
+        simp only [perronExceptionSet, Finset.mem_insert, Finset.mem_image]
+        exact Or.inr (Or.inr ⟨p, hpS, rfl⟩)
+      exact hE (divisorZeroIndex₀_val p) hmemE hborderρ
+    · intro hb
+      have h0or1 : ρ = 0 ∨ ρ = 1 := by
+        simpa using h01
+      rcases h0or1 with rfl | rfl
+      · exact hE 0 (by simp [perronExceptionSet]) hb
+      · exact hE 1 (by simp [perronExceptionSet]) hb
+  have hint := rectangleIntegral_multiset_sum_smul_inv_sub_add_mul
+    (z := z) (w := w) hre him hφholo hh (perronZ S) perronCoeff hZmult
+  have hcongr : Set.EqOn
+      (fun s : ℂ => -logDeriv riemannZeta s * x ^ s / s)
+      (fun s : ℂ =>
+        (((perronZ S).map fun ρ => perronCoeff ρ * (s - ρ)⁻¹).sum + φ s) * x ^ s)
+      (RectangleBorder z w) := by
+    intro s hsborder
+    have hsnotE : s ∉ perronExceptionSet z w := fun h => hE s h hsborder
+    have hsrect : s ∈ Complex.Rectangle z w :=
+      rectangleBorder_subset_rectangle z w hsborder
+    have hφs : φ s = perronPhiRaw S s :=
+      (hφeq ⟨hsrect, hsnotE⟩).symm
+    change -logDeriv riemannZeta s * x ^ s / s =
+      (((perronZ S).map fun ρ => perronCoeff ρ * (s - ρ)⁻¹).sum + φ s) * x ^ s
+    rw [perron_residue_identity S s x, hφs]
+  exact (RectangleIntegral_congr hcongr).trans hint
+
+end PerronStitching
+
 end FortyTwoI.WobbleBridge

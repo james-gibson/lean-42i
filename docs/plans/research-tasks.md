@@ -589,9 +589,17 @@ multiplier does not supply a non-invariant input about zeros of `ζ`.
 - `s = 0`: `neg_logDeriv_riemannZeta_zero` (`0221ca4`) - `-ζ'/ζ(0) = -log 2π`.
 - `s = ρ`: `exists_analyticAt_logDeriv_sub` - the principal part at each zero.
 
-What is left for the rectangle identity is the finite combination: on the
-rectangle, `-ζ'/ζ - Σ_{ρ in R} m_ρ/(s-ρ) - 1/(s-1)` is analytic (each pole is
-removed by its principal part), so the residue theorem applies termwise.
+**Stitching done.** `perronCoeff`, `perronZ` and `perronPhiRaw` package the
+three principal parts; `perron_residue_identity` is the pointwise identity
+
+`-ζ'/ζ(s)·x^s/s = (Σ_{ρ∈perronZ S} c_ρ/(s-ρ) + perronPhiRaw S s)·x^s`.
+
+The remainder is stitched over the finitely many punctures by
+`exists_perronPhi_holomorphic`: at `0`, `1` and every zero value in the
+rectangle it agrees off the puncture with an analytic function
+(`perronPhiRaw_eventuallyEq_analyticAt_zero`, `_one`, `_zero_point`), and
+`exists_holomorphicOn_of_finite_analytic_extensions` patches these into a
+holomorphic `φ` agreeing with `perronPhiRaw` off `perronExceptionSet`.
 
 ## The rectangle residue theorem needs a coefficient version
 
@@ -626,17 +634,21 @@ helpers are `rectangleIntegral_const_mul` and
 `continuousOn_multiset_sum_smul_inv_sub`. The earlier blocker note is
 SUPERSEDED.
 
-What the Perron identity still needs: with `h s = x^s` and
-`c ρ = -m_ρ/ρ`, the coefficients are `-m_ρ/ρ` at the zeros, `+1` at `s = 1`
-and `-ζ'/ζ(0)` at `s = 0`, and the analytic part `φ` must be constructed by
-extending
-
-`φ(s) = -ζ'/ζ(s)/s - Σ c_ρ/(s-ρ) - 1/(s-1) - (-ζ'/ζ(0))/s`
-
-over the finitely many punctures (the identity holds only off them, which is
-enough for the integral). That patching is the remaining work.
+With `h s = x^s` and `c ρ = perronCoeff ρ`, the coefficients are
+`-m_ρ/ρ` at the zeros, `+1` at `s = 1`, and `-ζ'/ζ(0)` at `s = 0`. The
+analytic part is now constructed by local patching (`exists_perronPhi_holomorphic`)
+rather than by the Hadamard tail below. The height is chosen by
+`exists_height_avoiding_perron_border` (from `exists_height_avoiding_border`
+on the finite band set `perronBandZ T`), which places
+`perronExceptionSet` off the border for some `t ∈ [T, T+1]`. Finally,
+`perron_rectangle_residue` applies
+`rectangleIntegral_multiset_sum_smul_inv_sub_add_mul` to the stitched
+remainder with `h s = x^s` (`x ≠ 0`), giving the exact rectangle residue
+identity.
 
 ## The patching route: use ξ's Hadamard factorization
+
+**Superseded by the local patching route above; recorded here for history.**
 
 Rather than patching values at the finitely many punctures, the analytic
 remainder can be written explicitly using PNT+'s Hadamard factorization of `ξ`

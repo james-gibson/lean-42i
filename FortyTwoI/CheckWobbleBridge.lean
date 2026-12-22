@@ -504,7 +504,33 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.oneSided_fails_of_twoSided_fails
   have _ := @FortyTwoI.WobbleBridge.analytic_charges_pair
   have _ := @FortyTwoI.WobbleBridge.exists_unique_int_fract
-  have _ := @FortyTwoI.WobbleBridge.exists_unique_gaussian_cell
+  have _ := @FortyTwoI.WobbleBridge.perronCoeff
+  have _ := @FortyTwoI.WobbleBridge.perronZ
+  have _ := @FortyTwoI.WobbleBridge.perronPhiRaw
+  have _ := @FortyTwoI.WobbleBridge.perronZ_sum_terms
+  have _ := @FortyTwoI.WobbleBridge.perron_residue_identity
+  have _ := @FortyTwoI.WobbleBridge.riemannXi_eq_Complex_riemannXi
+  have _ := @FortyTwoI.WobbleBridge.riemannXi_reflection
+  have _ := @FortyTwoI.WobbleBridge.riemannXi_ne_zero_of_one_le_re
+  have _ := @FortyTwoI.WobbleBridge.divisorZeroIndex₀_riemannXi_val_eq_zero
+  have _ := @FortyTwoI.WobbleBridge.divisorZeroIndex₀_riemannXi_val_nontrivialZero
+  have _ := @FortyTwoI.WobbleBridge.divisorZeroIndex₀_riemannXi_val_ne_one
+  have _ := @FortyTwoI.WobbleBridge.eventually_norm_le_of_continuousAt
+  have _ := @FortyTwoI.WobbleBridge.eventually_bound_of_eventuallyEq_analyticAt
+  have _ := @FortyTwoI.WobbleBridge.analyticAt_perronPhiRaw_of_ne
+  have _ := @FortyTwoI.WobbleBridge.perronPhiRaw_eventuallyEq_analyticAt_zero
+  have _ := @FortyTwoI.WobbleBridge.perronPhiRaw_eventuallyEq_analyticAt_one
+  have _ := @FortyTwoI.WobbleBridge.perronPhiRaw_eventuallyEq_analyticAt_zero_point
+  have _ := @FortyTwoI.WobbleBridge.exists_holomorphicOn_of_finite_analytic_extensions
+  have _ := @FortyTwoI.WobbleBridge.rectanglePerronZ
+  have _ := @FortyTwoI.WobbleBridge.mem_rectanglePerronZ
+  have _ := @FortyTwoI.WobbleBridge.perronExceptionSet
+  have _ := @FortyTwoI.WobbleBridge.eventuallyEq_analyticAt_perronPhiRaw_on_exceptionSet
+  have _ := @FortyTwoI.WobbleBridge.exists_perronPhi_holomorphic
+  have _ := @FortyTwoI.WobbleBridge.perronBandZ
+  have _ := @FortyTwoI.WobbleBridge.mem_perronBandZ_of_mem_rectangleBorder
+  have _ := @FortyTwoI.WobbleBridge.exists_height_avoiding_perron_border
+  have _ := @FortyTwoI.WobbleBridge.perron_rectangle_residue
   trivial
 
 #print axioms bridge_receipt
