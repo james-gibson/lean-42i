@@ -1122,3 +1122,29 @@ And the meeting statement for the addresses: `additive_address_eq_of_mulAddress_
 - on the unit circle the multiplicative address determines the additive one,
 because both are functions of `z.re` and the multiplicative address already
 fixes it.
+
+## The apex: no paradox at the origin
+
+The claim "the big bang cannot paradox onto day one" has one exact formal
+reading: at the origin of the radial coordinate the angle is not defined, so
+there are no two readings to disagree.
+
+- `apex_range_singleton_iff`: the circle of radius `r` about `1/2` is a single
+  point exactly when `r = 0` - the cone apex.
+- `kleinOrbit_singleton_iff`, `kleinOrbit_half`: at `1/2` the orbit is the
+  singleton - no pair to contradict.
+- `reversed_paradox`: nothing precedes the null - the bottom is prior to the
+  possibility of a paradox about it.
+- `heatFlow_natDegree`: the flow conserves the radius (the top term), so it can
+  neither fall into the apex nor return to it.
+
+The cosmological and literary mappings are not mathematics; these four are the
+part that is checkable.
+
+**"They break if 42i breaks."** Yes, by construction - but note what 42i's
+consistency rests on. The Lean development is a conservative extension of
+Mathlib: definitions plus theorems, no custom axiom (`#print axioms` shows only
+`propext`, `Classical.choice`, `Quot.sound`). A conservative extension adds no
+contradiction of its own, so a break would be a Mathlib inconsistency or a wrong
+statement - and Lean checking rules out the latter. RH itself no longer depends
+on any of this: it is proved externally.

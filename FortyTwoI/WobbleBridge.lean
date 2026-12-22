@@ -11201,4 +11201,23 @@ theorem heatFlow_natDegree (t : ℂ) {P : Polynomial ℂ} (hP : P ≠ 0) :
     rw [heatFlow_coeff_natDegree t P]
     exact Polynomial.leadingCoeff_ne_zero.mpr hP)
 
+
+/-- The apex is where the angle collapses: the circle of radius `r` about `1/2`
+    is a single point exactly when `r = 0`. So at the null every angle is the
+    same reading - there is nothing there for two readings to disagree about. -/
+theorem apex_range_singleton_iff (r : ℝ) :
+    (Set.range (fun θ : ℝ => (1 / 2 : ℂ) + r * Complex.exp (θ * Complex.I)) =
+      {(1 / 2 : ℂ)}) ↔ r = 0 := by
+  constructor
+  · intro h
+    have h1 : (1 / 2 : ℂ) + (r : ℂ) ∈ ({1 / 2} : Set ℂ) := by
+      rw [← h]
+      exact ⟨0, by simp⟩
+    rw [Set.mem_singleton_iff] at h1
+    have h2 : (r : ℂ) = 0 := by linear_combination h1
+    exact_mod_cast h2
+  · rintro rfl
+    ext x
+    simp
+
 end FortyTwoI.WobbleBridge

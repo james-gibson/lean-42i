@@ -164,6 +164,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.natDegree_iterate_derivative_le
   have _ := @FortyTwoI.WobbleBridge.heatFlow_coeff_natDegree
   have _ := @FortyTwoI.WobbleBridge.heatFlow_natDegree
+  have _ := @FortyTwoI.WobbleBridge.apex_range_singleton_iff
   have _ := @FortyTwoI.WobbleBridge.tumble_eq_half_sub
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_of_neg
   have _ := @FortyTwoI.ConjugateWaveClosure.neg_tumble
