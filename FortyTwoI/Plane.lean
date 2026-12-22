@@ -112,4 +112,31 @@ theorem odd_at_fixed_eq_zero {f : ℂ → ℂ} (hodd : ∀ s, f (reflect s) = -f
     simpa using h3
   exact add_self_eq_zero.mp h2
 
+/-- The half-turn `z ↦ -z` has the unique fixed point `0`: the null of the sign
+    is the origin, not `1/2` (which is the mirror's null). -/
+theorem neg_fixed_iff (z : ℂ) : -z = z ↔ z = 0 := by
+  constructor
+  · intro h
+    have h2 : z + z = 0 := neg_eq_iff_add_eq_zero.mp h
+    exact add_self_eq_zero.mp h2
+  · intro h
+    rw [h]
+    ring
+
+/-- The number one is odd in the exact sense: the half-turn moves it. -/
+theorem neg_one_ne_one : (-(1 : ℂ)) ≠ 1 := by
+  norm_num
+
+/-- Every value is traced by the sign flip: `z` and `-z` are one orbit, and the
+    orbit is a singleton only at the null. -/
+theorem neg_orbit_singleton_iff (z : ℂ) : ({z, -z} : Set ℂ) = {z} ↔ z = 0 := by
+  constructor
+  · intro h
+    have h1 : -z ∈ ({z, -z} : Set ℂ) := by simp
+    rw [h] at h1
+    exact (neg_fixed_iff z).mp (by simpa using h1)
+  · intro h
+    rw [h]
+    simp
+
 end FortyTwoI.Plane

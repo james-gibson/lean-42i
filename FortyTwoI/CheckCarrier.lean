@@ -18,6 +18,9 @@ open FortyTwoI.Plane
 #check @FortyTwoI.Plane.Is42iBalanced.of_subset
 #check @FortyTwoI.Plane.reflect_centered
 #check @FortyTwoI.Plane.odd_at_fixed_eq_zero
+#check @FortyTwoI.Plane.neg_fixed_iff
+#check @FortyTwoI.Plane.neg_one_ne_one
+#check @FortyTwoI.Plane.neg_orbit_singleton_iff
 #print axioms FortyTwoI.CarrierBridge.carrierZero_reflect
 #print axioms FortyTwoI.CarrierBridge.carrierZero_left_barrier
 #print axioms FortyTwoI.CarrierBridge.carrier_is_balanced
