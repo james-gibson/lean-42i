@@ -1,5 +1,6 @@
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import FortyTwoI.Analytic
+import FortyTwoI.WobbleBridge
 
 /-!
 # The theta bridge: a spectral carrier for the theta-lift guest
@@ -18,7 +19,10 @@ and instantiating. Here the guest is a theta-lift chain, abstracted as
   `FortyTwoI.Analytic.riemann_invariance_42i`.
 
 `H_pos_sign` is a hypothesis here, exactly as in `FortyTwoI.Analytic`: nothing
-below proves it. `re_eq_half_of_wobble_eq_zero` is a local specialization of
+below proves it. And the carrier's two symmetry fields are not assumptions at
+all for ζ: self-duality is `Analytic.h_zero_symmetry` (the functional equation)
+and conjugation is `WobbleBridge.nontrivialZero_conj`. `ThetaSpectralData` is
+what remains for a guest to supply - the spectral split alone. `re_eq_half_of_wobble_eq_zero` is a local specialization of
 `FortyTwoI.WobbleBridge.wobble_eq_zero_iff`, kept because this module imports
 `Analytic` only.
 
@@ -85,5 +89,37 @@ theorem riemann_invariance_42i_via_theta
   have hb : H_bridge := h_bridge_of_zeros_on_line hbridge
   intro s hs
   exact FortyTwoI.Analytic.riemann_invariance_42i hb s hs.1 hs.2.1 hs.2.2.1 hs.2.2.2
+
+/-- The spectral half of a theta carrier: what a guest still has to supply once
+    the symmetry half is taken from the host. -/
+structure ThetaSpectralData where
+  /-- Predicate marking zeros from the cuspidal spectrum. -/
+  is_cuspidal : ℂ → Prop
+  /-- Predicate marking zeros from the residual/Eisenstein spectrum. -/
+  is_residual : ℂ → Prop
+  /-- Every nontrivial zero lands in one of the two spectra. -/
+  spectral_dichotomy : ∀ s : ℂ, NontrivialZero s → is_cuspidal s ∨ is_residual s
+  /-- Cuspidal temperedness + Rallis positivity: zero wobble. -/
+  cuspidal_tempered_forces_zero_wobble :
+    H_pos_sign → ∀ s : ℂ, NontrivialZero s → is_cuspidal s → Wobble s = 0
+  /-- Residual-spectrum cancellation: no off-line residual pole. -/
+  no_offline_residual_spectrum :
+    H_pos_sign → ∀ s : ℂ, NontrivialZero s → is_residual s → Wobble s = 0
+
+/-- A spectral-only guest is a full theta carrier: the symmetry fields are the
+    host's own theorems, not hypotheses. -/
+def ThetaChainCarrier.ofSpectral (D : ThetaSpectralData) : ThetaChainCarrier where
+  self_dual := fun s hs => FortyTwoI.Analytic.h_zero_symmetry s hs
+  conj_symm := fun s hs => FortyTwoI.WobbleBridge.nontrivialZero_conj hs
+  is_cuspidal := D.is_cuspidal
+  is_residual := D.is_residual
+  spectral_dichotomy := D.spectral_dichotomy
+  cuspidal_tempered_forces_zero_wobble := D.cuspidal_tempered_forces_zero_wobble
+  no_offline_residual_spectrum := D.no_offline_residual_spectrum
+
+/-- The connector for a spectral-only guest. -/
+theorem riemann_invariance_42i_of_spectral (D : ThetaSpectralData) (hpos : H_pos_sign) :
+    H_zero_symmetry ∧ (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) :=
+  riemann_invariance_42i_of_theta (ThetaChainCarrier.ofSpectral D) hpos
 
 end FortyTwoI.ThetaBridge

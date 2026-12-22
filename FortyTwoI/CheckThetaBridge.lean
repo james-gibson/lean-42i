@@ -10,6 +10,9 @@ theorem theta_bridge_receipt : True := by
   have _ := @FortyTwoI.ThetaBridge.h_bridge_of_zeros_on_line
   have _ := @FortyTwoI.ThetaBridge.riemann_invariance_42i_of_theta
   have _ := @FortyTwoI.ThetaBridge.riemann_invariance_42i_via_theta
+  have _ := @FortyTwoI.ThetaBridge.ThetaSpectralData
+  have _ := @FortyTwoI.ThetaBridge.ThetaChainCarrier.ofSpectral
+  have _ := @FortyTwoI.ThetaBridge.riemann_invariance_42i_of_spectral
   trivial
 
 #print axioms theta_bridge_receipt
