@@ -25,6 +25,15 @@ theorem tensor_web_receipt : True := by
   have _ := @FortyTwoI.TensorWeb.wobbleFun
   have _ := @FortyTwoI.TensorWeb.wobble_comp
   have _ := @FortyTwoI.TensorWeb.r_even_iff_comp_odd_eq_zero
+  have _ := @FortyTwoI.TensorWeb.omega
+  have _ := @FortyTwoI.TensorWeb.omega_pow_three
+  have _ := @FortyTwoI.TensorWeb.omega_im_pos
+  have _ := @FortyTwoI.TensorWeb.omega_ne_one
+  have _ := @FortyTwoI.TensorWeb.one_add_omega_add_omega_sq
+  have _ := @FortyTwoI.TensorWeb.CubicWeb
+  have _ := @FortyTwoI.TensorWeb.comp3
+  have _ := @FortyTwoI.TensorWeb.comp3_sum
+  have _ := @FortyTwoI.TensorWeb.comp3_of_invariant
   trivial
 
 #print axioms tensor_web_receipt

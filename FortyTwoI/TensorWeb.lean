@@ -288,4 +288,81 @@ theorem r_even_iff_comp_odd_eq_zero (W : KleinWeb) (f : ℂ → ℂ) :
     have hsub : f s - f (W.r s) = 0 := (div_eq_zero_iff.mp h).resolve_right two_ne_zero
     exact (sub_eq_zero.mp hsub).symm
 
+
+/-- The cube root of unity, two sixth-clock steps. -/
+noncomputable def omega : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
+
+theorem omega_pow_three : omega ^ 3 = 1 := by
+  unfold omega
+  rw [← Complex.exp_nat_mul]
+  rw [show (3:ℕ) * (2 * Real.pi * Complex.I / 3) = 2 * Real.pi * Complex.I by
+    push_cast; ring]
+  exact Complex.exp_two_pi_mul_I
+
+theorem omega_im_pos : 0 < omega.im := by
+  unfold omega
+  rw [show 2 * Real.pi * Complex.I / 3 = (2 * Real.pi / 3) * Complex.I by ring]
+  rw [Complex.exp_im]
+  rw [show (2 * ↑Real.pi / 3 * Complex.I : ℂ) = (↑(2 * Real.pi / 3) : ℂ) * Complex.I by
+    push_cast; ring]
+  have hre : (((2 * Real.pi / 3 : ℝ) : ℂ) * Complex.I).re = 0 := by simp
+  have him : (((2 * Real.pi / 3 : ℝ) : ℂ) * Complex.I).im = 2 * Real.pi / 3 := by simp
+  rw [hre, him, Real.exp_zero, one_mul]
+  exact Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
+
+theorem omega_ne_one : omega ≠ 1 := by
+  intro h
+  have := omega_im_pos
+  rw [h] at this
+  simp at this
+
+theorem one_add_omega_add_omega_sq : 1 + omega + omega ^ 2 = 0 := by
+  have h : (omega - 1) * (1 + omega + omega ^ 2) = 0 := by
+    have h3 := omega_pow_three
+    linear_combination h3
+  rcases mul_eq_zero.mp h with h1 | h1
+  · exact absurd (sub_eq_zero.mp h1) omega_ne_one
+  · exact h1
+
+/-- The cubic web: one element of order three. -/
+structure CubicWeb where
+  t : ℂ → ℂ
+  t_order : ∀ s, t (t (t s)) = s
+
+/-- The `k`-th character component, `k = 0, 1, 2`. -/
+noncomputable def comp3 (W : CubicWeb) (k : ℕ) (f : ℂ → ℂ) : ℂ → ℂ :=
+  fun s => (f s + omega ^ (2 * k) * f (W.t s) + omega ^ k * f (W.t (W.t s))) / 3
+
+theorem comp3_sum (W : CubicWeb) (f : ℂ → ℂ) :
+    comp3 W 0 f + comp3 W 1 f + comp3 W 2 f = f := by
+  funext s
+  have h0 : 1 + omega + omega ^ 2 = 0 := one_add_omega_add_omega_sq
+  have hw : omega ^ 4 = omega := by
+    rw [show (4:ℕ) = 3 + 1 from rfl, pow_succ, omega_pow_three, one_mul]
+  simp only [comp3, Pi.add_apply]
+  rw [show omega ^ (2 * 0) = 1 from by norm_num,
+    show omega ^ (2 * 1) = omega ^ 2 from by norm_num,
+    show omega ^ 1 = omega from pow_one omega,
+    show omega ^ (2 * 2) = omega from by norm_num [hw]]
+  linear_combination h0 * (f (W.t s) + f (W.t (W.t s))) / 3
+
+theorem comp3_of_invariant (W : CubicWeb) {f : ℂ → ℂ} (hf : ∀ s, f (W.t s) = f s) :
+    comp3 W 0 f = f ∧ comp3 W 1 f = 0 ∧ comp3 W 2 f = 0 := by
+  have h0 : 1 + omega + omega ^ 2 = 0 := one_add_omega_add_omega_sq
+  have hw : omega ^ 4 = omega := by
+    rw [show (4:ℕ) = 3 + 1 from rfl, pow_succ, omega_pow_three, one_mul]
+  have key : ∀ s, f (W.t (W.t s)) = f s := fun s => by rw [hf (W.t s), hf s]
+  refine ⟨?_, ?_, ?_⟩ <;> funext s
+  · simp only [comp3]
+    rw [hf s, key s, show omega ^ (2 * 0) = 1 from by norm_num]
+    ring_nf
+  · simp only [comp3]
+    rw [hf s, key s, show omega ^ (2 * 1) = omega ^ 2 from by norm_num, pow_one omega]
+    rw [show f s + omega ^ 2 * f s + omega * f s = (1 + omega + omega ^ 2) * f s by ring, h0]
+    simp
+  · simp only [comp3]
+    rw [hf s, key s, show omega ^ (2 * 2) = omega from by norm_num [hw]]
+    rw [show f s + omega * f s + omega ^ 2 * f s = (1 + omega + omega ^ 2) * f s by ring, h0]
+    simp
+
 end FortyTwoI.TensorWeb

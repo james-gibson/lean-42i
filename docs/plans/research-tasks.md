@@ -1189,3 +1189,12 @@ The honest limit: a unit change cannot null a nonzero invariant - scaling by
 at the null; the even part survives with whatever value it has. Friction falls
 out exactly only if it is modelled as mirror-odd; if it is even, the null says
 nothing about it.
+
+### The cubic web (3-torsion)
+
+`omega = exp (2 π I / 3)` with `omega^3 = 1`, `omega ≠ 1` (its imaginary part is
+`sin (2π/3) > 0`) and `1 + omega + omega^2 = 0`; `CubicWeb` is one element of
+order three; `comp3 k` are the three character components, `comp3_sum` the
+inversion and `comp3_of_invariant` the trivial-component projection. It is the
+`Z/3` half of the 6-clock's `Z/6 = Z/2 × Z/3`, and the first step toward the
+`A₄ = V₄ ⋊ Z/3` web - the first non-Klein web.
