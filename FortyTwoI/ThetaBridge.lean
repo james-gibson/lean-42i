@@ -122,4 +122,38 @@ theorem riemann_invariance_42i_of_spectral (D : ThetaSpectralData) (hpos : H_pos
     H_zero_symmetry ∧ (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) :=
   riemann_invariance_42i_of_theta (ThetaChainCarrier.ofSpectral D) hpos
 
+/-- **The cover lemma.** If a spectral predicate `P` covers every nontrivial zero,
+    `H_pos_sign` is exactly the statement that the wobble vanishes on `P` - no
+    more, no less. The forward direction is `h_pos`; the converse reads zero
+    wobble as `Re s = 1/2`. -/
+theorem h_pos_sign_iff_of_cover {P : ℂ → Prop}
+    (hcover : ∀ s : ℂ, NontrivialZero s → P s) :
+    H_pos_sign ↔ ∀ s : ℂ, NontrivialZero s → P s → Wobble s = 0 := by
+  constructor
+  · intro hpos s hs _
+    exact h_pos_of_parts hpos h_zero_symmetry s hs
+  · intro h s hs
+    have hw : Wobble s = 0 := h s hs (hcover s hs)
+    have hre : s.re = 1 / 2 := re_eq_half_of_wobble_eq_zero hw
+    linarith
+
+/-- **The spectral form of `H_pos_sign`.** Given a carrier's dichotomy, `H_pos_sign`
+    is equivalent to the conjunction of the two spectral line-statements - which
+    are exactly the carrier's two wobble fields with the `H_pos_sign` hypothesis
+    removed. So the theta guest's obligation *is* the bridge: assuming it is
+    assuming `H_pos_sign`, hence RH. -/
+theorem h_pos_sign_iff_spectral (D : ThetaSpectralData) :
+    H_pos_sign ↔ (∀ s : ℂ, NontrivialZero s → D.is_cuspidal s → Wobble s = 0) ∧
+      (∀ s : ℂ, NontrivialZero s → D.is_residual s → Wobble s = 0) := by
+  constructor
+  · intro hpos
+    exact ⟨fun s hs _ => h_pos_of_parts hpos h_zero_symmetry s hs,
+      fun s hs _ => h_pos_of_parts hpos h_zero_symmetry s hs⟩
+  · rintro ⟨hc, hr⟩
+    refine (h_pos_sign_iff_of_cover (P := fun s => D.is_cuspidal s ∨ D.is_residual s)
+      (fun s hs => D.spectral_dichotomy s hs)).mpr ?_
+    rintro s hs (h | h)
+    · exact hc s hs h
+    · exact hr s hs h
+
 end FortyTwoI.ThetaBridge

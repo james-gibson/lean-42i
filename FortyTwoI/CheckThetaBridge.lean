@@ -13,6 +13,8 @@ theorem theta_bridge_receipt : True := by
   have _ := @FortyTwoI.ThetaBridge.ThetaSpectralData
   have _ := @FortyTwoI.ThetaBridge.ThetaChainCarrier.ofSpectral
   have _ := @FortyTwoI.ThetaBridge.riemann_invariance_42i_of_spectral
+  have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_of_cover
+  have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_spectral
   trivial
 
 #print axioms theta_bridge_receipt
