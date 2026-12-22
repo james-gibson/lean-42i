@@ -9046,6 +9046,14 @@ theorem iteratedDeriv_even_mirror {f : ℂ → ℂ} (hf : Differentiable ℂ f)
   simp only [one_mul] at h
   rw [← congrFun h s]
 
+/-- Shared zeros of the heat flow: an even-order derivative of a mirror-symmetric
+    function has a mirror-invariant zero set - `s` is a zero exactly when `1 - s`
+    is. The flow moves the zeros; what it preserves is this symmetry of the set. -/
+theorem zero_set_mirror_invariant_of_even_deriv {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    (hm : ∀ s, f (1 - s) = f s) (k : ℕ) (s : ℂ) :
+    iteratedDeriv (2 * k) f s = 0 ↔ iteratedDeriv (2 * k) f (1 - s) = 0 := by
+  rw [iteratedDeriv_even_mirror hf hm k s]
+
 /-- **The mirror is blind to the arrow of time.** The heat flow `exp (t ∂²)` is a sum of
     even-order operators, each mirror-symmetric in both time directions
     (`iteratedDeriv_even_mirror`), while the dissipative semigroup is one-way

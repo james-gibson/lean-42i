@@ -154,6 +154,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.iteratedDeriv_tumble
   have _ := @FortyTwoI.WobbleBridge.iteratedDeriv_even_mirror
   have _ := @FortyTwoI.WobbleBridge.heat_flow_mirror_blind_to_arrow
+  have _ := @FortyTwoI.WobbleBridge.zero_set_mirror_invariant_of_even_deriv
   have _ := @FortyTwoI.WobbleBridge.tumble_eq_half_sub
   have _ := @FortyTwoI.ConjugateWaveClosure.tumble_of_neg
   have _ := @FortyTwoI.ConjugateWaveClosure.neg_tumble
