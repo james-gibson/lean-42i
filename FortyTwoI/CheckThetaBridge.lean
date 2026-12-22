@@ -1,0 +1,15 @@
+import FortyTwoI.ThetaBridge
+
+/-- One receipt for the theta-bridge layer: every checked theorem is used here,
+    so a single axiom inspection covers the file. -/
+theorem theta_bridge_receipt : True := by
+  have _ := @FortyTwoI.ThetaBridge.zero_wobble_of_split
+  have _ := @FortyTwoI.ThetaBridge.h_zero_symmetry_of_theta
+  have _ := @FortyTwoI.ThetaBridge.re_eq_half_of_wobble_eq_zero
+  have _ := @FortyTwoI.ThetaBridge.h_bridge_of_theta
+  have _ := @FortyTwoI.ThetaBridge.h_bridge_of_zeros_on_line
+  have _ := @FortyTwoI.ThetaBridge.riemann_invariance_42i_of_theta
+  have _ := @FortyTwoI.ThetaBridge.riemann_invariance_42i_via_theta
+  trivial
+
+#print axioms theta_bridge_receipt
