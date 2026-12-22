@@ -195,4 +195,41 @@ theorem is42iBalanced_iff_spectral (D : ThetaSpectralData) :
   rw [FortyTwoI.WobbleBridge.is42iBalanced_nontrivialZero_iff, h_bridge_iff_h_pos_sign]
   exact h_pos_sign_iff_spectral D
 
+/-- The zero predicate of the theta guest: a nontrivial zero lying in one of its
+    two spectra. -/
+def ThetaChainCarrier.guestZero (C : ThetaChainCarrier) (s : ℂ) : Prop :=
+  NontrivialZero s ∧ (C.is_cuspidal s ∨ C.is_residual s)
+
+/-- By the dichotomy the guest's zero set is the host's: the spectra cover
+    exactly the nontrivial zeros. -/
+theorem guestZero_iff (C : ThetaChainCarrier) (s : ℂ) :
+    C.guestZero s ↔ NontrivialZero s :=
+  ⟨fun h => h.1, fun h => ⟨h, C.spectral_dichotomy s h⟩⟩
+
+/-- Two guests have the same zero set, so a theorem proved for one applies to the
+    other. -/
+theorem guestZero_congr (C₁ C₂ : ThetaChainCarrier) (s : ℂ) :
+    C₁.guestZero s ↔ C₂.guestZero s :=
+  (guestZero_iff C₁ s).trans (guestZero_iff C₂ s).symm
+
+/-- Balance transports between guests: their zero sets agree. -/
+theorem is42iBalanced_guestZero_iff_guestZero (C₁ C₂ : ThetaChainCarrier) :
+    FortyTwoI.Plane.Is42iBalanced C₁.guestZero ↔
+      FortyTwoI.Plane.Is42iBalanced C₂.guestZero :=
+  (FortyTwoI.Plane.is42iBalanced_congr (guestZero_congr C₁ C₂))
+
+/-- Balance of the guest's zero set is the host's: `Is42iBalanced` for the guest
+    is `Is42iBalanced` for `NontrivialZero`. -/
+theorem is42iBalanced_guestZero_iff (C : ThetaChainCarrier) :
+    FortyTwoI.Plane.Is42iBalanced C.guestZero ↔
+      FortyTwoI.Plane.Is42iBalanced NontrivialZero :=
+  FortyTwoI.Plane.is42iBalanced_congr (guestZero_iff C)
+
+/-- And that is the bridge, so any guest theorem on the spectra lands on the
+    framework's own condition. -/
+theorem is42iBalanced_guestZero_iff_h_bridge (C : ThetaChainCarrier) :
+    FortyTwoI.Plane.Is42iBalanced C.guestZero ↔ H_bridge :=
+  (is42iBalanced_guestZero_iff C).trans
+    FortyTwoI.WobbleBridge.is42iBalanced_nontrivialZero_iff
+
 end FortyTwoI.ThetaBridge

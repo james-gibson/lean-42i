@@ -73,4 +73,25 @@ theorem onNominalPlane_of_balanced {P : ℂ → Prop} (hbal : Is42iBalanced P)
   simp at href
   linarith
 
+/-- Balance is a property of the predicate's meaning, not its spelling:
+    pointwise-equivalent predicates are balanced together. -/
+theorem is42iBalanced_congr {P Q : ℂ → Prop} (h : ∀ s : ℂ, P s ↔ Q s) :
+    Is42iBalanced P ↔ Is42iBalanced Q := by
+  constructor
+  · intro hb
+    exact ⟨fun s hs => (h _).mp (hb.reflect_closed s ((h s).mpr hs)),
+      fun s hs => hb.left_barrier s ((h s).mpr hs)⟩
+  · intro hb
+    exact ⟨fun s hs => (h _).mpr (hb.reflect_closed s ((h s).mp hs)),
+      fun s hs => hb.left_barrier s ((h s).mp hs)⟩
+
+/-- A mirror-closed sub-predicate of a balanced one is balanced: the barrier is
+    inherited, and the mirror closure is supplied by the caller. This is how one
+    guest's theorem is used for another. -/
+theorem Is42iBalanced.of_subset {P Q : ℂ → Prop} (hQ : Is42iBalanced Q)
+    (hsub : ∀ s : ℂ, P s → Q s) (hrefl : ∀ s : ℂ, P s → P (reflect s)) :
+    Is42iBalanced P where
+  reflect_closed := hrefl
+  left_barrier := fun s hs => hQ.left_barrier s (hsub s hs)
+
 end FortyTwoI.Plane
