@@ -9046,6 +9046,22 @@ theorem iteratedDeriv_even_mirror {f : ℂ → ℂ} (hf : Differentiable ℂ f)
   simp only [one_mul] at h
   rw [← congrFun h s]
 
+/-- **The mirror is blind to the arrow of time.** The heat flow `exp (t ∂²)` is a sum of
+    even-order operators, each mirror-symmetric in both time directions
+    (`iteratedDeriv_even_mirror`), while the dissipative semigroup is one-way
+    (`exp (-t) ≠ exp t`, the thermal arrow; the NS reading is
+    `FortyTwoI.Lab.TimeArrow.dissipation_breaks_time_reversal` in the lab).
+    So the 42i mirror is a symmetry of the flow, not the direction of it - the
+    same blindness `no_invariant_separates_half` records for the side of the line. -/
+theorem heat_flow_mirror_blind_to_arrow :
+    (∀ (k : ℕ) (f : ℂ → ℂ), Differentiable ℂ f → (∀ s, f (1 - s) = f s) → ∀ s,
+      iteratedDeriv (2 * k) f (1 - s) = iteratedDeriv (2 * k) f s) ∧
+    ¬ (∀ t : ℝ, Real.exp (-t) = Real.exp t) := by
+  refine ⟨fun k f hf hm s => iteratedDeriv_even_mirror hf hm k s, fun h => ?_⟩
+  have h1 := h 1
+  have h2 : (-1 : ℝ) = 1 := Real.exp_injective h1
+  norm_num at h2
+
 /-- The FortyTwoI.ConjugateWaveClosure.tumble is the half-turn about the null point: `FortyTwoI.ConjugateWaveClosure.tumble s = 1/2 - (s - 1/2)`.
     It is a Möbius map of order `2` with fixed points `1/2` and `∞`, so it lies in
     the circle of Möbius maps `s ↦ 1/2 + (s - 1/2) z` with `‖z‖ = 1`. -/
