@@ -34,6 +34,12 @@ theorem tensor_web_receipt : True := by
   have _ := @FortyTwoI.TensorWeb.comp3
   have _ := @FortyTwoI.TensorWeb.comp3_sum
   have _ := @FortyTwoI.TensorWeb.comp3_of_invariant
+  have _ := @FortyTwoI.TensorWeb.reflOmega
+  have _ := @FortyTwoI.TensorWeb.norm_omega
+  have _ := @FortyTwoI.TensorWeb.omega_mul_star_omega
+  have _ := @FortyTwoI.TensorWeb.reflOmega_invol
+  have _ := @FortyTwoI.TensorWeb.omega_reflections_not_commute
+  have _ := @FortyTwoI.TensorWeb.omega_reflections_product_three
   trivial
 
 #print axioms tensor_web_receipt

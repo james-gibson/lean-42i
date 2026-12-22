@@ -365,4 +365,58 @@ theorem comp3_of_invariant (W : CubicWeb) {f : ℂ → ℂ} (hf : ∀ s, f (W.t 
     rw [show f s + omega * f s + omega ^ 2 * f s = (1 + omega + omega ^ 2) * f s by ring, h0]
     simp
 
+
+/-- The second reflection: conjugation followed by the cube-root rotation. -/
+noncomputable def reflOmega (z : ℂ) : ℂ := omega * starRingEnd ℂ z
+
+theorem norm_omega : ‖omega‖ = 1 := by
+  unfold omega
+  rw [Complex.norm_exp]
+  simp
+
+theorem omega_mul_star_omega : omega * starRingEnd ℂ omega = 1 := by
+  have h1 : omega⁻¹ = starRingEnd ℂ omega := inv_eq_star_of_norm_one norm_omega
+  have h0 : omega ≠ 0 := by
+    intro h
+    have hn := norm_omega
+    rw [h] at hn
+    simp at hn
+  rw [show starRingEnd ℂ omega = omega⁻¹ from h1.symm]
+  exact mul_inv_cancel₀ h0
+
+/-- It is an involution. -/
+theorem reflOmega_invol (z : ℂ) : reflOmega (reflOmega z) = z := by
+  unfold reflOmega
+  rw [map_mul, ← mul_assoc, omega_mul_star_omega, one_mul]
+  exact star_star z
+
+/-- The two reflections do **not** commute: the group they generate is the
+    dihedral `S₃`, not the Klein `V₄` (which needs commuting involutions). -/
+theorem omega_reflections_not_commute :
+    ∃ z : ℂ, starRingEnd ℂ (reflOmega z) ≠ reflOmega (starRingEnd ℂ z) := by
+  refine ⟨1, ?_⟩
+  have hl : starRingEnd ℂ (reflOmega 1) = starRingEnd ℂ omega := by
+    unfold reflOmega
+    simp
+  have hr : reflOmega (starRingEnd ℂ 1) = omega := by
+    unfold reflOmega
+    simp
+  rw [hl, hr]
+  intro h
+  have h2 : (starRingEnd ℂ omega).im = omega.im := by rw [h]
+  rw [Complex.conj_im] at h2
+  have := omega_im_pos
+  linarith
+
+/-- Their product is the cube-root rotation, of order three. -/
+theorem omega_reflections_product_three (z : ℂ) :
+    reflOmega (starRingEnd ℂ (reflOmega (starRingEnd ℂ (reflOmega (starRingEnd ℂ z))))) = z := by
+  have h : ∀ w : ℂ, reflOmega (starRingEnd ℂ w) = omega * w := by
+    intro w
+    exact congrArg (fun t : ℂ => omega * t) (star_star w)
+  rw [h, h, h]
+  rw [← mul_assoc, ← mul_assoc]
+  have h3 : omega * omega * omega = 1 := by linear_combination omega_pow_three
+  rw [h3, one_mul]
+
 end FortyTwoI.TensorWeb
