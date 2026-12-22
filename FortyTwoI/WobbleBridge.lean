@@ -11145,4 +11145,60 @@ theorem heatFlow_translates (t : ℂ) (P : Polynomial ℂ) (a s : ℂ) :
 
 end HeatFlow
 
+
+theorem coeff_iterate_derivative_eq_zero {P : Polynomial ℂ} {n m : ℕ} (hn : P.natDegree ≤ n)
+    (hm : 0 < m) : (Polynomial.derivative^[m] P).coeff n = 0 := by
+  induction m generalizing n with
+  | zero => exact absurd rfl hm.ne'
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', Polynomial.coeff_derivative]
+    cases k with
+    | zero =>
+      rw [Function.iterate_zero, id]
+      rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
+    | succ k' =>
+      rw [ih (n := n + 1) (by omega) (by omega), zero_mul]
+
+theorem natDegree_iterate_derivative_le (P : Polynomial ℂ) (m : ℕ) :
+    (Polynomial.derivative^[m] P).natDegree ≤ P.natDegree := by
+  induction m with
+  | zero => simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    exact (Polynomial.natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans ih)
+
+theorem heatFlow_coeff_natDegree (t : ℂ) (P : Polynomial ℂ) :
+    (heatFlow t P).coeff P.natDegree = P.coeff P.natDegree := by
+  have hsum : ∀ s : Finset ℕ,
+      (∑ k ∈ s, (t ^ k / (k.factorial : ℂ)) • (Polynomial.derivative^[2 * k] P)).coeff P.natDegree
+        = ∑ k ∈ s,
+          (((t ^ k / (k.factorial : ℂ)) • (Polynomial.derivative^[2 * k] P)).coeff P.natDegree) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, Polynomial.coeff_add, ih]
+  unfold heatFlow
+  rw [hsum, Finset.sum_eq_single 0]
+  · simp
+  · intro k hk hk0
+    rw [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul,
+      coeff_iterate_derivative_eq_zero le_rfl (by omega : 0 < 2 * k), mul_zero]
+  · intro h0
+    exact absurd (Finset.mem_range.mpr (Nat.succ_pos _)) h0
+
+/-- **No heat death on polynomials.** The heat flow keeps the top degree and the
+    leading coefficient for every time: only finitely many derivatives act, so
+    the top mode never decays. The equilibrium picture belongs to the L² flow on
+    a compact space; on `ℂ[s]` the flow is a finite sum. -/
+theorem heatFlow_natDegree (t : ℂ) {P : Polynomial ℂ} (hP : P ≠ 0) :
+    (heatFlow t P).natDegree = P.natDegree := by
+  have hle : (heatFlow t P).natDegree ≤ P.natDegree := by
+    unfold heatFlow
+    refine (Polynomial.natDegree_sum_le _ _).trans (Finset.sup_le fun k hk => ?_)
+    exact (Polynomial.natDegree_smul_le _ _).trans (natDegree_iterate_derivative_le P (2 * k))
+  exact Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hle (by
+    rw [heatFlow_coeff_natDegree t P]
+    exact Polynomial.leadingCoeff_ne_zero.mpr hP)
+
 end FortyTwoI.WobbleBridge
