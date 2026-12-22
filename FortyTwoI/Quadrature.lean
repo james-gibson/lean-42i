@@ -159,4 +159,23 @@ theorem exp_nat_mul_pi_mul_I (n : ℕ) :
       exact Complex.exp_pi_mul_I
     rw [h1]
 
+/-- The sixth clock contains the half-turn: three steps of the sixth root is the
+    `π` rotation. With `Z/6 ≅ Z/2 × Z/3`, the 2-torsion is our parity frame and the
+    3-torsion is the cubic multiplier's home. -/
+theorem sixth_clock_three : (Complex.exp (Real.pi / 3 * Complex.I)) ^ 3 = -1 := by
+  rw [← Complex.exp_nat_mul]
+  have h : (3 : ℕ) * (Real.pi / 3 * Complex.I) = Real.pi * Complex.I := by
+    push_cast
+    ring
+  rw [h, Complex.exp_pi_mul_I]
+
+/-- ...and six steps return: the full period. -/
+theorem sixth_clock_six : (Complex.exp (Real.pi / 3 * Complex.I)) ^ 6 = 1 := by
+  rw [← Complex.exp_nat_mul]
+  have h : (6 : ℕ) * (Real.pi / 3 * Complex.I) = 2 * Real.pi * Complex.I := by
+    push_cast
+    ring
+  rw [h]
+  exact Complex.exp_two_pi_mul_I
+
 end FortyTwoI.Quadrature
