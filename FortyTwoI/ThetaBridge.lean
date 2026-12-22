@@ -156,4 +156,19 @@ theorem h_pos_sign_iff_spectral (D : ThetaSpectralData) :
     · exact hc s hs h
     · exact hr s hs h
 
+/-- Discharging the residual half leaves the cuspidal half: if residual zeros are
+    on the line, `H_pos_sign` is exactly the cuspidal line-statement. -/
+theorem h_pos_sign_iff_cuspidal_of_residual (D : ThetaSpectralData)
+    (hres : ∀ s : ℂ, NontrivialZero s → D.is_residual s → Wobble s = 0) :
+    H_pos_sign ↔ ∀ s : ℂ, NontrivialZero s → D.is_cuspidal s → Wobble s = 0 := by
+  rw [h_pos_sign_iff_spectral D]
+  exact ⟨fun h => h.1, fun h => ⟨h, hres⟩⟩
+
+/-- Discharging the cuspidal half leaves the residual half. -/
+theorem h_pos_sign_iff_residual_of_cuspidal (D : ThetaSpectralData)
+    (hcus : ∀ s : ℂ, NontrivialZero s → D.is_cuspidal s → Wobble s = 0) :
+    H_pos_sign ↔ ∀ s : ℂ, NontrivialZero s → D.is_residual s → Wobble s = 0 := by
+  rw [h_pos_sign_iff_spectral D]
+  exact ⟨fun h => h.2, fun h => ⟨hcus, h⟩⟩
+
 end FortyTwoI.ThetaBridge

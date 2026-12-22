@@ -15,6 +15,8 @@ theorem theta_bridge_receipt : True := by
   have _ := @FortyTwoI.ThetaBridge.riemann_invariance_42i_of_spectral
   have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_of_cover
   have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_spectral
+  have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_cuspidal_of_residual
+  have _ := @FortyTwoI.ThetaBridge.h_pos_sign_iff_residual_of_cuspidal
   trivial
 
 #print axioms theta_bridge_receipt
