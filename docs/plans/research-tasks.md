@@ -1165,3 +1165,13 @@ halt the flow by travelling in it".
 `P.natDegree` appears also inside `P.natDegree - 1` on the right-hand side, so
 rewriting it to `(P.natDegree - 1) + 1` corrupts the other side. Attempted
 twice; parked.
+
+## Time and space are both coordinates; the arrow is the derivative order
+
+`iteratedDeriv_tumble` gives the parity law: the mirror acts on the `n`-th
+derivative by `(-1)^n`. Hence `iteratedDeriv_even_mirror` (even orders are
+mirror-symmetric - the spatial symmetry) and `iteratedDeriv_odd_mirror` (odd
+orders are mirror-antisymmetric - the direction of time). The heat operator is
+first order in `t` and second in `s`, so it has an arrow in `t` and a symmetry in
+`s`; a "collapse of time and space" would be making the operator even in `t`,
+which is a change of equation, not of coordinates.

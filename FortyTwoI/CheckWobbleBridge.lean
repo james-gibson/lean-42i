@@ -153,6 +153,7 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.analyticAt_perronRemainder_of_ne
   have _ := @FortyTwoI.WobbleBridge.iteratedDeriv_tumble
   have _ := @FortyTwoI.WobbleBridge.iteratedDeriv_even_mirror
+  have _ := @FortyTwoI.WobbleBridge.iteratedDeriv_odd_mirror
   have _ := @FortyTwoI.WobbleBridge.heat_flow_mirror_blind_to_arrow
   have _ := @FortyTwoI.WobbleBridge.zero_set_mirror_invariant_of_even_deriv
   have _ := @FortyTwoI.WobbleBridge.iteratedDeriv_polynomial_eval

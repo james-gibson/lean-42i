@@ -9054,6 +9054,24 @@ theorem zero_set_mirror_invariant_of_even_deriv {f : ℂ → ℂ} (hf : Differen
     iteratedDeriv (2 * k) f s = 0 ↔ iteratedDeriv (2 * k) f (1 - s) = 0 := by
   rw [iteratedDeriv_even_mirror hf hm k s]
 
+/-- A mirror-symmetric function has mirror-antisymmetric odd derivatives. The
+    parity of the derivative order is the arrow: an even-order operator is a
+    symmetry of the mirror, an odd-order one is not - which is why the heat
+    operator, first order in time and second in space, has an arrow in `t` but
+    none in `s`. -/
+theorem iteratedDeriv_odd_mirror {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    (hmirror : ∀ s, f (1 - s) = f s) (k : ℕ) (s : ℂ) :
+    iteratedDeriv (2 * k + 1) f (1 - s) = - iteratedDeriv (2 * k + 1) f s := by
+  have h := iteratedDeriv_tumble (2 * k + 1) f hf
+  have hfun : (fun s => f (1 - s)) = f := funext hmirror
+  have h1 : ((-1 : ℂ))^(2*k+1) = -1 := by
+    rw [pow_succ, pow_mul]
+    norm_num
+  rw [hfun, h1] at h
+  simp only [neg_one_mul] at h
+  have hfin := congrFun h s
+  rw [hfin, neg_neg]
+
 /-- **The mirror is blind to the arrow of time.** The heat flow `exp (t ∂²)` is a sum of
     even-order operators, each mirror-symmetric in both time directions
     (`iteratedDeriv_even_mirror`), while the dissipative semigroup is one-way
