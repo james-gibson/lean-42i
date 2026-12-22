@@ -449,4 +449,21 @@ theorem omega_not_product_of_commuting {r c : ℂ → ℂ} (hr : ∀ z, r (r z) 
     exact h5
   exact omega_ne_one h4.symm
 
+
+/-- The 3-cycle `0 → 1 → 2 → 0`, as `(0 1)(1 2)`. -/
+def threeCycle : Equiv.Perm (Fin 4) := Equiv.swap 0 1 * Equiv.swap 1 2
+
+/-- In `S₄` the 3-cycle is conjugate to its inverse. -/
+theorem exists_conj_threeCycle_inv :
+    ∃ g : Equiv.Perm (Fin 4), g * threeCycle * g⁻¹ = threeCycle⁻¹ := by
+  decide
+
+/-- In `A₄` (the even permutations) it never is: the two opposing 3-cycles are
+    separate conjugacy classes, which is why the cubic characters take `ω` and
+    `ω²` on them. -/
+theorem not_conj_threeCycle_inv_in_even :
+    ∀ g : Equiv.Perm (Fin 4), Equiv.Perm.sign g = 1 →
+      g * threeCycle * g⁻¹ ≠ threeCycle⁻¹ := by
+  decide
+
 end FortyTwoI.TensorWeb

@@ -42,6 +42,8 @@ theorem tensor_web_receipt : True := by
   have _ := @FortyTwoI.TensorWeb.omega_reflections_product_three
   have _ := @FortyTwoI.TensorWeb.invol_mul_invol_of_commute
   have _ := @FortyTwoI.TensorWeb.omega_not_product_of_commuting
+  have _ := @FortyTwoI.TensorWeb.exists_conj_threeCycle_inv
+  have _ := @FortyTwoI.TensorWeb.not_conj_threeCycle_inv_in_even
   trivial
 
 #print axioms tensor_web_receipt
