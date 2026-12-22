@@ -145,4 +145,18 @@ theorem quadrature_invariance_conditional_of_zone
     s.re = 1 / 2 :=
   quadrature_invariance_conditional c s (zone_input_positive s h_zone) (zone_input_nonneg_im s h_zone) h_zone h_closure
 
+/-- The parity formula: an `n`-fold half-turn is the sign `(-1)^n` - `1` is the
+    half turn, `2` is the full turn (the period), and the parity of `n` is the
+    value of the rotation. -/
+theorem exp_nat_mul_pi_mul_I (n : ℕ) :
+    Complex.exp ((n : ℂ) * Real.pi * Complex.I) = (-1) ^ n := by
+  induction n with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.cast_succ, add_mul, add_mul, Complex.exp_add, ih, pow_succ]
+    have h1 : Complex.exp (1 * Real.pi * Complex.I) = -1 := by
+      rw [one_mul]
+      exact Complex.exp_pi_mul_I
+    rw [h1]
+
 end FortyTwoI.Quadrature

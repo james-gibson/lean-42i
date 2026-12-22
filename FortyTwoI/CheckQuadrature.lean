@@ -1,5 +1,6 @@
 import FortyTwoI.Quadrature
 
+#print axioms FortyTwoI.Quadrature.exp_nat_mul_pi_mul_I
 #print axioms FortyTwoI.Quadrature.reactive_is_pi_offset
 #print axioms FortyTwoI.Quadrature.two_pi_closure
 #print axioms FortyTwoI.Quadrature.two_pi_closure_via_offset
