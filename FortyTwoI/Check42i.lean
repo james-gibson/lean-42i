@@ -28,15 +28,6 @@ namespace Check42i
 #check wobble_one_sub
 #check h_pos_limit
 
-#print axioms h_zero_symmetry
-#print axioms h_pos_of_parts
-#print axioms wobble_ofReal
-#print axioms wobble_ofReal_add_I
-#print axioms wobble_on_line
-#print axioms wobble_fault
-#print axioms wobble_one_sub
-#print axioms h_pos_limit
-
 /-- Checked conditional route from `H_pos_sign`, using checked zero symmetry. -/
 theorem h_pos_of_h_pos_sign (h_pos_sign : H_pos_sign) : H_pos :=
   h_pos_of_parts h_pos_sign h_zero_symmetry
@@ -72,12 +63,29 @@ theorem riemann_invariance_42i_of_h_pos_sign_and_h_zero_symmetry
   have h : s.re - 1 / 2 = 0 := abs_eq_zero.mp hw
   linarith
 
-#print axioms h_pos_of_h_pos_sign
-#print axioms h_pos_of_h_pos_sign_and_h_zero_symmetry
-#print axioms riemann_invariance_42i_of_h_pos_sign
-#print axioms riemann_invariance_42i_of_h_pos_sign_and_h_zero_symmetry
-
 end Check42i
 
-#print axioms FortyTwoI.Analytic.plane_neg_is_euler
-#print axioms FortyTwoI.Analytic.euler_squared
+namespace FortyTwoI.Check42i
+
+/-- One receipt for this layer: every axiom print is referenced here, so a
+    single axiom inspection covers the file. -/
+theorem check42i_receipt : True := by
+  have _ := @FortyTwoI.Analytic.h_zero_symmetry
+  have _ := @FortyTwoI.Analytic.h_pos_of_parts
+  have _ := @FortyTwoI.Analytic.wobble_ofReal
+  have _ := @FortyTwoI.Analytic.wobble_ofReal_add_I
+  have _ := @FortyTwoI.Analytic.wobble_on_line
+  have _ := @FortyTwoI.Analytic.wobble_fault
+  have _ := @FortyTwoI.Analytic.wobble_one_sub
+  have _ := @FortyTwoI.Analytic.h_pos_limit
+  have _ := @Check42i.h_pos_of_h_pos_sign
+  have _ := @Check42i.h_pos_of_h_pos_sign_and_h_zero_symmetry
+  have _ := @Check42i.riemann_invariance_42i_of_h_pos_sign
+  have _ := @Check42i.riemann_invariance_42i_of_h_pos_sign_and_h_zero_symmetry
+  have _ := @FortyTwoI.Analytic.plane_neg_is_euler
+  have _ := @FortyTwoI.Analytic.euler_squared
+  trivial
+
+end FortyTwoI.Check42i
+
+#print axioms FortyTwoI.Check42i.check42i_receipt

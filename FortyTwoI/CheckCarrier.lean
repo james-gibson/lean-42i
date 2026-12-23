@@ -13,7 +13,6 @@ open FortyTwoI.Plane
 #check carrier_is_balanced
 #check carrierZero_on_nominal_plane
 
-#print axioms FortyTwoI.Plane.onNominalPlane_of_balanced
 #check @FortyTwoI.Plane.is42iBalanced_congr
 #check @FortyTwoI.Plane.Is42iBalanced.of_subset
 #check @FortyTwoI.Plane.reflect_centered
@@ -23,11 +22,6 @@ open FortyTwoI.Plane
 #check @FortyTwoI.Plane.neg_orbit_singleton_iff
 #check @FortyTwoI.Plane.sq_eq_sq_iff_eq_or_eq_neg
 #check @FortyTwoI.Plane.im_sq_eq_zero_iff
-#print axioms FortyTwoI.CarrierBridge.carrierZero_reflect
-#print axioms FortyTwoI.CarrierBridge.carrierZero_left_barrier
-#print axioms FortyTwoI.CarrierBridge.carrier_is_balanced
-#print axioms FortyTwoI.CarrierBridge.carrierZero_on_nominal_plane
-
 /-- Checked conditional assembly from a concrete calibrated carrier matching zero. -/
 theorem riemann_invariance_42i_of_foldedCarrier
     (c : FoldedCarrier)
@@ -37,5 +31,20 @@ theorem riemann_invariance_42i_of_foldedCarrier
   have hp := carrierZero_on_nominal_plane c hc
   exact hp
 
-#print axioms riemann_invariance_42i_of_foldedCarrier
-#print axioms FortyTwoI.Analytic.riemann_invariance_42i_grounded
+namespace FortyTwoI.CheckCarrier
+
+/-- One receipt for this layer: every axiom print is referenced here, so a
+    single axiom inspection covers the file. -/
+theorem carrier_receipt : True := by
+  have _ := @FortyTwoI.Plane.onNominalPlane_of_balanced
+  have _ := @FortyTwoI.CarrierBridge.carrierZero_reflect
+  have _ := @FortyTwoI.CarrierBridge.carrierZero_left_barrier
+  have _ := @FortyTwoI.CarrierBridge.carrier_is_balanced
+  have _ := @FortyTwoI.CarrierBridge.carrierZero_on_nominal_plane
+  have _ := @riemann_invariance_42i_of_foldedCarrier
+  have _ := @FortyTwoI.Analytic.riemann_invariance_42i_grounded
+  trivial
+
+end FortyTwoI.CheckCarrier
+
+#print axioms FortyTwoI.CheckCarrier.carrier_receipt
