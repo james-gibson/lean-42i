@@ -531,6 +531,31 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.mem_perronBandZ_of_mem_rectangleBorder
   have _ := @FortyTwoI.WobbleBridge.exists_height_avoiding_perron_border
   have _ := @FortyTwoI.WobbleBridge.perron_rectangle_residue
+  have _ := @FortyTwoI.WobbleBridge.exists_good_height_of_card
+  have _ := @FortyTwoI.WobbleBridge.exists_perron_good_height
+  have _ := @FortyTwoI.WobbleBridge.perronGoodHeight
+  have _ := @FortyTwoI.WobbleBridge.perronGoodHeight_spec
+  have _ := @FortyTwoI.WobbleBridge.perronGoodHeight_segment_bound
+  have _ := @FortyTwoI.WobbleBridge.perronZeroSum
+  have _ := @FortyTwoI.WobbleBridge.perron_rectangle_residue_at
+  have _ := @FortyTwoI.WobbleBridge.perron_rectangle_residue_sum_eq
+  have _ := @FortyTwoI.WobbleBridge.perronZeroSum_eq_residue
+  have _ := @FortyTwoI.WobbleBridge.perron_rectangle_deform
+  have _ := @FortyTwoI.WobbleBridge.norm_intervalIntegral_logDeriv_mul_cpow_div_le_lower
+  have _ := @FortyTwoI.WobbleBridge.perron_horizontal_bounds
+  have _ := @FortyTwoI.WobbleBridge.halfInteger_eq_floor_add_half
+  have _ := @FortyTwoI.WobbleBridge.harmonic_cast_eq_sum_Icc
+  have _ := @FortyTwoI.WobbleBridge.sum_inv_dist_half_integer_le
+  have _ := @FortyTwoI.WobbleBridge.half_abs_sub_one_le_abs_log
+  have _ := @FortyTwoI.WobbleBridge.perron_near_error_sum_le
+  have _ := @FortyTwoI.WobbleBridge.perron_error_sum_bound
+  have _ := @FortyTwoI.WobbleBridge.exists_local_zero_count_neg
+  have _ := @FortyTwoI.WobbleBridge.chebyshev_psi_eq_sum_Ico_ceil_of_halfInteger
+  have _ := @FortyTwoI.WobbleBridge.perron_rectangle_relation
+  have _ := @FortyTwoI.WobbleBridge.perronZeroSum_bound
+  have _ := @FortyTwoI.WobbleBridge.perron_left_edge_bound
+  have _ := @FortyTwoI.WobbleBridge.chebyshevPrimeResonanceModel
+  have _ := @FortyTwoI.WobbleBridge.chebyshevPrimeResonanceModel_explicitFormulaWithError
   trivial
 
 #print axioms bridge_receipt

@@ -294,10 +294,13 @@ within `6` of `2+iT`.
 
 ## Task 4 and task 6 status
 
-**Task 4** - no change since the last review: `ExplicitFormulaWithError`'s `err`
-and `zeroSum_bound` are restricted to `T ≤ x`, which holds at the only use
-(`T = √x`, `x ≥ 4`). The full field comparison with Montgomery-Vaughan and
-Koukoulopoulos is still open.
+**Task 4** - updated: `ExplicitFormulaWithError`'s `err` and `zeroSum_bound`
+are restricted to `T ≤ x`, which holds at the only use (`T = √x`, `x ≥ 4`),
+and the half-integer restriction in `err` is kept. The interface is now
+inhabited for the Chebyshev model:
+`chebyshevPrimeResonanceModel_explicitFormulaWithError`, with
+`zeroSum = perronZeroSum`. The full field comparison with Montgomery-Vaughan
+and Koukoulopoulos (arbitrary real `x`, no distance hypothesis) is still open.
 
 **Task 6** - done. `analytic-core-prep.md` opens with the status rule ("read
 Current state first; everything from §1 onward is history"), followed by the
@@ -388,8 +391,15 @@ sum (far terms via the right-edge bound, near terms by `Λ n ≤ log (2x)` and t
 harmonic split). The later TauCeti PRs (#47052, #49339) sharpen it but are not
 needed for the `x log²x/T` shape.
 
-Remaining: the bound of the truncation sum and the rectangle residue assembly
-into `ExplicitFormulaWithError.err`.
+Resolved: the truncation-sum bound is `perron_error_sum_bound` (near/far split
+at `n = x/2`; the near block uses the half-integer distance and harmonic sum).
+The rectangle residue assembly is `perron_rectangle_deform` (move the right
+edge to `c = 1 + 1/log x`) and `perron_rectangle_relation` (solve the contour
+identity for `(2π)⁻¹∫ f(c+iy)dy - Rsum` in terms of the horizontal and left
+edges). `chebyshevPrimeResonanceModel_explicitFormulaWithError` packages the
+result as `ExplicitFormulaWithError`; its zero-wobble field is
+`perronZeroSum_bound`, built from the multiplicity-weighted window count and
+the zero-index oscillator bound.
 
 ## The Perron error sum near `n = x`: a real obstruction
 
@@ -418,6 +428,12 @@ Consequences:
    `x^c/(π T |log x|)` and a `T`-free bound, not `min(1, x^c/(T log x))`.
 3. This is the item to settle before the residue assembly: it changes the
    interface, so it is upstream of the contour shift.
+
+**Resolved under the chosen restriction.** With `x` at distance `≥ 1/2` from
+every integer, the near-`x` denominator is at least `|x-n|/(2n)` and the
+half-integer geometric spacing gives a harmonic bound; `perron_near_error_sum_le`
+and `perron_error_sum_bound` prove the full series is `O(x log²x/T)` without a
+`min` term. Arbitrary real `x` remains the open Montgomery-Vaughan refinement.
 
 ## Task 2 - the character mirror is done (commit `d7fef5b`)
 

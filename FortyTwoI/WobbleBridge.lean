@@ -6449,13 +6449,12 @@ set_option maxHeartbeats 1000000 in
     (`T ≥ 5`), there is `t ∈ [T, T+1]` at distance at least `δ = 1/(8(C+1))`
     from every zero, where `C = K (log T + 1)` bounds the count. The `N + 1`
     equally spaced heights cannot all be close to one of at most `N` zeros. -/
-theorem exists_good_height :
-    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T → ∀ S : Finset ℂ,
-      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ |ρ.im - (T + 1/2)| ≤ 1) →
+theorem exists_good_height_of_card {K : ℝ} (hK : 0 < K) :
+    ∀ T : ℝ, 5 ≤ T → ∀ S : Finset ℂ,
+      (S.card : ℝ) ≤ K * (Real.log (T + 1/2) + 1) →
       ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
         ∀ ρ ∈ S, 1 / (8 * (K * (Real.log (T + 1/2) + 1) + 1)) ≤ |t - ρ.im| := by
-  obtain ⟨K, hK, hK'⟩ := exists_nontrivialZero_count_le
-  refine ⟨K, hK, fun T hT S hS => ?_⟩
+  intro T hT S hcardS
   set C : ℝ := K * (Real.log (T + 1/2) + 1) with hC
   have hC0 : (0:ℝ) < C := by
     have : (0:ℝ) < Real.log (T + 1/2) + 1 := by
@@ -6464,7 +6463,7 @@ theorem exists_good_height :
   have hC1 : (0:ℝ) ≤ C := hC0.le
   set N : ℕ := ⌈C⌉₊ with hN
   have hcard : S.card ≤ N := by
-    have h1 : (S.card : ℝ) ≤ C := hK' (T + 1/2) (by linarith) S hS
+    have h1 : (S.card : ℝ) ≤ C := hcardS
     have h2 : C ≤ (N : ℝ) := Nat.le_ceil C
     exact_mod_cast (h1.trans h2)
   set δ : ℝ := 1 / (8 * (C + 1)) with hδ
@@ -6550,6 +6549,20 @@ theorem exists_good_height :
   have hle := Finset.card_le_card himg
   rw [hcimg] at hle
   omega
+
+set_option maxHeartbeats 1000000 in
+/-- **A good height.** Given a finite set of zeros in the window `|im - T| ≤ 1`
+    (`T ≥ 5`), there is `t ∈ [T, T+1]` at distance at least `δ = 1/(8(C+1))`
+    from every zero, where `C = K (log T + 1)` bounds the count. The `N + 1`
+    equally spaced heights cannot all be close to one of at most `N` zeros. -/
+theorem exists_good_height :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T → ∀ S : Finset ℂ,
+      (∀ ρ ∈ S, FortyTwoI.Analytic.NontrivialZero ρ ∧ |ρ.im - (T + 1/2)| ≤ 1) →
+      ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+        ∀ ρ ∈ S, 1 / (8 * (K * (Real.log (T + 1/2) + 1) + 1)) ≤ |t - ρ.im| := by
+  obtain ⟨K, hK, hK'⟩ := exists_nontrivialZero_count_le
+  refine ⟨K, hK, fun T hT S hS => exists_good_height_of_card hK T hT S ?_⟩
+  exact hK' (T + 1/2) (by linarith) S hS
 
 noncomputable def riemannXi (s : ℂ) : ℂ :=
   1/2 + 1/2 * s * (s - 1) * completedRiemannZeta₀ s
@@ -12109,23 +12122,22 @@ theorem exists_height_avoiding_perron_border {T : ℝ} (hT : 5 ≤ T) :
     exact hgood (divisorZeroIndex₀_val p) hband hborder
 
 set_option maxHeartbeats 1000000 in
-/-- **The Perron rectangle residue theorem.** For `T ≥ 5` and `x ≠ 0`, choose
-    `t ∈ [T, T+1]` avoiding the border zeros. Then the coefficient residue
-    theorem applied to the stitched Perron remainder gives the exact
-    principal-part expansion of the rectangle integral of
-    `-ζ'/ζ(s) · x^s / s`. -/
-theorem perron_rectangle_residue {T : ℝ} (hT : 5 ≤ T) {x : ℂ} (hx : x ≠ 0) :
-    ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
-      RectangleIntegral
-        (fun s : ℂ => -logDeriv riemannZeta s * x ^ s / s)
-        (-1 - t * Complex.I) (2 + t * Complex.I) =
-      2 * Real.pi * Complex.I *
-        (((perronZ (rectanglePerronZ (-1 - t * Complex.I) (2 + t * Complex.I))).filter
-            (· ∈ Complex.Rectangle (-1 - t * Complex.I) (2 + t * Complex.I))).map
-          (fun ρ => perronCoeff ρ * x ^ ρ)).sum := by
+/-- The coefficient residue theorem at a height already known to avoid the
+    Perron border: the exact principal-part expansion of the rectangle integral
+    of `-ζ'/ζ(s) · x^s / s`. -/
+theorem perron_rectangle_residue_at {T t : ℝ} (hT : 5 ≤ T) (ht1 : T ≤ t)
+    (ht2 : t ≤ T + 1)
+    (hborder : ∀ c ∈ perronExceptionSet (-1 - t * Complex.I) (2 + t * Complex.I),
+      c ∉ RectangleBorder (-1 - t * Complex.I) (2 + t * Complex.I))
+    {x : ℂ} (hx : x ≠ 0) :
+    RectangleIntegral
+      (fun s : ℂ => -logDeriv riemannZeta s * x ^ s / s)
+      (-1 - t * Complex.I) (2 + t * Complex.I) =
+    2 * Real.pi * Complex.I *
+      (((perronZ (rectanglePerronZ (-1 - t * Complex.I) (2 + t * Complex.I))).filter
+          (· ∈ Complex.Rectangle (-1 - t * Complex.I) (2 + t * Complex.I))).map
+        (fun ρ => perronCoeff ρ * x ^ ρ)).sum := by
   classical
-  obtain ⟨t, ht1, ht2, hborder⟩ := exists_height_avoiding_perron_border hT
-  refine ⟨t, ht1, ht2, ?_⟩
   set z : ℂ := -1 - t * Complex.I with hz
   set w : ℂ := 2 + t * Complex.I with hw
   have ht0 : 0 < t := by linarith
@@ -12181,6 +12193,2723 @@ theorem perron_rectangle_residue {T : ℝ} (hT : 5 ≤ T) {x : ℂ} (hx : x ≠ 
     rw [perron_residue_identity S s x, hφs]
   exact (RectangleIntegral_congr hcongr).trans hint
 
+set_option maxHeartbeats 1000000 in
+/-- **The Perron rectangle residue theorem.** For `T ≥ 5` and `x ≠ 0`, choose
+    `t ∈ [T, T+1]` avoiding the border zeros. Then the coefficient residue
+    theorem applied to the stitched Perron remainder gives the exact
+    principal-part expansion of the rectangle integral of
+    `-ζ'/ζ(s) · x^s / s`. -/
+theorem perron_rectangle_residue {T : ℝ} (hT : 5 ≤ T) {x : ℂ} (hx : x ≠ 0) :
+    ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+      RectangleIntegral
+        (fun s : ℂ => -logDeriv riemannZeta s * x ^ s / s)
+        (-1 - t * Complex.I) (2 + t * Complex.I) =
+      2 * Real.pi * Complex.I *
+        (((perronZ (rectanglePerronZ (-1 - t * Complex.I) (2 + t * Complex.I))).filter
+            (· ∈ Complex.Rectangle (-1 - t * Complex.I) (2 + t * Complex.I))).map
+          (fun ρ => perronCoeff ρ * x ^ ρ)).sum := by
+  obtain ⟨t, ht1, ht2, hborder⟩ := exists_height_avoiding_perron_border hT
+  exact ⟨t, ht1, ht2, perron_rectangle_residue_at hT ht1 ht2 hborder hx⟩
+
 end PerronStitching
+
+section ExplicitFormulaAssembly
+
+open Classical Complex.Hadamard
+open scoped ComplexConjugate
+
+set_option maxHeartbeats 2000000 in
+/-- **A Perron good height with both the border and the segment bound.** For
+    `T ≥ 20` there is `t ∈ [T, T+1]` separated from every zero of `ζ` within `4`
+    of the height, so the rectangle border avoids all exceptional points and
+    `ζ'/ζ` is bounded by `C (log T + 1)^2` on the segment `im s = t`,
+    `-1 ≤ re s ≤ 2`. -/
+theorem exists_perron_good_height :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 20 ≤ T → ∃ t : ℝ, T ≤ t ∧ t ≤ T + 1 ∧
+      (∀ c ∈ perronExceptionSet (-1 - t * Complex.I) (2 + t * Complex.I),
+        c ∉ RectangleBorder (-1 - t * Complex.I) (2 + t * Complex.I)) ∧
+      (∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 → s.im = t →
+        ‖logDeriv riemannZeta s‖ ≤ C * (Real.log T + 1) ^ 2) ∧
+      (∀ ρ : ℂ, riemannZeta ρ = 0 → |ρ.im - t| ≤ 4 → ρ.im ≠ t) := by
+  obtain ⟨K, hK, hK'⟩ := exists_local_zero_count_six
+  obtain ⟨Cseg, hCsegpos, hCseg⟩ := exists_norm_logDeriv_le_of_sep
+  refine ⟨Cseg * (16 * K + 9) * 2, by positivity, fun T hT => ?_⟩
+  set c : ℂ := 2 + T * Complex.I with hc
+  set R : ℝ := 6 with hR
+  have hR0 : (0:ℝ) < R := by rw [hR]; norm_num
+  have hT10 : (10:ℝ) ≤ T := by linarith
+  have hT0 : (0:ℝ) < T := by linarith
+  have hcne : (1:ℂ) ∉ Metric.closedBall c R := by
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    intro hcon
+    have hnorm : ‖(1:ℂ) - c‖ = Real.sqrt (1 + T ^ 2) := by
+      rw [Complex.norm_eq_sqrt_sq_add_sq]
+      have hre : (1 - c).re = -1 := by simp [hc]; norm_num
+      have him : (1 - c).im = -T := by simp [hc]
+      rw [hre, him]
+      ring_nf
+    rw [hnorm] at hcon
+    have h2 : (6:ℝ) < Real.sqrt (1 + T ^ 2) := by
+      rw [show (6:ℝ) = Real.sqrt (6^2) by rw [Real.sqrt_sq (by norm_num)]]
+      apply Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+    rw [hR] at hcon
+    linarith
+  have hana : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall c R) := by
+    intro z hz
+    have hzne : z ≠ 1 := fun hh => hcne (hh ▸ hz)
+    exact analyticOn_riemannZeta z (by simpa using hzne)
+  have hmero : MeromorphicOn riemannZeta (Metric.closedBall c R) := hana.meromorphicOn
+  set D : Function.locallyFinsuppWithin (Metric.closedBall c R) ℤ :=
+    MeromorphicOn.divisor riemannZeta (Metric.closedBall c R) with hD
+  have hfin : D.support.Finite := D.finiteSupport (isCompact_closedBall c R)
+  let Z : Finset ℂ := hfin.toFinset
+  have hDnn : ∀ u, 0 ≤ D u := by
+    intro u
+    by_cases hu : u ∈ Metric.closedBall c R
+    · rw [hD]
+      beta_reduce
+      rw [MeromorphicOn.divisor_apply hmero hu, WithTop.untop₀_nonneg]
+      exact (hana u hu).meromorphicOrderAt_nonneg
+    · rw [hD]
+      beta_reduce
+      rw [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu]
+  have hcardZ : (Z.card : ℝ) ≤ K * (Real.log T + 1) := by
+    have h1 : (Z.card : ℝ) = ∑ u ∈ Z, (1:ℝ) := by simp
+    rw [h1]
+    refine (Finset.sum_le_sum (f := fun _ => (1:ℝ)) (g := fun u => (D u : ℝ))
+      (fun u hu => ?_)).trans ?_
+    · have huSupp : u ∈ D.support := by
+        rw [← hfin.coe_toFinset]
+        exact hu
+      have hDne : D u ≠ 0 := Function.mem_support.mp huSupp
+      have hDpos : (1:ℤ) ≤ D u := by
+        have := hDnn u
+        omega
+      exact_mod_cast hDpos
+    · have hcast : (∑ u ∈ Z, (D u : ℝ)) = ((∑ u ∈ Z, D u : ℤ) : ℝ) := by
+        push_cast
+        ring
+      rw [hcast]
+      have hsumEq : ∑ u ∈ Z, D u = ∑ᶠ u, D u := by
+        exact (finsum_eq_sum_of_support_subset (f := D) (by rw [hfin.coe_toFinset])).symm
+      rw [hsumEq]
+      simpa [hD, hR] using hK' T hT10
+  have hlogTlogleft : Real.log T ≤ Real.log (T + 1/2) :=
+    Real.log_le_log hT0 (by linarith)
+  have hcardZh : (Z.card : ℝ) ≤ K * (Real.log (T + 1/2) + 1) :=
+    hcardZ.trans (mul_le_mul_of_nonneg_left (by linarith) hK.le)
+  set δ : ℝ := 1 / (8 * (K * (Real.log (T + 1/2) + 1) + 1)) with hδ
+  have hδ0 : (0:ℝ) < δ := by
+    rw [hδ]
+    apply one_div_pos.mpr
+    have hlogpos : (0:ℝ) ≤ Real.log (T + 1/2) :=
+      Real.log_nonneg (by linarith)
+    positivity
+  obtain ⟨t, ht1, ht2, hsepZ⟩ := exists_good_height_of_card hK T (by linarith) Z hcardZh
+  have hsepAll : ∀ ρ : ℂ, riemannZeta ρ = 0 → |ρ.im - t| ≤ 4 →
+      δ ≤ |ρ.im - t| := by
+    intro ρ hzero him
+    have hmemZ : ρ ∈ Z := by
+      have hneim : ρ.im ≠ 0 := by
+        have hb := abs_le.mp him
+        linarith
+      obtain ⟨hζ, hne, hre1, hre2⟩ := nontrivialZero_of_zero_im_ne hzero hneim
+      have hball : ρ ∈ Metric.closedBall c R := by
+        rw [Metric.mem_closedBall, dist_eq_norm, Complex.norm_eq_sqrt_sq_add_sq]
+        have hre : (ρ - c).re = ρ.re - 2 := by simp [hc]
+        have himc : (ρ - c).im = ρ.im - T := by simp [hc]
+        rw [hre, himc, hR, Real.sqrt_le_iff]
+        refine ⟨by norm_num, ?_⟩
+        have h1 : (ρ.re - 2) ^ 2 ≤ 4 := by nlinarith
+        have h2 : (ρ.im - T) ^ 2 ≤ 25 := by
+          have htT : |ρ.im - t| + |t - T| ≤ 5 := by
+            have := abs_le.mp him
+            rw [abs_of_nonneg (by linarith : (0:ℝ) ≤ t - T)]
+            linarith
+          have hdist : |ρ.im - T| ≤ 5 := by
+            calc |ρ.im - T| = |(ρ.im - t) + (t - T)| := by ring_nf
+              _ ≤ |ρ.im - t| + |t - T| := abs_add_le _ _
+              _ ≤ 5 := htT
+          have := abs_le.mp hdist
+          nlinarith
+        nlinarith
+      have hone : (1:ℤ) ≤ MeromorphicOn.divisor riemannZeta (Metric.closedBall c R) ρ :=
+        one_le_divisor_closedBall hR0 hcne hball hzero
+      have hsupp : ρ ∈ D.support := by
+        rw [hD]
+        exact Function.mem_support.mpr (ne_of_gt (lt_of_lt_of_le zero_lt_one hone))
+      show ρ ∈ hfin.toFinset
+      rw [Set.Finite.mem_toFinset]
+      exact hsupp
+    have h := hsepZ ρ hmemZ
+    simpa [hδ, abs_sub_comm] using h
+  refine ⟨t, ht1, ht2, ?_, ?_, ?_⟩
+  · intro c' hc' hb
+    simp only [perronExceptionSet, Finset.mem_insert, Finset.mem_image] at hc'
+    rcases hc' with rfl | rfl | ⟨p, hp, rfl⟩
+    · have h := mem_rectangleBorder_neg_one_two t hb
+      rcases h with h | h | h | h
+      · simp at h; linarith
+      · simp at h; linarith
+      · norm_num at h
+      · norm_num at h
+    · have h := mem_rectangleBorder_neg_one_two t hb
+      rcases h with h | h | h | h
+      · simp at h; linarith
+      · simp at h; linarith
+      · norm_num at h
+      · norm_num at h
+    · set ρ : ℂ := divisorZeroIndex₀_val p with hρ
+      have hnt : FortyTwoI.Analytic.NontrivialZero ρ :=
+        divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+      obtain ⟨hζ, -, hre1, hre2⟩ := hnt
+      have h := mem_rectangleBorder_neg_one_two t hb
+      rcases h with h | h | h | h
+      · -- `ρ.im = -t`; conjugate to `t`
+        have hconjζ : riemannZeta (starRingEnd ℂ ρ) = 0 := by
+          rw [riemannZeta_conj, hζ, map_zero]
+        have hconjim : ((starRingEnd ℂ) ρ).im = t := by
+          rw [Complex.conj_im, h]
+          ring
+        have him0 : |((starRingEnd ℂ) ρ).im - t| ≤ 4 := by
+          rw [hconjim]; norm_num
+        have hsep := hsepAll (starRingEnd ℂ ρ) hconjζ him0
+        rw [hconjim, sub_self, abs_zero] at hsep
+        linarith
+      · have him0 : |ρ.im - t| ≤ 4 := by rw [h]; norm_num
+        have hsep := hsepAll ρ hζ him0
+        rw [h, sub_self, abs_zero] at hsep
+        linarith
+      · linarith
+      · linarith
+  · intro s hs1 hs2 hsim
+    have hseg := hCseg t (by linarith) δ hδ0
+      (fun ρ hzero him => by
+        simpa [abs_sub_comm] using hsepAll ρ hzero (by simpa [abs_sub_comm] using him))
+      s hs1 hs2 hsim
+    have hloghalf : Real.log (T + 1/2) ≤ Real.log T + 1 := by
+      calc Real.log (T + 1/2) ≤ Real.log (2 * T) :=
+            Real.log_le_log (by linarith) (by linarith)
+        _ = Real.log 2 + Real.log T := Real.log_mul (by norm_num) (by linarith)
+        _ ≤ 1 + Real.log T := by
+            have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+            linarith
+        _ = Real.log T + 1 := by ring
+    have hlogT0 : (0:ℝ) ≤ Real.log T := Real.log_nonneg (by linarith)
+    have hlogT1 : (0:ℝ) ≤ Real.log T + 1 := by linarith
+    have hinv : 1 / δ = 8 * (K * (Real.log (T + 1/2) + 1) + 1) := by
+      rw [hδ]
+      field_simp
+    have htwo : 1 + 1 / δ ≤ (16 * K + 9) * (Real.log T + 1) := by
+      rw [hinv]
+      have hKhalf : K * (Real.log (T + 1/2) + 1) ≤ 2 * K * (Real.log T + 1) := by
+        have := mul_le_mul_of_nonneg_left (by linarith : Real.log (T + 1/2) + 1 ≤ 2 * (Real.log T + 1)) hK.le
+        linarith
+      have h1le : (1:ℝ) ≤ Real.log T + 1 := by linarith
+      have : (0:ℝ) ≤ K := hK.le
+      nlinarith [hlogT1, hKhalf, h1le]
+    have htlog : Real.log t + 1 ≤ 2 * (Real.log T + 1) := by
+      have ht2T : t ≤ 2 * T := by nlinarith
+      have hlogt : Real.log t ≤ Real.log T + 1 := by
+        calc Real.log t ≤ Real.log (2 * T) := Real.log_le_log (by linarith) ht2T
+          _ = Real.log 2 + Real.log T := Real.log_mul (by norm_num) (by linarith)
+          _ ≤ 1 + Real.log T := by
+              have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+              linarith
+          _ = Real.log T + 1 := by ring
+      linarith
+    calc ‖logDeriv riemannZeta s‖
+        ≤ Cseg * (Real.log t + 1) * (1 + 1 / δ) := hseg
+      _ ≤ Cseg * (2 * (Real.log T + 1)) * ((16 * K + 9) * (Real.log T + 1)) := by
+          apply mul_le_mul
+          · apply mul_le_mul_of_nonneg_left htlog hCsegpos.le
+          · exact htwo
+          · positivity
+          · positivity
+      _ = Cseg * (16 * K + 9) * 2 * (Real.log T + 1) ^ 2 := by ring
+  · intro ρ hzero him hρim
+    have hsep := hsepAll ρ hzero him
+    rw [hρim, sub_self, abs_zero] at hsep
+    linarith
+
+noncomputable def perronGoodHeight (T : ℝ) : ℝ :=
+  if hT : 20 ≤ T then
+    Classical.choose ((Classical.choose_spec exists_perron_good_height).2 T hT)
+  else 0
+
+theorem perronGoodHeight_spec {T : ℝ} (hT : 20 ≤ T) :
+    T ≤ perronGoodHeight T ∧ perronGoodHeight T ≤ T + 1 ∧
+      (∀ c ∈ perronExceptionSet (-1 - perronGoodHeight T * Complex.I)
+          (2 + perronGoodHeight T * Complex.I),
+        c ∉ RectangleBorder (-1 - perronGoodHeight T * Complex.I)
+          (2 + perronGoodHeight T * Complex.I)) ∧
+      (∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 → s.im = perronGoodHeight T →
+        ‖logDeriv riemannZeta s‖ ≤
+          Classical.choose exists_perron_good_height * (Real.log T + 1) ^ 2) ∧
+      (∀ ρ : ℂ, riemannZeta ρ = 0 → |ρ.im - perronGoodHeight T| ≤ 4 →
+        ρ.im ≠ perronGoodHeight T) := by
+  unfold perronGoodHeight
+  rw [dif_pos hT]
+  exact Classical.choose_spec ((Classical.choose_spec exists_perron_good_height).2 T hT)
+
+theorem perronGoodHeight_segment_bound :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 20 ≤ T →
+      ∀ s : ℂ, -1 ≤ s.re → s.re ≤ 2 → s.im = perronGoodHeight T →
+        ‖logDeriv riemannZeta s‖ ≤ C * (Real.log T + 1) ^ 2 := by
+  refine ⟨Classical.choose exists_perron_good_height,
+    (Classical.choose_spec exists_perron_good_height).1, fun T hT s hs1 hs2 hsim =>
+      (perronGoodHeight_spec hT).2.2.2.1 s hs1 hs2 hsim⟩
+
+/-- The truncated Perron zero sum at the good height: the real part of
+    `Σ_{ρ in [-1-it, 2+it]} x^ρ/ρ - (-ζ'/ζ(0))`. For `T < 20` it is defined to be
+    zero (the small-height Perron error is absorbed separately). -/
+noncomputable def perronZeroSum (x T : ℝ) : ℝ :=
+  if hT : 20 ≤ T then
+    let t := perronGoodHeight T
+    let z : ℂ := -1 - t * Complex.I
+    let w : ℂ := 2 + t * Complex.I
+    (∑ p ∈ rectanglePerronZ z w,
+        (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)).re -
+      (perronCoeff 0).re
+  else 0
+
+set_option maxHeartbeats 1000000 in
+theorem perron_rectangle_residue_sum_eq {t x : ℝ} (ht : 0 < t) :
+    let z : ℂ := -1 - t * Complex.I
+    let w : ℂ := 2 + t * Complex.I
+    (((perronZ (rectanglePerronZ z w)).filter (· ∈ Complex.Rectangle z w)).map
+        (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ)).sum =
+      (x : ℂ) + perronCoeff 0 -
+        ∑ p ∈ rectanglePerronZ z w,
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p) := by
+  intro z w
+  set S := rectanglePerronZ z w with hS
+  have hrect : ∀ ρ ∈ perronZ S, ρ ∈ Complex.Rectangle z w := by
+    intro ρ hρ
+    unfold perronZ at hρ
+    rw [Multiset.mem_add, Multiset.mem_map] at hρ
+    rcases hρ with ⟨p, hp, rfl⟩ | h01
+    · exact (mem_rectanglePerronZ).mp (Finset.mem_val.mp hp)
+    · have h0or1 : ρ = 0 ∨ ρ = 1 := by simpa using h01
+      rcases h0or1 with rfl | rfl
+      · rw [Complex.Rectangle, Complex.mem_reProdIm]
+        simp [z, w, Set.mem_uIcc, Set.mem_Icc, ht.le]
+      · rw [Complex.Rectangle, Complex.mem_reProdIm]
+        simp [z, w, Set.mem_uIcc, Set.mem_Icc, ht.le]
+  have hfilter : (perronZ S).filter (· ∈ Complex.Rectangle z w) = perronZ S :=
+    Multiset.filter_eq_self.mpr hrect
+  rw [hfilter]
+  have hsum : ((perronZ S).map (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ)).sum =
+      (∑ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) *
+          (x : ℂ) ^ (divisorZeroIndex₀_val p)) +
+        perronCoeff 0 + perronCoeff 1 * (x : ℂ) := by
+    unfold perronZ
+    rw [Multiset.map_add, Multiset.sum_add]
+    have hmult : (S.val.map divisorZeroIndex₀_val).map
+        (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ) =
+        S.val.map (fun p => perronCoeff (divisorZeroIndex₀_val p) *
+          (x : ℂ) ^ (divisorZeroIndex₀_val p)) := by
+      rw [Multiset.map_map]
+      rfl
+    rw [hmult, ← Finset.sum_eq_multiset_sum]
+    have h01 : (Multiset.map (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ) ({0,1} : Multiset ℂ)).sum =
+        perronCoeff 0 + perronCoeff 1 * (x : ℂ) := by simp
+    rw [h01]
+    ring
+  rw [hsum]
+  have hzero : ∀ p ∈ S, perronCoeff (divisorZeroIndex₀_val p) *
+      (x : ℂ) ^ (divisorZeroIndex₀_val p) =
+      -((x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)) := by
+    intro p hp
+    set ρ := divisorZeroIndex₀_val p
+    have hnt : FortyTwoI.Analytic.NontrivialZero ρ :=
+      divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+    obtain ⟨-, hne1, hre1, hre2⟩ := hnt
+    have hρ0 : ρ ≠ 0 := by
+      intro h0
+      rw [h0] at hre1
+      simp at hre1
+    have hρ1 : ρ ≠ 1 := hne1
+    simp only [perronCoeff, if_neg hρ0, if_neg hρ1]
+    ring
+  rw [Finset.sum_congr rfl hzero]
+  have hc1 : perronCoeff 1 = 1 := by simp [perronCoeff]
+  rw [hc1, Finset.sum_neg_distrib]
+  ring
+
+theorem perronZeroSum_eq_residue {x T : ℝ} (hx : (x : ℂ) ≠ 0) (hT : 20 ≤ T) :
+    let t := perronGoodHeight T
+    let z : ℂ := -1 - t * Complex.I
+    let w : ℂ := 2 + t * Complex.I
+    perronZeroSum x T =
+      x - ((((perronZ (rectanglePerronZ z w)).filter (· ∈ Complex.Rectangle z w)).map
+        (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ)).sum).re := by
+  intro t z w
+  have hspec := perronGoodHeight_spec hT
+  have ht0 : 0 < t := by linarith [hspec.1]
+  have hsumeq := perron_rectangle_residue_sum_eq (t := t) (x := x) ht0
+  dsimp only at hsumeq ⊢
+  have hRe : ((((perronZ (rectanglePerronZ z w)).filter
+        (· ∈ Complex.Rectangle z w)).map
+        (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ)).sum).re =
+      x + (perronCoeff 0).re -
+        (∑ p ∈ rectanglePerronZ z w,
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) /
+            (divisorZeroIndex₀_val p)).re := by
+    rw [show ((((perronZ (rectanglePerronZ z w)).filter
+        (· ∈ Complex.Rectangle z w)).map
+        (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ)).sum) =
+      (x : ℂ) + perronCoeff 0 -
+        ∑ p ∈ rectanglePerronZ z w,
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) /
+            (divisorZeroIndex₀_val p) from hsumeq]
+    simp [Complex.add_re, Complex.sub_re]
+  unfold perronZeroSum
+  rw [dif_pos hT]
+  dsimp only
+  linarith
+
+set_option maxHeartbeats 2000000 in
+/-- **Moving the Perron right edge from `2` to `c = 1 + 1/log x`.** For `x ≥ e`
+    and a good height `t`, `ζ'/ζ` is holomorphic in the strip `c ≤ re s ≤ 2`, so
+    the rectangle integral is unchanged when the right edge is moved to `c`. -/
+theorem perron_rectangle_deform {T x : ℝ} (hT : 20 ≤ T) (hx : Real.exp 1 ≤ x) :
+    let t := perronGoodHeight T
+    let c := 1 + 1 / Real.log x
+    RectangleIntegral
+        (fun s : ℂ => -logDeriv riemannZeta s * (x : ℂ) ^ s / s)
+        (-1 - t * Complex.I) (2 + t * Complex.I) =
+      RectangleIntegral
+        (fun s : ℂ => -logDeriv riemannZeta s * (x : ℂ) ^ s / s)
+        (-1 - t * Complex.I) (c + t * Complex.I) := by
+  intro t c
+  have ht_eq : t = perronGoodHeight T := rfl
+  have hspec := perronGoodHeight_spec hT
+  obtain ⟨ht1, ht2, hborder, hseg, hsep⟩ := hspec
+  have he1 : (1:ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+  have hx1 : (1:ℝ) < x := lt_of_lt_of_le he1 hx
+  have hx0 : (0:ℝ) < x := by linarith
+  have hx0ne : (x : ℂ) ≠ 0 := by exact_mod_cast hx0.ne'
+  have hlogx : 1 ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 1) hx
+    rwa [Real.log_exp] at this
+  have hlogx0 : (0:ℝ) < Real.log x := by linarith
+  have hc1 : (1:ℝ) < c := by
+    have : 0 < 1 / Real.log x := one_div_pos.mpr hlogx0
+    linarith
+  have hc2 : c ≤ 2 := by
+    have : 1 / Real.log x ≤ 1 := by
+      rw [div_le_one hlogx0]
+      exact hlogx
+    linarith
+  have ht0 : (0:ℝ) < t := by linarith
+  have hs1 : (10:ℝ) ≤ t := by linarith
+  set z : ℂ := -1 - t * Complex.I with hz
+  set w : ℂ := 2 + t * Complex.I with hw
+  set u : ℂ := c + t * Complex.I with hu
+  set v : ℂ := c - t * Complex.I with hv
+  set f : ℂ → ℂ := fun s => -logDeriv riemannZeta s * (x : ℂ) ^ s / s with hfdef
+  -- continuity on the outer border of the big rectangle
+  have hcontBorder : ContinuousOn f (RectangleBorder z w) := by
+    intro s hs
+    have hb := mem_rectangleBorder_neg_one_two t hs
+    have hs0 : s ≠ 0 := by
+      intro h0
+      rw [h0] at hb
+      rcases hb with h | h | h | h <;> simp at h <;> linarith
+    have hs1c : s ≠ 1 := by
+      intro h1
+      rw [h1] at hb
+      rcases hb with h | h | h | h <;> simp at h <;> linarith
+    have hz_ne : riemannZeta s ≠ 0 := by
+      intro hzero
+      rcases hb with him | him | hre | hre
+      · have hconjζ : riemannZeta (starRingEnd ℂ s) = 0 := by
+          rw [riemannZeta_conj, hzero, map_zero]
+        have hconjim : ((starRingEnd ℂ) s).im = t := by
+          rw [Complex.conj_im, him]
+          ring
+        have him0 : |((starRingEnd ℂ) s).im - perronGoodHeight T| ≤ 4 := by
+          rw [hconjim, ht_eq]
+          norm_num
+        exact hsep (starRingEnd ℂ s) hconjζ him0 (by simpa [ht_eq] using hconjim)
+      · have him0 : |s.im - perronGoodHeight T| ≤ 4 := by
+          rw [him, ht_eq]
+          norm_num
+        exact hsep s hzero him0 (by simpa [ht_eq] using him)
+      · obtain ⟨n, hn⟩ :=
+          (riemannZeta_eq_zero_iff_of_re_nonpos (by rw [hre]; norm_num)).mp hzero
+        have hre' := congrArg Complex.re hn
+        simp at hre'
+        rw [hre] at hre'
+        have hn0 : (0:ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+        linarith
+      · exact riemannZeta_ne_zero_of_one_le_re (by rw [hre]; norm_num) hzero
+    have hana : AnalyticAt ℂ riemannZeta s := analyticOn_riemannZeta s (by simpa using hs1c)
+    have hcontLog : ContinuousAt (logDeriv riemannZeta) s :=
+      (hana.deriv.continuousAt).div hana.continuousAt hz_ne
+    have hpowDiff : DifferentiableAt ℂ (fun z : ℂ => (x : ℂ) ^ z) s :=
+      (differentiableAt_id (x := s)).const_cpow (Or.inl hx0ne)
+    have hcontPow : ContinuousAt (fun z : ℂ => (x : ℂ) ^ z) s := hpowDiff.continuousAt
+    exact ((hcontLog.neg.mul hcontPow).div continuousAt_id hs0).continuousWithinAt
+  have hfInt : RectangleBorderIntegrable f z w :=
+    hcontBorder.rectangleBorder_integrable
+  have ha : c ∈ Set.uIcc (-1 : ℝ) 2 := by
+    rw [Set.mem_uIcc]
+    exact Or.inl ⟨by linarith, hc2⟩
+  have hsplit : RectangleIntegral f z w = RectangleIntegral f z u + RectangleIntegral f v w := by
+    have h := RectangleIntegralHSplit'
+      (f := f) (a := c) (x₀ := (-1 : ℝ)) (x₁ := (2 : ℝ))
+      (y₀ := -t) (y₁ := t) ha (by simpa [z, w, sub_eq_add_neg] using hfInt)
+    simpa [z, w, u, v, sub_eq_add_neg] using h
+  have hholo : HolomorphicOn f (Complex.Rectangle v w) := by
+    intro s hs
+    have hsre : 1 < s.re := by
+      have hmem := hs
+      rw [Complex.Rectangle, Complex.mem_reProdIm] at hmem
+      have hvr : v.re = c := by simp [v]
+      have hwr : w.re = 2 := by simp [w]
+      have h1 : s.re ∈ Set.uIcc c 2 := by simpa [hvr, hwr] using hmem.1
+      rw [Set.mem_uIcc] at h1
+      rcases h1 with ⟨h1, _⟩ | ⟨h1, _⟩
+      · linarith
+      · linarith
+    have hs1c : s ≠ 1 := by
+      intro h1
+      rw [h1] at hsre
+      norm_num at hsre
+    have hs0 : s ≠ 0 := by
+      intro h0
+      rw [h0] at hsre
+      norm_num at hsre
+    have hana : AnalyticAt ℂ riemannZeta s := analyticOn_riemannZeta s (by simpa using hs1c)
+    have hz_ne : riemannZeta s ≠ 0 :=
+      riemannZeta_ne_zero_of_one_le_re (by linarith) 
+    have hlogDiff : DifferentiableAt ℂ (logDeriv riemannZeta) s := by
+      simpa [logDeriv, Pi.div_apply] using (hana.deriv.div hana hz_ne).differentiableAt
+    have hpowDiff : DifferentiableAt ℂ (fun z : ℂ => (x : ℂ) ^ z) s :=
+      (differentiableAt_id (x := s)).const_cpow (Or.inl hx0ne)
+    exact (((hlogDiff.neg).mul hpowDiff).div (differentiableAt_id) hs0).differentiableWithinAt
+  have hzero : RectangleIntegral f v w = 0 :=
+    HolomorphicOn.vanishesOnRectangle (U := Complex.Rectangle v w) hholo subset_rfl
+  rw [hsplit, hzero, add_zero]
+
+set_option maxHeartbeats 1000000 in
+/-- The same horizontal-segment bound at the lower height `-t`: conjugation
+    symmetry of `‖ζ'/ζ‖` gives the same estimate. -/
+theorem norm_intervalIntegral_logDeriv_mul_cpow_div_le_lower
+    {x B t c : ℝ} (hx : 1 < x) (ht : 0 < t) (hB0 : 0 ≤ B)
+    (hc1 : -1 ≤ c)
+    (hB : ∀ σ : ℝ, -1 ≤ σ → σ ≤ c →
+      ‖logDeriv riemannZeta (σ + t * Complex.I)‖ ≤ B) :
+    ‖∫ σ in (-1)..c, (-logDeriv riemannZeta (σ - t * Complex.I)) *
+        (x : ℂ) ^ (σ - t * Complex.I) / (σ - t * Complex.I)‖ ≤
+      B * x ^ c * (c + 1) / t := by
+  have hx0 : (0:ℝ) < x := by linarith
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := B * x ^ c / t) ?_).trans_eq ?_
+  · intro σ hσ
+    rw [Set.uIoc_of_le (by linarith)] at hσ
+    obtain ⟨hσ1, hσ2⟩ := hσ
+    have hσ2le : σ ≤ c := by rcases hσ2 with h | h <;> linarith
+    have h1 : ‖logDeriv riemannZeta (σ - t * Complex.I)‖ ≤ B := by
+      have hconj : (σ : ℂ) - t * Complex.I = starRingEnd ℂ ((σ : ℂ) + t * Complex.I) := by
+        apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]
+      rw [hconj, norm_logDeriv_riemannZeta_conj]
+      exact hB σ (by linarith) hσ2le
+    have h2 : ‖(x : ℂ) ^ (σ - t * Complex.I)‖ = x ^ σ := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+      simp
+    have h3 : t ≤ ‖(σ : ℂ) - t * Complex.I‖ := by
+      have := Complex.abs_im_le_norm ((σ : ℂ) - t * Complex.I)
+      simpa [abs_of_pos ht, abs_neg] using this
+    have h4 : x ^ σ ≤ x ^ c := (Real.rpow_le_rpow_left_iff hx).mpr hσ2le
+    calc ‖(-logDeriv riemannZeta (σ - t * Complex.I)) *
+          (x : ℂ) ^ (σ - t * Complex.I) / ((σ : ℂ) - t * Complex.I)‖
+        = ‖logDeriv riemannZeta (σ - t * Complex.I)‖ *
+            ‖(x : ℂ) ^ (σ - t * Complex.I)‖ / ‖(σ : ℂ) - t * Complex.I‖ := by
+          rw [norm_div, norm_mul, norm_neg]
+      _ = ‖logDeriv riemannZeta (σ - t * Complex.I)‖ * x ^ σ /
+            ‖(σ : ℂ) - t * Complex.I‖ := by rw [h2]
+      _ ≤ B * x ^ c / t := by
+          have hnum : ‖logDeriv riemannZeta (σ - t * Complex.I)‖ * x ^ σ ≤ B * x ^ c :=
+            mul_le_mul h1 h4 (by positivity) (by positivity)
+          have hN : 0 ≤ B * x ^ c := mul_nonneg hB0 (by positivity)
+          have hNt : 0 ≤ B * x ^ c / t := div_nonneg hN ht.le
+          have hkey : (B * x ^ c / t) * t ≤ (B * x ^ c / t) * ‖(σ : ℂ) - t * Complex.I‖ :=
+            mul_le_mul_of_nonneg_left h3 hNt
+          have hid : (B * x ^ c / t) * t = B * x ^ c := by field_simp
+          have hne : (σ : ℂ) - t * Complex.I ≠ 0 := by
+            intro h
+            have him := congrArg Complex.im h
+            simp at him
+            linarith
+          rw [div_le_iff₀ (norm_pos_iff.mpr hne)]
+          rw [← hid] at hnum
+          exact hnum.trans hkey
+  · rw [show c - (-1) = c + 1 by ring, abs_of_nonneg (by linarith : (0:ℝ) ≤ c + 1)]
+    ring
+
+set_option maxHeartbeats 2000000 in
+/-- **The two horizontal-segment contributions at a chosen Perron good height.**
+    For `T ≥ 20` and `x ≥ e`, both the upper and lower horizontal edges from
+    `re = -1` to `c = 1 + 1/log x` are `O(x (log T + 1)² / T)`. -/
+theorem perron_horizontal_bounds :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 20 ≤ T → ∀ x : ℝ, Real.exp 1 ≤ x →
+      let t := perronGoodHeight T
+      let c := 1 + 1 / Real.log x
+      ‖∫ σ in (-1)..c, (-logDeriv riemannZeta (σ + t * Complex.I)) *
+          (x : ℂ) ^ (σ + t * Complex.I) / (σ + t * Complex.I)‖ ≤
+        C * x * (Real.log T + 1) ^ 2 / T ∧
+      ‖∫ σ in (-1)..c, (-logDeriv riemannZeta (σ - t * Complex.I)) *
+          (x : ℂ) ^ (σ - t * Complex.I) / (σ - t * Complex.I)‖ ≤
+        C * x * (Real.log T + 1) ^ 2 / T := by
+  set C₁ : ℝ := Classical.choose exists_perron_good_height with hC₁
+  have hC₁pos : (0:ℝ) < C₁ := (Classical.choose_spec exists_perron_good_height).1
+  refine ⟨C₁ * 3 * Real.exp 1, by positivity, fun T hT x hx => ?_⟩
+  intro t c
+  have ht_eq : t = perronGoodHeight T := rfl
+  have he1 : (1:ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+  have hx1 : (1:ℝ) < x := lt_of_lt_of_le he1 hx
+  have hx0 : (0:ℝ) < x := by linarith
+  have hlogx : 1 ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 1) hx
+    rwa [Real.log_exp] at this
+  have hlogx0 : (0:ℝ) < Real.log x := by linarith
+  have hc1 : -1 ≤ c := by
+    have : 0 ≤ 1 / Real.log x := one_div_nonneg.mpr (le_of_lt hlogx0)
+    linarith
+  have hc2 : c ≤ 2 := by
+    have : 1 / Real.log x ≤ 1 := by
+      rw [div_le_one hlogx0]; exact hlogx
+    linarith
+  have hc3 : c + 1 ≤ 3 := by linarith
+  have hspec := perronGoodHeight_spec hT
+  obtain ⟨ht1, ht2, -, hseg, -⟩ := hspec
+  have ht0 : (0:ℝ) < t := by linarith
+  have hT0 : (0:ℝ) < T := by linarith
+  have hB0 : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 := by positivity
+  have hB : ∀ σ : ℝ, -1 ≤ σ → σ ≤ c →
+      ‖logDeriv riemannZeta (σ + t * Complex.I)‖ ≤ C₁ * (Real.log T + 1) ^ 2 := by
+    intro σ hσ1 hσ2
+    exact hseg ((σ : ℂ) + t * Complex.I) (by simpa using hσ1)
+      (by simpa using (by linarith : σ ≤ 2)) (by simp [ht_eq])
+  have hxc : x ^ c = x * Real.exp 1 := by
+    rw [show c = 1 + 1 / Real.log x from rfl, Real.rpow_add hx0, Real.rpow_one]
+    congr 1
+    rw [Real.rpow_def_of_pos hx0, one_div, mul_inv_cancel₀ hlogx0.ne']
+  have hstepUpper : ‖∫ σ in (-1)..c, (-logDeriv riemannZeta (σ + t * Complex.I)) *
+        (x : ℂ) ^ (σ + t * Complex.I) / (σ + t * Complex.I)‖ ≤
+      C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by
+    have h := norm_intervalIntegral_logDeriv_mul_cpow_div_le hx1 ht0 hB0 hc1 hB
+    rw [hxc] at h
+    refine h.trans ?_
+    have hA : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) := by positivity
+    have hN : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * (c + 1) :=
+      mul_nonneg hA (by linarith)
+    have hstep1 : C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * (c + 1) / t ≤
+        C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t := by
+      apply div_le_div_of_nonneg_right _ ht0.le
+      nlinarith [hA, hc3]
+    have hstep2 : C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t ≤
+        C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by
+      have hN3 : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 := by positivity
+      have h12 : (1:ℝ) / t ≤ 1 / T := one_div_le_one_div_of_le hT0 ht1
+      calc C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t
+          = (C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3) * (1 / t) := by ring
+        _ ≤ (C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3) * (1 / T) :=
+            mul_le_mul_of_nonneg_left h12 hN3
+        _ = C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by ring
+    exact hstep1.trans hstep2
+  have hstepLower : ‖∫ σ in (-1)..c, (-logDeriv riemannZeta (σ - t * Complex.I)) *
+        (x : ℂ) ^ (σ - t * Complex.I) / (σ - t * Complex.I)‖ ≤
+      C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by
+    have h := norm_intervalIntegral_logDeriv_mul_cpow_div_le_lower hx1 ht0 hB0 hc1 hB
+    rw [hxc] at h
+    refine h.trans ?_
+    have hA : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) := by positivity
+    have hN : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * (c + 1) :=
+      mul_nonneg hA (by linarith)
+    have hstep1 : C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * (c + 1) / t ≤
+        C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t := by
+      apply div_le_div_of_nonneg_right _ ht0.le
+      nlinarith [hA, hc3]
+    have hstep2 : C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t ≤
+        C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by
+      have hN3 : (0:ℝ) ≤ C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 := by positivity
+      have h12 : (1:ℝ) / t ≤ 1 / T := one_div_le_one_div_of_le hT0 ht1
+      calc C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3 / t
+          = (C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3) * (1 / t) := by ring
+        _ ≤ (C₁ * (Real.log T + 1) ^ 2 * (x * Real.exp 1) * 3) * (1 / T) :=
+            mul_le_mul_of_nonneg_left h12 hN3
+        _ = C₁ * 3 * Real.exp 1 * x * (Real.log T + 1) ^ 2 / T := by ring
+    exact hstep1.trans hstep2
+  exact ⟨hstepUpper, hstepLower⟩
+
+lemma halfInteger_eq_floor_add_half {x : ℝ} (hx : 0 ≤ x)
+    (hhalf : ∀ n : ℕ, (1 / 2 : ℝ) ≤ |x - (n : ℝ)|) :
+    x = (⌊x⌋₊ : ℝ) + 1 / 2 := by
+  set N : ℕ := ⌊x⌋₊ with hN
+  have hle : (N : ℝ) ≤ x := Nat.floor_le hx
+  have hlt : x < (N : ℝ) + 1 := Nat.lt_floor_add_one x
+  have h1 : (1 / 2 : ℝ) ≤ x - (N : ℝ) := by
+    have := hhalf N
+    rwa [abs_of_nonneg (sub_nonneg.mpr hle)] at this
+  have h2 : (1 / 2 : ℝ) ≤ ((N + 1 : ℕ) : ℝ) - x := by
+    have := hhalf (N + 1)
+    have hnonpos : x - ((N + 1 : ℕ) : ℝ) ≤ 0 := by
+      push_cast
+      linarith
+    rwa [abs_of_nonpos hnonpos, neg_sub] at this
+  push_cast at h2
+  linarith
+
+lemma harmonic_cast_eq_sum_Icc (N : ℕ) :
+    ((harmonic N : ℚ) : ℝ) = ∑ i ∈ Finset.Icc 1 N, (1 : ℝ) / (i : ℝ) := by
+  have h := congrArg (fun q : ℚ => (q : ℝ)) (harmonic_eq_sum_Icc (n := N))
+  simpa [Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, one_div] using h
+
+lemma sum_inv_dist_half_integer_le {N : ℕ} (hN : 1 ≤ N) :
+    (∑ n ∈ Finset.Icc 1 (2 * N + 1),
+        (1 : ℝ) / |((N : ℝ) + 1 / 2) - (n : ℝ)|) ≤
+      4 * (1 + Real.log ((N + 1 : ℕ) : ℝ)) := by
+  set x : ℝ := (N : ℝ) + 1 / 2 with hx
+  set S : Finset ℕ := Finset.Icc 1 (2 * N + 1) with hS
+  have hunion : S = Finset.Icc 1 N ∪ Finset.Icc (N + 1) (2 * N + 1) := by
+    ext n
+    simp only [hS, Finset.mem_Icc, Finset.mem_union]
+    omega
+  have hdisj : Disjoint (Finset.Icc 1 N) (Finset.Icc (N + 1) (2 * N + 1)) := by
+    apply Finset.disjoint_left.mpr
+    intro a ha ha2
+    simp only [Finset.mem_Icc] at ha ha2
+    omega
+  rw [hunion, Finset.sum_union hdisj]
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (lt_of_lt_of_le zero_lt_one hN)
+  have hleft : (∑ n ∈ Finset.Icc 1 N, (1 : ℝ) / |x - (n : ℝ)|) ≤
+      2 * ((harmonic N : ℚ) : ℝ) := by
+    calc (∑ n ∈ Finset.Icc 1 N, (1 : ℝ) / |x - (n : ℝ)|)
+        ≤ ∑ n ∈ Finset.Icc 1 N, (2 : ℝ) / ((N : ℝ) + 1 - (n : ℝ)) := by
+          apply Finset.sum_le_sum
+          intro n hn
+          obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hn
+          have hnle : (n : ℝ) ≤ (N : ℝ) := by exact_mod_cast hn2
+          have hden1 : 0 < x - (n : ℝ) := by rw [hx]; linarith
+          rw [abs_of_pos hden1]
+          have hden2 : 0 < (N : ℝ) + 1 - (n : ℝ) := by linarith
+          rw [div_le_div_iff₀ hden1 hden2]
+          rw [hx]
+          linarith
+      _ = 2 * ((harmonic N : ℚ) : ℝ) := by
+          have hsum : (∑ n ∈ Finset.Icc 1 N, (1 : ℝ) / ((N : ℝ) + 1 - (n : ℝ))) =
+              ((harmonic N : ℚ) : ℝ) := by
+            rw [harmonic_cast_eq_sum_Icc]
+            refine Finset.sum_bij (fun n _ => N + 1 - n) ?_ ?_ ?_ ?_
+            · intro n hn
+              obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hn
+              simp only [Finset.mem_Icc]
+              omega
+            · intro a ha b hb h
+              obtain ⟨ha1, ha2⟩ := Finset.mem_Icc.mp ha
+              obtain ⟨hb1, hb2⟩ := Finset.mem_Icc.mp hb
+              omega
+            · intro i hi
+              obtain ⟨hi1, hi2⟩ := Finset.mem_Icc.mp hi
+              refine ⟨N + 1 - i, ?_, ?_⟩
+              · simp only [Finset.mem_Icc]
+                omega
+              · omega
+            · intro n hn
+              obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hn
+              have hcast : ((N + 1 - n : ℕ) : ℝ) = (N : ℝ) + 1 - (n : ℝ) := by
+                rw [Nat.cast_sub (by omega : n ≤ N + 1)]
+                push_cast
+                ring
+              rw [hcast]
+          rw [← hsum]
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro n hn
+          field_simp
+  have hright : (∑ n ∈ Finset.Icc (N + 1) (2 * N + 1), (1 : ℝ) / |x - (n : ℝ)|) ≤
+      2 * ((harmonic (N + 1) : ℚ) : ℝ) := by
+    calc (∑ n ∈ Finset.Icc (N + 1) (2 * N + 1), (1 : ℝ) / |x - (n : ℝ)|)
+        ≤ ∑ n ∈ Finset.Icc (N + 1) (2 * N + 1),
+            (2 : ℝ) / ((n : ℝ) - (N : ℝ)) := by
+          apply Finset.sum_le_sum
+          intro n hn
+          obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hn
+          have hnge : (N : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast hn1
+          have hden1 : 0 < (n : ℝ) - x := by rw [hx]; linarith
+          have hden2 : 0 < (n : ℝ) - (N : ℝ) := by linarith
+          rw [abs_sub_comm, abs_of_pos hden1]
+          rw [div_le_div_iff₀ hden1 hden2]
+          rw [hx]
+          linarith
+      _ = 2 * ((harmonic (N + 1) : ℚ) : ℝ) := by
+          have hsum : (∑ n ∈ Finset.Icc (N + 1) (2 * N + 1),
+              (1 : ℝ) / ((n : ℝ) - (N : ℝ))) =
+              ((harmonic (N + 1) : ℚ) : ℝ) := by
+            rw [harmonic_cast_eq_sum_Icc]
+            refine Finset.sum_bij (fun n _ => n - N) ?_ ?_ ?_ ?_
+            · intro n hn
+              obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hn
+              simp only [Finset.mem_Icc]
+              omega
+            · intro a ha b hb h
+              obtain ⟨ha1, ha2⟩ := Finset.mem_Icc.mp ha
+              obtain ⟨hb1, hb2⟩ := Finset.mem_Icc.mp hb
+              omega
+            · intro i hi
+              obtain ⟨hi1, hi2⟩ := Finset.mem_Icc.mp hi
+              refine ⟨i + N, ?_, ?_⟩
+              · simp only [Finset.mem_Icc]
+                omega
+              · omega
+            · intro n hn
+              obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hn
+              have hcast : ((n - N : ℕ) : ℝ) = (n : ℝ) - (N : ℝ) := by
+                rw [Nat.cast_sub (by omega : N ≤ n)]
+              rw [hcast]
+          rw [← hsum]
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro n hn
+          field_simp
+  have hlogle : Real.log ((N : ℝ)) ≤ Real.log ((N + 1 : ℕ) : ℝ) := by
+    apply Real.log_le_log hNpos
+    push_cast
+    linarith
+  have hH1 := harmonic_le_one_add_log N
+  have hH2 := harmonic_le_one_add_log (N + 1)
+  linarith
+
+lemma half_abs_sub_one_le_abs_log {u : ℝ} (hlo : (1 / 2 : ℝ) ≤ u) (hhi : u ≤ 2) :
+    |u - 1| / 2 ≤ |Real.log u| := by
+  have hu0 : 0 < u := by linarith
+  by_cases h1 : 1 ≤ u
+  · have hinv : (1 : ℝ) / 2 ≤ 1 / u := one_div_le_one_div_of_le hu0 hhi
+    have hlog_ge : 1 - 1 / u ≤ Real.log u := by
+      have h := Real.log_le_sub_one_of_pos (one_div_pos.mpr hu0)
+      rw [one_div, Real.log_inv] at h
+      rw [one_div]
+      linarith
+    have hfrac : (u - 1) / 2 ≤ (u - 1) / u := by
+      have := mul_le_mul_of_nonneg_left hinv (sub_nonneg.mpr h1)
+      field_simp at this ⊢
+      linarith
+    have hfrac2 : (u - 1) / u = 1 - 1 / u := by
+      field_simp
+    rw [abs_of_nonneg (sub_nonneg.mpr h1), abs_of_nonneg (Real.log_nonneg h1)]
+    linarith
+  · have hlt : u < 1 := lt_of_not_ge h1
+    have hle1 : u ≤ 1 := le_of_lt hlt
+    have hlog_ge : 1 - u ≤ -Real.log u := by
+      have h := Real.log_le_sub_one_of_pos hu0
+      linarith
+    have hstep : (1 - u) / 2 ≤ 1 - u := by linarith
+    have hnu : u - 1 = -(1 - u) := by ring
+    have hlogneg : Real.log u ≤ 0 := Real.log_nonpos hu0.le hle1
+    rw [hnu, abs_neg, abs_of_nonneg (sub_nonneg.mpr hle1), abs_of_nonpos hlogneg]
+    linarith
+
+set_option maxHeartbeats 4000000 in
+/-- **The near/far split of the TauCeti Perron error series.** For `x ≥ e`, at
+    distance at least `1/2` from the integers, and any `T > 0`, the full Perron
+    error series at `c = 1 + 1/log x` is `O(x log²x / T)`. -/
+theorem perron_near_error_sum_le :
+    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, Real.exp 1 ≤ x →
+      (∀ n : ℕ, (1 / 2 : ℝ) ≤ |x - (n : ℝ)|) → ∀ T : ℝ, 0 < T →
+        let c := 1 + 1 / Real.log x
+        (∑ n ∈ Finset.Icc 1 ⌈2 * x⌉₊,
+          (ArithmeticFunction.vonMangoldt n : ℝ) *
+            ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)))
+          ≤ C * x * (Real.log x) ^ 2 / T := by
+  obtain ⟨Cζ, hCζ, hCζ'⟩ := exists_norm_logDeriv_le_on_Ioc_one_two_real
+  set C_A : ℝ := 2 * Cζ * Real.exp 1 / (Real.pi * Real.log 2) with hCA
+  set C_B : ℝ := 384 / Real.pi with hCB
+  have hCA0 : 0 < C_A := by positivity
+  have hCB0 : 0 < C_B := by positivity
+  refine ⟨C_A + C_B, by positivity, fun x hx hhalf T hT => ?_⟩
+  dsimp only
+  set c : ℝ := 1 + 1 / Real.log x with hcdef
+  have he1 : (1 : ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+  have hx1 : 1 < x := lt_of_lt_of_le he1 hx
+  have hx0 : 0 < x := by linarith
+  have hlogx : 1 ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 1) hx
+    rwa [Real.log_exp] at this
+  have hlogx0 : 0 < Real.log x := by linarith
+  have hc1 : 1 < c := by
+    have : 0 < 1 / Real.log x := one_div_pos.mpr hlogx0
+    rw [hcdef]; linarith
+  have hc2 : c ≤ 2 := by
+    have : 1 / Real.log x ≤ 1 := by
+      rw [div_le_one hlogx0]; exact hlogx
+    rw [hcdef]; linarith
+  have hcpos : 0 < c := by linarith
+  have hxN : x = (⌊x⌋₊ : ℝ) + 1 / 2 := halfInteger_eq_floor_add_half hx0.le hhalf
+  set N : ℕ := ⌊x⌋₊ with hNdef
+  have hN1 : 1 ≤ N := by
+    apply Nat.le_floor
+    exact le_of_lt hx1
+  have hM : ⌈2 * x⌉₊ = 2 * N + 1 := by
+    have h2x : 2 * x = ((2 * N + 1 : ℕ) : ℝ) := by
+      rw [hxN]
+      push_cast
+      ring
+    rw [h2x, Nat.ceil_natCast]
+  have hMval : ((⌈2 * x⌉₊ : ℕ) : ℝ) = 2 * x := by
+    rw [hM]
+    rw [hxN]
+    push_cast
+    ring
+  let S : Finset ℕ := Finset.Icc 1 ⌈2 * x⌉₊
+  let term : ℕ → ℝ := fun n =>
+    (ArithmeticFunction.vonMangoldt n : ℝ) *
+      ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|))
+  let A : Finset ℕ := S.filter (fun n => (n : ℝ) ≤ x / 2)
+  let B : Finset ℕ := S.filter (fun n => ¬ (n : ℝ) ≤ x / 2)
+  have hsplit : (∑ n ∈ A, term n) + (∑ n ∈ B, term n) = ∑ n ∈ S, term n :=
+    Finset.sum_filter_add_sum_filter_not S (fun n => (n : ℝ) ≤ x / 2) term
+  -- the analytic bounds on the logarithm derivative
+  have hsummReal : Summable (fun n : ℕ =>
+      (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) := by
+    have hc' : (1 : ℝ) < ((c : ℂ)).re := by simpa using hc1
+    exact ((ArithmeticFunction.LSeriesSummable_vonMangoldt (s := (c : ℂ)) hc').norm).congr
+      (fun n => norm_term_vonMangoldt hc' n)
+  have htsumEq : (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) =
+      ‖logDeriv riemannZeta (c : ℂ)‖ := vonMangoldt_sum_eq_norm_logDeriv hc1
+  have hzetaBound : ‖logDeriv riemannZeta (c : ℂ)‖ ≤ 2 * Cζ * Real.log x := by
+    have h := hCζ' c hc1 hc2
+    have hsub : c - 1 = 1 / Real.log x := by
+      rw [hcdef]; ring
+    rw [hsub] at h
+    have hdiv : Cζ / (1 / Real.log x) = Cζ * Real.log x := by
+      field_simp
+    rw [hdiv] at h
+    have hmul : Cζ ≤ Cζ * Real.log x := by
+      have := mul_le_mul_of_nonneg_left hlogx hCζ.le
+      simpa using this
+    linarith
+  have hxc : x ^ c = x * Real.exp 1 := by
+    rw [hcdef, Real.rpow_add hx0, Real.rpow_one]
+    congr 1
+    rw [Real.rpow_def_of_pos hx0, one_div, mul_inv_cancel₀ hlogx0.ne']
+  have hxpow_nonneg : 0 ≤ x ^ c := Real.rpow_nonneg hx0.le c
+  -- region A: `n ≤ x/2`, where `x/n ≥ 2` and the logarithmic denominator is ≥ log 2
+  have hA_bound : (∑ n ∈ A, term n) ≤ C_A * x * (Real.log x) ^ 2 / T := by
+    have hA_each : ∀ n ∈ A, term n ≤
+        (x ^ c / (Real.pi * T * Real.log 2)) *
+          ((ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) := by
+      intro n hn
+      obtain ⟨hnS, hnA⟩ := Finset.mem_filter.mp hn
+      obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hnS
+      have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+      have hnle2x : (n : ℝ) ≤ 2 * x := by
+        have := hn2
+        have hcast : (n : ℝ) ≤ ((⌈2 * x⌉₊ : ℕ) : ℝ) := by exact_mod_cast this
+        rwa [hMval] at hcast
+      have hratio2 : (2 : ℝ) ≤ x / (n : ℝ) := by
+        rw [le_div_iff₀ hnpos]
+        linarith
+      have hlogu_ge : Real.log 2 ≤ Real.log (x / (n : ℝ)) :=
+        Real.log_le_log (by norm_num) hratio2
+      have hlogu_pos : 0 < Real.log (x / (n : ℝ)) :=
+        lt_of_lt_of_le (Real.log_pos (by norm_num)) hlogu_ge
+      have hlogu_abs : |Real.log (x / (n : ℝ))| = Real.log (x / (n : ℝ)) :=
+        abs_of_pos hlogu_pos
+      have hpow_eq : (x / (n : ℝ)) ^ c = x ^ c / (n : ℝ) ^ c :=
+        Real.div_rpow hx0.le hnpos.le c
+      have hnum_nonneg : 0 ≤ (ArithmeticFunction.vonMangoldt n : ℝ) *
+          (x ^ c / (n : ℝ) ^ c) :=
+        mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
+          (div_nonneg hxpow_nonneg (Real.rpow_nonneg hnpos.le c))
+      have hden2 : 0 < Real.pi * T * Real.log 2 := by positivity
+      have hden_le : Real.pi * T * Real.log 2 ≤ Real.pi * T * Real.log (x / (n : ℝ)) :=
+        mul_le_mul_of_nonneg_left hlogu_ge (by positivity)
+      have h1 : term n ≤
+          ((ArithmeticFunction.vonMangoldt n : ℝ) * (x ^ c / (n : ℝ) ^ c)) /
+            (Real.pi * T * Real.log 2) := by
+        have heq : term n =
+            ((ArithmeticFunction.vonMangoldt n : ℝ) * (x ^ c / (n : ℝ) ^ c)) /
+              (Real.pi * T * Real.log (x / (n : ℝ))) := by
+          simp only [term, hpow_eq]
+          rw [hlogu_abs]
+          ring
+        rw [heq]
+        exact div_le_div_of_nonneg_left hnum_nonneg hden2 hden_le
+      refine h1.trans_eq ?_
+      ring
+    calc (∑ n ∈ A, term n)
+        ≤ ∑ n ∈ A, (x ^ c / (Real.pi * T * Real.log 2)) *
+            ((ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) :=
+          Finset.sum_le_sum hA_each
+      _ = (x ^ c / (Real.pi * T * Real.log 2)) *
+            (∑ n ∈ A, (ArithmeticFunction.vonMangoldt n : ℝ) / (n : ℝ) ^ c) := by
+          rw [Finset.mul_sum]
+      _ ≤ (x ^ c / (Real.pi * T * Real.log 2)) * ‖logDeriv riemannZeta (c : ℂ)‖ := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          rw [← htsumEq]
+          refine Summable.sum_le_tsum A (fun n hn => ?_) hsummReal
+          exact div_nonneg ArithmeticFunction.vonMangoldt_nonneg
+            (Real.rpow_nonneg (Nat.cast_nonneg n) c)
+      _ ≤ (x ^ c / (Real.pi * T * Real.log 2)) * (2 * Cζ * Real.log x) := by
+          exact mul_le_mul_of_nonneg_left hzetaBound (by positivity)
+      _ = C_A * x * Real.log x / T := by
+          rw [hxc]
+          simp only [C_A]
+          field_simp
+      _ ≤ C_A * x * (Real.log x) ^ 2 / T := by
+          have hCAx : 0 ≤ C_A * x / T := by positivity
+          have hsq : Real.log x ≤ (Real.log x) ^ 2 := by
+            have := hlogx
+            nlinarith
+          have hdenpos : 0 < T := hT
+          calc C_A * x * Real.log x / T
+              = (C_A * x / T) * Real.log x := by ring
+            _ ≤ (C_A * x / T) * (Real.log x) ^ 2 :=
+                mul_le_mul_of_nonneg_left hsq hCAx
+            _ = C_A * x * (Real.log x) ^ 2 / T := by ring
+  -- region B: `n > x/2`, where `1 ≤ x/n ≤ 2`, so half-distance gives the harmonic bound
+  have hB_bound : (∑ n ∈ B, term n) ≤ C_B * x * (Real.log x) ^ 2 / T := by
+    have hB_each : ∀ n ∈ B, term n ≤
+        ((32 / Real.pi) * x * Real.log x / T) * (1 / |(x : ℝ) - (n : ℝ)|) := by
+      intro n hn
+      obtain ⟨hnS, hnB⟩ := Finset.mem_filter.mp hn
+      obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hnS
+      have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+      have hnle2x : (n : ℝ) ≤ 2 * x := by
+        have := hn2
+        have hcast : (n : ℝ) ≤ ((⌈2 * x⌉₊ : ℕ) : ℝ) := by exact_mod_cast this
+        rwa [hMval] at hcast
+      have hnB' : x / 2 < (n : ℝ) := lt_of_not_ge hnB
+      have hratio_lo : (1 / 2 : ℝ) ≤ x / (n : ℝ) := by
+        rw [le_div_iff₀ hnpos]
+        linarith
+      have hratio_hi : x / (n : ℝ) ≤ 2 := by
+        rw [div_le_iff₀ hnpos]
+        linarith
+      have hrat_ne : x / (n : ℝ) ≠ 1 := by
+        intro heq
+        have hxeq : x = (n : ℝ) := by
+          field_simp at heq
+          linarith
+        have hdist := hhalf n
+        rw [← hxeq, sub_self, abs_zero] at hdist
+        norm_num at hdist
+      set u : ℝ := x / (n : ℝ) with hu
+      have hlog_lower := half_abs_sub_one_le_abs_log hratio_lo hratio_hi
+      have hu_ne1 : u - 1 ≠ 0 := sub_ne_zero.mpr (by simpa [hu] using hrat_ne)
+      have habs_u_pos : 0 < |u - 1| := abs_pos.mpr hu_ne1
+      have hlog_abs_pos : 0 < |Real.log u| := by
+        have hpos : 0 < |u - 1| / 2 := by positivity
+        linarith
+      have hu_sub : |u - 1| = |x - (n : ℝ)| / (n : ℝ) := by
+        have hrew : u - 1 = (x - (n : ℝ)) / (n : ℝ) := by
+          simp only [hu]
+          field_simp
+        rw [hrew, abs_div, abs_of_pos hnpos]
+      have hinvlog1 : (1 : ℝ) / |Real.log u| ≤ (2 * (n : ℝ)) / |x - (n : ℝ)| := by
+        have hposhalf : 0 < |u - 1| / 2 := by positivity
+        have h := one_div_le_one_div_of_le hposhalf hlog_lower
+        have heq : 1 / (|u - 1| / 2) = (2 * (n : ℝ)) / |x - (n : ℝ)| := by
+          rw [hu_sub]
+          field_simp
+        linarith
+      have hdist_pos : 0 < |x - (n : ℝ)| := by
+        have := hhalf n
+        linarith
+      have hinvlog2 : (1 : ℝ) / |Real.log u| ≤ (4 * x) / |x - (n : ℝ)| := by
+        refine hinvlog1.trans ?_
+        apply div_le_div_of_nonneg_right _ (le_of_lt hdist_pos)
+        linarith
+      have hpow_le4 : u ^ c ≤ 4 := by
+        have h1 : u ^ c ≤ (2 : ℝ) ^ c := Real.rpow_le_rpow (by linarith) hratio_hi hcpos.le
+        have h2 : (2 : ℝ) ^ c ≤ (2 : ℝ) ^ (2 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) hc2
+        have h3 : (2 : ℝ) ^ (2 : ℝ) = 4 := by norm_num
+        linarith
+      have hΛ_le : (ArithmeticFunction.vonMangoldt n : ℝ) ≤ 2 * Real.log x := by
+        have h1 : (ArithmeticFunction.vonMangoldt n : ℝ) ≤ Real.log (n : ℝ) :=
+          ArithmeticFunction.vonMangoldt_le_log
+        have h2 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+        have h3 : Real.log (n : ℝ) ≤ Real.log (2 * x) :=
+          Real.log_le_log hnpos hnle2x
+        have h4 : Real.log (2 * x) = Real.log 2 + Real.log x :=
+          Real.log_mul (by norm_num) hx0.ne'
+        have h5 : Real.log 2 ≤ 1 := by
+          have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+          linarith
+        linarith
+      have hdenpos : 0 < Real.pi * T * |Real.log (x / (n : ℝ))| := by
+        have hu_eq : x / (n : ℝ) = u := rfl
+        rw [hu_eq]
+        positivity
+      have hstepA : term n ≤
+          (((2 * Real.log x) * 4) / (Real.pi * T)) * (1 / |Real.log u|) := by
+        have hnum_le : (ArithmeticFunction.vonMangoldt n : ℝ) * u ^ c ≤
+            (2 * Real.log x) * 4 :=
+          mul_le_mul hΛ_le hpow_le4 (Real.rpow_nonneg (by linarith) c) (by positivity)
+        calc term n
+            = ((ArithmeticFunction.vonMangoldt n : ℝ) * u ^ c) /
+                (Real.pi * T * |Real.log u|) := by
+              simp only [term, hu]
+              ring
+          _ ≤ ((2 * Real.log x) * 4) / (Real.pi * T * |Real.log u|) :=
+              div_le_div_of_nonneg_right hnum_le hdenpos.le
+          _ = (((2 * Real.log x) * 4) / (Real.pi * T)) * (1 / |Real.log u|) := by
+              field_simp
+      have hstepB : (((2 * Real.log x) * 4) / (Real.pi * T)) * (1 / |Real.log u|) ≤
+          ((32 / Real.pi) * x * Real.log x / T) * (1 / |(x : ℝ) - (n : ℝ)|) := by
+        have h1 : (((2 * Real.log x) * 4) / (Real.pi * T)) * (1 / |Real.log u|) ≤
+            (((2 * Real.log x) * 4) / (Real.pi * T)) * ((4 * x) / |x - (n : ℝ)|) := by
+          apply mul_le_mul_of_nonneg_left hinvlog2 (by positivity)
+        have h2 : (((2 * Real.log x) * 4) / (Real.pi * T)) * ((4 * x) / |x - (n : ℝ)|) =
+            ((32 / Real.pi) * x * Real.log x / T) * (1 / |(x : ℝ) - (n : ℝ)|) := by
+          field_simp
+          ring
+        exact h1.trans_eq h2
+      exact hstepA.trans hstepB
+    calc (∑ n ∈ B, term n)
+        ≤ ∑ n ∈ B, ((32 / Real.pi) * x * Real.log x / T) * (1 / |(x : ℝ) - (n : ℝ)|) :=
+          Finset.sum_le_sum hB_each
+      _ = ((32 / Real.pi) * x * Real.log x / T) *
+            (∑ n ∈ B, 1 / |(x : ℝ) - (n : ℝ)|) := by
+          rw [Finset.mul_sum]
+      _ ≤ ((32 / Real.pi) * x * Real.log x / T) *
+            (∑ n ∈ S, 1 / |(x : ℝ) - (n : ℝ)|) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+            (fun n hn hnot => div_nonneg zero_le_one (abs_nonneg _))
+      _ ≤ ((32 / Real.pi) * x * Real.log x / T) * (12 * Real.log x) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          have hceilN : ⌈2 * ((N : ℝ) + 1 / 2)⌉₊ = 2 * N + 1 := by
+            have h2 : 2 * ((N : ℝ) + 1 / 2) = ((2 * N + 1 : ℕ) : ℝ) := by
+              push_cast
+              ring
+            rw [h2, Nat.ceil_natCast]
+          have hSsum : (∑ n ∈ S, (1 : ℝ) / |(x : ℝ) - (n : ℝ)|) =
+              ∑ n ∈ Finset.Icc 1 (2 * N + 1),
+                (1 : ℝ) / |((N : ℝ) + 1 / 2) - (n : ℝ)| := by
+            have hxval : x = (N : ℝ) + 1 / 2 := by
+              simpa [hNdef] using hxN
+            simp only [S, hxval, hceilN]
+          rw [hSsum]
+          have hbase := sum_inv_dist_half_integer_le hN1
+          have hNle : ((N : ℝ) + 1) ≤ 2 * x := by
+            rw [hxN]; linarith
+          have hNpos : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+          have hlogN : Real.log ((N + 1 : ℕ) : ℝ) ≤ Real.log x + 1 := by
+            have hcast : ((N + 1 : ℕ) : ℝ) = (N : ℝ) + 1 := by push_cast; ring
+            rw [hcast]
+            calc Real.log ((N : ℝ) + 1) ≤ Real.log (2 * x) :=
+                  Real.log_le_log hNpos hNle
+              _ = Real.log 2 + Real.log x := Real.log_mul (by norm_num) hx0.ne'
+              _ ≤ 1 + Real.log x := by
+                  have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+                  linarith
+              _ = Real.log x + 1 := by ring
+          linarith [hbase, hlogN, hlogx]
+      _ = C_B * x * (Real.log x) ^ 2 / T := by
+          simp only [C_B]
+          field_simp
+          ring
+  change (∑ n ∈ S, term n) ≤ (C_A + C_B) * x * (Real.log x) ^ 2 / T
+  rw [← hsplit]
+  calc (∑ n ∈ A, term n) + (∑ n ∈ B, term n)
+      ≤ C_A * x * (Real.log x) ^ 2 / T + C_B * x * (Real.log x) ^ 2 / T :=
+        add_le_add hA_bound hB_bound
+    _ = (C_A + C_B) * x * (Real.log x) ^ 2 / T := by ring
+
+set_option maxHeartbeats 2000000 in
+/-- **The full Perron truncation error series.** Combining `perron_error_sum_le`
+    with the near/far estimate gives the classical `O(x log²x / T)` uniform
+    explicit-formula truncation error for `x ≥ e` away from the integers. -/
+theorem perron_error_sum_bound :
+    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, Real.exp 1 ≤ x →
+      (∀ n : ℕ, (1 / 2 : ℝ) ≤ |x - (n : ℝ)|) → ∀ T : ℝ, 1 ≤ T →
+        let c := 1 + 1 / Real.log x
+        (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) *
+          ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)))
+          ≤ C * x * (Real.log x) ^ 2 / T := by
+  obtain ⟨Cζ, hCζ, hCζ'⟩ := exists_norm_logDeriv_le_on_Ioc_one_two_real
+  obtain ⟨Cnear, hCnearpos, hNear⟩ := perron_near_error_sum_le
+  set CA : ℝ := 2 * Cζ * Real.exp 1 / (Real.pi * Real.log 2) with hCA
+  have hCA0 : 0 < CA := by positivity
+  refine ⟨CA + Cnear, by positivity, fun x hx hhalf T hT1 => ?_⟩
+  dsimp only
+  set c : ℝ := 1 + 1 / Real.log x with hcdef
+  have he1 : (1 : ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+  have hx1 : 1 < x := lt_of_lt_of_le he1 hx
+  have hx0 : 0 < x := by linarith
+  have hlogx : 1 ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 1) hx
+    rwa [Real.log_exp] at this
+  have hlogx0 : 0 < Real.log x := by linarith
+  have hc1 : 1 < c := by
+    have : 0 < 1 / Real.log x := one_div_pos.mpr hlogx0
+    rw [hcdef]; linarith
+  have hc2 : c ≤ 2 := by
+    have : 1 / Real.log x ≤ 1 := by
+      rw [div_le_one hlogx0]; exact hlogx
+    rw [hcdef]; linarith
+  have hT0 : 0 < T := by linarith
+  have herr := perron_error_sum_le (x := x) (T := T) (c := c) hx1 hc1 hT0
+  have hxc : x ^ c = x * Real.exp 1 := by
+    rw [hcdef, Real.rpow_add hx0, Real.rpow_one]
+    congr 1
+    rw [Real.rpow_def_of_pos hx0, one_div, mul_inv_cancel₀ hlogx0.ne']
+  have hzetaBound : ‖logDeriv riemannZeta (c : ℂ)‖ ≤ 2 * Cζ * Real.log x := by
+    have h := hCζ' c hc1 hc2
+    have hsub : c - 1 = 1 / Real.log x := by
+      rw [hcdef]; ring
+    rw [hsub] at h
+    have hdiv : Cζ / (1 / Real.log x) = Cζ * Real.log x := by
+      field_simp
+    rw [hdiv] at h
+    have hmul : Cζ ≤ Cζ * Real.log x := by
+      have := mul_le_mul_of_nonneg_left hlogx hCζ.le
+      simpa using this
+    linarith
+  have hfar : x ^ c / (Real.pi * T * Real.log 2) *
+        ‖logDeriv riemannZeta (c : ℂ)‖ ≤
+      CA * x * (Real.log x) ^ 2 / T := by
+    have hnonneg : 0 ≤ x ^ c / (Real.pi * T * Real.log 2) := by positivity
+    have h1 := mul_le_mul_of_nonneg_left hzetaBound hnonneg
+    have h2 : x ^ c / (Real.pi * T * Real.log 2) * (2 * Cζ * Real.log x) =
+        CA * x * Real.log x / T := by
+      rw [hxc]
+      simp only [CA]
+      field_simp
+    have h3 : CA * x * Real.log x / T ≤ CA * x * (Real.log x) ^ 2 / T := by
+      have hCAx : 0 ≤ CA * x / T := by positivity
+      have hsq : Real.log x ≤ (Real.log x) ^ 2 := by
+        have := hlogx; nlinarith
+      calc CA * x * Real.log x / T
+          = (CA * x / T) * Real.log x := by ring
+        _ ≤ (CA * x / T) * (Real.log x) ^ 2 :=
+            mul_le_mul_of_nonneg_left hsq hCAx
+        _ = CA * x * (Real.log x) ^ 2 / T := by ring
+    exact h1.trans (h2.le.trans h3)
+  have hnear : (∑ n ∈ Finset.Icc 1 ⌈2 * x⌉₊,
+        (ArithmeticFunction.vonMangoldt n : ℝ) *
+          ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|))) ≤
+      Cnear * x * (Real.log x) ^ 2 / T := by
+    have := hNear x hx hhalf T hT0
+    simpa [hcdef] using this
+  calc (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) *
+          ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)))
+      ≤ x ^ c / (Real.pi * T * Real.log 2) * ‖logDeriv riemannZeta (c : ℂ)‖ +
+          ∑ n ∈ Finset.Icc 1 ⌈2 * x⌉₊,
+            (ArithmeticFunction.vonMangoldt n : ℝ) *
+              ((x / n) ^ c / (Real.pi * T * |Real.log (x / n)|)) := herr
+    _ ≤ CA * x * (Real.log x) ^ 2 / T +
+          Cnear * x * (Real.log x) ^ 2 / T := add_le_add hfar hnear
+    _ = (CA + Cnear) * x * (Real.log x) ^ 2 / T := by ring
+
+private lemma hasDerivAt_conj_conj_local {f : ℂ → ℂ} {f' z₀ : ℂ}
+    (hf : HasDerivAt f f' ((starRingEnd ℂ) z₀)) :
+    HasDerivAt (fun w ↦ (starRingEnd ℂ) (f ((starRingEnd ℂ) w)))
+      ((starRingEnd ℂ) f') z₀ := by
+  rw [hasDerivAt_iff_tendsto_slope] at hf ⊢
+  have hconj_tendsto : Filter.Tendsto (starRingEnd ℂ)
+      (nhdsWithin z₀ {z₀}ᶜ)
+      (nhdsWithin ((starRingEnd ℂ) z₀) {(starRingEnd ℂ) z₀}ᶜ) := by
+    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
+    · exact (Complex.continuous_conj.tendsto z₀).mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with w hw
+      intro h
+      apply hw
+      have := congrArg (starRingEnd ℂ) h
+      simpa [Complex.conj_conj] using this
+  have hcomp := (Complex.continuous_conj.tendsto f').comp (hf.comp hconj_tendsto)
+  refine Filter.Tendsto.congr (fun u ↦ ?_) hcomp
+  simp only [Function.comp_apply, slope_def_field, map_div₀, map_sub, Complex.conj_conj]
+
+private lemma analyticAt_conj_conj_local {f : ℂ → ℂ} {z₀ : ℂ}
+    (hf : AnalyticAt ℂ f ((starRingEnd ℂ) z₀)) :
+    AnalyticAt ℂ (fun w ↦ (starRingEnd ℂ) (f ((starRingEnd ℂ) w))) z₀ := by
+  rw [Complex.analyticAt_iff_eventually_differentiableAt] at hf ⊢
+  have hc : Filter.Tendsto (starRingEnd ℂ) (nhds z₀) (nhds ((starRingEnd ℂ) z₀)) :=
+    Complex.continuous_conj.tendsto z₀
+  filter_upwards [hc.eventually hf] with w hw
+  exact (hasDerivAt_conj_conj_local hw.hasDerivAt).differentiableAt
+
+private lemma analyticOrderAt_conj_conj_local {f : ℂ → ℂ} {z₀ : ℂ}
+    (hf : AnalyticAt ℂ f ((starRingEnd ℂ) z₀)) :
+    analyticOrderAt (fun w ↦ (starRingEnd ℂ) (f ((starRingEnd ℂ) w))) z₀ =
+      analyticOrderAt f ((starRingEnd ℂ) z₀) := by
+  have hcfc := analyticAt_conj_conj_local hf
+  have hc : Filter.Tendsto (starRingEnd ℂ) (nhds z₀) (nhds ((starRingEnd ℂ) z₀)) :=
+    Complex.continuous_conj.tendsto z₀
+  cases h : analyticOrderAt f ((starRingEnd ℂ) z₀) with
+  | top =>
+      rw [analyticOrderAt_eq_top] at h ⊢
+      filter_upwards [hc.eventually h] with w hw
+      rw [hw, map_zero]
+  | coe n =>
+      rw [hf.analyticOrderAt_eq_natCast] at h
+      obtain ⟨g, hg, hg0, hfg⟩ := h
+      rw [hcfc.analyticOrderAt_eq_natCast]
+      refine ⟨fun w ↦ (starRingEnd ℂ) (g ((starRingEnd ℂ) w)),
+        analyticAt_conj_conj_local hg, ?_, ?_⟩
+      · intro h0
+        apply hg0
+        have := congrArg (starRingEnd ℂ) h0
+        simpa [Complex.conj_conj] using this
+      · filter_upwards [hc.eventually hfg] with w hw
+        rw [hw]
+        simp only [smul_eq_mul, map_mul, map_pow, map_sub, Complex.conj_conj]
+
+private theorem analyticOrderNatAt_riemannZeta_conj {ρ : ℂ} (hρ : ρ ≠ 1) :
+    analyticOrderNatAt riemannZeta (starRingEnd ℂ ρ) =
+      analyticOrderNatAt riemannZeta ρ := by
+  have hρ' : (starRingEnd ℂ) ρ ≠ 1 := by
+    intro h
+    apply hρ
+    have := congrArg (starRingEnd ℂ) h
+    simpa [Complex.conj_conj] using this
+  have han : AnalyticAt ℂ riemannZeta ρ :=
+    analyticOn_riemannZeta ρ (by simpa using hρ)
+  have han' : AnalyticAt ℂ riemannZeta (starRingEnd ℂ ρ) :=
+    analyticOn_riemannZeta _ (by simpa using hρ')
+  have hfun : (fun w ↦ (starRingEnd ℂ) (riemannZeta ((starRingEnd ℂ) w))) = riemannZeta := by
+    funext w
+    rw [riemannZeta_conj, Complex.conj_conj]
+  have hkey := analyticOrderAt_conj_conj_local (f := riemannZeta)
+    (z₀ := (starRingEnd ℂ) ρ) (by simpa [Complex.conj_conj] using han)
+  rw [hfun, Complex.conj_conj] at hkey
+  have hnat := congrArg ENat.toNat hkey
+  simpa [analyticOrderNatAt] using hnat
+
+private lemma analyticOrderAt_riemannZeta_conj_eq {ρ : ℂ} (hρ : ρ ≠ 1) :
+    analyticOrderAt riemannZeta (starRingEnd ℂ ρ) = analyticOrderAt riemannZeta ρ := by
+  have hρ' : (starRingEnd ℂ) ρ ≠ 1 := by
+    intro h
+    apply hρ
+    have := congrArg (starRingEnd ℂ) h
+    simpa [Complex.conj_conj] using this
+  have han : AnalyticAt ℂ riemannZeta ρ := analyticOn_riemannZeta ρ (by simpa using hρ)
+  have hfun : (fun w ↦ (starRingEnd ℂ) (riemannZeta ((starRingEnd ℂ) w))) = riemannZeta := by
+    funext w
+    rw [riemannZeta_conj, Complex.conj_conj]
+  have hkey := analyticOrderAt_conj_conj_local (f := riemannZeta)
+    (z₀ := (starRingEnd ℂ) ρ) (by simpa [Complex.conj_conj] using han)
+  rw [hfun, Complex.conj_conj] at hkey
+  exact hkey
+
+set_option maxHeartbeats 2000000 in
+/-- The local zero count at a negative height: conjugation takes the disc at
+    `2 - T i` to the disc at `2 + T i`, preserving zero orders. -/
+theorem exists_local_zero_count_neg :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T →
+      (∑ᶠ u, MeromorphicOn.divisor riemannZeta
+        (Metric.closedBall (2 - T * Complex.I) (5/2)) u) ≤ K * (Real.log T + 1) := by
+  obtain ⟨K, hK, hK'⟩ := exists_local_zero_count
+  refine ⟨K, hK, fun T hT => ?_⟩
+  set cpos : ℂ := 2 + T * Complex.I with hcpos
+  set cneg : ℂ := 2 - T * Complex.I with hcneg
+  set R : ℝ := 5/2 with hR
+  have hR0 : (0:ℝ) < R := by rw [hR]; norm_num
+  have hcne_pos : (1:ℂ) ∉ Metric.closedBall cpos R := by
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    intro hcon
+    have hnorm : ‖(1:ℂ) - cpos‖ = Real.sqrt (1 + T ^ 2) := by
+      rw [Complex.norm_eq_sqrt_sq_add_sq]
+      have hre : (1 - cpos).re = -1 := by simp [hcpos]; norm_num
+      have him : (1 - cpos).im = -T := by simp [hcpos]
+      rw [hre, him]
+      ring_nf
+    rw [hnorm] at hcon
+    have h2 : (5/2:ℝ) < Real.sqrt (1 + T ^ 2) := by
+      rw [show (5/2:ℝ) = Real.sqrt ((5/2)^2) by rw [Real.sqrt_sq (by norm_num)]]
+      apply Real.sqrt_lt_sqrt (by norm_num) (by nlinarith)
+    rw [hR] at hcon
+    linarith
+  have hcne_neg : (1:ℂ) ∉ Metric.closedBall cneg R := by
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    intro hcon
+    have hnorm : ‖(1:ℂ) - cneg‖ = Real.sqrt (1 + T ^ 2) := by
+      rw [Complex.norm_eq_sqrt_sq_add_sq]
+      have hre : (1 - cneg).re = -1 := by simp [hcneg]; norm_num
+      have him : (1 - cneg).im = T := by simp [hcneg]
+      rw [hre, him]
+      ring_nf
+    rw [hnorm] at hcon
+    have h2 : (5/2:ℝ) < Real.sqrt (1 + T ^ 2) := by
+      rw [show (5/2:ℝ) = Real.sqrt ((5/2)^2) by rw [Real.sqrt_sq (by norm_num)]]
+      apply Real.sqrt_lt_sqrt (by norm_num) (by nlinarith)
+    rw [hR] at hcon
+    linarith
+  have hana_pos : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall cpos R) := by
+    intro z hz
+    have hz1 : z ≠ 1 := by
+      intro h
+      apply hcne_pos
+      rwa [← h]
+    exact analyticOn_riemannZeta z (by simpa using hz1)
+  have hana_neg : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall cneg R) := by
+    intro z hz
+    have hz1 : z ≠ 1 := by
+      intro h
+      apply hcne_neg
+      rwa [← h]
+    exact analyticOn_riemannZeta z (by simpa using hz1)
+  have hmero_pos := hana_pos.meromorphicOn
+  have hmero_neg := hana_neg.meromorphicOn
+  have hconj_mem : ∀ u : ℂ, u ∈ Metric.closedBall cneg R ↔
+      (starRingEnd ℂ) u ∈ Metric.closedBall cpos R := by
+    intro u
+    have hnorm : ‖(starRingEnd ℂ) u - cpos‖ = ‖u - cneg‖ := by
+      have hcconj : starRingEnd ℂ cneg = cpos := by
+        apply Complex.ext <;> simp [hcpos, hcneg]
+      have hconj : starRingEnd ℂ (u - cneg) = (starRingEnd ℂ) u - cpos := by
+        rw [map_sub, hcconj]
+      calc ‖(starRingEnd ℂ) u - cpos‖ = ‖starRingEnd ℂ (u - cneg)‖ := by rw [hconj]
+        _ = ‖u - cneg‖ := norm_star _
+    simp only [Metric.mem_closedBall, dist_eq_norm]
+    rw [← hnorm]
+  have hcneg_im : cneg = starRingEnd ℂ cpos := by
+    apply Complex.ext <;> simp [hcpos, hcneg]
+  have hpoint : ∀ u : ℂ,
+      MeromorphicOn.divisor riemannZeta (Metric.closedBall cneg R) u =
+        MeromorphicOn.divisor riemannZeta (Metric.closedBall cpos R)
+          (starRingEnd ℂ u) := by
+    intro u
+    by_cases hu : u ∈ Metric.closedBall cneg R
+    · have hcu : starRingEnd ℂ u ∈ Metric.closedBall cpos R := (hconj_mem u).mp hu
+      have hune : u ≠ 1 := fun h => hcne_neg (h ▸ hu)
+      have hcne : (starRingEnd ℂ) u ≠ 1 := by
+        intro h
+        apply hune
+        have := congrArg (starRingEnd ℂ) h
+        simpa [Complex.conj_conj] using this
+      rw [MeromorphicOn.divisor_apply hmero_neg hu,
+        MeromorphicOn.divisor_apply hmero_pos hcu,
+        (hana_neg u hu).meromorphicOrderAt_eq,
+        (hana_pos (starRingEnd ℂ u) hcu).meromorphicOrderAt_eq,
+        analyticOrderAt_riemannZeta_conj_eq hune]
+    · have hcu : starRingEnd ℂ u ∉ Metric.closedBall cpos R := by
+        intro h; exact hu ((hconj_mem u).mpr h)
+      rw [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu,
+        Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hcu]
+  have hsumEq : (∑ᶠ u, MeromorphicOn.divisor riemannZeta (Metric.closedBall cneg R) u) =
+      ∑ᶠ u, MeromorphicOn.divisor riemannZeta (Metric.closedBall cpos R) u := by
+    rw [finsum_congr hpoint]
+    exact finsum_comp (starRingEnd ℂ)
+      (Function.Involutive.bijective (fun u => by simp))
+  rw [hsumEq]
+  simpa [hcpos, hR] using hK' T hT
+
+set_option maxHeartbeats 2000000 in
+/-- Zero indices (with multiplicity) whose values lie in an analytic disc are
+    bounded by the divisor sum of `ζ` over that disc. -/
+private theorem card_zeroIndex_le_divisor_sum {c : ℂ} {R : ℝ} (hR : 0 < R)
+    (hc1 : (1 : ℂ) ∉ Metric.closedBall c R)
+    (hana : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall c R))
+    (S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)))
+    (hS : ∀ p ∈ S, divisorZeroIndex₀_val p ∈ Metric.closedBall c R) :
+    (S.card : ℝ) ≤
+      ((∑ᶠ u, MeromorphicOn.divisor riemannZeta (Metric.closedBall c R) u : ℤ) : ℝ) := by
+  have hmero : MeromorphicOn riemannZeta (Metric.closedBall c R) := hana.meromorphicOn
+  set D : Function.locallyFinsuppWithin (Metric.closedBall c R) ℤ :=
+    MeromorphicOn.divisor riemannZeta (Metric.closedBall c R) with hD
+  have hfin : D.support.Finite := D.finiteSupport (isCompact_closedBall c R)
+  have hDnn : ∀ u, 0 ≤ D u := by
+    intro u
+    by_cases hu : u ∈ Metric.closedBall c R
+    · rw [hD]
+      beta_reduce
+      rw [MeromorphicOn.divisor_apply hmero hu, WithTop.untop₀_nonneg]
+      exact (hana u hu).meromorphicOrderAt_nonneg
+    · rw [hD]
+      beta_reduce
+      rw [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu]
+  let T : Finset ℂ := S.image divisorZeroIndex₀_val
+  have hmaps : Set.MapsTo divisorZeroIndex₀_val ↑S ↑T :=
+    fun p hp => Finset.mem_image_of_mem _ hp
+  have hcard_fib : S.card = ∑ ρ ∈ T, (S.filter (fun p => divisorZeroIndex₀_val p = ρ)).card :=
+    Finset.card_eq_sum_card_fiberwise hmaps
+  have hterm_le : ∀ ρ ∈ T,
+      ((S.filter (fun p => divisorZeroIndex₀_val p = ρ)).card : ℝ) ≤ (D ρ : ℝ) := by
+    intro ρ hρT
+    obtain ⟨p0, hp0S, hp0val⟩ := Finset.mem_image.mp hρT
+    have hρball : ρ ∈ Metric.closedBall c R := by
+      rw [← hp0val]
+      exact hS p0 hp0S
+    have hnt : FortyTwoI.Analytic.NontrivialZero ρ := by
+      rw [← hp0val]
+      exact divisorZeroIndex₀_riemannXi_val_nontrivialZero p0
+    have hordXi := analyticOrderNatAt_riemannXi_eq_riemannZeta_of_nontrivialZero hnt
+    obtain ⟨hζ, hne1, hre1, hre2⟩ := hnt
+    have hρ0 : ρ ≠ 0 := by
+      intro h0
+      rw [h0] at hre1
+      simp at hre1
+    -- the full fiber over ρ has cardinal equal to the analytic order
+    have hfiber_card : (divisorZeroIndex₀_fiberFinset (f := riemannXi) ρ).card =
+        analyticOrderNatAt riemannXi ρ :=
+      divisorZeroIndex₀_fiberFinset_card_eq_analyticOrderNatAt differentiable_riemannXi hρ0
+    have hsubset_fib : S.filter (fun p => divisorZeroIndex₀_val p = ρ) ⊆
+        divisorZeroIndex₀_fiberFinset (f := riemannXi) ρ := by
+      intro p hp
+      rw [Finset.mem_filter] at hp
+      rw [mem_divisorZeroIndex₀_fiberFinset]
+      exact hp.2
+    have hleNat : (S.filter (fun p => divisorZeroIndex₀_val p = ρ)).card ≤
+        analyticOrderNatAt riemannZeta ρ := by
+      calc (S.filter (fun p => divisorZeroIndex₀_val p = ρ)).card
+          ≤ (divisorZeroIndex₀_fiberFinset (f := riemannXi) ρ).card :=
+            Finset.card_le_card hsubset_fib
+        _ = analyticOrderNatAt riemannXi ρ := hfiber_card
+        _ = analyticOrderNatAt riemannZeta ρ := hordXi
+    have htop : analyticOrderAt riemannZeta ρ ≠ ⊤ := by
+      intro h
+      rw [analyticOrderAt_eq_top] at h
+      exact false_of_frequently_zero hne1 (h.filter_mono nhdsWithin_le_nhds).frequently
+    have hDord : D ρ = (analyticOrderNatAt riemannZeta ρ : ℤ) := by
+      rw [hD]
+      beta_reduce
+      rw [MeromorphicOn.divisor_apply hmero hρball]
+      rw [(hana ρ hρball).meromorphicOrderAt_eq]
+      rw [← Nat.cast_analyticOrderNatAt htop]
+      simp [ENat.map_natCast]
+    rw [hDord]
+    exact_mod_cast hleNat
+  have hcardR : (S.card : ℝ) = ∑ ρ ∈ T, ((S.filter
+      (fun p => divisorZeroIndex₀_val p = ρ)).card : ℝ) := by
+    rw [hcard_fib]
+    push_cast
+    rfl
+  have hsum_le := Finset.sum_le_sum hterm_le
+  rw [hcardR]
+  have hTsub : T ⊆ hfin.toFinset := by
+    intro ρ hρT
+    rw [Set.Finite.mem_toFinset]
+    obtain ⟨p0, hp0S, hp0val⟩ := Finset.mem_image.mp hρT
+    have hρball : ρ ∈ Metric.closedBall c R := by
+      rw [← hp0val]
+      exact hS p0 hp0S
+    have hζ0 : riemannZeta ρ = 0 := by
+      rw [← hp0val]
+      exact (divisorZeroIndex₀_riemannXi_val_nontrivialZero p0).1
+    have hone : (1:ℤ) ≤ D ρ := by
+      rw [hD]
+      beta_reduce
+      exact one_le_divisor_closedBall hR hc1 hρball hζ0
+    exact Function.mem_support.mpr (ne_of_gt (lt_of_lt_of_le zero_lt_one hone))
+  have hsum_support : ∑ ρ ∈ T, (D ρ : ℝ) ≤ ∑ ρ ∈ hfin.toFinset, (D ρ : ℝ) :=
+    Finset.sum_le_sum_of_subset_of_nonneg hTsub (fun u _ _ => by
+      exact_mod_cast hDnn u)
+  calc (∑ ρ ∈ T, ((S.filter
+        (fun p => divisorZeroIndex₀_val p = ρ)).card : ℝ))
+      ≤ ∑ ρ ∈ T, (D ρ : ℝ) := hsum_le
+    _ ≤ ∑ ρ ∈ hfin.toFinset, (D ρ : ℝ) := hsum_support
+    _ = ((∑ ρ ∈ hfin.toFinset, D ρ : ℤ) : ℝ) := by
+        push_cast
+        ring
+    _ = ((∑ᶠ u, D u : ℤ) : ℝ) := by
+        rw [finsum_eq_sum_of_support_subset (f := D) (by rw [hfin.coe_toFinset])]
+    _ = ((∑ᶠ u, MeromorphicOn.divisor riemannZeta (Metric.closedBall c R) u : ℤ) : ℝ) := by
+        simp [hD]
+
+set_option maxHeartbeats 2000000 in
+/-- A finite set of zero indices lying in the radius-`5/2` disc at `2 + T i`
+    has `O(log T)` elements, counted with multiplicity. -/
+private theorem zeroIndex_card_le_of_ball_pos :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T →
+      ∀ S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)),
+        (∀ p ∈ S, divisorZeroIndex₀_val p ∈
+          Metric.closedBall (2 + T * Complex.I) (5/2)) →
+        (S.card : ℝ) ≤ K * (Real.log T + 1) := by
+  obtain ⟨K, hK, hK'⟩ := exists_local_zero_count
+  refine ⟨K, hK, fun T hT S hS => ?_⟩
+  set c : ℂ := 2 + T * Complex.I with hc
+  set R : ℝ := 5/2 with hR
+  have hR0 : (0:ℝ) < R := by rw [hR]; norm_num
+  have hc1 : (1:ℂ) ∉ Metric.closedBall c R := by
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    intro hcon
+    have hnorm : ‖(1:ℂ) - c‖ = Real.sqrt (1 + T ^ 2) := by
+      rw [Complex.norm_eq_sqrt_sq_add_sq]
+      have hre : (1 - c).re = -1 := by simp [hc]; norm_num
+      have him : (1 - c).im = -T := by simp [hc]
+      rw [hre, him]
+      ring_nf
+    rw [hnorm] at hcon
+    have h2 : (5/2:ℝ) < Real.sqrt (1 + T ^ 2) := by
+      rw [show (5/2:ℝ) = Real.sqrt ((5/2)^2) by rw [Real.sqrt_sq (by norm_num)]]
+      apply Real.sqrt_lt_sqrt (by norm_num) (by nlinarith)
+    rw [hR] at hcon
+    linarith
+  have hana : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall c R) := by
+    intro z hz
+    have hz1 : z ≠ 1 := by
+      intro h
+      apply hc1
+      rwa [← h]
+    exact analyticOn_riemannZeta z (by simpa using hz1)
+  refine (card_zeroIndex_le_divisor_sum hR0 hc1 hana S (by simpa [hc, hR] using hS)).trans ?_
+  have := hK' T hT
+  simpa [hc, hR] using this
+
+set_option maxHeartbeats 2000000 in
+/-- The local zero-index count at a negative height `2 - T i`. -/
+private theorem zeroIndex_card_le_of_ball_neg :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 5 ≤ T →
+      ∀ S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)),
+        (∀ p ∈ S, divisorZeroIndex₀_val p ∈
+          Metric.closedBall (2 - T * Complex.I) (5/2)) →
+        (S.card : ℝ) ≤ K * (Real.log T + 1) := by
+  obtain ⟨K, hK, hK'⟩ := exists_local_zero_count_neg
+  refine ⟨K, hK, fun T hT S hS => ?_⟩
+  set c : ℂ := 2 - T * Complex.I with hc
+  set R : ℝ := 5/2 with hR
+  have hR0 : (0:ℝ) < R := by rw [hR]; norm_num
+  have hc1 : (1:ℂ) ∉ Metric.closedBall c R := by
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    intro hcon
+    have hnorm : ‖(1:ℂ) - c‖ = Real.sqrt (1 + T ^ 2) := by
+      rw [Complex.norm_eq_sqrt_sq_add_sq]
+      have hre : (1 - c).re = -1 := by simp [hc]; norm_num
+      have him : (1 - c).im = T := by simp [hc]
+      rw [hre, him]
+      ring_nf
+    rw [hnorm] at hcon
+    have h2 : (5/2:ℝ) < Real.sqrt (1 + T ^ 2) := by
+      rw [show (5/2:ℝ) = Real.sqrt ((5/2)^2) by rw [Real.sqrt_sq (by norm_num)]]
+      apply Real.sqrt_lt_sqrt (by norm_num) (by nlinarith)
+    rw [hR] at hcon
+    linarith
+  have hana : AnalyticOnNhd ℂ riemannZeta (Metric.closedBall c R) := by
+    intro z hz
+    have hz1 : z ≠ 1 := by
+      intro h
+      apply hc1
+      rwa [← h]
+    exact analyticOn_riemannZeta z (by simpa using hz1)
+  refine (card_zeroIndex_le_divisor_sum hR0 hc1 hana S (by simpa [hc, hR] using hS)).trans ?_
+  have := hK' T hT
+  simpa [hc, hR] using this
+
+set_option maxHeartbeats 4000000 in
+/-- **The zero-index oscillator bound under zero wobble.** For zero indices with
+    `5 ≤ |Im ρ| ≤ R`, the sum `Σ x^ρ/ρ` is `O(√x (log R)²)` when every zero has
+    zero wobble. Multiplicities are counted through the local divisor bound. -/
+private theorem norm_sum_zeroIndex_oscillator_le_of_abs_im_bounds :
+    ∃ K : ℝ, 0 < K ∧ ∀ (R x : ℝ), 5 ≤ R → 1 ≤ x →
+      (∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s → Wobble s = 0) →
+      ∀ S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)),
+        (∀ p ∈ S, 5 ≤ |(divisorZeroIndex₀_val p).im| ∧
+          |(divisorZeroIndex₀_val p).im| ≤ R) →
+        ‖∑ p ∈ S,
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ ≤
+          K * Real.sqrt x * (Real.log R + 1) ^ 2 := by
+  obtain ⟨Kp, hKp, hKp'⟩ := zeroIndex_card_le_of_ball_pos
+  obtain ⟨Kn, hKn, hKn'⟩ := zeroIndex_card_le_of_ball_neg
+  set Kc : ℝ := max Kp Kn with hKc
+  have hKc0 : 0 < Kc := lt_max_of_lt_left hKp
+  refine ⟨4 * Kc, by positivity, fun R x hR hx hzero S hS => ?_⟩
+  have hx0 : (0:ℝ) < x := by linarith
+  have hR0 : (0:ℝ) < R := by linarith
+  let g : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) → ℕ :=
+    fun p => ⌊|(divisorZeroIndex₀_val p).im|⌋₊
+  -- block estimate at height k
+  have hblock : ∀ k ∈ S.image g,
+      ‖∑ p ∈ S.filter (fun p => g p = k),
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ ≤
+        2 * Kc * (Real.log (k : ℝ) + 1) * Real.sqrt x / (k : ℝ) := by
+    intro k hk
+    obtain ⟨p₀, hp₀S, hp₀k⟩ := Finset.mem_image.mp hk
+    have hk5 : 5 ≤ k := by
+      rw [← hp₀k]
+      have h5 := (hS p₀ hp₀S).1
+      exact Nat.le_floor (by exact_mod_cast h5)
+    have hk0 : (0:ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+    have hk5R : (5:ℝ) ≤ (k:ℝ) := by exact_mod_cast hk5
+    let Sk := S.filter (fun p => g p = k)
+    let Skp := Sk.filter (fun p => 0 ≤ (divisorZeroIndex₀_val p).im)
+    let Skn := Sk.filter (fun p => ¬ 0 ≤ (divisorZeroIndex₀_val p).im)
+    have hSkcard : Sk = Skp ∪ Skn := by
+      ext p
+      simp only [Skp, Skn, Finset.mem_union, Finset.mem_filter]
+      tauto
+    have hSkdisj : Disjoint Skp Skn := by
+      apply Finset.disjoint_left.mpr
+      intro p hp1 hp2
+      rw [Finset.mem_filter] at hp1 hp2
+      linarith [hp1.2, hp2.2]
+    have hcard_split : (Sk.card : ℝ) = (Skp.card : ℝ) + (Skn.card : ℝ) := by
+      rw [hSkcard, Finset.card_union_of_disjoint hSkdisj]
+      norm_num
+    -- count the upper half of the block in the ball at `2 + k i`
+    have hSkp_ball : ∀ p ∈ Skp, divisorZeroIndex₀_val p ∈
+        Metric.closedBall (2 + (k : ℝ) * Complex.I) (5/2) := by
+      intro p hp
+      simp only [Skp, Sk, Finset.mem_filter] at hp
+      obtain ⟨⟨hpS, hpk⟩, hpim⟩ := hp
+      have hnt := divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+      obtain ⟨-, -, hre1, hre2⟩ := hnt
+      have him_ge : (k:ℝ) ≤ (divisorZeroIndex₀_val p).im := by
+        rw [← hpk]
+        have hpos : |(divisorZeroIndex₀_val p).im| = (divisorZeroIndex₀_val p).im :=
+          abs_of_nonneg hpim
+        rw [← hpos]
+        exact Nat.floor_le (abs_nonneg _)
+      have him_lt : (divisorZeroIndex₀_val p).im < (k:ℝ) + 1 := by
+        rw [← hpk]
+        have hpos : |(divisorZeroIndex₀_val p).im| = (divisorZeroIndex₀_val p).im :=
+          abs_of_nonneg hpim
+        rw [← hpos]
+        exact Nat.lt_floor_add_one _
+      rw [Metric.mem_closedBall, dist_eq_norm, Complex.norm_eq_sqrt_sq_add_sq,
+        Real.sqrt_le_iff]
+      refine ⟨by norm_num, ?_⟩
+      have hre : ((divisorZeroIndex₀_val p) - (2 + (k:ℝ)*Complex.I)).re =
+          (divisorZeroIndex₀_val p).re - 2 := by simp
+      have him : ((divisorZeroIndex₀_val p) - (2 + (k:ℝ)*Complex.I)).im =
+          (divisorZeroIndex₀_val p).im - (k:ℝ) := by simp
+      rw [hre, him]
+      have hre_sq : ((divisorZeroIndex₀_val p).re - 2) ^ 2 ≤ 4 := by nlinarith
+      have him_sq : ((divisorZeroIndex₀_val p).im - (k:ℝ)) ^ 2 ≤ 1 := by
+        have hd0 : 0 ≤ (divisorZeroIndex₀_val p).im - (k:ℝ) := by linarith
+        have hd1 : (divisorZeroIndex₀_val p).im - (k:ℝ) ≤ 1 := by linarith
+        have hmul : ((divisorZeroIndex₀_val p).im - (k:ℝ)) *
+            ((divisorZeroIndex₀_val p).im - (k:ℝ)) ≤
+            1 * ((divisorZeroIndex₀_val p).im - (k:ℝ)) :=
+          mul_le_mul_of_nonneg_right hd1 hd0
+        nlinarith [hmul]
+
+      nlinarith
+    have hcardp : (Skp.card : ℝ) ≤ Kc * (Real.log (k:ℝ) + 1) := by
+      have h1 := hKp' (k:ℝ) hk5R Skp hSkp_ball
+      have h2 : Kp ≤ Kc := le_max_left _ _
+      have hlogk : (0:ℝ) ≤ Real.log (k:ℝ) + 1 := by
+        have : (1:ℝ) ≤ (k:ℝ) := by exact_mod_cast (by omega : 1 ≤ k)
+        linarith [Real.log_nonneg this]
+      exact h1.trans (mul_le_mul_of_nonneg_right h2 hlogk)
+    -- count the lower half in the ball at `2 - k i`
+    have hSkn_ball : ∀ p ∈ Skn, divisorZeroIndex₀_val p ∈
+        Metric.closedBall (2 - (k : ℝ) * Complex.I) (5/2) := by
+      intro p hp
+      simp only [Skn, Sk, Finset.mem_filter] at hp
+      obtain ⟨⟨hpS, hpk⟩, hpim⟩ := hp
+      have hpimneg : (divisorZeroIndex₀_val p).im < 0 := lt_of_not_ge hpim
+      have hnt := divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+      obtain ⟨-, -, hre1, hre2⟩ := hnt
+      have habs_pos : |(divisorZeroIndex₀_val p).im| = -(divisorZeroIndex₀_val p).im :=
+        abs_of_neg hpimneg
+      have hfloor_le : ((g p : ℕ) : ℝ) ≤ |(divisorZeroIndex₀_val p).im| := by
+        have := Nat.floor_le (abs_nonneg (divisorZeroIndex₀_val p).im)
+        simpa [g] using this
+      have hfloor_lt : |(divisorZeroIndex₀_val p).im| < ((g p : ℕ) : ℝ) + 1 := by
+        have := Nat.lt_floor_add_one |(divisorZeroIndex₀_val p).im|
+        simpa [g] using this
+      have him_ge : (k:ℝ) ≤ -(divisorZeroIndex₀_val p).im := by
+        have hk_le_abs : (k:ℝ) ≤ |(divisorZeroIndex₀_val p).im| := by
+          simpa [hpk] using hfloor_le
+        linarith [habs_pos]
+      have him_lt : -(divisorZeroIndex₀_val p).im < (k:ℝ) + 1 := by
+        have hk_lt_abs : |(divisorZeroIndex₀_val p).im| < (k:ℝ) + 1 := by
+          simpa [hpk] using hfloor_lt
+        linarith [habs_pos]
+      rw [Metric.mem_closedBall, dist_eq_norm, Complex.norm_eq_sqrt_sq_add_sq,
+        Real.sqrt_le_iff]
+      refine ⟨by norm_num, ?_⟩
+      have hre : ((divisorZeroIndex₀_val p) - (2 - (k:ℝ)*Complex.I)).re =
+          (divisorZeroIndex₀_val p).re - 2 := by simp
+      have him : ((divisorZeroIndex₀_val p) - (2 - (k:ℝ)*Complex.I)).im =
+          (divisorZeroIndex₀_val p).im + (k:ℝ) := by simp
+      rw [hre, him]
+      have hre_sq : ((divisorZeroIndex₀_val p).re - 2) ^ 2 ≤ 4 := by nlinarith
+      have him_sq : ((divisorZeroIndex₀_val p).im + (k:ℝ)) ^ 2 ≤ 1 := by
+        have hd0 : 0 ≤ -((divisorZeroIndex₀_val p).im + (k:ℝ)) := by linarith
+        have hd1 : -((divisorZeroIndex₀_val p).im + (k:ℝ)) ≤ 1 := by linarith
+        have hmul : (-((divisorZeroIndex₀_val p).im + (k:ℝ))) *
+            (-((divisorZeroIndex₀_val p).im + (k:ℝ))) ≤
+            1 * (-((divisorZeroIndex₀_val p).im + (k:ℝ))) :=
+          mul_le_mul_of_nonneg_right hd1 hd0
+        nlinarith [hmul]
+      nlinarith
+    have hcardn : (Skn.card : ℝ) ≤ Kc * (Real.log (k:ℝ) + 1) := by
+      have h1 := hKn' (k:ℝ) hk5R Skn hSkn_ball
+      have h2 : Kn ≤ Kc := le_max_right _ _
+      have hlogk : (0:ℝ) ≤ Real.log (k:ℝ) + 1 := by
+        have : (1:ℝ) ≤ (k:ℝ) := by exact_mod_cast (by omega : 1 ≤ k)
+        linarith [Real.log_nonneg this]
+      exact h1.trans (mul_le_mul_of_nonneg_right h2 hlogk)
+    have hSkcard_le : (Sk.card : ℝ) ≤ 2 * Kc * (Real.log (k:ℝ) + 1) := by
+      rw [hcard_split]
+      linarith
+    -- each term in the block is at most `√x / k`
+    have hterm : ∀ p ∈ Sk,
+        ‖(x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ ≤
+          Real.sqrt x / (k:ℝ) := by
+      intro p hp
+      simp only [Sk, Finset.mem_filter] at hp
+      obtain ⟨hpS, hpk⟩ := hp
+      have hnt := divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+      have hre : (divisorZeroIndex₀_val p).re = 1/2 :=
+        (FortyTwoI.ConjugateWaveClosure.wobble_eq_zero_iff _).mp (hzero _ hnt)
+      have hnormρ : (k:ℝ) ≤ ‖divisorZeroIndex₀_val p‖ := by
+        have habs_im : |(divisorZeroIndex₀_val p).im| ≤
+            ‖divisorZeroIndex₀_val p‖ := Complex.abs_im_le_norm _
+        have him_ge : (k:ℝ) ≤ |(divisorZeroIndex₀_val p).im| := by
+          rw [← hpk]
+          exact Nat.floor_le (abs_nonneg _)
+        linarith
+      have hnormρ0 : 0 < ‖divisorZeroIndex₀_val p‖ := by linarith
+      rw [norm_div, Complex.norm_cpow_eq_rpow_re_of_pos hx0, hre]
+      have hsqrt : x ^ (1/2 : ℝ) = Real.sqrt x := (Real.sqrt_eq_rpow x).symm
+      rw [hsqrt]
+      exact div_le_div_of_nonneg_left (Real.sqrt_nonneg x) hk0 hnormρ
+    calc ‖∑ p ∈ Sk, (x : ℂ) ^ (divisorZeroIndex₀_val p) /
+            (divisorZeroIndex₀_val p)‖
+        ≤ ∑ p ∈ Sk, ‖(x : ℂ) ^ (divisorZeroIndex₀_val p) /
+            (divisorZeroIndex₀_val p)‖ := norm_sum_le _ _
+      _ ≤ ∑ p ∈ Sk, Real.sqrt x / (k:ℝ) := Finset.sum_le_sum hterm
+      _ = (Sk.card : ℝ) * (Real.sqrt x / (k:ℝ)) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (2 * Kc * (Real.log (k:ℝ) + 1)) * (Real.sqrt x / (k:ℝ)) := by
+          apply mul_le_mul_of_nonneg_right hSkcard_le
+          positivity
+      _ = 2 * Kc * (Real.log (k:ℝ) + 1) * Real.sqrt x / (k:ℝ) := by ring
+  have hsplit : (∑ p ∈ S,
+      (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)) =
+      ∑ k ∈ S.image g,
+        ∑ p ∈ S.filter (fun p => g p = k),
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p) :=
+    (Finset.sum_fiberwise_of_maps_to (fun p hp => Finset.mem_image_of_mem g hp) _).symm
+  have hk_le : ∀ k ∈ S.image g, k ≤ ⌊R⌋₊ := by
+    intro k hk
+    obtain ⟨p, hpS, rfl⟩ := Finset.mem_image.mp hk
+    have := (hS p hpS).2
+    exact Nat.floor_mono this
+  have hk_ge : ∀ k ∈ S.image g, 1 ≤ k := by
+    intro k hk
+    obtain ⟨p, hpS, rfl⟩ := Finset.mem_image.mp hk
+    have h5 := (hS p hpS).1
+    exact le_trans (by norm_num : 1 ≤ 5) (Nat.le_floor (by exact_mod_cast h5))
+  have hharm : ∑ k ∈ S.image g, ((k:ℝ))⁻¹ ≤ ((harmonic ⌊R⌋₊ : ℚ) : ℝ) := by
+    rw [show ((harmonic ⌊R⌋₊ : ℚ) : ℝ) =
+        ∑ i ∈ Finset.Icc 1 ⌊R⌋₊, ((i:ℝ))⁻¹ by
+      rw [harmonic_eq_sum_Icc]
+      push_cast
+      rfl]
+    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun k _ _ => by positivity)
+    intro k hk
+    rw [Finset.mem_Icc]
+    exact ⟨hk_ge k hk, hk_le k hk⟩
+  have hharm_le : ((harmonic ⌊R⌋₊ : ℚ) : ℝ) ≤ 1 + Real.log R :=
+    harmonic_floor_le_one_add_log R (by linarith)
+  have hlog_le : ∀ k ∈ S.image g, Real.log (k:ℝ) + 1 ≤ Real.log R + 1 := by
+    intro k hk
+    have hk1 : (1:ℝ) ≤ (k:ℝ) := by exact_mod_cast hk_ge k hk
+    have hkR : (k:ℝ) ≤ R := by
+      have h1 : (k:ℝ) ≤ (⌊R⌋₊ : ℝ) := by exact_mod_cast hk_le k hk
+      exact h1.trans (Nat.floor_le (by linarith))
+    have hlogk := Real.log_le_log (by linarith) hkR
+    linarith
+  calc ‖∑ p ∈ S,
+        (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖
+      = ‖∑ k ∈ S.image g,
+          ∑ p ∈ S.filter (fun p => g p = k),
+            (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ := by
+        rw [hsplit]
+    _ ≤ ∑ k ∈ S.image g,
+          ‖∑ p ∈ S.filter (fun p => g p = k),
+            (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ k ∈ S.image g,
+          2 * Kc * (Real.log (k:ℝ) + 1) * Real.sqrt x / (k:ℝ) :=
+        Finset.sum_le_sum hblock
+    _ = ∑ k ∈ S.image g,
+          (2 * Kc * Real.sqrt x) * ((Real.log (k:ℝ) + 1) * ((k:ℝ))⁻¹) := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        rw [div_eq_mul_inv]
+        ring
+    _ ≤ ∑ k ∈ S.image g,
+          (2 * Kc * Real.sqrt x) * ((Real.log R + 1) * ((k:ℝ))⁻¹) := by
+        apply Finset.sum_le_sum
+        intro k hk
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right (hlog_le k hk) (by positivity))
+          (by positivity)
+    _ = 2 * Kc * Real.sqrt x * (Real.log R + 1) *
+          ∑ k ∈ S.image g, ((k:ℝ))⁻¹ := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro k hk
+        ring
+    _ ≤ 2 * Kc * Real.sqrt x * (Real.log R + 1) * (1 + Real.log R) := by
+        have hlogR : (0:ℝ) ≤ Real.log R := Real.log_nonneg (by linarith)
+        have hsqrt : (0:ℝ) ≤ Real.sqrt x := Real.sqrt_nonneg x
+        apply mul_le_mul_of_nonneg_left (hharm.trans hharm_le)
+        positivity
+    _ = 2 * Kc * Real.sqrt x * (Real.log R + 1) * (Real.log R + 1) := by ring
+    _ ≤ 4 * Kc * Real.sqrt x * (Real.log R + 1) ^ 2 := by
+        have hlogR : (0:ℝ) ≤ Real.log R := Real.log_nonneg (by linarith)
+        have hsqrt : (0:ℝ) ≤ Real.sqrt x := Real.sqrt_nonneg x
+        have hmono : (0:ℝ) ≤ 2 * Kc * Real.sqrt x * (Real.log R + 1) ^ 2 := by
+          positivity
+        nlinarith [hmono]
+
+set_option maxHeartbeats 2000000 in
+/-- Finite low-height contribution under zero wobble: all zero indices with
+    `|Im ρ| < 5` lie in one fixed finite set, so their contribution is
+    `O(√x)` with an absolute constant. -/
+private theorem norm_sum_zeroIndex_low_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 1 ≤ x →
+      (∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s → Wobble s = 0) →
+      ∀ S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)),
+        (∀ p ∈ S, |(divisorZeroIndex₀_val p).im| < 5) →
+        ‖∑ p ∈ S,
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ ≤
+          C * Real.sqrt x := by
+  set z : ℂ := -1 - 5 * Complex.I with hz
+  set w : ℂ := 2 + 5 * Complex.I with hw
+  let Slow := rectanglePerronZ z w
+  let Clow : ℝ := ∑ p ∈ Slow, (1:ℝ) / ‖divisorZeroIndex₀_val p‖
+  have hClow : 0 ≤ Clow := Finset.sum_nonneg (fun p hp => by positivity)
+  refine ⟨Clow, hClow, fun x hx hzero S hS => ?_⟩
+  have hx0 : (0:ℝ) < x := by linarith
+  have hSsub : S ⊆ Slow := by
+    intro p hp
+    have hnt := divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+    obtain ⟨-, -, hre1, hre2⟩ := hnt
+    have him := hS p hp
+    have hmem : divisorZeroIndex₀_val p ∈ Complex.Rectangle z w := by
+      have hre : (divisorZeroIndex₀_val p).re ∈ Set.Icc (-1 : ℝ) 2 := by
+        constructor <;> linarith
+      have him' : (divisorZeroIndex₀_val p).im ∈ Set.Icc (-5 : ℝ) 5 := by
+        have := abs_lt.mp him
+        constructor <;> linarith
+      rw [Complex.Rectangle, Complex.mem_reProdIm]
+      constructor
+      · have hzre : z.re = -1 := by simp [z]
+        have hwre : w.re = 2 := by simp [w]
+        rw [hzre, hwre, Set.uIcc_of_le (by norm_num)]
+        exact hre
+      · have hzim : z.im = -5 := by simp [z]
+        have hwim : w.im = 5 := by simp [w]
+        rw [hzim, hwim, Set.uIcc_of_le (by norm_num)]
+        exact him'
+
+    exact (mem_rectanglePerronZ).mpr hmem
+  have hterm : ∀ p ∈ S,
+      ‖(x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ =
+        Real.sqrt x * (1 / ‖divisorZeroIndex₀_val p‖) := by
+    intro p hp
+    have hnt := divisorZeroIndex₀_riemannXi_val_nontrivialZero p
+    have hre : (divisorZeroIndex₀_val p).re = 1/2 :=
+      (FortyTwoI.ConjugateWaveClosure.wobble_eq_zero_iff _).mp (hzero _ hnt)
+    rw [norm_div, Complex.norm_cpow_eq_rpow_re_of_pos hx0, hre]
+    have hsqrt : x ^ (1/2 : ℝ) = Real.sqrt x := (Real.sqrt_eq_rpow x).symm
+    rw [hsqrt, div_eq_mul_inv, one_div]
+  calc ‖∑ p ∈ S,
+        (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖
+      ≤ ∑ p ∈ S,
+          ‖(x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ :=
+        norm_sum_le _ _
+    _ = ∑ p ∈ S, Real.sqrt x * (1 / ‖divisorZeroIndex₀_val p‖) :=
+        Finset.sum_congr rfl hterm
+    _ ≤ ∑ p ∈ Slow, Real.sqrt x * (1 / ‖divisorZeroIndex₀_val p‖) := by
+        apply Finset.sum_le_sum_of_subset_of_nonneg hSsub
+        intro p hp hnot
+        have hsqrt : (0:ℝ) ≤ Real.sqrt x := Real.sqrt_nonneg x
+        positivity
+    _ = Real.sqrt x * Clow := by
+        rw [Finset.mul_sum]
+    _ = Clow * Real.sqrt x := by ring
+
+set_option maxHeartbeats 3000000 in
+/-- **The truncated zero sum is von Koch sized under zero wobble.** Splitting
+    the zero-index sum at `|Im ρ| < 5`, the low part is an absolute multiple of
+    `√x`, and the high part is controlled by the zero-index oscillator bound
+    summed over unit windows (`O(√x log²T)`). The constant term contributes at
+    most the same order. -/
+theorem perronZeroSum_bound :
+    ∃ C : ℝ, 0 < C ∧ ∀ x T : ℝ, 1 ≤ x → 1 ≤ T → T ≤ x →
+      (∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s → Wobble s = 0) →
+      |perronZeroSum x T| ≤ C * Real.sqrt x * (Real.log T) ^ 2 := by
+  obtain ⟨Khi, hKhi, hKhi'⟩ := norm_sum_zeroIndex_oscillator_le_of_abs_im_bounds
+  obtain ⟨Clo, hClo, hClo'⟩ := norm_sum_zeroIndex_low_le
+  set C : ℝ := 9 * Khi + Clo + |(perronCoeff 0).re| with hC
+  have hCpos : 0 < C := by positivity
+  refine ⟨C, hCpos, fun x T hx1 hT1 hTx hzero => ?_⟩
+  by_cases h20 : 20 ≤ T
+  · have hx20 : (20:ℝ) ≤ x := le_trans h20 hTx
+    have hx0 : (0:ℝ) < x := by linarith
+    have hT0 : (0:ℝ) < T := by linarith
+    have hlogT1 : 1 ≤ Real.log T := by
+      have heT : Real.exp 1 ≤ T := by
+        calc Real.exp 1 ≤ 3 := le_of_lt Real.exp_one_lt_three
+          _ ≤ T := by norm_num; linarith
+      have := Real.log_le_log (Real.exp_pos 1) heT
+      rwa [Real.log_exp] at this
+    have hlogT_nonneg : 0 ≤ Real.log T := by linarith
+    set t := perronGoodHeight T with htdef
+    obtain ⟨ht1, ht2, -, hseg, hsep⟩ := perronGoodHeight_spec h20
+    have ht0 : (0:ℝ) < t := by linarith
+    set z : ℂ := -1 - t * Complex.I with hz
+    set w : ℂ := 2 + t * Complex.I with hw
+    set S := rectanglePerronZ z w with hS
+    set SumZ : ℂ := ∑ p ∈ S,
+      (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)
+    have hzeroSumEq : perronZeroSum x T = SumZ.re - (perronCoeff 0).re := by
+      unfold perronZeroSum
+      rw [dif_pos h20]
+    have hSrect : ∀ p ∈ S, divisorZeroIndex₀_val p ∈ Complex.Rectangle z w :=
+      fun p hp => (mem_rectanglePerronZ).mp hp
+    let Shigh := S.filter (fun p => 5 ≤ |(divisorZeroIndex₀_val p).im|)
+    let Slow := S.filter (fun p => ¬ 5 ≤ |(divisorZeroIndex₀_val p).im|)
+    have hsplitSum : SumZ =
+        (∑ p ∈ Shigh,
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)) +
+        (∑ p ∈ Slow,
+          (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)) := by
+      have h := Finset.sum_filter_add_sum_filter_not (s := S)
+        (p := fun p => 5 ≤ |(divisorZeroIndex₀_val p).im|)
+        (f := fun p => (x : ℂ) ^ (divisorZeroIndex₀_val p) /
+          (divisorZeroIndex₀_val p))
+      simpa [SumZ, Shigh, Slow] using h.symm
+    have hhigh_cond : ∀ p ∈ Shigh, 5 ≤ |(divisorZeroIndex₀_val p).im| ∧
+        |(divisorZeroIndex₀_val p).im| ≤ T + 1 := by
+      intro p hp
+      obtain ⟨hpS, hp5⟩ := Finset.mem_filter.mp hp
+      refine ⟨hp5, ?_⟩
+      have hmem := hSrect p hpS
+      rw [Complex.Rectangle, Complex.mem_reProdIm] at hmem
+      have hzim : z.im = -t := by simp [z]
+      have hwim : w.im = t := by simp [w]
+      rw [hzim, hwim] at hmem
+      have him_mem : (divisorZeroIndex₀_val p).im ∈ Set.uIcc (-t) t := hmem.2
+      rw [Set.uIcc_of_le (by linarith : (-t:ℝ) ≤ t)] at him_mem
+      have habs_le : |(divisorZeroIndex₀_val p).im| ≤ t :=
+        abs_le.mpr ⟨by linarith [him_mem.1], by linarith [him_mem.2]⟩
+      linarith
+    have hlow_cond : ∀ p ∈ Slow, |(divisorZeroIndex₀_val p).im| < 5 := by
+      intro p hp
+      have := (Finset.mem_filter.mp hp).2
+      exact lt_of_not_ge this
+    have hHigh_norm : ‖∑ p ∈ Shigh,
+        (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ ≤
+        Khi * Real.sqrt x * (Real.log (T + 1) + 1) ^ 2 := by
+      exact hKhi' (T + 1) x (by linarith) hx1 hzero Shigh hhigh_cond
+    have hLow_norm : ‖∑ p ∈ Slow,
+        (x : ℂ) ^ (divisorZeroIndex₀_val p) / (divisorZeroIndex₀_val p)‖ ≤
+        Clo * Real.sqrt x := hClo' x hx1 hzero Slow hlow_cond
+    have hSum_norm : ‖SumZ‖ ≤
+        Khi * Real.sqrt x * (Real.log (T + 1) + 1) ^ 2 + Clo * Real.sqrt x := by
+      rw [hsplitSum]
+      calc ‖(∑ p ∈ Shigh, _) + (∑ p ∈ Slow, _)‖
+          ≤ ‖∑ p ∈ Shigh, (x : ℂ) ^ (divisorZeroIndex₀_val p) /
+              (divisorZeroIndex₀_val p)‖ +
+            ‖∑ p ∈ Slow, (x : ℂ) ^ (divisorZeroIndex₀_val p) /
+              (divisorZeroIndex₀_val p)‖ := norm_add_le _ _
+        _ ≤ Khi * Real.sqrt x * (Real.log (T + 1) + 1) ^ 2 + Clo * Real.sqrt x :=
+            add_le_add hHigh_norm hLow_norm
+    have hlog_ratio : Real.log (T + 1) + 1 ≤ 3 * Real.log T := by
+      have h1 : Real.log (T + 1) ≤ Real.log (2 * T) :=
+        Real.log_le_log (by linarith) (by linarith)
+      rw [Real.log_mul (by norm_num) hT0.ne'] at h1
+      have hlog2 : Real.log 2 ≤ 1 := by
+        have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+        linarith
+      linarith
+    have hlog_sq : (Real.log (T + 1) + 1) ^ 2 ≤ 9 * (Real.log T) ^ 2 := by
+      have hLpos : 0 ≤ Real.log (T + 1) + 1 := by
+        linarith [Real.log_nonneg (by linarith : (1:ℝ) ≤ T + 1)]
+      have hsq := mul_le_mul hlog_ratio hlog_ratio hLpos
+        (mul_nonneg (by norm_num) hlogT_nonneg)
+      nlinarith [hsq]
+    have hre_le : |SumZ.re - (perronCoeff 0).re| ≤
+        Khi * Real.sqrt x * (Real.log (T + 1) + 1) ^ 2 + Clo * Real.sqrt x +
+          |(perronCoeff 0).re| := by
+      calc |SumZ.re - (perronCoeff 0).re|
+          ≤ |SumZ.re| + |(perronCoeff 0).re| := abs_sub _ _
+        _ ≤ ‖SumZ‖ + |(perronCoeff 0).re| := by
+            have := Complex.abs_re_le_norm SumZ
+            linarith
+        _ ≤ Khi * Real.sqrt x * (Real.log (T + 1) + 1) ^ 2 +
+              Clo * Real.sqrt x + |(perronCoeff 0).re| := by
+            linarith [hSum_norm]
+    have hsqrt_ge1 : (1:ℝ) ≤ Real.sqrt x := Real.one_le_sqrt.mpr hx1
+    have hlogSq_ge1 : (1:ℝ) ≤ (Real.log T) ^ 2 := by nlinarith
+    have hbase_ge1 : (1:ℝ) ≤ Real.sqrt x * (Real.log T) ^ 2 := by
+      have hm := mul_le_mul hsqrt_ge1 hlogSq_ge1 (by norm_num) (by positivity)
+      simpa using hm
+    have hhighB : Khi * Real.sqrt x * (Real.log (T + 1) + 1) ^ 2 ≤
+        9 * Khi * Real.sqrt x * (Real.log T) ^ 2 := by
+      have hm := mul_le_mul_of_nonneg_left hlog_sq
+        (mul_nonneg hKhi.le (Real.sqrt_nonneg x))
+      calc Khi * Real.sqrt x * (Real.log (T + 1) + 1) ^ 2
+          ≤ Khi * Real.sqrt x * (9 * (Real.log T) ^ 2) := hm
+        _ = 9 * Khi * Real.sqrt x * (Real.log T) ^ 2 := by ring
+    have hlowB : Clo * Real.sqrt x ≤
+        Clo * Real.sqrt x * (Real.log T) ^ 2 := by
+      have hnonneg : 0 ≤ Clo * Real.sqrt x :=
+        mul_nonneg hClo (Real.sqrt_nonneg x)
+      have hm := mul_le_mul_of_nonneg_left hlogSq_ge1 hnonneg
+      simpa using hm
+    have hconstB : |(perronCoeff 0).re| ≤
+        |(perronCoeff 0).re| * (Real.sqrt x * (Real.log T) ^ 2) := by
+      have hm := mul_le_mul_of_nonneg_left hbase_ge1 (abs_nonneg (perronCoeff 0).re)
+      simpa using hm
+    rw [hzeroSumEq]
+    calc |SumZ.re - (perronCoeff 0).re|
+        ≤ Khi * Real.sqrt x * (Real.log (T + 1) + 1) ^ 2 + Clo * Real.sqrt x +
+            |(perronCoeff 0).re| := hre_le
+      _ ≤ 9 * Khi * Real.sqrt x * (Real.log T) ^ 2 +
+            Clo * Real.sqrt x * (Real.log T) ^ 2 +
+            |(perronCoeff 0).re| * (Real.sqrt x * (Real.log T) ^ 2) := by
+          linarith [hhighB, hlowB, hconstB]
+      _ = C * Real.sqrt x * (Real.log T) ^ 2 := by
+          rw [hC]
+          ring
+  · have hzeroZero : perronZeroSum x T = 0 := by
+      unfold perronZeroSum
+      rw [dif_neg h20]
+    rw [hzeroZero, abs_zero]
+    positivity
+
+set_option maxHeartbeats 2000000 in
+/-- **The left-edge contribution.** On `re s = -1`, `ζ'/ζ` is `O(log t)` and
+    `|x^s| = x⁻¹`, so the vertical integral is `O(x⁻¹ t log t) = O(log²x)`,
+    comfortably inside `O(x log²x / T)` since `T ≤ x`. -/
+theorem perron_left_edge_bound :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 20 ≤ T → ∀ x : ℝ, Real.exp 1 ≤ x → T ≤ x →
+      let t := perronGoodHeight T
+      ‖∫ y in (-t)..t, (-logDeriv riemannZeta (-1 + y * Complex.I)) *
+          (x : ℂ) ^ (-1 + y * Complex.I) / (-1 + y * Complex.I)‖ ≤
+        C * x * (Real.log x) ^ 2 / T := by
+  obtain ⟨C₁, hC₁, hC₁'⟩ := exists_norm_logDeriv_le_on_re_neg_one
+  obtain ⟨C₀, hC₀, hC₀'⟩ := exists_norm_logDeriv_le_on_re_neg_one_of_abs_im_le
+  set Cmax : ℝ := max C₁ C₀ with hCmax
+  have hCmax0 : 0 < Cmax := lt_max_of_lt_left hC₁
+  refine ⟨12 * Cmax, by positivity, fun T hT x hx hTx => ?_⟩
+  intro t
+  have ht_eq : t = perronGoodHeight T := rfl
+  have hspec := perronGoodHeight_spec hT
+  obtain ⟨ht1, ht2, -, -, -⟩ := hspec
+  have ht0 : (0:ℝ) < t := by linarith
+  have he1 : (1:ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+  have hx1 : (1:ℝ) < x := lt_of_lt_of_le he1 hx
+  have hx0 : (0:ℝ) < x := by linarith
+  have hlogx : 1 ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 1) hx
+    rwa [Real.log_exp] at this
+  have hlogt0 : 0 ≤ Real.log t := Real.log_nonneg (by linarith)
+  -- pointwise bound on the integrand
+  have hpoint : ∀ y ∈ Set.uIoc (-t) t,
+      ‖(-logDeriv riemannZeta (-1 + y * Complex.I)) *
+          (x : ℂ) ^ (-1 + y * Complex.I) / (-1 + y * Complex.I)‖ ≤
+        Cmax * (Real.log t + 1) / x := by
+    intro y hy
+    have hyabs : |y| ≤ t := by
+      rw [Set.uIoc_of_le (by linarith : (-t) ≤ t)] at hy
+      exact abs_le.mpr ⟨by linarith [hy.1], by linarith [hy.2]⟩
+    have hlogy_bound : ‖logDeriv riemannZeta (-1 + y * Complex.I)‖ ≤
+        Cmax * (Real.log t + 1) := by
+      by_cases hsmall : |y| ≤ 10
+      · have h0 := hC₀' (-1 + y * Complex.I) (by simp) (by simpa using hsmall)
+        have hle : C₀ ≤ Cmax := le_max_right _ _
+        have h1 : C₀ ≤ Cmax * (Real.log t + 1) := by
+          have : (1:ℝ) ≤ Real.log t + 1 := by linarith
+          nlinarith [hCmax0]
+        linarith
+      · have hygt : 10 < |y| := lt_of_not_ge hsmall
+        have hposabs : 0 < |y| := by linarith
+        have hlogabs : Real.log |y| ≤ Real.log t :=
+          Real.log_le_log hposabs hyabs
+        by_cases hy0 : 0 ≤ y
+        · have hy10 : 10 ≤ y := by rw [abs_of_nonneg hy0] at hygt; linarith
+          have h := hC₁' y hy10 (-1 + y * Complex.I) (by simp) (by simp)
+          have hlogy : Real.log y ≤ Real.log t := by
+            have habs_eq : |y| = y := abs_of_nonneg hy0
+            rwa [habs_eq] at hlogabs
+          have h1 : Real.log y + 1 ≤ Real.log t + 1 := by linarith
+          have hC1le : C₁ ≤ Cmax := le_max_left _ _
+          calc ‖logDeriv riemannZeta (-1 + y * Complex.I)‖
+              ≤ C₁ * (Real.log y + 1) := h
+            _ ≤ Cmax * (Real.log t + 1) := by
+                apply mul_le_mul hC1le h1 ?_ hCmax0.le
+                have := Real.log_nonneg (show (1:ℝ) ≤ y by linarith)
+                linarith
+        · have hyneg : y < 0 := lt_of_not_ge hy0
+          have hny10 : 10 ≤ -y := by
+            rw [abs_of_neg hyneg] at hygt
+            linarith
+          have h := hC₁' (-y) hny10 (-1 + (-y) * Complex.I) (by simp) (by simp)
+          have hconj : (-1 : ℂ) + (-y) * Complex.I =
+              starRingEnd ℂ (-1 + y * Complex.I) := by
+            apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]
+          have hnorm : ‖logDeriv riemannZeta (-1 + y * Complex.I)‖ =
+              ‖logDeriv riemannZeta (-1 + (-y) * Complex.I)‖ := by
+            rw [hconj, norm_logDeriv_riemannZeta_conj]
+          have h1 : ‖logDeriv riemannZeta (-1 + y * Complex.I)‖ ≤
+              C₁ * (Real.log (-y) + 1) := by
+            rw [hnorm]; exact h
+          have hlogeq : Real.log (-y) = Real.log |y| := by
+            rw [abs_of_neg hyneg]
+          have h2 : Real.log (-y) + 1 ≤ Real.log t + 1 := by
+            rw [hlogeq]; linarith [hlogabs]
+          have hC1le : C₁ ≤ Cmax := le_max_left _ _
+          refine h1.trans (mul_le_mul hC1le h2 ?_ hCmax0.le)
+          have := Real.log_nonneg (show (1:ℝ) ≤ -y by linarith)
+          linarith
+    have hpow : ‖(x : ℂ) ^ (-1 + y * Complex.I)‖ = x⁻¹ := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+      simp
+      rw [Real.rpow_neg_one]
+    have hden : (1:ℝ) ≤ ‖(-1 : ℂ) + y * Complex.I‖ := by
+      have hre : ((-1 : ℂ) + y * Complex.I).re = -1 := by simp
+      have := Complex.abs_re_le_norm ((-1 : ℂ) + y * Complex.I)
+      rw [hre] at this
+      simpa using this
+    calc ‖(-logDeriv riemannZeta (-1 + y * Complex.I)) *
+          (x : ℂ) ^ (-1 + y * Complex.I) / (-1 + y * Complex.I)‖
+        = ‖logDeriv riemannZeta (-1 + y * Complex.I)‖ *
+            ‖(x : ℂ) ^ (-1 + y * Complex.I)‖ /
+              ‖(-1 : ℂ) + y * Complex.I‖ := by
+          rw [norm_div, norm_mul, norm_neg]
+      _ = ‖logDeriv riemannZeta (-1 + y * Complex.I)‖ * x⁻¹ /
+              ‖(-1 : ℂ) + y * Complex.I‖ := by rw [hpow]
+      _ ≤ Cmax * (Real.log t + 1) / x := by
+          have hdenpos : 0 < ‖(-1 : ℂ) + y * Complex.I‖ := by linarith
+          have hnonneg : 0 ≤ ‖logDeriv riemannZeta (-1 + y * Complex.I)‖ * x⁻¹ := by
+            positivity
+          have hdiv_le : ‖logDeriv riemannZeta (-1 + y * Complex.I)‖ * x⁻¹ /
+              ‖(-1 : ℂ) + y * Complex.I‖ ≤
+              ‖logDeriv riemannZeta (-1 + y * Complex.I)‖ * x⁻¹ := by
+            rw [div_le_iff₀ hdenpos]
+            have hm := mul_le_mul_of_nonneg_left hden hnonneg
+            nlinarith [hm]
+          have hmul := mul_le_mul_of_nonneg_right hlogy_bound (by positivity : (0:ℝ) ≤ x⁻¹)
+          have heq : Cmax * (Real.log t + 1) * x⁻¹ = Cmax * (Real.log t + 1) / x := by
+            rw [div_eq_mul_inv]
+          linarith
+  have hint_le : ‖∫ y in (-t)..t, (-logDeriv riemannZeta (-1 + y * Complex.I)) *
+        (x : ℂ) ^ (-1 + y * Complex.I) / (-1 + y * Complex.I)‖ ≤
+      (Cmax * (Real.log t + 1) / x) * |t - (-t)| :=
+    intervalIntegral.norm_integral_le_of_norm_le_const
+      (C := Cmax * (Real.log t + 1) / x) hpoint
+  have ht2x : t ≤ 2 * x := by linarith
+  have htlog : Real.log t + 1 ≤ 3 * Real.log x := by
+    have hlogt_le : Real.log t ≤ Real.log x + 1 := by
+      have ht_x2 : t ≤ 2 * x := ht2x
+      calc Real.log t ≤ Real.log (2 * x) := Real.log_le_log ht0 ht_x2
+        _ = Real.log 2 + Real.log x := Real.log_mul (by norm_num) hx0.ne'
+        _ ≤ 1 + Real.log x := by
+            have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+            linarith
+        _ = Real.log x + 1 := by ring
+    linarith
+  have hstep : ‖∫ y in (-t)..t, (-logDeriv riemannZeta (-1 + y * Complex.I)) *
+        (x : ℂ) ^ (-1 + y * Complex.I) / (-1 + y * Complex.I)‖ ≤
+      12 * Cmax * Real.log x := by
+    change _ ≤ (Cmax * (Real.log t + 1) / x) * |t - (-t)| at hint_le
+    have habs : |t - (-t)| = 2 * t := by
+      rw [show t - (-t) = 2 * t by ring, abs_of_nonneg (by positivity)]
+    rw [habs] at hint_le
+    have hcoef : (Cmax * (Real.log t + 1) / x) * (2 * t) =
+        (2 * t / x) * (Cmax * (Real.log t + 1)) := by ring
+    rw [hcoef] at hint_le
+    have hratio : 2 * t / x ≤ 4 := by
+      rw [div_le_iff₀ hx0]
+      linarith
+    have hCmaxlog_nonneg : 0 ≤ Cmax * (Real.log t + 1) := by positivity
+    have h1 : (2 * t / x) * (Cmax * (Real.log t + 1)) ≤
+        4 * (Cmax * (Real.log t + 1)) :=
+      mul_le_mul_of_nonneg_right hratio hCmaxlog_nonneg
+    have h2 : Cmax * (Real.log t + 1) ≤ Cmax * (3 * Real.log x) :=
+      mul_le_mul_of_nonneg_left htlog hCmax0.le
+    calc _ ≤ (2 * t / x) * (Cmax * (Real.log t + 1)) := hint_le
+      _ ≤ 4 * (Cmax * (Real.log t + 1)) := h1
+      _ ≤ 4 * (Cmax * (3 * Real.log x)) := by linarith
+      _ = 12 * Cmax * Real.log x := by ring
+  have hxT : (1:ℝ) ≤ x / T := by
+    rw [le_div_iff₀ (by linarith : (0:ℝ) < T)]
+    linarith
+  have hstep2 : 12 * Cmax * Real.log x ≤
+      12 * Cmax * x * (Real.log x) ^ 2 / T := by
+    have hnonneg : 0 ≤ 12 * Cmax * Real.log x := by positivity
+    calc 12 * Cmax * Real.log x = (12 * Cmax * Real.log x) * 1 := by ring
+      _ ≤ (12 * Cmax * Real.log x) * (x / T) :=
+          mul_le_mul_of_nonneg_left hxT hnonneg
+      _ ≤ (12 * Cmax * Real.log x) * (x * Real.log x / T) := by
+          apply mul_le_mul_of_nonneg_left _ hnonneg
+          have hxt : 0 ≤ x / T := by positivity
+          calc x / T = (x / T) * 1 := by ring
+            _ ≤ (x / T) * Real.log x :=
+                mul_le_mul_of_nonneg_left hlogx hxt
+            _ = x * Real.log x / T := by ring
+      _ = 12 * Cmax * x * (Real.log x) ^ 2 / T := by ring
+  exact hstep.trans hstep2
+
+lemma chebyshev_psi_eq_sum_Ico_ceil_of_halfInteger {x : ℝ} (hx0 : 0 ≤ x)
+    (hhalf : ∀ n : ℕ, (1 / 2 : ℝ) ≤ |x - (n : ℝ)|) :
+    Chebyshev.psi x = ∑ n ∈ Finset.Ico 1 ⌈x⌉₊, ArithmeticFunction.vonMangoldt n := by
+  set N : ℕ := ⌊x⌋₊ with hN
+  have hxN : x = (N : ℝ) + 1 / 2 := by
+    simpa [hN] using halfInteger_eq_floor_add_half hx0 hhalf
+  have hceil : ⌈x⌉₊ = N + 1 := by
+    rw [Nat.ceil_eq_iff (Nat.succ_ne_zero N), hxN]
+    have hsub : N + 1 - 1 = N := by omega
+    rw [hsub]
+    push_cast
+    constructor <;> linarith
+  rw [Chebyshev.psi_eq_sum_Icc, hceil, hN]
+  have hIcc : Finset.Icc 0 N = Finset.Ico 0 (N + 1) := by
+    ext n; simp
+  rw [hIcc]
+  rw [Finset.sum_Ico_eq_sum_range, Finset.sum_Ico_eq_sum_range]
+  have hsub : N + 1 - 1 = N := by omega
+  rw [hsub]
+  simp only [zero_add]
+  rw [show N + 1 - 0 = N + 1 by omega]
+  rw [Finset.sum_range_succ' (fun k => ArithmeticFunction.vonMangoldt k) N]
+  have hzero : ArithmeticFunction.vonMangoldt 0 = 0 := by
+    rw [ArithmeticFunction.vonMangoldt_apply, if_neg not_isPrimePow_zero]
+  have hshift : (∑ k ∈ Finset.range N, ArithmeticFunction.vonMangoldt (k + 1)) +
+      ArithmeticFunction.vonMangoldt 0 =
+      ∑ k ∈ Finset.range N, ArithmeticFunction.vonMangoldt (1 + k) := by
+    rw [hzero, add_zero]
+    apply Finset.sum_congr rfl
+    intro k hk
+    rw [add_comm]
+  exact hshift
+
+set_option maxHeartbeats 3000000 in
+/-- **The exact contour identity for the Perron rectangle.** The residue theorem,
+    contour deformation to the line `c = 1 + 1/log x`, and the definition of the
+    rectangle integral give
+
+    `(2π)⁻¹ ∫_{-t}^{t} f(c+iy) dy - Rsum = (i(H_lower - H_upper) + L)/(2π)`,
+
+    where `Rsum` is the residue sum, `H_upper/Lower` are the horizontal edges,
+    and `L` is the left edge at `re = -1`. -/
+theorem perron_rectangle_relation {T x : ℝ} (hT : 20 ≤ T) (hx : Real.exp 1 ≤ x) :
+    let t := perronGoodHeight T
+    let c := 1 + 1 / Real.log x
+    let f : ℂ → ℂ := fun s => -logDeriv riemannZeta s * (x : ℂ) ^ s / s
+    let Rsum : ℂ :=
+      (((perronZ (rectanglePerronZ (-1 - t * Complex.I) (2 + t * Complex.I))).filter
+        (· ∈ Complex.Rectangle (-1 - t * Complex.I) (2 + t * Complex.I))).map
+          (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ)).sum
+    let Iint : ℂ := ∫ y in (-t)..t,
+      (-logDeriv riemannZeta ((c : ℂ) + y * Complex.I)) *
+        TauCeti.perronIntegrand x c y
+    let Hdown : ℂ := HIntegral f (-1) c (-t)
+    let Hup : ℂ := HIntegral f (-1) c t
+    let L : ℂ := ∫ y in (-t)..t, f (-1 + y * Complex.I)
+    (((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) - Rsum =
+      (Complex.I * (Hdown - Hup) + L) / (2 * Real.pi : ℂ) := by
+  intro t c f Rsum Iint Hdown Hup L
+  have hspec := perronGoodHeight_spec hT
+  obtain ⟨ht1, ht2, hborder, hseg, hsep⟩ := hspec
+  have ht0 : (0:ℝ) < t := by linarith
+  have he1 : (1:ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+  have hx1 : (1:ℝ) < x := lt_of_lt_of_le he1 hx
+  have hx0 : (0:ℝ) < x := by linarith
+  have hx0ne : (x : ℂ) ≠ 0 := by exact_mod_cast hx0.ne'
+  have hlogx : 1 ≤ Real.log x := by
+    have := Real.log_le_log (Real.exp_pos 1) hx
+    rwa [Real.log_exp] at this
+  have hlogx0 : 0 < Real.log x := by linarith
+  have hcdef : c = 1 + 1 / Real.log x := rfl
+  have hc1 : 1 < c := by
+    have : 0 < 1 / Real.log x := one_div_pos.mpr hlogx0
+    rw [hcdef]; linarith
+  have hc2 : c ≤ 2 := by
+    have : 1 / Real.log x ≤ 1 := by
+      rw [div_le_one hlogx0]; exact hlogx
+    rw [hcdef]; linarith
+  set z : ℂ := -1 - t * Complex.I with hz
+  set w : ℂ := 2 + t * Complex.I with hw
+  have hres : RectangleIntegral f z w = 2 * Real.pi * Complex.I * Rsum := by
+    simpa [f, z, w, Rsum] using
+      perron_rectangle_residue_at (by linarith : 5 ≤ T) ht1 ht2 hborder hx0ne
+  have hdeform := perron_rectangle_deform hT hx
+  have hrel : RectangleIntegral f z (c + t * Complex.I) =
+      2 * Real.pi * Complex.I * Rsum := by
+    rw [← hdeform]
+    exact hres
+  have hVc : VIntegral f c (-t) t = Complex.I * Iint := by
+    rw [VIntegral]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro y hy
+    simp only [f, TauCeti.perronIntegrand]
+    ring
+  have hVl : VIntegral f (-1) (-t) t = Complex.I * L := by
+    rw [VIntegral]
+    change Complex.I • ∫ y in (-t)..t, f (-1 + y * Complex.I) =
+      Complex.I * ∫ y in (-t)..t, f (-1 + y * Complex.I)
+    rw [smul_eq_mul]
+  have hdecomp : RectangleIntegral f z (c + t * Complex.I) =
+      Hdown - Hup + Complex.I * Iint - Complex.I * L := by
+    have hzre : z.re = -1 := by simp [z]
+    have hzim : z.im = -t := by simp [z]
+    have hure : (c + t * Complex.I).re = c := by simp
+    have huim : (c + t * Complex.I).im = t := by simp
+    unfold RectangleIntegral
+    rw [hzre, hzim, hure, huim]
+    change HIntegral f (-1) c (-t) - HIntegral f (-1) c t +
+      VIntegral f c (-t) t - VIntegral f (-1) (-t) t = _
+    rw [hVc, hVl]
+  have heq : Hdown - Hup + Complex.I * Iint - Complex.I * L =
+      2 * Real.pi * Complex.I * Rsum := by
+    rw [← hdecomp]
+    exact hrel
+  have hIint_eq : Iint =
+      2 * Real.pi * Rsum + Complex.I * (Hdown - Hup) + L := by
+    have hmul := congrArg (fun z : ℂ => (-Complex.I) * z) heq
+    have hI2 : Complex.I ^ 2 = -1 := by rw [sq, Complex.I_mul_I]
+    have hsimp : Iint - Complex.I * (Hdown - Hup) - L =
+        2 * Real.pi * Rsum := by
+      have hleft : Iint - Complex.I * (Hdown - Hup) - L =
+          (-Complex.I) * (Hdown - Hup + Complex.I * Iint - Complex.I * L) := by
+        ring_nf
+        rw [hI2]
+        ring
+      have hright : (-Complex.I) * (2 * Real.pi * Complex.I * Rsum) =
+          2 * Real.pi * Rsum := by
+        ring_nf
+        rw [hI2]
+        ring
+      rw [hleft, hmul, hright]
+    linear_combination hsimp
+  have hπne : (2 * Real.pi : ℂ) ≠ 0 := by
+    norm_num [Real.pi_ne_zero]
+  rw [hIint_eq]
+  have hcast : ((2 * Real.pi : ℝ) : ℂ) = 2 * (Real.pi : ℂ) := by push_cast; ring
+  rw [hcast]
+  field_simp [hπne]
+  ring
+
+/-- The Chebyshev prime-side model: the error is `ψ(x) - x`, and the resonant
+    zeros are the nontrivial zeros of `ζ`. -/
+noncomputable def chebyshevPrimeResonanceModel :
+    FortyTwoI.WobbleWavePipeline.PrimeResonanceModel where
+  psiError x := Chebyshev.psi x - x
+  isNontrivialZero s := FortyTwoI.Analytic.NontrivialZero s
+
+set_option maxHeartbeats 4000000 in
+/-- **The explicit formula with error.** The Perron rectangle residue theorem,
+    contour deformation to `c = 1 + 1/log x`, the TauCeti truncation estimate
+    (`O(x log²x / T)`), and the zero-index oscillator bound (`O(√x log²T)`
+    under zero wobble) assemble the `ExplicitFormulaWithError` interface for
+    `chebyshevPrimeResonanceModel`. -/
+noncomputable def chebyshevPrimeResonanceModel_explicitFormulaWithError :
+    FortyTwoI.WobbleWavePipeline.ExplicitFormulaWithError
+      chebyshevPrimeResonanceModel := by
+  refine ⟨perronZeroSum, ?_, ?_⟩
+  · obtain ⟨Cser, hCser, hCser'⟩ := perron_error_sum_bound
+    obtain ⟨Ch, hCh, hCh'⟩ := perron_horizontal_bounds
+    obtain ⟨Cl, hCl, hCl'⟩ := perron_left_edge_bound
+    set Csmall : ℝ := 20 * (Real.log 4 + 4 + 1) / (Real.log 2) ^ 2 with hCsmalldef
+    have hCsmall0 : 0 < Csmall := by positivity
+    have hlog2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hCsmall_nonneg : 0 ≤ Csmall := hCsmall0.le
+    set Clarge : ℝ := Cser + (8 * Ch + Cl) / (2 * Real.pi) with hClargedef
+    have hClarge0 : 0 < Clarge := by
+      have : 0 ≤ (8 * Ch + Cl) / (2 * Real.pi) := by positivity
+      rw [hClargedef]; positivity
+    set Cbig : ℝ := Csmall + Clarge with hCbigdef
+    have hCbig0 : 0 < Cbig := by positivity
+    refine ⟨Cbig, hCbig0, fun x hx2 T hT1 hTx hhalf => ?_⟩
+    have hx0 : (0:ℝ) < x := by linarith
+    -- split at `T = 20`
+    by_cases h20 : 20 ≤ T
+    · have hxexp : Real.exp 1 ≤ x := by
+        have h21 : (20:ℝ) ≤ x := le_trans h20 hTx
+        calc Real.exp 1 ≤ 3 := le_of_lt Real.exp_one_lt_three
+          _ ≤ x := by norm_num; linarith
+      have hx20 : (20:ℝ) ≤ x := le_trans h20 hTx
+      have hlogx : 1 ≤ Real.log x := by
+        have := Real.log_le_log (Real.exp_pos 1) hxexp
+        rwa [Real.log_exp] at this
+      have hlogx0 : 0 < Real.log x := by linarith
+      have hTxpos : (0:ℝ) < T := by linarith
+      set t : ℝ := perronGoodHeight T with htdef
+      set c : ℝ := 1 + 1 / Real.log x with hcdef
+      have hspec := perronGoodHeight_spec h20
+      obtain ⟨ht1, ht2, hborder, hseg, hsep⟩ := hspec
+      have ht0 : (0:ℝ) < t := by linarith
+      have ht1pos : (1:ℝ) ≤ t := by linarith
+      have hc1 : 1 < c := by
+        have : 0 < 1 / Real.log x := one_div_pos.mpr hlogx0
+        rw [hcdef]; linarith
+      have hc2 : c ≤ 2 := by
+        have : 1 / Real.log x ≤ 1 := by
+          rw [div_le_one hlogx0]; exact hlogx
+        rw [hcdef]; linarith
+      have hx0ne : (x : ℂ) ≠ 0 := by exact_mod_cast hx0.ne'
+      set z : ℂ := -1 - t * Complex.I with hz
+      set w : ℂ := 2 + t * Complex.I with hw
+      set f : ℂ → ℂ := fun s => -logDeriv riemannZeta s * (x : ℂ) ^ s / s with hf
+      set S : Finset (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :=
+        rectanglePerronZ z w with hS
+      set Rsum : ℂ :=
+        (((perronZ S).filter (· ∈ Complex.Rectangle z w)).map
+          (fun ρ => perronCoeff ρ * (x : ℂ) ^ ρ)).sum with hRsum
+      set Iint : ℂ := ∫ y in (-t)..t,
+        (-logDeriv riemannZeta ((c : ℂ) + y * Complex.I)) *
+          TauCeti.perronIntegrand x c y with hIint
+      set Hdown : ℂ := HIntegral f (-1) c (-t) with hHdown
+      set Hup : ℂ := HIntegral f (-1) c t with hHup
+      set L : ℂ := ∫ y in (-t)..t, f (-1 + y * Complex.I) with hL
+      -- zeroSum is `x - Re Rsum`
+      have hzeroEq : perronZeroSum x T = x - Rsum.re := by
+        have h := perronZeroSum_eq_residue hx0ne h20
+        simpa [t, z, w, S, Rsum] using h
+      -- the exact contour identity
+      have hrel : (((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) - Rsum =
+          (Complex.I * (Hdown - Hup) + L) / (2 * Real.pi : ℂ) := by
+        have h := perron_rectangle_relation h20 hxexp
+        simpa [t, c, f, S, Rsum, Iint, Hdown, Hup, L, z, w] using h
+      -- TauCeti truncation bound
+      have hoff : ∀ n : ℕ, ArithmeticFunction.vonMangoldt n ≠ 0 → x ≠ (n : ℝ) := by
+        intro n hn hxeq
+        have hdist := hhalf n
+        rw [hxeq, sub_self, abs_zero] at hdist
+        norm_num at hdist
+      have hTau0 := norm_perronIntegral_vonMangoldt_sub_sum_le
+        (x := x) (T := t) (c := c) hx0 hc1 ht0 hoff
+      have hsumpsi : (∑ n ∈ Finset.Ico 1 ⌈x⌉₊,
+          (ArithmeticFunction.vonMangoldt n : ℂ)) = (Chebyshev.psi x : ℂ) := by
+        have hpsi := chebyshev_psi_eq_sum_Ico_ceil_of_halfInteger hx0.le hhalf
+        have hcast := congrArg (fun r : ℝ => (r : ℂ)) hpsi
+        simpa using hcast.symm
+      have hser := hCser' x hxexp hhalf t (by linarith)
+      have hTau_bound : ‖(((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) -
+          (Chebyshev.psi x : ℂ)‖ ≤ Cser * x * (Real.log x) ^ 2 / T := by
+        have hTau1 : ‖(((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) -
+            (Chebyshev.psi x : ℂ)‖ ≤
+            Cser * x * (Real.log x) ^ 2 / t := by
+          have hleft : (((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) =
+              (((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ y in (-t)..t,
+                (-logDeriv riemannZeta ((c : ℂ) + y * Complex.I)) *
+                  TauCeti.perronIntegrand x c y) := by
+            simp [Iint]
+          have hTau0' := hTau0
+          rw [hsumpsi] at hTau0'
+          rw [hleft]
+          exact hTau0'.trans (by simpa [c] using hser)
+        have hdivle : Cser * x * (Real.log x) ^ 2 / t ≤
+            Cser * x * (Real.log x) ^ 2 / T := by
+          have hnum_nonneg : 0 ≤ Cser * x * (Real.log x) ^ 2 := by positivity
+          exact div_le_div_of_nonneg_left hnum_nonneg hTxpos ht1
+        exact hTau1.trans hdivle
+      -- horizontal edge bounds
+      have hHor := hCh' T h20 x hxexp
+      have hlogT_le_x : Real.log T ≤ Real.log x :=
+        Real.log_le_log hTxpos hTx
+      have hlogT_factor : (Real.log T + 1) ^ 2 ≤ 4 * (Real.log x) ^ 2 := by
+        have hl : Real.log T + 1 ≤ 2 * Real.log x := by
+          have := Real.log_nonneg (show (1:ℝ) ≤ T by linarith)
+          linarith
+        have hlpos : 0 ≤ Real.log T + 1 := by
+          linarith [Real.log_nonneg (show (1:ℝ) ≤ T by linarith)]
+        have hmul := mul_le_mul hl hl hlpos (by positivity)
+        nlinarith [hmul]
+      have hHup_raw : ‖∫ σ in (-1)..c,
+          (-logDeriv riemannZeta (σ + t * Complex.I)) *
+            (x : ℂ) ^ (σ + t * Complex.I) / (σ + t * Complex.I)‖ ≤
+          Ch * x * (Real.log T + 1) ^ 2 / T := by
+        simpa [t, c] using hHor.1
+      have hHdown_raw : ‖∫ σ in (-1)..c,
+          (-logDeriv riemannZeta (σ - t * Complex.I)) *
+            (x : ℂ) ^ (σ - t * Complex.I) / (σ - t * Complex.I)‖ ≤
+          Ch * x * (Real.log T + 1) ^ 2 / T := by
+        simpa [t, c] using hHor.2
+      have hHup_eq : Hup = ∫ σ in (-1)..c,
+          (-logDeriv riemannZeta (σ + t * Complex.I)) *
+            (x : ℂ) ^ (σ + t * Complex.I) / (σ + t * Complex.I) := by
+        simp [Hup, HIntegral, f, add_assoc]
+      have hHdown_eq : Hdown = ∫ σ in (-1)..c,
+          (-logDeriv riemannZeta (σ - t * Complex.I)) *
+            (x : ℂ) ^ (σ - t * Complex.I) / (σ - t * Complex.I) := by
+        simp [Hdown, HIntegral, f, sub_eq_add_neg]
+      have hscale_h : Ch * x * (Real.log T + 1) ^ 2 / T ≤
+          4 * Ch * x * (Real.log x) ^ 2 / T := by
+        have hnonneg : 0 ≤ Ch * x / T := by positivity
+        have hmul := mul_le_mul_of_nonneg_left hlogT_factor hnonneg
+        calc Ch * x * (Real.log T + 1) ^ 2 / T
+            = (Ch * x / T) * (Real.log T + 1) ^ 2 := by ring
+          _ ≤ (Ch * x / T) * (4 * (Real.log x) ^ 2) := hmul
+          _ = 4 * Ch * x * (Real.log x) ^ 2 / T := by ring
+      have hHup_bound : ‖Hup‖ ≤ 4 * Ch * x * (Real.log x) ^ 2 / T := by
+        rw [hHup_eq]
+        exact hHup_raw.trans hscale_h
+      have hHdown_bound : ‖Hdown‖ ≤ 4 * Ch * x * (Real.log x) ^ 2 / T := by
+        rw [hHdown_eq]
+        exact hHdown_raw.trans hscale_h
+      -- left edge bound
+      have hL_bound : ‖L‖ ≤ Cl * x * (Real.log x) ^ 2 / T := by
+        have hL_eq : L = ∫ y in (-t)..t,
+            (-logDeriv riemannZeta (-1 + y * Complex.I)) *
+              (x : ℂ) ^ (-1 + y * Complex.I) / (-1 + y * Complex.I) := by
+          simp [L, f]
+        rw [hL_eq]
+        simpa [t] using hCl' T h20 x hxexp hTx
+      -- combine the edge contributions
+      have hEdge_bound : ‖(((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) - Rsum‖ ≤
+          (8 * Ch + Cl) / (2 * Real.pi) * x * (Real.log x) ^ 2 / T := by
+        have hnum : ‖Complex.I * (Hdown - Hup) + L‖ ≤
+            (8 * Ch + Cl) * x * (Real.log x) ^ 2 / T := by
+          have h1 : ‖Complex.I * (Hdown - Hup) + L‖ ≤
+              ‖Complex.I * (Hdown - Hup)‖ + ‖L‖ := norm_add_le _ _
+          have h2 : ‖Complex.I * (Hdown - Hup)‖ = ‖Hdown - Hup‖ := by
+            rw [norm_mul, Complex.norm_I, one_mul]
+          have h3 : ‖Hdown - Hup‖ ≤ ‖Hdown‖ + ‖Hup‖ := norm_sub_le _ _
+          have h4 : ‖Complex.I * (Hdown - Hup) + L‖ ≤
+              ‖Hdown‖ + ‖Hup‖ + ‖L‖ := by
+            linarith [h1, h2, h3]
+          have h5 : ‖Hdown‖ + ‖Hup‖ + ‖L‖ ≤
+              (8 * Ch + Cl) * x * (Real.log x) ^ 2 / T := by
+            calc ‖Hdown‖ + ‖Hup‖ + ‖L‖
+                ≤ 4 * Ch * x * (Real.log x) ^ 2 / T +
+                    4 * Ch * x * (Real.log x) ^ 2 / T +
+                    Cl * x * (Real.log x) ^ 2 / T := by
+                  linarith [hHdown_bound, hHup_bound, hL_bound]
+              _ = (8 * Ch + Cl) * x * (Real.log x) ^ 2 / T := by ring
+          exact h4.trans h5
+        have hden : ‖(2 * Real.pi : ℂ)‖ = 2 * Real.pi := by
+          have hcast : (2 * Real.pi : ℂ) = ((2 * Real.pi : ℝ) : ℂ) := by push_cast; rfl
+          rw [hcast, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+        rw [hrel]
+        rw [norm_div, hden]
+        have hden_nonneg : 0 ≤ 2 * Real.pi := by positivity
+        calc ‖Complex.I * (Hdown - Hup) + L‖ / (2 * Real.pi)
+            ≤ ((8 * Ch + Cl) * x * (Real.log x) ^ 2 / T) / (2 * Real.pi) :=
+              div_le_div_of_nonneg_right hnum hden_nonneg
+            _ = (8 * Ch + Cl) / (2 * Real.pi) * x * (Real.log x) ^ 2 / T := by ring
+      -- combine with TauCeti
+      have hpsi_Rsum : ‖(Chebyshev.psi x : ℂ) - Rsum‖ ≤
+          Clarge * x * (Real.log x) ^ 2 / T := by
+        have htri : (Chebyshev.psi x : ℂ) - Rsum =
+            ((Chebyshev.psi x : ℂ) - ((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) +
+              ((((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) - Rsum) := by ring
+        rw [htri]
+        have h1 : ‖(Chebyshev.psi x : ℂ) - ((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint‖ ≤
+            Cser * x * (Real.log x) ^ 2 / T := by
+          have hneg := hTau_bound
+          have hsubeq : (Chebyshev.psi x : ℂ) - ((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint =
+              -(((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint - (Chebyshev.psi x : ℂ)) := by ring
+          rw [hsubeq, norm_neg]
+          exact hneg
+        have h2 := hEdge_bound
+        calc ‖(Chebyshev.psi x : ℂ) - ((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint +
+              ((((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) - Rsum)‖
+            ≤ ‖(Chebyshev.psi x : ℂ) - ((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint‖ +
+              ‖(((2 * Real.pi : ℝ) : ℂ)⁻¹ * Iint) - Rsum‖ := norm_add_le _ _
+          _ ≤ Cser * x * (Real.log x) ^ 2 / T +
+              (8 * Ch + Cl) / (2 * Real.pi) * x * (Real.log x) ^ 2 / T :=
+              add_le_add h1 h2
+          _ = Clarge * x * (Real.log x) ^ 2 / T := by
+              rw [hClargedef]; ring
+      -- conclude the large-T error
+      rw [show chebyshevPrimeResonanceModel.psiError x = Chebyshev.psi x - x from rfl]
+      rw [hzeroEq]
+      have habs_eq : |Chebyshev.psi x - x + (x - Rsum.re)| =
+          |Chebyshev.psi x - Rsum.re| := by ring_nf
+      rw [habs_eq]
+      have hre_bound : |Chebyshev.psi x - Rsum.re| ≤
+          ‖(Chebyshev.psi x : ℂ) - Rsum‖ := by
+        have h := Complex.abs_re_le_norm ((Chebyshev.psi x : ℂ) - Rsum)
+        rw [Complex.sub_re, Complex.ofReal_re] at h
+        exact h
+      have hlarge_le : Clarge * x * (Real.log x) ^ 2 / T ≤
+          Cbig * x * (Real.log x) ^ 2 / T := by
+        have hxlog : 0 ≤ x * (Real.log x) ^ 2 / T := by positivity
+        have hle : Clarge ≤ Cbig := by rw [hCbigdef]; linarith [hCsmall_nonneg]
+        have hm := mul_le_mul_of_nonneg_right hle hxlog
+        calc Clarge * x * (Real.log x) ^ 2 / T
+            = Clarge * (x * (Real.log x) ^ 2 / T) := by ring
+          _ ≤ Cbig * (x * (Real.log x) ^ 2 / T) := hm
+          _ = Cbig * x * (Real.log x) ^ 2 / T := by ring
+      exact (hre_bound.trans hpsi_Rsum).trans hlarge_le
+    · -- small T: trivial Chebyshev bound
+      have hTlt : T < 20 := lt_of_not_ge h20
+      have hTpos : (0:ℝ) < T := by linarith
+      have hzeroZero : perronZeroSum x T = 0 := by
+        unfold perronZeroSum
+        rw [dif_neg h20]
+      rw [show chebyshevPrimeResonanceModel.psiError x = Chebyshev.psi x - x from rfl]
+      rw [hzeroZero, add_zero]
+      have hpsi0 := Chebyshev.psi_nonneg x
+      have hpsi_le := Chebyshev.psi_le_const_mul_self (by linarith : (0:ℝ) ≤ x)
+      have h_abs : |Chebyshev.psi x - x| ≤ (Real.log 4 + 4 + 1) * x := by
+        rw [abs_le]
+        constructor <;> nlinarith [hpsi0, hpsi_le]
+      have hlogx_ge2 : Real.log 2 ≤ Real.log x :=
+        Real.log_le_log (by norm_num) hx2
+      have hsq_ge : (Real.log 2) ^ 2 ≤ (Real.log x) ^ 2 :=
+        pow_le_pow_left₀ hlog2pos.le hlogx_ge2 2
+      have hratio : (1:ℝ) ≤ (Real.log x) ^ 2 / (Real.log 2) ^ 2 := by
+        rw [one_le_div (pow_pos hlog2pos 2)]
+        exact hsq_ge
+      have hbase_nonneg : 0 ≤ (Real.log 4 + 4 + 1) * x := by
+        have hlog4 : (0:ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+        nlinarith
+      have h2 : (Real.log 4 + 4 + 1) * x ≤
+          (Real.log 4 + 4 + 1) * x * ((Real.log x) ^ 2 / (Real.log 2) ^ 2) := by
+        calc (Real.log 4 + 4 + 1) * x = ((Real.log 4 + 4 + 1) * x) * 1 := by ring
+          _ ≤ ((Real.log 4 + 4 + 1) * x) *
+              ((Real.log x) ^ 2 / (Real.log 2) ^ 2) :=
+              mul_le_mul_of_nonneg_left hratio hbase_nonneg
+      have hTfactor : (1:ℝ) ≤ 20 / T := by
+        rw [one_le_div hTpos]
+        linarith
+      have hbaseExpr_nonneg : 0 ≤
+          (Real.log 4 + 4 + 1) * x * ((Real.log x) ^ 2 / (Real.log 2) ^ 2) := by
+        positivity
+      have h3 : (Real.log 4 + 4 + 1) * x * ((Real.log x) ^ 2 / (Real.log 2) ^ 2) ≤
+          Csmall * x * (Real.log x) ^ 2 / T := by
+        have h3a : (Real.log 4 + 4 + 1) * x * ((Real.log x) ^ 2 / (Real.log 2) ^ 2) =
+            ((Real.log 4 + 4 + 1) / (Real.log 2) ^ 2) * x * (Real.log x) ^ 2 := by
+          field_simp
+        have h3b : ((Real.log 4 + 4 + 1) / (Real.log 2) ^ 2) * x * (Real.log x) ^ 2 ≤
+            (((Real.log 4 + 4 + 1) / (Real.log 2) ^ 2) * x * (Real.log x) ^ 2) *
+              (20 / T) := by
+          calc ((Real.log 4 + 4 + 1) / (Real.log 2) ^ 2) * x * (Real.log x) ^ 2
+              = (((Real.log 4 + 4 + 1) / (Real.log 2) ^ 2) * x *
+                  (Real.log x) ^ 2) * 1 := by ring
+            _ ≤ (((Real.log 4 + 4 + 1) / (Real.log 2) ^ 2) * x *
+                  (Real.log x) ^ 2) * (20 / T) :=
+                mul_le_mul_of_nonneg_left hTfactor ?_
+          · -- positivity of the base expression
+            have hcoeff : 0 ≤ (Real.log 4 + 4 + 1) / (Real.log 2) ^ 2 := by positivity
+            have hlogx_nn : 0 ≤ (Real.log x) ^ 2 := sq_nonneg _
+            exact mul_nonneg (mul_nonneg hcoeff (by linarith)) hlogx_nn
+        have h3c : (((Real.log 4 + 4 + 1) / (Real.log 2) ^ 2) * x *
+              (Real.log x) ^ 2) * (20 / T) =
+            Csmall * x * (Real.log x) ^ 2 / T := by
+          simp only [Csmall]
+          field_simp
+        exact (h3a.le.trans h3b).trans_eq h3c
+      have hCbig_ge : Csmall ≤ Cbig := by
+        rw [hCbigdef]; linarith [hClarge0.le]
+      have h4 : Csmall * x * (Real.log x) ^ 2 / T ≤
+          Cbig * x * (Real.log x) ^ 2 / T := by
+        have hfac : 0 ≤ x * (Real.log x) ^ 2 / T := by
+          have hlogx_nn : 0 ≤ Real.log x := by linarith [hlogx_ge2, hlog2pos]
+          positivity
+        have hm := mul_le_mul_of_nonneg_right hCbig_ge hfac
+        calc Csmall * x * (Real.log x) ^ 2 / T
+            = Csmall * (x * (Real.log x) ^ 2 / T) := by ring
+          _ ≤ Cbig * (x * (Real.log x) ^ 2 / T) := hm
+          _ = Cbig * x * (Real.log x) ^ 2 / T := by ring
+      exact (h_abs.trans (h2.trans h3)).trans h4
+  · intro hw
+    have hb := perronZeroSum_bound
+    obtain ⟨Cz, hCz, hbound⟩ := hb
+    refine ⟨Cz, hCz, fun x hx1 T hT1 hTx => ?_⟩
+    exact hbound x T hx1 hT1 hTx (fun s hs => hw s hs)
+
+end ExplicitFormulaAssembly
 
 end FortyTwoI.WobbleBridge
