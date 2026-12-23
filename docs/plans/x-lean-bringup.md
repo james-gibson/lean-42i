@@ -249,9 +249,20 @@ record.
 (`E-B1–B3`, `E-A1–A3`, `E-D1–D3`, `E-C1–C4`, `E-E1`, `E-F1`) are implemented and
 verified: the three Check receipts print `[propext, Classical.choice,
 Quot.sound]`, and `E-F1` adopted, reassembled and claimed the four receipt
-theorems on the `x-lean` daemon running the pinned `v4.36.0` toolchain
-(`lean-claim:6f21e6f8af03d65f`, `lean-claim:51f82205700771dd`,
-`lean-claim:054de350ad6063bc`, `lean-claim:f8691d9e14f298da`).
+theorems on the `x-lean` daemon running the pinned `v4.36.0` toolchain.
+
+Latest re-witness after the explicit-formula and half-turn-alignment commits
+(`9ed79ac`):
+
+- `CheckWobbleWavePipeline.wave_pipeline_receipt` -> `lean-claim:49ddcbd4f7d3e83b`
+- `CheckWobbleChain.wobble_chain_receipt` -> `lean-claim:a42a67d6767ccc7b`
+- `CheckWobbleBridge.bridge_receipt` -> `lean-claim:46f534d6d6d570dc`
+- `CheckLedgerBridge.ledger_bridge_receipt` -> `lean-claim:f8691d9e14f298da`
+
+All four are `full: true` (`sorries: 0`, axioms
+`[propext, Classical.choice, Quot.sound]`). Earlier claims
+(`6f21e6f8af03d65f`, `51f82205700771dd`, `054de350ad6063bc`) are superseded
+by this re-adoption; the ledger-bridge claim is unchanged.
 
 `E-C5` (out-of-tree witness audit of `openai/math` Beal/abc) ran in CI
 (`e-c5-witness-audit`, run `50141908997`, 27m34s): `openai/math @ d8a83e95`,
