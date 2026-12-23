@@ -8550,6 +8550,67 @@ theorem cpow_add_two_pi_I_div_log {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) (s : �
   rw [harg, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
   rw [Complex.cpow_def_of_ne_zero hx0, hlog']
 
+/-- **A half turn flips the Perron weight.** For `x > 0`, `x ≠ 1`, shifting
+    `s` by `πi/log x` reverses the direction of `x^s`: same unoriented
+    alignment (same line through the origin), opposite sign. -/
+theorem cpow_add_pi_I_div_log {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) (s : ℂ) :
+    (x : ℂ) ^ (s + Real.pi * Complex.I / Real.log x) = - (x : ℂ) ^ s := by
+  have hx0 : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+  have hlog : (Real.log x : ℂ) ≠ 0 := by
+    exact_mod_cast (Real.log_ne_zero_of_pos_of_ne_one hx hx1)
+  have hlog' : Complex.log (x : ℂ) = (Real.log x : ℂ) := by
+    rw [← Complex.ofReal_log hx.le]
+  rw [Complex.cpow_def_of_ne_zero hx0, hlog']
+  have harg : (Real.log x : ℂ) * (s + Real.pi * Complex.I / (Real.log x : ℂ)) =
+      (Real.log x : ℂ) * s + Real.pi * Complex.I := by
+    rw [mul_add]
+    congr 1
+    field_simp
+  rw [harg, Complex.exp_add, Complex.exp_pi_mul_I]
+  rw [Complex.cpow_def_of_ne_zero hx0, hlog']
+  ring
+
+/-- Iterating half turns multiplies the Perron weight by `(-1)^n`. -/
+theorem cpow_add_nat_mul_pi_I_div_log {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1)
+    (s : ℂ) (n : ℕ) :
+    (x : ℂ) ^ (s + (n : ℂ) * (Real.pi * Complex.I / Real.log x)) =
+      (-1 : ℂ) ^ n * (x : ℂ) ^ s := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      have hstep : s + ((Nat.succ n : ℕ) : ℂ) *
+            (Real.pi * Complex.I / Real.log x) =
+          (s + (n : ℂ) * (Real.pi * Complex.I / Real.log x)) +
+            Real.pi * Complex.I / Real.log x := by
+        push_cast
+        ring
+      rw [hstep, cpow_add_pi_I_div_log hx hx1, ih, pow_succ]
+      ring
+
+/-- A half turn preserves the alignment squared (the unoriented line): `(x^s)^2`
+    cannot tell `x^s` from `-x^s`. -/
+theorem cpow_half_turn_sq_eq {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) (s : ℂ) :
+    ((x : ℂ) ^ (s + Real.pi * Complex.I / Real.log x)) ^ 2 =
+      ((x : ℂ) ^ s) ^ 2 := by
+  rw [cpow_add_pi_I_div_log hx hx1]
+  ring
+
+/-- Concrete alignment witness at `x = 2`: the half turn sends `1` to `-1`
+    while preserving the squared value, so alignment knows the line but not
+    the sign. -/
+theorem half_turn_alignment_witness :
+    (2 : ℂ) ^ (Real.pi * Complex.I / Real.log 2) = -((2 : ℂ) ^ (0 : ℂ)) ∧
+      ((2 : ℂ) ^ (Real.pi * Complex.I / Real.log 2)) ^ 2 =
+        ((2 : ℂ) ^ (0 : ℂ)) ^ 2 := by
+  have hx2 : (2 : ℝ) ≠ 1 := by norm_num
+  have hhalf : (2 : ℂ) ^ (Real.pi * Complex.I / Real.log 2) =
+      -((2 : ℂ) ^ (0 : ℂ)) := by
+    simpa using cpow_add_pi_I_div_log (x := (2 : ℝ)) (by norm_num) hx2 0
+  constructor
+  · exact hhalf
+  · rw [hhalf]
+    simp
+
 set_option maxHeartbeats 2000000 in
 /-- **The convexity bound at edges `-1` and `b`.** For `1 < b ≤ 2`, on
     `-1 ≤ re s ≤ b`, `‖ζ₀ s‖ ≤ C (1+|im s|)^(3/2·(b-re s)/(b+1))` where

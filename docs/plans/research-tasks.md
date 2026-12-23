@@ -493,6 +493,18 @@ plane: their 42i addresses are `(1/3, 0)` and `(2/3, 0)`. The exponent function
 is also not periodic - `e(σ+1) = e(σ) - 1/2` - so a turn shifts the bound by a
 half, it does not preserve it.
 
+**Alignment (angle mod `π`).** `cpow_add_pi_I_div_log`: a half turn
+`πi/log x` reverses the sign of the Perron weight, `x^(s + πi/log x) = -x^s`,
+so it preserves the unoriented line through the origin while flipping the sign.
+Iterating gives `cpow_add_nat_mul_pi_I_div_log`,
+`x^(s + n πi/log x) = (-1)^n x^s`; hence `cpow_half_turn_sq_eq` shows the
+squared weight (the alignment line) is identical, and
+`half_turn_alignment_witness` records the concrete `x = 2` witness `1 ↦ -1`.
+Knowing only alignment therefore loses exactly the branch bit at alignment
+zero: whether the phase is `0` or `π`. The endpoint-only numeric check
+`scripts/cpow-angle-change.py` tracks crossings of both `2πZ` and `πZ` from
+first and last exponents, reporting that sign bit separately.
+
 ## Task 7 - sharpened (commit `05e9aea`)
 
 The single-edge version is now a family:
