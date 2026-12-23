@@ -560,6 +560,9 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.perron_left_edge_bound
   have _ := @FortyTwoI.WobbleBridge.chebyshevPrimeResonanceModel
   have _ := @FortyTwoI.WobbleBridge.chebyshevPrimeResonanceModel_explicitFormulaWithError
+  have _ := @FortyTwoI.WobbleBridge.chebyshev_psi_monotone
+  have _ := @FortyTwoI.WobbleBridge.chebyshev_psi_nonneg
+  have _ := @FortyTwoI.WobbleBridge.primeSideVonKochBound_chebyshev_of_wobble
   trivial
 
 #print axioms bridge_receipt

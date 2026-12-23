@@ -1238,3 +1238,29 @@ order three; `comp3 k` are the three character components, `comp3_sum` the
 inversion and `comp3_of_invariant` the trivial-component projection. It is the
 `Z/3` half of the 6-clock's `Z/6 = Z/2 × Z/3`, and the first step toward the
 `A₄ = V₄ ⋊ Z/3` web - the first non-Klein web.
+
+## Monotonicity bridge: half-integer von Koch ⇒ unrestricted
+
+The `err` field of `ExplicitFormulaWithError` is stated only at half-integer `x`
+(distance `≥ 1/2` from every natural), because the pin's Perron kernel bound is
+lossy near `n = x`. The unrestricted `PrimeSideVonKochBound` needs one extra
+step, now proved:
+
+- `sqrt_log_sq_add_two_le` : `√(x+2)·log²(x+2) ≤ 8·√x·log²x` for `x ≥ 2`
+  (`x + 2 ≤ 4x` and `log (x+2) ≤ log (2x) ≤ 2 log x` for `x ≥ 2`);
+- `half_le_sqrt_mul_log_sq` : `1/2 ≤ √x·log²x` for `x ≥ 2`
+  (`log 2 > 0.69` and `√2 > 1.41`);
+- `primeSideVonKochBound_of_onHalfIntegers` : if `x ↦ M.psiError x + x` is
+  monotone and nonnegative, the half-integer bound implies
+  `PrimeSideVonKochBound M`. For `x ≥ 3` the neighbours `a = ⌊x⌋ - 1/2`,
+  `b = ⌊x⌋ + 3/2` are half-integers `≥ 2` and `a ≤ x ≤ b`, so
+  `ψ a ≤ ψ x ≤ ψ b`; the window `2 ≤ x < 3` is bounded directly with `b = 7/2`.
+- `chebyshev_psi_monotone`, `chebyshev_psi_nonneg`,
+  `primeSideVonKochBound_chebyshev_of_wobble` : the Chebyshev model's
+  prime-counting side is `Chebyshev.psi`, so under zero wobble the explicit
+  formula with error now gives the unrestricted von Koch bound.
+
+Receipts: `CheckWobbleWavePipeline.wave_pipeline_receipt` and
+`CheckWobbleBridge.bridge_receipt` print `[propext, Classical.choice, Quot.sound]`.
+Still open: the Montgomery–Vaughan `min(1, x/(T⟨x⟩))` refinement for arbitrary
+real `x` (then the distance hypothesis in `err` can be dropped).

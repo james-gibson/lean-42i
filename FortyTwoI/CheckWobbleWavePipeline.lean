@@ -46,6 +46,9 @@ theorem wave_pipeline_receipt : True := by
   have _ := @FortyTwoI.WobbleWavePipeline.riemann_invariance_42i_of_bounds
   have _ := @FortyTwoI.WobbleWavePipeline.primeSideVonKochBound_of_explicitFormula
   have _ := @FortyTwoI.WobbleWavePipeline.primeSideVonKochBound_of_explicitFormulaWithError
+  have _ := @FortyTwoI.WobbleWavePipeline.sqrt_log_sq_add_two_le
+  have _ := @FortyTwoI.WobbleWavePipeline.half_le_sqrt_mul_log_sq
+  have _ := @FortyTwoI.WobbleWavePipeline.primeSideVonKochBound_of_onHalfIntegers
   trivial
 
 #print axioms wave_pipeline_receipt

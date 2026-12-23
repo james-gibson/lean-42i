@@ -838,6 +838,248 @@ theorem primeSideVonKochBound_of_explicitFormulaWithError {M : PrimeResonanceMod
           C1 * (x / Real.sqrt x) * (Real.log x) ^ 2 by ring, hxdiv]
     _ ≤ (C1 + C2) * Real.sqrt x * (Real.log x) ^ 2 := by nlinarith
 
+/-! ## Monotonicity bridge: half-integer von Koch implies unrestricted von Koch
+
+`PrimeSideVonKochBoundOnHalfIntegers` is what the pinned Perron kernel bound
+gives (the truncation error is stated only where `x` is at distance `≥ 1/2` from
+every integer). If the prime-counting side `x ↦ M.psiError x + x` is monotone and
+nonnegative, a value at an arbitrary `x` is trapped between the two neighbouring
+half-integers, so the half-integer bound carries over to every `x ≥ 2`.
+-/
+
+/-- Shifting the von Koch envelope by two: `√(x+2)·log²(x+2) ≤ 8·√x·log²x`
+    for `x ≥ 2`. -/
+theorem sqrt_log_sq_add_two_le {x : ℝ} (hx : 2 ≤ x) :
+    Real.sqrt (x + 2) * (Real.log (x + 2)) ^ 2 ≤
+      8 * Real.sqrt x * (Real.log x) ^ 2 := by
+  have hx0 : 0 < x := by linarith
+  have hsqrt : Real.sqrt (x + 2) ≤ 2 * Real.sqrt x := by
+    have h4 : Real.sqrt (4 * x) = 2 * Real.sqrt x := by
+      rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4)]
+      norm_num
+    rw [← h4]
+    apply Real.sqrt_le_sqrt
+    linarith
+  have hlog : Real.log (x + 2) ≤ 2 * Real.log x := by
+    have h1 : Real.log (x + 2) ≤ Real.log (2 * x) :=
+      Real.log_le_log (by linarith) (by linarith)
+    have h2 : Real.log (2 * x) = Real.log 2 + Real.log x :=
+      Real.log_mul (by norm_num) hx0.ne'
+    have h3 : Real.log 2 ≤ Real.log x := Real.log_le_log (by norm_num) hx
+    rw [h2] at h1
+    linarith
+  have hlog20 : 0 ≤ Real.log (x + 2) := Real.log_nonneg (by linarith)
+  have hsq : (Real.log (x + 2)) ^ 2 ≤ 4 * (Real.log x) ^ 2 := by
+    have h := pow_le_pow_left₀ hlog20 hlog 2
+    nlinarith
+  calc Real.sqrt (x + 2) * (Real.log (x + 2)) ^ 2
+      ≤ (2 * Real.sqrt x) * (4 * (Real.log x) ^ 2) := by
+        apply mul_le_mul hsqrt hsq (by positivity) (by positivity)
+    _ = 8 * Real.sqrt x * (Real.log x) ^ 2 := by ring
+
+/-- The von Koch envelope is at least `1/2` for `x ≥ 2`. -/
+theorem half_le_sqrt_mul_log_sq {x : ℝ} (hx : 2 ≤ x) :
+    (1 / 2 : ℝ) ≤ Real.sqrt x * (Real.log x) ^ 2 := by
+  have hS : (141 / 100 : ℝ) ≤ Real.sqrt x := by
+    apply Real.le_sqrt_of_sq_le
+    nlinarith
+  have hL : (69 / 100 : ℝ) ≤ Real.log x := by
+    have h2 : Real.log 2 ≤ Real.log x := Real.log_le_log (by norm_num) hx
+    have := Real.log_two_gt_d9
+    linarith
+  have hL0 : (0 : ℝ) ≤ Real.log x := by linarith
+  have hL2 : (69 / 100 : ℝ) ^ 2 ≤ (Real.log x) ^ 2 := by nlinarith
+  have hprod : (141 / 100) * (69 / 100) ^ 2 ≤
+      Real.sqrt x * (Real.log x) ^ 2 :=
+    mul_le_mul hS hL2 (by positivity) (by positivity)
+  norm_num at hprod ⊢
+  linarith
+
+private theorem half_integer_sub_half_dist (N n : ℕ) :
+    (1 / 2 : ℝ) ≤ |((N : ℝ) - 1 / 2) - (n : ℝ)| := by
+  rcases lt_or_ge n N with h | h
+  · have hle : (n : ℝ) + 1 ≤ (N : ℝ) := by
+      exact_mod_cast Nat.succ_le_of_lt h
+    rw [abs_of_pos (by linarith)]
+    linarith
+  · have hle : (N : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr h
+    rw [abs_of_nonpos (by linarith)]
+    linarith
+
+private theorem half_integer_add_three_half_dist (N n : ℕ) :
+    (1 / 2 : ℝ) ≤ |((N : ℝ) + 3 / 2) - (n : ℝ)| := by
+  rcases le_or_gt n N with h | h
+  · have hle : (n : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr h
+    rw [abs_of_nonneg (by linarith)]
+    linarith
+  · rcases eq_or_lt_of_le (Nat.succ_le_of_lt h) with heq | hge
+    · have hn : (n : ℝ) = (N : ℝ) + 1 := by
+        rw [← heq]
+        push_cast
+        ring
+      rw [hn]
+      norm_num
+    · have hle : (N : ℝ) + 2 ≤ (n : ℝ) := by
+        exact_mod_cast hge
+      rw [abs_of_neg (by linarith)]
+      linarith
+
+/-- **The monotonicity bridge.** If `x ↦ M.psiError x + x` (the prime-counting
+    side) is monotone and nonnegative, the half-integer von Koch bound upgrades
+    to the unrestricted `PrimeSideVonKochBound`. -/
+theorem primeSideVonKochBound_of_onHalfIntegers {M : PrimeResonanceModel}
+    (hmono : Monotone fun x : ℝ => M.psiError x + x)
+    (hpsi0 : ∀ x : ℝ, 0 ≤ M.psiError x + x)
+    (hhalf : PrimeSideVonKochBoundOnHalfIntegers M) :
+    PrimeSideVonKochBound M := by
+  obtain ⟨C, hC, hCb⟩ := hhalf
+  refine ⟨16 * C + 16, by positivity, fun x hx => ?_⟩
+  set E : ℝ := Real.sqrt x * (Real.log x) ^ 2 with hE
+  have henv : (1 / 2 : ℝ) ≤ E := half_le_sqrt_mul_log_sq hx
+  have hE0 : 0 ≤ E := le_trans (by norm_num) henv
+  have h2E : 2 ≤ 16 * E := by linarith
+  rw [abs_le]
+  rcases lt_or_ge x 3 with hx3 | hx3
+  · -- the bounded window `2 ≤ x < 3`
+    have h70 : (2 : ℝ) ≤ 7 / 2 := by norm_num
+    have hhalf7 : ∀ n : ℕ, (1 / 2 : ℝ) ≤ |(7 / 2 : ℝ) - (n : ℝ)| := by
+      intro n
+      have h := half_integer_add_three_half_dist 2 n
+      norm_num at h
+      exact h
+    have hC7 := hCb (7 / 2) h70 hhalf7
+    have hwin : |M.psiError (7 / 2)| ≤ 8 * C := by
+      have hlog7 : Real.log (7 / 2) ≤ 2 := by
+        have h1 : Real.log (7 / 2) ≤ Real.log 4 := Real.log_le_log (by norm_num) (by norm_num)
+        have h2 : Real.log 4 = 2 * Real.log 2 := by
+          rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
+          ring
+        have h3 : Real.log 2 ≤ 1 := by
+          have := Real.log_two_lt_d9
+          linarith
+        rw [h2] at h1
+        linarith
+      have hsqrt7 : Real.sqrt (7 / 2) ≤ 2 := by
+        have h : Real.sqrt (7 / 2) ≤ Real.sqrt 4 := Real.sqrt_le_sqrt (by norm_num)
+        rwa [show Real.sqrt (4 : ℝ) = 2 by
+          rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]] at h
+      have hprod : Real.sqrt (7 / 2) * (Real.log (7 / 2)) ^ 2 ≤ 8 := by
+        have hlog7nn : 0 ≤ Real.log (7 / 2) := Real.log_nonneg (by norm_num)
+        have hlogsq : (Real.log (7 / 2)) ^ 2 ≤ 4 := by nlinarith
+        calc Real.sqrt (7 / 2) * (Real.log (7 / 2)) ^ 2 ≤ 2 * 4 :=
+              mul_le_mul hsqrt7 hlogsq (by positivity) (by norm_num)
+          _ = 8 := by norm_num
+      have hmul : C * (Real.sqrt (7 / 2) * (Real.log (7 / 2)) ^ 2) ≤ C * 8 :=
+        mul_le_mul_of_nonneg_left hprod hC.le
+      have heq : C * Real.sqrt (7 / 2) * (Real.log (7 / 2)) ^ 2 =
+          C * (Real.sqrt (7 / 2) * (Real.log (7 / 2)) ^ 2) := by ring
+      linarith [hC7, abs_nonneg (M.psiError (7 / 2))]
+    have hupper : M.psiError x ≤ (16 * C + 16) * E := by
+      have h1 : M.psiError x + x ≤ M.psiError (7 / 2) + 7 / 2 := by
+        have := hmono (show x ≤ 7 / 2 by linarith)
+        linarith
+      have h2 : M.psiError (7 / 2) ≤ |M.psiError (7 / 2)| := le_abs_self _
+      have h3 : (16 * C + 16) * E ≥ 8 * C + 4 := by
+        have : (16 * C + 16) * (1 / 2) ≤ (16 * C + 16) * E := by
+          apply mul_le_mul_of_nonneg_left henv
+          linarith
+        linarith
+      linarith
+    have hlower : -((16 * C + 16) * E) ≤ M.psiError x := by
+      have h0 := hpsi0 x
+      have h2 : (16 * C + 16) * E ≥ 8 * C + 4 := by
+        have : (16 * C + 16) * (1 / 2) ≤ (16 * C + 16) * E := by
+          apply mul_le_mul_of_nonneg_left henv
+          linarith
+        linarith
+      have hx3' : x ≤ 3 := by linarith
+      nlinarith [h0, h2, hx3', hC.le]
+    have hgoal : -((16 * C + 16) * E) ≤ M.psiError x ∧
+        M.psiError x ≤ (16 * C + 16) * E := ⟨hlower, hupper⟩
+    simpa [hE, mul_assoc] using hgoal
+  · -- the half-integer pair around `x`
+    set N : ℕ := ⌊x⌋₊ with hN
+    have hNle : (N : ℝ) ≤ x := Nat.floor_le (by linarith)
+    have hNlt : x < (N : ℝ) + 1 := Nat.lt_floor_add_one x
+    have hN3 : 3 ≤ N := Nat.le_floor (by exact_mod_cast hx3)
+    have hN3' : (3 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN3
+    set a : ℝ := (N : ℝ) - 1 / 2 with ha
+    set b : ℝ := (N : ℝ) + 3 / 2 with hb
+    have hax : a ≤ x := by rw [ha]; linarith
+    have hxb : x ≤ b := by rw [hb]; linarith
+    have ha2 : 2 ≤ a := by rw [ha]; linarith
+    have hb2 : 2 ≤ b := by rw [hb]; linarith
+    have hahalf : ∀ n : ℕ, (1 / 2 : ℝ) ≤ |a - (n : ℝ)| := by
+      intro n
+      rw [ha]
+      exact half_integer_sub_half_dist N n
+    have hbhalf : ∀ n : ℕ, (1 / 2 : ℝ) ≤ |b - (n : ℝ)| := by
+      intro n
+      rw [hb]
+      exact half_integer_add_three_half_dist N n
+    have hCa := hCb a ha2 hahalf
+    have hCbb := hCb b hb2 hbhalf
+    have hpa : M.psiError a + a ≤ M.psiError x + x := hmono hax
+    have hxb' : M.psiError x + x ≤ M.psiError b + b := hmono hxb
+    have ha_shift : Real.sqrt a * (Real.log a) ^ 2 ≤ 8 * E := by
+      have h1 : a ≤ x + 2 := by linarith
+      have h2 : Real.sqrt a ≤ Real.sqrt (x + 2) := Real.sqrt_le_sqrt h1
+      have h3 : Real.log a ≤ Real.log (x + 2) := Real.log_le_log (by linarith) h1
+      have h4 : 0 ≤ Real.log a := Real.log_nonneg (by linarith)
+      have h5 : (Real.log a) ^ 2 ≤ (Real.log (x + 2)) ^ 2 := pow_le_pow_left₀ h4 h3 2
+      have h6 : Real.sqrt a * (Real.log a) ^ 2 ≤
+          Real.sqrt (x + 2) * (Real.log (x + 2)) ^ 2 :=
+        mul_le_mul h2 h5 (by positivity) (by positivity)
+      have h7 := sqrt_log_sq_add_two_le hx
+      rw [hE]
+      calc Real.sqrt a * (Real.log a) ^ 2
+          ≤ Real.sqrt (x + 2) * (Real.log (x + 2)) ^ 2 := h6
+        _ ≤ 8 * Real.sqrt x * (Real.log x) ^ 2 := h7
+        _ = 8 * (Real.sqrt x * (Real.log x) ^ 2) := by ring
+    have hb_shift : Real.sqrt b * (Real.log b) ^ 2 ≤ 8 * E := by
+      have h1 : b ≤ x + 2 := by linarith
+      have h2 : Real.sqrt b ≤ Real.sqrt (x + 2) := Real.sqrt_le_sqrt h1
+      have h3 : Real.log b ≤ Real.log (x + 2) := Real.log_le_log (by linarith) h1
+      have h4 : 0 ≤ Real.log b := Real.log_nonneg (by linarith)
+      have h5 : (Real.log b) ^ 2 ≤ (Real.log (x + 2)) ^ 2 := pow_le_pow_left₀ h4 h3 2
+      have h6 : Real.sqrt b * (Real.log b) ^ 2 ≤
+          Real.sqrt (x + 2) * (Real.log (x + 2)) ^ 2 :=
+        mul_le_mul h2 h5 (by positivity) (by positivity)
+      have h7 := sqrt_log_sq_add_two_le hx
+      rw [hE]
+      calc Real.sqrt b * (Real.log b) ^ 2
+          ≤ Real.sqrt (x + 2) * (Real.log (x + 2)) ^ 2 := h6
+        _ ≤ 8 * Real.sqrt x * (Real.log x) ^ 2 := h7
+        _ = 8 * (Real.sqrt x * (Real.log x) ^ 2) := by ring
+    have hbx : b - x ≤ 2 := by rw [hb]; linarith
+    have hxa : x - a ≤ 2 := by rw [ha]; linarith
+    have hCb' : |M.psiError b| ≤ C * (8 * E) := by
+      have := mul_le_mul_of_nonneg_left hb_shift hC.le
+      have heq : C * Real.sqrt b * (Real.log b) ^ 2 =
+          C * (Real.sqrt b * (Real.log b) ^ 2) := by ring
+      linarith [hCbb]
+    have hCa' : |M.psiError a| ≤ C * (8 * E) := by
+      have := mul_le_mul_of_nonneg_left ha_shift hC.le
+      have heq : C * Real.sqrt a * (Real.log a) ^ 2 =
+          C * (Real.sqrt a * (Real.log a) ^ 2) := by ring
+      linarith [hCa]
+    have hupper : M.psiError x ≤ (16 * C + 16) * E := by
+      have h1 : M.psiError x ≤ M.psiError b + (b - x) := by linarith
+      have h2 : M.psiError b ≤ |M.psiError b| := le_abs_self _
+      have h3 : (16 * C + 16) * E ≥ 8 * C * E + 2 := by
+        have h4 : 8 * C * E ≤ 16 * C * E := by nlinarith [hC.le, hE0]
+        nlinarith [h2E]
+      nlinarith
+    have hlower : -((16 * C + 16) * E) ≤ M.psiError x := by
+      have h1 : M.psiError a - (x - a) ≤ M.psiError x := by linarith
+      have h2 : -|M.psiError a| ≤ M.psiError a := neg_abs_le _
+      have h3 : (16 * C + 16) * E ≥ 8 * C * E + 2 := by
+        have h4 : 8 * C * E ≤ 16 * C * E := by nlinarith [hC.le, hE0]
+        nlinarith [h2E]
+      nlinarith
+    have hgoal : -((16 * C + 16) * E) ≤ M.psiError x ∧
+        M.psiError x ≤ (16 * C + 16) * E := ⟨hlower, hupper⟩
+    simpa [hE, mul_assoc] using hgoal
 
 /-- Any resonance spike eventually beats the von Koch envelope. -/
 theorem eventually_dominates {C c δ : ℝ} (hC : 0 < C) (hc : 0 < c) (hδ : 0 < δ) :

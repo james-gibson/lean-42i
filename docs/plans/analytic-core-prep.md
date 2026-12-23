@@ -931,3 +931,23 @@ or the kernel estimate has to improve before the explicit formula is stated.
 Builds: `~/.elan/bin/lake build FortyTwoI.WobbleWavePipeline` and `~/.elan/bin/lake build FortyTwoI.WobbleBridge` pass (lean v4.36.0). No `sorry` added.
 
 Next (still): close (1) tail-holomorphy + Hadamard-term packaging, then assemble (2) via `rectangleIntegral_multiset_sum_inv_sub_add_mul`.
+
+### Monotonicity bridge: half-integer von Koch ⇒ unrestricted (2026-12-22)
+
+`PrimeSideVonKochBoundOnHalfIntegers` is all the pinned Perron kernel bound
+gives. If the prime-counting side `x ↦ M.psiError x + x` is monotone and
+nonnegative, any `x` is trapped between the half-integers `⌊x⌋ - 1/2` and
+`⌊x⌋ + 3/2`, and the half-integer bound carries over:
+
+- `sqrt_log_sq_add_two_le`: `√(x+2)·log²(x+2) ≤ 8·√x·log²x` for `x ≥ 2`;
+- `half_le_sqrt_mul_log_sq`: the von Koch envelope is `≥ 1/2` on `x ≥ 2`;
+- `primeSideVonKochBound_of_onHalfIntegers`: the bridge itself;
+- for the Chebyshev model (`ψ = Chebyshev.psi`, monotone and nonnegative):
+  `chebyshev_psi_monotone`, `chebyshev_psi_nonneg`, and
+  `primeSideVonKochBound_chebyshev_of_wobble` - under zero wobble the explicit
+  formula with error now yields the **unrestricted** `PrimeSideVonKochBound`.
+
+Receipts: both Check files print `[propext, Classical.choice, Quot.sound]`.
+Remaining in the interface: the arbitrary-real-`x` Montgomery–Vaughan
+`min(1, x/(T⟨x⟩))` refinement (the `err` field keeps the half-integer distance
+hypothesis).

@@ -14971,6 +14971,34 @@ noncomputable def chebyshevPrimeResonanceModel_explicitFormulaWithError :
     refine ⟨Cz, hCz, fun x hx1 T hT1 hTx => ?_⟩
     exact hbound x T hx1 hT1 hTx (fun s hs => hw s hs)
 
+/-- The Chebyshev model's prime-counting side is `ψ`, hence monotone. -/
+theorem chebyshev_psi_monotone :
+    Monotone fun x : ℝ => chebyshevPrimeResonanceModel.psiError x + x := by
+  have h : (fun x : ℝ => chebyshevPrimeResonanceModel.psiError x + x) = Chebyshev.psi := by
+    funext x
+    simp [chebyshevPrimeResonanceModel]
+  rw [h]
+  exact Chebyshev.psi_mono
+
+/-- The Chebyshev model's prime-counting side is `ψ`, hence nonnegative. -/
+theorem chebyshev_psi_nonneg (x : ℝ) :
+    0 ≤ chebyshevPrimeResonanceModel.psiError x + x := by
+  have h : chebyshevPrimeResonanceModel.psiError x + x = Chebyshev.psi x := by
+    simp [chebyshevPrimeResonanceModel]
+  rw [h]
+  exact Chebyshev.psi_nonneg x
+
+/-- Under zero wobble, the explicit formula with error yields the **unrestricted**
+    prime-side von Koch bound for the Chebyshev model, through the monotonicity
+    bridge: the pinned Perron kernel bound gives only the half-integer form. -/
+theorem primeSideVonKochBound_chebyshev_of_wobble
+    (hw : ∀ s : ℂ, FortyTwoI.Analytic.NontrivialZero s → FortyTwoI.Analytic.Wobble s = 0) :
+    FortyTwoI.WobbleWavePipeline.PrimeSideVonKochBound chebyshevPrimeResonanceModel :=
+  FortyTwoI.WobbleWavePipeline.primeSideVonKochBound_of_onHalfIntegers
+    chebyshev_psi_monotone chebyshev_psi_nonneg
+    (FortyTwoI.WobbleWavePipeline.primeSideVonKochBound_of_explicitFormulaWithError
+      chebyshevPrimeResonanceModel_explicitFormulaWithError hw)
+
 end ExplicitFormulaAssembly
 
 end FortyTwoI.WobbleBridge
