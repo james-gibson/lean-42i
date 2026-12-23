@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "locked_at": "2026-12-23T05:57:27Z",
+  "policy": "External proofs are immutable references/witnesses, never local axioms. A lock pins an upstream checkout, toolchain, key file digests, and the audit receipt. A pending comparator means the upstream statement has not yet been matched to the local formal statement and cannot discharge a ledger target.",
+  "references": [
+    {
+      "id": "openai-math-beal-abc",
+      "kind": "upstream-proof-witness",
+      "repo": "https://github.com/openai/math",
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "commit_tree": "10bec7c9ae370a59b5ba05ada2f4cabc77687e1a",
+      "commit_date": "2026-12-15T07:46:08Z",
+      "commit_subject": "Merge pull request #9 from openai/codex/update-12-14 — Add December 14 mathematics manuscripts and Lean formalizations",
+      "commit_verification": "GitHub verified signature",
+      "paths": [
+        "lean/OAI/NumberTheory/Beal",
+        "lean/OAI/NumberTheory/ABC"
+      ],
+      "entrypoints": {
+        "lean/OAI/NumberTheory/Beal/Main.lean": {
+          "sha256": "fb552b582243cc81b32b4abc31c76f1262b12ec46599edbc8ba48f2dc9eb5fae"
+        },
+        "lean/OAI/NumberTheory/Beal/GCD.lean": {
+          "sha256": "5ff7f5bae21d21035c3fda6a10a76537ebd52ea9e91850ccfb8e4648b80db8a6"
+        },
+        "lean/OAI/NumberTheory/Beal/FermatLastTheorem.lean": {
+          "sha256": "a16fd15e2d91c16e2546414430338c4306667befee169656d136a1920ea4f0fb"
+        },
+        "lean/OAI/NumberTheory/ABC/Main.lean": {
+          "sha256": "0a3ea6207427faa73d7a11b4b4a56e72d818c62336975290b7a1f26b3c25926b"
+        }
+      },
+      "toolchain": {
+        "file": "lean/lean-toolchain",
+        "value": "leanprover/lean4:v4.34.1",
+        "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b"
+      },
+      "lakefile": {
+        "file": "lean/lakefile.lean",
+        "sha256": "ee45fe3b2f1ecf8fbdb0513b00fc6ed9195a612db9327cd76fc9b792de63190f"
+      },
+      "lake_manifest": {
+        "file": "lean/lake-manifest.json",
+        "sha256": "b0848e3682e0e50761a717d4ea92a40321db8d695a22d3790b3e8b8b13814168"
+      },
+      "audit": {
+        "workflow": "e-c5-witness-audit",
+        "run_id": "50141908997",
+        "duration": "27m34s",
+        "build_exit": 0,
+        "directory_scan": {
+          "paths": ["OAI/NumberTheory/Beal", "OAI/NumberTheory/ABC"],
+          "sorry": 0,
+          "axiom": 0,
+          "native_decide": 0
+        },
+        "candidate_receipt_artifact": "e-c5-witness-receipt",
+        "closure_scan": "pending (P2: widen directory scan to all imported modules)"
+      },
+      "local_statements": [
+        "FortyTwoI.PrimorialRecurrence.BealStatement",
+        "FortyTwoI.PrimorialRecurrence.ABCConjecture"
+      ],
+      "local_links": [
+        "FortyTwoI.PrimorialRecurrence.beal_iff_gcd_gt_one",
+        "FortyTwoI.PrimorialRecurrence.flt_of_beal"
+      ],
+      "comparator": {
+        "status": "pending",
+        "note": "Exact statement matching against upstream OAI.NumberTheory.Beal.conjecture / ABC statements is still pending; this lock is a reference receipt, not a discharge of a ledger target."
+      }
+    }
+  ]
+}

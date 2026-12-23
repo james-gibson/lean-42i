@@ -39,8 +39,10 @@ sources:     FortyTwoI/{Analytic,WobbleWavePipeline,WobbleChain,WobbleBridge,Led
              features/wobble_wave_pipeline.feature (isotope OYUED-9gJ-zrfvjFsQhjBn74QRpevqX9pJrWoiAQCYA)
              ~/projects/42i/sheets/lean-42i.md (isotope MGB1E4C3BfzybVh8JuZZOP4dlfyEhMhtQTGS4vL1cRo)
              upstream RH:   leanprover-community/riemann-hypothesis @ 40e56bab / 7a1b34bf (arXiv:2612.00887v1)
-             upstream Beal: openai/math @ main (lean/OAI/NumberTheory/Beal/Main.lean, 2026-12-14)
-             upstream abc:  openai/math @ main (2026-12-12 preprint + comparator statements)
+             upstream Beal: openai/math @ d8a83e95f2784780115951f4e26343f0de305676
+                            (references.lock.json; lean/OAI/NumberTheory/Beal/Main.lean)
+             upstream abc:  openai/math @ d8a83e95f2784780115951f4e26343f0de305676
+                            (references.lock.json; comparator statements pending)
 
 next:        the analytic core, by choice of route: explicit formula ψ from zeros, Li coefficients
              as an infinite zero sum, or Robin ↔ RH (ResidualBoundedByPNT now fully proven at C = 64)
@@ -269,7 +271,9 @@ by this re-adoption; the ledger-bridge claim is unchanged.
 `leanprover/lean4:v4.34.1`, build exit `0`, scan `sorry 0 / axiom 0 /
 native_decide 0` for `OAI/NumberTheory/{Beal,ABC}`; the candidate receipt is the
 `e-c5-witness-receipt` artifact. Exact statement matching against our statements
-is the comparator step.
+is the comparator step. The upstream commit, key file hashes, toolchain, and
+audit record are locked in `references.lock.json`; the comparator remains
+pending, so the lock does not discharge a ledger target.
 
 *After the programme:* `residualBoundedByPNT_first100Primes` proves
 `ResidualBoundedByPNT first100Primes` for **all** `k ∈ [5, 99]` with `C = 64`
