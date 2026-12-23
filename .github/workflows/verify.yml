@@ -105,7 +105,9 @@ jobs:
 
       - name: Check the release receipt
         if: hashFiles('FortyTwoI/CheckRelease.lean') != ''
-        run: lake env lean FortyTwoI/CheckRelease.lean
+        run: |
+          lake build FortyTwoI.CheckRelease
+          lake env lean FortyTwoI/CheckRelease.lean
 
       - name: Receipt
         env:
