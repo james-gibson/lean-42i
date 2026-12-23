@@ -266,6 +266,15 @@ All four are `full: true` (`sorries: 0`, axioms
 (`6f21e6f8af03d65f`, `51f82205700771dd`, `054de350ad6063bc`) are superseded
 by this re-adoption; the ledger-bridge claim is unchanged.
 
+**Stale after the 2026-12-23 commits.** `9e758a0` (monotonicity bridge) and
+`62ca3b6` (Li pair summability) changed `CheckWobbleWavePipeline.lean` and
+`CheckWobbleBridge.lean`, so `wave_pipeline_receipt` and `bridge_receipt` have
+new content and their claim hashes above no longer match the tree. Re-run E-F1
+(`lean.adopt` / `lean.reassemble` / `lean.claim`) on the daemon to refresh them;
+`wobble_chain_receipt` and `ledger_bridge_receipt` are unchanged. The local
+builds and `#print axioms` receipts are current (`[propext, Classical.choice,
+Quot.sound]`).
+
 `E-C5` (out-of-tree witness audit of `openai/math` Beal/abc) ran in CI
 (`e-c5-witness-audit`, run `50141908997`, 27m34s): `openai/math @ d8a83e95`,
 `leanprover/lean4:v4.34.1`, build exit `0`, scan `sorry 0 / axiom 0 /
