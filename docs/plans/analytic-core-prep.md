@@ -951,3 +951,23 @@ Receipts: both Check files print `[propext, Classical.choice, Quot.sound]`.
 Remaining in the interface: the arbitrary-real-`x` Montgomery–Vaughan
 `min(1, x/(T⟨x⟩))` refinement (the `err` field keeps the half-integer distance
 hypothesis).
+
+### Li: the zero sum converges (2026-12-23)
+
+The zero-counting measure was the last input needed to state Li's `λₙ` as an
+infinite zero sum. Over `divisorZeroIndex₀ riemannXi` with `Σ ‖ρ‖⁻² < ∞` from
+the Hadamard order-one product:
+
+- `summable_riemannXi_divisorZeroIndex₀_inv_norm_mul_one_sub`:
+  `Σ ‖ρ(1-ρ)‖⁻¹ < ∞` (off `‖ρ‖ ≤ 2`, `‖1-ρ‖ ≥ ‖ρ‖/2`);
+- `summable_liTerm_add_one_sub_one`: the order-one pair is the Hadamard weight
+  `1/(ρ(1-ρ))`;
+- `norm_liTerm_add_one_sub_le` and `summable_liTerm_add_one_sub`: for **every**
+  `n` the pair `liTerm ρ n + liTerm (1-ρ) n` is summable, with the explicit bound
+  `‖pair n‖ ≤ n² 8ⁿ ‖ρ‖⁻²` off the unit circle (`z = 1-1/ρ`,
+  `2 - zⁿ - z⁻ⁿ = -(zⁿ-1)²/zⁿ`);
+- `liCoeffPair n`: the paired, absolutely convergent `λₙ`.
+
+The Li converse (all `λₙ ≥ 0` ⇒ RH) remains open: it needs a dominance
+argument over the `z_ρ`, since the pair with the largest `|z_ρ|` can mask the
+negative contribution of a smaller one.

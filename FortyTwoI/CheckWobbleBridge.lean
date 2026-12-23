@@ -563,6 +563,11 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.chebyshev_psi_monotone
   have _ := @FortyTwoI.WobbleBridge.chebyshev_psi_nonneg
   have _ := @FortyTwoI.WobbleBridge.primeSideVonKochBound_chebyshev_of_wobble
+  have _ := @FortyTwoI.WobbleBridge.summable_riemannXi_divisorZeroIndex₀_inv_norm_mul_one_sub
+  have _ := @FortyTwoI.WobbleBridge.summable_liTerm_add_one_sub_one
+  have _ := @FortyTwoI.WobbleBridge.liCoeffPair
+  have _ := @FortyTwoI.WobbleBridge.norm_liTerm_add_one_sub_le
+  have _ := @FortyTwoI.WobbleBridge.summable_liTerm_add_one_sub
   trivial
 
 #print axioms bridge_receipt

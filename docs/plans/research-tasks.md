@@ -1264,3 +1264,27 @@ Receipts: `CheckWobbleWavePipeline.wave_pipeline_receipt` and
 `CheckWobbleBridge.bridge_receipt` print `[propext, Classical.choice, Quot.sound]`.
 Still open: the Montgomery–Vaughan `min(1, x/(T⟨x⟩))` refinement for arbitrary
 real `x` (then the distance hypothesis in `err` can be dropped).
+
+## Li's λ_n is now an absolutely convergent zero sum
+
+The zero-counting measure was the missing input for stating Li's coefficients as
+an infinite zero sum. It is now enough, because the zeros of `ξ` are indexed by
+`divisorZeroIndex₀` and `Σ ‖ρ‖⁻² < ∞` is available from the Hadamard order-one
+product (`summable_riemannXi_divisorZeroIndex₀_norm_inv_sq`).
+
+- `summable_riemannXi_divisorZeroIndex₀_inv_norm_mul_one_sub` : `Σ ‖ρ(1-ρ)‖⁻¹ < ∞`.
+  Off the finite set `‖ρ‖ ≤ 2`, `‖1 - ρ‖ ≥ ‖ρ‖/2`, so the weight is `≤ 2‖ρ‖⁻²`.
+- `summable_liTerm_add_one_sub_one` : the order-one pair
+  `liTerm ρ 1 + liTerm (1-ρ) 1 = 1/(ρ(1-ρ))` (`liPair_one`) is summable.
+- `norm_liTerm_add_one_sub_le` : the general-`n` bound off the unit circle. With
+  `z = 1 - 1/ρ`: `‖1 - z‖ = ‖ρ‖⁻¹`, `‖z‖ ≤ 2`, `‖z‖⁻¹ ≤ 2`, and
+  `2 - zⁿ - z⁻ⁿ = -(zⁿ - 1)²/zⁿ`; the geometric sum gives
+  `‖zⁿ - 1‖ ≤ n·2ⁿ·‖ρ‖⁻¹`, hence `‖pair n‖ ≤ n²·8ⁿ·‖ρ‖⁻²`.
+- `summable_liTerm_add_one_sub` : **for every `n`**, the pair series over the zero
+  index set is summable.
+- `liCoeffPair n : ℂ` : `Σ' p, (liTerm ρ n + liTerm (1-ρ) n)`, now a genuine
+  absolutely convergent definition of Li's `λₙ` in paired form.
+
+What is *not* proved: the converse `(∀ n, 0 ≤ (λₙ).re) → RH`. It needs a
+dominance argument over the `z_ρ = 1 - 1/ρ` (the largest modulus wins), not just
+the density of `{nθ}` - a zero with a larger `|z|` can mask the negative pair.

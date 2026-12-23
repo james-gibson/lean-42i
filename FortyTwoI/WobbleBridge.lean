@@ -11519,6 +11519,230 @@ theorem divisorZeroIndex₀_riemannXi_val_ne_one
     divisorZeroIndex₀_val p ≠ 1 :=
   (divisorZeroIndex₀_riemannXi_val_nontrivialZero p).2.1
 
+open Complex.Hadamard in
+/-- **The pair weight over the zeros of `ξ` is summable**: `Σ ‖ρ(1-ρ)‖⁻¹ < ∞`.
+    This is the zero-counting measure's payoff for the Li series. Off a finite
+    set (`‖ρ‖ ≤ 2`) one has `‖1 - ρ‖ ≥ ‖ρ‖/2`, so the weight is dominated by
+    `2‖ρ‖⁻²`, and `Σ ‖ρ‖⁻² < ∞` comes from the Hadamard order-one product. -/
+theorem summable_riemannXi_divisorZeroIndex₀_inv_norm_mul_one_sub :
+    Summable fun p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) =>
+      (‖divisorZeroIndex₀_val p * (1 - divisorZeroIndex₀_val p)‖)⁻¹ := by
+  classical
+  have hsq : Summable fun p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) =>
+      ‖divisorZeroIndex₀_val p‖⁻¹ ^ 2 := by
+    have h := summable_riemannXi_divisorZeroIndex₀_norm_inv_sq
+    rw [← riemannXi_eq_Complex_riemannXi] at h
+    exact h
+  set s : Set (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :=
+    {p | ‖divisorZeroIndex₀_val p‖ ≤ 2} with hs
+  have hfin : s.Finite :=
+    finite_divisorZeroIndex₀_subtype_norm_le (f := riemannXi) (U := Set.univ) 2 (by simp)
+  rw [← summable_subtype_and_compl (s := s) (f := fun p =>
+    (‖divisorZeroIndex₀_val p * (1 - divisorZeroIndex₀_val p)‖)⁻¹)]
+  constructor
+  · haveI : Finite s := hfin.to_subtype
+    exact Summable.of_finite
+  · apply Summable.of_norm_bounded
+      (g := fun p : {p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) // p ∈ sᶜ} =>
+        2 * (‖divisorZeroIndex₀_val p.1‖⁻¹ ^ 2))
+    · simpa only [Function.comp_apply] using (hsq.subtype (fun x => x ∈ sᶜ)).mul_left 2
+    · intro p
+      have hgt : 2 < ‖divisorZeroIndex₀_val p.1‖ := by
+        have h := p.2
+        simp only [Set.mem_compl_iff, Set.mem_setOf_eq, hs] at h
+        linarith
+      have hk0 : (0:ℝ) < ‖divisorZeroIndex₀_val p.1‖ := by linarith
+      have h1m : ‖divisorZeroIndex₀_val p.1‖ / 2 ≤ ‖1 - divisorZeroIndex₀_val p.1‖ := by
+        have h3 : divisorZeroIndex₀_val p.1 = 1 - (1 - divisorZeroIndex₀_val p.1) := by ring
+        have h4 : ‖divisorZeroIndex₀_val p.1‖ ≤ 1 + ‖1 - divisorZeroIndex₀_val p.1‖ := by
+          nth_rewrite 1 [h3]
+          calc ‖1 - (1 - divisorZeroIndex₀_val p.1)‖ ≤
+                ‖(1:ℂ)‖ + ‖1 - divisorZeroIndex₀_val p.1‖ := norm_sub_le _ _
+            _ = 1 + ‖1 - divisorZeroIndex₀_val p.1‖ := by simp
+        linarith
+      have hprod : ‖divisorZeroIndex₀_val p.1‖ ^ 2 / 2 ≤
+          ‖divisorZeroIndex₀_val p.1‖ * ‖1 - divisorZeroIndex₀_val p.1‖ := by
+        calc ‖divisorZeroIndex₀_val p.1‖ ^ 2 / 2 =
+              ‖divisorZeroIndex₀_val p.1‖ * (‖divisorZeroIndex₀_val p.1‖ / 2) := by ring
+          _ ≤ ‖divisorZeroIndex₀_val p.1‖ * ‖1 - divisorZeroIndex₀_val p.1‖ :=
+              mul_le_mul_of_nonneg_left h1m hk0.le
+      have hgoal : (‖divisorZeroIndex₀_val p.1 * (1 - divisorZeroIndex₀_val p.1)‖)⁻¹ ≤
+          2 * (‖divisorZeroIndex₀_val p.1‖⁻¹ ^ 2) := by
+        rw [norm_mul]
+        calc (‖divisorZeroIndex₀_val p.1‖ * ‖1 - divisorZeroIndex₀_val p.1‖)⁻¹ ≤
+              (‖divisorZeroIndex₀_val p.1‖ ^ 2 / 2)⁻¹ :=
+              (inv_le_inv₀ (mul_pos hk0 (by linarith)) (half_pos (pow_pos hk0 2))).mpr hprod
+          _ = 2 * (‖divisorZeroIndex₀_val p.1‖⁻¹ ^ 2) := by
+              rw [show ‖divisorZeroIndex₀_val p.1‖ ^ 2 / 2 =
+                2⁻¹ * ‖divisorZeroIndex₀_val p.1‖ ^ 2 by ring, mul_inv]
+              norm_num
+      rw [Real.norm_of_nonneg (by positivity)]
+      exact hgoal
+
+/-- **The order-one Li pair is summable.** `liTerm ρ 1 = 1/ρ`, so the pair
+    `liTerm ρ 1 + liTerm (1-ρ) 1` is exactly the Hadamard weight `1/(ρ(1-ρ))`,
+    whose absolute summability is `summable_riemannXi_divisorZeroIndex₀_inv_norm_mul_one_sub`. -/
+theorem summable_liTerm_add_one_sub_one :
+    Summable fun p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) =>
+      liTerm (divisorZeroIndex₀_val p) 1 + liTerm (1 - divisorZeroIndex₀_val p) 1 := by
+  refine Summable.of_norm_bounded
+    (g := fun p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) =>
+      (‖divisorZeroIndex₀_val p * (1 - divisorZeroIndex₀_val p)‖)⁻¹)
+    summable_riemannXi_divisorZeroIndex₀_inv_norm_mul_one_sub ?_
+  intro p
+  rw [liPair_one _ (divisorZeroIndex₀_val_ne_zero p)
+    (by
+      intro h
+      exact divisorZeroIndex₀_riemannXi_val_ne_one p (sub_eq_zero.mp h).symm)]
+  rw [norm_div, norm_one, norm_mul, one_div]
+
+/-- The paired Li coefficient: Li's `λₙ` grouped as `ρ` with its mirror `1-ρ`.
+    Every order is absolutely convergent
+    (`summable_liTerm_add_one_sub`); the `n = 1` weight is the Hadamard
+    `1/(ρ(1-ρ))` (`summable_liTerm_add_one_sub_one`). -/
+noncomputable def liCoeffPair (n : ℕ) : ℂ :=
+  ∑' p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ),
+    (liTerm (divisorZeroIndex₀_val p) n + liTerm (1 - divisorZeroIndex₀_val p) n)
+
+/-- **The general-`n` Li pair bound off the unit circle.** For `‖ρ‖ ≥ 2`, with
+    `z = 1 - 1/ρ` one has `‖1 - z‖ = ‖ρ‖⁻¹`, `‖z‖ ≤ 2`, `‖z‖⁻¹ ≤ 2`, and
+    `2 - zⁿ - z⁻ⁿ = -(zⁿ - 1)²/zⁿ`; the geometric sum gives
+    `‖zⁿ - 1‖ ≤ n·2ⁿ·‖ρ‖⁻¹`, hence the pair is `O(n² 8ⁿ ‖ρ‖⁻²)`. -/
+theorem norm_liTerm_add_one_sub_le {ρ : ℂ} (h2 : 2 ≤ ‖ρ‖) (n : ℕ) :
+    ‖liTerm ρ n + liTerm (1 - ρ) n‖ ≤ (n : ℝ) ^ 2 * 8 ^ n * (‖ρ‖ ^ 2)⁻¹ := by
+  have hρ0 : ρ ≠ 0 := by
+    intro h
+    rw [h] at h2
+    norm_num at h2
+  have hρ1 : ρ ≠ 1 := by
+    intro h
+    rw [h] at h2
+    norm_num at h2
+  have hρn0 : (0:ℝ) < ‖ρ‖ := by linarith
+  set z : ℂ := 1 - 1 / ρ with hz
+  have hz0 : z ≠ 0 := by
+    intro h
+    have h1 : 1 / ρ = 1 := by
+      rw [hz] at h
+      linear_combination -h
+    have hρ : ρ = 1 := by
+      rw [one_div] at h1
+      exact inv_eq_one.mp h1
+    exact hρ1 hρ
+  have hpair : liTerm ρ n + liTerm (1 - ρ) n = 2 - z ^ n - z⁻¹ ^ n := by
+    have h1 : 1 - 1 / (1 - ρ) = z⁻¹ := by
+      rw [hz]
+      field_simp
+      ring
+    unfold liTerm
+    rw [h1, hz]
+    ring
+  have hinv : ‖1 / ρ‖ ≤ 1 / 2 := by
+    rw [norm_div, norm_one]
+    rw [div_le_div_iff₀ hρn0 (by norm_num : (0:ℝ) < 2)]
+    linarith
+  have hz_le : ‖z‖ ≤ 2 := by
+    have h1 : ‖z‖ ≤ 1 + ‖1 / ρ‖ := by
+      rw [hz]
+      calc ‖1 - 1 / ρ‖ ≤ ‖(1:ℂ)‖ + ‖1 / ρ‖ := norm_sub_le _ _
+        _ = 1 + ‖1 / ρ‖ := by simp
+    linarith
+  have hz_half : (1/2 : ℝ) ≤ ‖z‖ := by
+    have h1 : 1 - ‖1 / ρ‖ ≤ ‖z‖ := by
+      have h := norm_sub_norm_le (1:ℂ) (1/ρ)
+      rw [hz]
+      simp only [norm_one] at h
+      linarith
+    linarith
+  have hz_inv_le : ‖z‖⁻¹ ≤ 2 := by
+    have h := (inv_le_inv₀ (by linarith) (by norm_num : (0:ℝ) < 1/2)).mpr hz_half
+    norm_num at h
+    exact h
+  have hgeom : ‖z ^ n - 1‖ ≤ n * 2 ^ n * ‖ρ‖⁻¹ := by
+    rcases Nat.eq_zero_or_pos n with hn | hn
+    · subst hn
+      simp
+    · have hfac : z ^ n - 1 = (z - 1) * ∑ k ∈ Finset.range n, z ^ k := by
+        have h := geom_sum_mul z n
+        calc z ^ n - 1 = (∑ k ∈ Finset.range n, z ^ k) * (z - 1) := h.symm
+          _ = (z - 1) * ∑ k ∈ Finset.range n, z ^ k := by ring
+      have hsum : ‖∑ k ∈ Finset.range n, z ^ k‖ ≤ n * 2 ^ n := by
+        calc ‖∑ k ∈ Finset.range n, z ^ k‖ ≤ ∑ k ∈ Finset.range n, ‖z ^ k‖ :=
+              norm_sum_le _ _
+          _ ≤ ∑ k ∈ Finset.range n, 2 ^ n := by
+              apply Finset.sum_le_sum
+              intro k hk
+              rw [norm_pow]
+              refine le_trans (pow_le_pow_left₀ (norm_nonneg z) hz_le k)
+                (pow_le_pow_right₀ (by norm_num) (Nat.le_of_lt (Finset.mem_range.mp hk)))
+          _ = n * 2 ^ n := by
+              rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      have hzm1 : ‖z - 1‖ = ‖ρ‖⁻¹ := by
+        have h : z - 1 = -(1 / ρ) := by rw [hz]; ring
+        rw [h, norm_neg, norm_div, norm_one, one_div]
+      rw [hfac, norm_mul, hzm1]
+      calc ‖ρ‖⁻¹ * ‖∑ k ∈ Finset.range n, z ^ k‖ ≤ ‖ρ‖⁻¹ * (n * 2 ^ n) :=
+            mul_le_mul_of_nonneg_left hsum (by positivity)
+        _ = n * 2 ^ n * ‖ρ‖⁻¹ := by ring_nf
+  have hzpow : z ^ n * z⁻¹ ^ n = 1 := by
+    rw [← mul_pow, mul_inv_cancel₀ hz0, one_pow]
+  have hiden : 2 - z ^ n - z⁻¹ ^ n = -((z ^ n - 1) ^ 2) / z ^ n := by
+    rw [eq_div_iff (pow_ne_zero n hz0)]
+    calc (2 - z ^ n - z⁻¹ ^ n) * z ^ n = 2 * z ^ n - z ^ n * z ^ n - (z ^ n * z⁻¹ ^ n) := by ring
+      _ = 2 * z ^ n - z ^ n * z ^ n - 1 := by rw [hzpow]
+      _ = -((z ^ n - 1) ^ 2) := by ring
+  have h1 : ‖2 - z ^ n - z⁻¹ ^ n‖ = ‖z‖⁻¹ ^ n * ‖z ^ n - 1‖ ^ 2 := by
+    rw [hiden, norm_div, norm_neg, norm_pow, norm_pow, inv_pow, div_eq_mul_inv]
+    ring
+  have h8 : (8:ℝ) ^ n = 2 ^ n * (2 ^ n) ^ 2 := by
+    rw [show (8:ℝ) = 2 ^ 3 by norm_num, ← pow_mul,
+      show 3 * n = n + (n + n) by ring, pow_add, pow_add]
+    ring
+  rw [hpair]
+  calc ‖2 - z ^ n - z⁻¹ ^ n‖ = ‖z‖⁻¹ ^ n * ‖z ^ n - 1‖ ^ 2 := h1
+    _ ≤ 2 ^ n * (n * 2 ^ n * ‖ρ‖⁻¹) ^ 2 := by
+        apply mul_le_mul
+        · exact pow_le_pow_left₀ (by positivity) hz_inv_le n
+        · exact pow_le_pow_left₀ (norm_nonneg _) hgeom 2
+        · positivity
+        · positivity
+    _ = (n : ℝ) ^ 2 * 8 ^ n * (‖ρ‖ ^ 2)⁻¹ := by
+        rw [h8, ← inv_pow]
+        ring
+
+/-- **Every Li pair is summable.** The general-`n` bound `O(n² 8ⁿ ‖ρ‖⁻²)` off a
+    finite set, plus `Σ ‖ρ‖⁻² < ∞` from the Hadamard order-one product. -/
+theorem summable_liTerm_add_one_sub (n : ℕ) :
+    Summable fun p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) =>
+      (liTerm (divisorZeroIndex₀_val p) n + liTerm (1 - divisorZeroIndex₀_val p) n) := by
+  classical
+  have hsq : Summable fun p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) =>
+      ‖divisorZeroIndex₀_val p‖⁻¹ ^ 2 := by
+    have h := summable_riemannXi_divisorZeroIndex₀_norm_inv_sq
+    rw [← riemannXi_eq_Complex_riemannXi] at h
+    exact h
+  set s : Set (divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :=
+    {p | ‖divisorZeroIndex₀_val p‖ ≤ 2} with hs
+  have hfin : s.Finite :=
+    finite_divisorZeroIndex₀_subtype_norm_le (f := riemannXi) (U := Set.univ) 2 (by simp)
+  rw [← summable_subtype_and_compl (s := s) (f := fun p =>
+    liTerm (divisorZeroIndex₀_val p) n + liTerm (1 - divisorZeroIndex₀_val p) n)]
+  constructor
+  · haveI : Finite s := hfin.to_subtype
+    exact Summable.of_finite
+  · apply Summable.of_norm_bounded
+      (g := fun p : {p : divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ) // p ∈ sᶜ} =>
+        (n : ℝ) ^ 2 * 8 ^ n * (‖divisorZeroIndex₀_val p.1‖⁻¹ ^ 2))
+    · simpa only [Function.comp_apply] using
+        (hsq.subtype (fun x => x ∈ sᶜ)).mul_left ((n : ℝ) ^ 2 * 8 ^ n)
+    · intro p
+      have h2 : 2 ≤ ‖divisorZeroIndex₀_val p.1‖ := by
+        have h := p.2
+        simp only [Set.mem_compl_iff, Set.mem_setOf_eq, hs] at h
+        linarith
+      simpa only [← inv_pow] using norm_liTerm_add_one_sub_le h2 n
+
+
 set_option maxHeartbeats 1000000 in
 /-- A continuous function is eventually bounded near a point. -/
 theorem eventually_norm_le_of_continuousAt {g : ℂ → ℂ} {c : ℂ} (hg : ContinuousAt g c) :
