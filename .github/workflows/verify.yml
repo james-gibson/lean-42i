@@ -103,6 +103,10 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Check the release receipt
+        if: hashFiles('FortyTwoI/CheckRelease.lean') != ''
+        run: lake env lean FortyTwoI/CheckRelease.lean
+
       - name: Receipt
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
