@@ -268,10 +268,12 @@ by this re-adoption; the ledger-bridge claim is unchanged.
 
 **Stale after the 2026-12-23 commits.** `9e758a0` (monotonicity bridge) and
 `62ca3b6` (Li pair summability) changed `CheckWobbleWavePipeline.lean` and
-`CheckWobbleBridge.lean`, so `wave_pipeline_receipt` and `bridge_receipt` have
-new content and their claim hashes above no longer match the tree. Re-run E-F1
-(`lean.adopt` / `lean.reassemble` / `lean.claim`) on the daemon to refresh them;
-`wobble_chain_receipt` and `ledger_bridge_receipt` are unchanged. The local
+`CheckWobbleBridge.lean`, and the follow-up organisation put every receipt in
+its module namespace (`FortyTwoI.CheckX.<name>_receipt`) and added the
+`FortyTwoI/Analytic/*` skeleton modules. Every claim hash above is therefore
+stale: the receipt declarations were renamed, and a rename changes the
+declaration hash even where the proof is unchanged. Re-run E-F1 (`lean.adopt` /
+`lean.reassemble` / `lean.claim`) on the daemon to refresh them. The local
 builds and `#print axioms` receipts are current (`[propext, Classical.choice,
 Quot.sound]`).
 

@@ -1,5 +1,7 @@
 import FortyTwoI.WobbleBridge
 
+namespace FortyTwoI.CheckWobbleBridge
+
 /-- One receipt for the bridge layer: every checked theorem is used here, so a
     single axiom inspection covers the file instead of one per declaration. -/
 theorem bridge_receipt : True := by
@@ -570,7 +572,9 @@ theorem bridge_receipt : True := by
   have _ := @FortyTwoI.WobbleBridge.summable_liTerm_add_one_sub
   trivial
 
-#print axioms bridge_receipt
+end FortyTwoI.CheckWobbleBridge
+
+#print axioms FortyTwoI.CheckWobbleBridge.bridge_receipt
 #check FortyTwoI.ConjugateWaveClosure.Occupies
 #check FortyTwoI.ConjugateWaveClosure.twoPrime
 #check FortyTwoI.WobbleBridge.primeResonanceModelEquiv

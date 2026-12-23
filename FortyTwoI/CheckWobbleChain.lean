@@ -1,5 +1,7 @@
 import FortyTwoI.WobbleChain
 
+namespace FortyTwoI.CheckWobbleChain
+
 /-- One receipt for the wobble-chain layer: every checked theorem is used
     here, so a single axiom inspection covers the file. -/
 theorem wobble_chain_receipt : True := by
@@ -134,7 +136,9 @@ theorem wobble_chain_receipt : True := by
   have _ := @FortyTwoI.Analytic.zero_wobble_iff_vonKoch_of_coherent_resonance
   trivial
 
-#print axioms wobble_chain_receipt
+end FortyTwoI.CheckWobbleChain
+
+#print axioms FortyTwoI.CheckWobbleChain.wobble_chain_receipt
 #check FortyTwoI.PrimorialRecurrence.ABCConjectureNoOne
 #check FortyTwoI.Wobble
 #check FortyTwoI.mirrorPair

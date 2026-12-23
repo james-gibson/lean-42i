@@ -1,5 +1,7 @@
 import FortyTwoI.ThetaBridge
 
+namespace FortyTwoI.CheckThetaBridge
+
 /-- One receipt for the theta-bridge layer: every checked theorem is used here,
     so a single axiom inspection covers the file. -/
 theorem theta_bridge_receipt : True := by
@@ -27,4 +29,6 @@ theorem theta_bridge_receipt : True := by
   have _ := @FortyTwoI.ThetaBridge.is42iBalanced_guestZero_iff_h_bridge
   trivial
 
-#print axioms theta_bridge_receipt
+end FortyTwoI.CheckThetaBridge
+
+#print axioms FortyTwoI.CheckThetaBridge.theta_bridge_receipt

@@ -1,5 +1,7 @@
 import FortyTwoI.Padic
 
+namespace FortyTwoI.CheckPadic
+
 /-- One receipt for the p-adic layer: every checked theorem is used here, so a
     single axiom inspection covers the file. -/
 theorem padic_receipt : True := by
@@ -12,4 +14,6 @@ theorem padic_receipt : True := by
   have _ := @padicNorm.add_eq_max_of_ne
   trivial
 
-#print axioms padic_receipt
+end FortyTwoI.CheckPadic
+
+#print axioms FortyTwoI.CheckPadic.padic_receipt

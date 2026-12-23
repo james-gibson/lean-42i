@@ -1,5 +1,7 @@
 import FortyTwoI.TensorWeb
 
+namespace FortyTwoI.CheckTensorWeb
+
 /-- One receipt for the tensor-web layer: every checked theorem is used here,
     so a single axiom inspection covers the file. -/
 theorem tensor_web_receipt : True := by
@@ -46,4 +48,6 @@ theorem tensor_web_receipt : True := by
   have _ := @FortyTwoI.TensorWeb.not_conj_threeCycle_inv_in_even
   trivial
 
-#print axioms tensor_web_receipt
+end FortyTwoI.CheckTensorWeb
+
+#print axioms FortyTwoI.CheckTensorWeb.tensor_web_receipt

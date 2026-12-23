@@ -1,5 +1,7 @@
 import FortyTwoI.WobbleWavePipeline
 
+namespace FortyTwoI.CheckWobbleWavePipeline
+
 /-- One receipt for the wave-pipeline layer: every checked theorem is used
     here, so a single axiom inspection covers the file. -/
 theorem wave_pipeline_receipt : True := by
@@ -51,7 +53,9 @@ theorem wave_pipeline_receipt : True := by
   have _ := @FortyTwoI.WobbleWavePipeline.primeSideVonKochBound_of_onHalfIntegers
   trivial
 
-#print axioms wave_pipeline_receipt
+end FortyTwoI.CheckWobbleWavePipeline
+
+#print axioms FortyTwoI.CheckWobbleWavePipeline.wave_pipeline_receipt
 #check FortyTwoI.WobbleWavePipeline.defaultMarginVector
 #check FortyTwoI.WobbleWavePipeline.wobbleMargin
 #check FortyTwoI.WobbleWavePipeline.normalizedWobble
