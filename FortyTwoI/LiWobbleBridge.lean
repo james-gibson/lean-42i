@@ -388,22 +388,6 @@ lemma li_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
   simp only [Complex.sub_re, Complex.one_re]
   linarith
 
-/-- Paired-zero Li term non-negativity on the critical line: if `s.re = 1 / 2`, then
-the summed Li contribution of `s` and `1 - s` has non-negative real part for every
-`n : ℕ`. (The mirror `1 - s` is the conjugate `star s`, so both terms have the same
-real part `1 - cos(n θ) ≥ 0`.) -/
-lemma li_pair_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
-    0 ≤ ((1 - (1 - 1 / s) ^ n) + (1 - (1 - 1 / (1 - s)) ^ n)).re := by
-  have hre' : (1 - s).re = 1 / 2 := by
-    simp only [Complex.sub_re, Complex.one_re]
-    linarith
-  have h1 : 0 ≤ (1 - (1 - 1 / s) ^ n).re :=
-    li_term_re_nonneg_of_re_eq_half hre n
-  have h2 : 0 ≤ (1 - (1 - 1 / (1 - s)) ^ n).re :=
-    li_term_re_nonneg_of_re_eq_half hre' n
-  rw [Complex.add_re]
-  exact add_nonneg h1 h2
-
 /-- On the critical line `s.re = 1 / 2`, reflection `1 - s` equals complex
 conjugation `star s`. -/
 lemma one_sub_eq_star_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) :
@@ -426,11 +410,11 @@ lemma li_pair_term_re_eq_two_mul_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n
   rw [hconj, Complex.add_re, Complex.star_def, Complex.conj_re]
   ring
 
-/-- One-line consequence of the equality lemma: the paired real part is
-non-negative since it is twice a non-negative single-zero term. -/
-lemma li_pair_term_re_nonneg_of_two_mul {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
+/-- Paired-zero Li term non-negativity on the critical line: follows in two lines
+from the conjugate-doubling identity (both terms share real part `1 - cos(n θ) ≥ 0`). -/
+lemma li_pair_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
     0 ≤ ((1 - (1 - 1 / s) ^ n) + (1 - (1 - 1 / (1 - s)) ^ n)).re := by
   rw [li_pair_term_re_eq_two_mul_of_re_eq_half hre n]
-  exact mul_nonneg (by norm_num) (li_term_re_nonneg_of_re_eq_half hre n)
+  linarith [li_term_re_nonneg_of_re_eq_half hre n]
 
 end FortyTwoI

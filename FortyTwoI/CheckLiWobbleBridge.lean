@@ -34,4 +34,3 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.li_pair_term_re_nonneg_of_re_eq_half
 #print axioms FortyTwoI.one_sub_eq_star_of_re_eq_half
 #print axioms FortyTwoI.li_pair_term_re_eq_two_mul_of_re_eq_half
-#print axioms FortyTwoI.li_pair_term_re_nonneg_of_two_mul
