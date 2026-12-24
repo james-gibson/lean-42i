@@ -1097,3 +1097,12 @@ zero counting:
   `(∀ n, 0 ≤ (liCoeffPair n).re) ↔ RhStatement`, applying Li's criterion directly
   to the ledger's RH statement. Neither side is asserted; `H_bridge` is not
   added as an axiom.
+
+### Euler-two nominal axis (2026-12-24)
+
+`FortyTwoI/Analytic/EulerTwo.lean`: Euler's rotation
+`exp (π · i) = −1` used as the exponent of `2` gives
+`2 ^ exp (π · i) = 2⁻¹ = 1 / 2` — the nominal axis. At that point
+`Wobble = 0`, `Departure = 0`, `reflect` and `kleinTumble` both fix it.
+This is a coordinate identity locating the point where `RhStatement` asks
+every nontrivial zero to sit; it is not a proof that zeros sit there.

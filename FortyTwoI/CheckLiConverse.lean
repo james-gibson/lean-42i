@@ -2,6 +2,7 @@ import FortyTwoI.Analytic.LiConverse
 import FortyTwoI.Analytic.LiModulusSubset
 import FortyTwoI.Analytic.LiConverseAssembly
 import FortyTwoI.Analytic.LiTail
+import FortyTwoI.Analytic.EulerTwo
 
 namespace FortyTwoI.CheckLiConverse
 
@@ -63,6 +64,10 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiTail.li_criterion_iff_wobble_zero
   have _ := @FortyTwoI.Analytic.LiTail.exists_zeroIndex_eq_of_nontrivialZero
   have _ := @FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement
+  have _ := @FortyTwoI.Analytic.EulerTwo.two_pow_euler_id_eq_half
+  have _ := @FortyTwoI.Analytic.EulerTwo.wobble_two_pow_euler_id_zero
+  have _ := @FortyTwoI.Analytic.EulerTwo.departure_two_pow_euler_id_zero
+  have _ := @FortyTwoI.Analytic.EulerTwo.kleinTumble_two_pow_euler_id
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 
