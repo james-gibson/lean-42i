@@ -57,3 +57,6 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.li_pair_tsum_summable
 #print axioms FortyTwoI.riemann_invariance_42i_iff_liCoeffPair_nonneg_of_tsum_no_sum
 #print axioms FortyTwoI.riemann_invariance_42i_tfae4_of_tsum_no_sum
+#print axioms FortyTwoI.rhStatement_of_li_pos
+#print axioms FortyTwoI.h_bridge_of_li_pos
+#print axioms FortyTwoI.riemann_invariance_42i_of_li_pos

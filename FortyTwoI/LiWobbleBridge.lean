@@ -727,6 +727,27 @@ theorem riemann_invariance_42i_three_way_iff_of_tsum
     wobble_Li_eq_one_iff_liCoeffPair_nonneg_of_tsum liCoeffPair hDef hSum hLiConverse
   exact ⟨h12, h23, (h12.trans h23).symm⟩
 
+/-- `H_pos_sign` and `H_cal` only served to establish `H_pos` → `H_bridge`. With
+`li_criterion_iff_RhStatement` proved, Li positivity is already equivalent to
+`RhStatement` directly (no `H_pos_sign` / `H_cal` needed on this route). -/
+theorem rhStatement_of_li_pos
+    (hPos : ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    FortyTwoI.Partition.RhStatement :=
+  (FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement).mp hPos
+
+/-- One-line route to `H_bridge` from Li positivity alone. -/
+theorem h_bridge_of_li_pos
+    (hPos : ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    FortyTwoI.Analytic.H_bridge :=
+  (FortyTwoI.Partition.h_bridge_iff_rhStatement).mpr (rhStatement_of_li_pos hPos)
+
+/-- The ledger target `riemann_invariance_42i` from a single Li positivity premise. -/
+theorem riemann_invariance_42i_of_li_pos
+    (hPos : ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re)
+    (s : ℂ) (hζ : riemannZeta s = 0) (hne : s ≠ 1)
+    (hpos : 0 < s.re) (hlt : s.re < 1) : s.re = 1 / 2 :=
+  FortyTwoI.Analytic.riemann_invariance_42i (h_bridge_of_li_pos hPos) s hζ hne hpos hlt
+
 /-- 3-way equivalence in `List.TFAE` form linking Ring 0/1 (`Wobble_0 s = 0`),
 Ring 3 geometry (`Wobble_Li s = 1`), and Li positivity (`∀ n, 0 ≤ (liCoeffPair n).re`). -/
 theorem riemann_invariance_42i_tfae_of_tsum
