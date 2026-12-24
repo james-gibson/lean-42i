@@ -1982,3 +1982,22 @@ Gate: `scripts/check-phasor.sh` — 692 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 711 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-seventh pass — Derivative-check audit: input-variable precision and piecewise signs
+
+Step-by-step audit of the base-layer calculus (Pass 85):
+
+- **Reflection** `r(x) = 1 − x`: `deriv_r` gives `r'(x) = -1` everywhere.
+- **Parabolic wobble** `w(x) = (x − 1/2)²`: `deriv_w` gives `w'(x) = 2x − 1`;
+  `deriv_w_neg_iff` (`< 0 ↔ x < 1/2`), `deriv_w_eq_zero_iff` (`= 0 ↔ x = 1/2`),
+  `deriv_w_pos_iff` (`> 0 ↔ x > 1/2`).
+- **Linear wobble** `linearWobble(x) = |x − 1/2|`: `deriv_linearWobble_of_lt` (`-1` left
+  of `1/2`), `deriv_linearWobble_of_gt` (`+1` right of `1/2`), and
+  `not_differentiableAt_linearWobble_half` (slopes differ at the kink).
+- **Precision note on `trivialZeroMap`**: `f'(s) = -1/s²` is the derivative with respect
+  to the **input** `s ≤ -2`, not the image `[1/2, 1)`; `deriv_f_neg_two` records
+  `f'(-2) = -1/4` where `f(-2) = 1/2`. `f(s) → 1⁻` as `s → -∞` and
+  `f_mem_Ico_of_le_neg_two` gives the image `[1/2, 1)`.
+
+Gate: `scripts/check-phasor.sh` — 718 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

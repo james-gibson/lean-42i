@@ -796,3 +796,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.primeStepPhase_eq_one_iff
 #print axioms FortyTwoI.Lab.PhasorAction.forcingProfile_primeSteps
 #print axioms FortyTwoI.Lab.PhasorAction.primeStepPhase_forcing
+
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_f_neg_two
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_w_neg_iff
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_w_pos_iff
+#print axioms FortyTwoI.Lab.PhasorAction.linearWobble
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_linearWobble_of_lt
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_linearWobble_of_gt
+#print axioms FortyTwoI.Lab.PhasorAction.not_differentiableAt_linearWobble_half

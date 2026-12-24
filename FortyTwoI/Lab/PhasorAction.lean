@@ -9296,6 +9296,80 @@ theorem primeStepPhase_forcing :
   have hprime := primeStepList_sorted_desc_all_prime.2 p hp
   exact ⟨hprime.one_lt, fun t => ⟨primeStepPhase_norm p t, primeStepPhase_eq_one_iff p t⟩⟩
 
+/-! ## Pass 87 — Derivative-check audit: input-variable precision and piecewise signs
+
+Step-by-step verification of the base-layer calculus (Pass 85), with one precision note
+made explicit: `f'(s) = -1/s²` is the derivative **with respect to the input `s ≤ -2`**,
+not with respect to the image `[1/2, 1)`; concretely `f'(-2) = -1/4` where `f(-2) = 1/2`.
+
+- `deriv_r`: `r'(x) = -1` everywhere (`r(x) = 1 - x`).
+- `deriv_w`, `deriv_w_eq_zero_iff`, `deriv_w_neg_iff`, `deriv_w_pos_iff`:
+  `w'(x) = 2x - 1`, negative iff `x < 1/2`, zero iff `x = 1/2`, positive iff `x > 1/2`.
+- `linearWobble(x) = |x - 1/2|`: slope `-1` left of `1/2` (`deriv_linearWobble_of_lt`),
+  `+1` right of `1/2` (`deriv_linearWobble_of_gt`), and not differentiable at the kink
+  (`not_differentiableAt_linearWobble_half`).
+- `deriv_f`, `deriv_f_neg_of_le_neg_two`, `deriv_f_neg_two`: `f'(s) = -1/s² < 0` on the
+  input ray `s ≤ -2`, with `f'(-2) = -1/4`; `f(s) → 1⁻` as `s → -∞` and the image of
+  `s ≤ -2` is `[1/2, 1)` (`f_mem_Ico_of_le_neg_two`).
+
+No RH/abc discharge; `H_bridge` open.
+-/
+
+/-- The input-variable derivative at `s = -2`: `f'(-2) = -1/4` (where `f(-2) = 1/2`). -/
+theorem deriv_f_neg_two : deriv f (-2 : ℝ) = -(1 / 4 : ℝ) := by
+  rw [deriv_f (by norm_num : (-2 : ℝ) ≠ 0)]
+  norm_num
+
+theorem deriv_w_neg_iff (x : ℝ) : deriv w x < 0 ↔ x < 1 / 2 := by
+  rw [deriv_w]
+  constructor <;> intro h <;> linarith
+
+theorem deriv_w_pos_iff (x : ℝ) : 0 < deriv w x ↔ 1 / 2 < x := by
+  rw [deriv_w]
+  constructor <;> intro h <;> linarith
+
+/-- Linear wobble `L(x) = |x − 1/2|` on the real axis. -/
+noncomputable def linearWobble (x : ℝ) : ℝ := |x - 1 / 2|
+
+theorem deriv_linearWobble_of_lt {x : ℝ} (hx : x < 1 / 2) :
+    deriv linearWobble x = -1 := by
+  have hne : x - 1 / 2 ≠ 0 := by linarith
+  have hcomp := (hasDerivAt_abs hne).comp x ((hasDerivAt_id x).sub_const (1 / 2 : ℝ))
+  have hderiv := hcomp.deriv
+  have hfun : ((fun z : ℝ => |z|) ∘ fun y : ℝ => id y - 1 / 2) = linearWobble := by
+    funext y
+    simp [linearWobble]
+  rw [hfun, mul_one] at hderiv
+  rw [show SignType.sign (x - 1 / 2) = -1 from sign_eq_neg_one_iff.mpr (by linarith)] at hderiv
+  simpa using hderiv
+
+theorem deriv_linearWobble_of_gt {x : ℝ} (hx : 1 / 2 < x) :
+    deriv linearWobble x = 1 := by
+  have hne : x - 1 / 2 ≠ 0 := by linarith
+  have hcomp := (hasDerivAt_abs hne).comp x ((hasDerivAt_id x).sub_const (1 / 2 : ℝ))
+  have hderiv := hcomp.deriv
+  have hfun : ((fun z : ℝ => |z|) ∘ fun y : ℝ => id y - 1 / 2) = linearWobble := by
+    funext y
+    simp [linearWobble]
+  rw [hfun, mul_one] at hderiv
+  rw [show SignType.sign (x - 1 / 2) = 1 from sign_eq_one_iff.mpr (by linarith)] at hderiv
+  simpa using hderiv
+
+set_option maxHeartbeats 800000 in
+/-- The two one-sided slopes `−1 ≠ +1` meet at `1/2`: `L` is not differentiable there. -/
+theorem not_differentiableAt_linearWobble_half :
+    ¬ DifferentiableAt ℝ linearWobble (1 / 2 : ℝ) := by
+  intro h
+  have hadd : DifferentiableAt ℝ (fun y : ℝ => y + 1 / 2) 0 :=
+    ((hasDerivAt_id (0 : ℝ)).add_const (1 / 2 : ℝ)).differentiableAt
+  have h' : DifferentiableAt ℝ linearWobble (0 + 1 / 2) := by simpa using h
+  have hc := h'.comp 0 hadd
+  have hc' : DifferentiableAt ℝ (fun y : ℝ => |y|) 0 := by
+    convert hc using 1
+    funext y
+    simp [Function.comp_apply, linearWobble]
+  exact not_differentiableAt_abs_zero hc'
+
 end FortyTwoI.Lab.PhasorAction
 
 
