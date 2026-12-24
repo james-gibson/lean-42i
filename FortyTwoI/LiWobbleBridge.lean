@@ -451,4 +451,62 @@ lemma li_pair_tsum_re_nonneg_of_rh
     n
     hsum
 
+/-- Ring 2 → Ring 3 interface stub (`ForcingProfile`). Isolates the open prime-side
+forcing condition (`primeBound`) and its implication into Li pair positivity
+(`forces_li_nonneg`) with zero `sorry`. Distinct from
+`FortyTwoI.RingBoundary.ForcingProfile`, which packages the explicit prime-step list. -/
+structure ForcingProfile (liCoeffPair : ℕ → ℂ) where
+  /-- Ring 2 prime-side predicate (e.g., `(x, 2x]` oscillation control,
+      explicit-formula energy bound, or descending prime-chain inequality). -/
+  primeBound : Prop
+  /-- The unproved analytic bridge: Ring 2's prime-side bound forces
+      non-negativity of every Li pair coefficient. -/
+  forces_li_nonneg : primeBound → ∀ n : ℕ, 0 ≤ (liCoeffPair n).re
+
+/-- Extract Ring 3's `hPos` premise once a `ForcingProfile` is instantiated
+    and its Ring 2 `primeBound` is supplied. -/
+theorem liCoeffPair_nonneg_of_forcingProfile
+    {liCoeffPair : ℕ → ℂ} (fp : ForcingProfile liCoeffPair) (hPrime : fp.primeBound) :
+    ∀ n : ℕ, 0 ≤ (liCoeffPair n).re :=
+  fp.forces_li_nonneg hPrime
+
+/-- End-to-end conditional closure from a Ring 2 `ForcingProfile`
+    directly to `Wobble_0 s = 0` for all nontrivial zeros. -/
+theorem riemann_invariance_42i_of_forcingProfile
+    {liCoeffPair : ℕ → ℂ}
+    (fp : ForcingProfile liCoeffPair)
+    (hPrime : fp.primeBound)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 :=
+  riemann_invariance_42i_of_liCoeffPair_nonneg
+    liCoeffPair
+    hLiConverse
+    (liCoeffPair_nonneg_of_forcingProfile fp hPrime)
+
+/-- Optional adapter matching the direct `s.re = 1 / 2` statement. -/
+theorem riemann_invariance_42i_re_half_of_forcingProfile
+    {liCoeffPair : ℕ → ℂ}
+    (fp : ForcingProfile liCoeffPair)
+    (hPrime : fp.primeBound)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    ∀ s : ℂ, NontrivialZero s → s.re = 1 / 2 := by
+  intro s hz
+  exact (wobble_0_eq_zero_iff s).mp
+    (riemann_invariance_42i_of_forcingProfile fp hPrime hLiConverse s hz)
+
+/-- With the proved analytic converse `hLiConverse_of_li_criterion`, only the
+`ForcingProfile` instance and its `primeBound` proof remain open. -/
+theorem riemann_invariance_42i_of_forcingProfile_only
+    (fp : ForcingProfile FortyTwoI.WobbleBridge.liCoeffPair)
+    (hPrime : fp.primeBound) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 :=
+  riemann_invariance_42i_of_liCoeffPair_nonneg_only
+    (liCoeffPair_nonneg_of_forcingProfile fp hPrime)
+
 end FortyTwoI

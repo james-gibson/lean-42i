@@ -37,3 +37,8 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.li_pair_sum_re_nonneg_of_re_eq_half
 #print axioms FortyTwoI.li_pair_tsum_re_nonneg_of_re_eq_half
 #print axioms FortyTwoI.li_pair_tsum_re_nonneg_of_rh
+#print axioms FortyTwoI.ForcingProfile
+#print axioms FortyTwoI.liCoeffPair_nonneg_of_forcingProfile
+#print axioms FortyTwoI.riemann_invariance_42i_of_forcingProfile
+#print axioms FortyTwoI.riemann_invariance_42i_re_half_of_forcingProfile
+#print axioms FortyTwoI.riemann_invariance_42i_of_forcingProfile_only
