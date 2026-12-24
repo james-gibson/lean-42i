@@ -167,4 +167,32 @@ theorem wobble_0_eq_zero_of_le_one_max_wobble_Li_strip
     Wobble_0 s = 0 :=
   wobble_0_eq_zero_of_le_one_max_wobble_Li hz ⟨hz.2.2.1, hz.2.2.2⟩ hbound
 
+/-- Conditional closure of `riemann_invariance_42i` via the paired Li-modulus bound.
+No `sorry`: the open Ring 3/4 analytic wall is isolated cleanly in `hLiBound`. -/
+theorem riemann_invariance_42i_of_le_one_max_wobble_Li
+    (hLiBound : ∀ s : ℂ, NontrivialZero s →
+      max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 := by
+  intro s hz
+  exact wobble_0_eq_zero_of_le_one_max_wobble_Li_strip hz (hLiBound s hz)
+
+/-- Adapter when the target is stated as `s.re = 1/2` instead of `Wobble_0 s = 0`. -/
+theorem riemann_invariance_42i_re_half_of_le_one_max_wobble_Li
+    (hLiBound : ∀ s : ℂ, NontrivialZero s →
+      max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    ∀ s : ℂ, NontrivialZero s → s.re = 1 / 2 := by
+  intro s hz
+  exact (wobble_0_eq_zero_iff s).mp
+    (riemann_invariance_42i_of_le_one_max_wobble_Li hLiBound s hz)
+
+/-- Drop-in adapter matching the exact signature of
+`FortyTwoI.Analytic.riemann_invariance_42i`, with `hLiBound` in place of `H_bridge`. -/
+theorem riemann_invariance_42i_target_of_le_one_max_wobble_Li
+    (hLiBound : ∀ s : ℂ, NontrivialZero s →
+      max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1)
+    (s : ℂ) (hζ : riemannZeta s = 0) (hne : s ≠ 1)
+    (hpos : 0 < s.re) (hlt : s.re < 1) : s.re = 1 / 2 :=
+  riemann_invariance_42i_re_half_of_le_one_max_wobble_Li hLiBound s
+    ⟨hζ, hne, hpos, hlt⟩
+
 end FortyTwoI

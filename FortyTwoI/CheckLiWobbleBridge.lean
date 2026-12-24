@@ -15,3 +15,6 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.wobble_0_eq_zero_of_le_one_max_wobble_Li
 #print axioms FortyTwoI.one_lt_max_wobble_Li_of_nontrivialZero_offline_strip
 #print axioms FortyTwoI.wobble_0_eq_zero_of_le_one_max_wobble_Li_strip
+#print axioms FortyTwoI.riemann_invariance_42i_of_le_one_max_wobble_Li
+#print axioms FortyTwoI.riemann_invariance_42i_re_half_of_le_one_max_wobble_Li
+#print axioms FortyTwoI.riemann_invariance_42i_target_of_le_one_max_wobble_Li
