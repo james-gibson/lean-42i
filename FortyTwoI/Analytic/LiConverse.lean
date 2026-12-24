@@ -823,4 +823,197 @@ theorem liPair_sum_re_frequently_neg_fin_one_two :
     (by norm_num) (by norm_num) (by norm_num)
     (by simp) (by intro i hi; exact False.elim (hi (Subsingleton.elim i 0))) (by intro i; simp))
 
+
+
+/-- Total ℤ-distance of `k • ξ` to the integer lattice in the `ι`-torus. -/
+def angleErr {ι : Type*} [Fintype ι] (ξ : ι → ℝ) (k : ℕ) : ℝ :=
+  ∑ i : ι, |(k : ℝ) * ξ i - round ((k : ℝ) * ξ i)|
+
+lemma angleErr_nonneg {ι : Type*} [Fintype ι] (ξ : ι → ℝ) (k : ℕ) : 0 ≤ angleErr ξ k :=
+  Finset.sum_nonneg (fun _ _ => abs_nonneg _)
+
+lemma angleErr_term_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ξ : ι → ℝ) (k : ℕ) (i : ι) :
+    |(k : ℝ) * ξ i - round ((k : ℝ) * ξ i)| ≤ angleErr ξ k := by
+  unfold angleErr
+  exact Finset.single_le_sum
+    (fun j _ => abs_nonneg ((k : ℝ) * ξ j - round ((k : ℝ) * ξ j))) (Finset.mem_univ i)
+
+lemma angleErr_eq_zero_iff {ι : Type*} [Fintype ι] (ξ : ι → ℝ) (k : ℕ) :
+    angleErr ξ k = 0 ↔ ∀ i : ι, (k : ℝ) * ξ i = round ((k : ℝ) * ξ i) := by
+  constructor
+  · intro h i
+    have hi : |(k : ℝ) * ξ i - round ((k : ℝ) * ξ i)| = 0 := by
+      have ht : 0 ≤ |(k : ℝ) * ξ i - round ((k : ℝ) * ξ i)| := abs_nonneg _
+      have hs : |(k : ℝ) * ξ i - round ((k : ℝ) * ξ i)| ≤ angleErr ξ k := by
+        unfold angleErr
+        exact Finset.single_le_sum
+          (fun j _ => abs_nonneg ((k : ℝ) * ξ j - round ((k : ℝ) * ξ j))) (Finset.mem_univ i)
+      linarith [angleErr_nonneg ξ k]
+    exact sub_eq_zero.mp (abs_eq_zero.mp hi)
+  · intro h
+    unfold angleErr
+    apply Finset.sum_eq_zero
+    intro i _
+    rw [h i]
+    simp only [round_intCast, sub_self, abs_zero]
+
+lemma angleErr_mul_of_zero {ι : Type*} [Fintype ι] (ξ : ι → ℝ) {q : ℕ}
+    (hq : angleErr ξ q = 0) (t : ℕ) : angleErr ξ (q * t) = 0 := by
+  rw [angleErr_eq_zero_iff] at hq ⊢
+  intro i
+  rw [Nat.cast_mul, mul_assoc]
+  have hreord : (q : ℝ) * ((t : ℝ) * ξ i) = (t : ℝ) * ((q : ℝ) * ξ i) := by ring
+  rw [hreord, hq i]
+  have hcast : (t : ℝ) * (round ((q : ℝ) * ξ i) : ℝ) =
+      (((t : ℤ) * round ((q : ℝ) * ξ i) : ℤ) : ℝ) := by push_cast; ring
+  rw [hcast, round_intCast]
+
+/-- Dirichlet bound on `angleErr` for a nonempty finite index type. -/
+lemma angleErr_dirichlet {ι : Type*} [Fintype ι] (hne : Nonempty ι)
+    (ξ : ι → ℝ) {N : ℕ} (hN : 0 < N) :
+    ∃ k : ℕ, 0 < k ∧ angleErr ξ k < (Fintype.card ι : ℝ) / (N : ℝ) := by
+  classical
+  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
+  let ξ' : Fin (Fintype.card ι) → ℝ := fun t => ξ (e.symm t)
+  obtain ⟨j, k, hkpos, hk_le, hk_err⟩ := exists_pi_nat_abs_mul_sub_lt ξ' hN
+  refine ⟨k, hkpos, ?_⟩
+  have hle : angleErr ξ k ≤ ∑ i : ι, |(k : ℝ) * ξ i - (j (e i) : ℝ)| := by
+    unfold angleErr
+    apply Finset.sum_le_sum
+    intro i _
+    exact round_le ((k : ℝ) * ξ i) (j (e i))
+  have hlt : (∑ i : ι, |(k : ℝ) * ξ i - (j (e i) : ℝ)|) <
+      ∑ i : ι, (1 / (N : ℝ)) := by
+    refine Finset.sum_lt_sum (fun i _ => ?_) ?_
+    · simpa [ξ'] using (hk_err (e i)).le
+    · let i₀ : ι := Classical.choice hne
+      exact ⟨i₀, Finset.mem_univ i₀, by simpa [ξ'] using hk_err (e i₀)⟩
+  have hconst : (∑ i : ι, (1 / (N : ℝ))) = (Fintype.card ι : ℝ) / (N : ℝ) := by
+    simp [Finset.sum_const, div_eq_mul_inv]
+  linarith
+
+/-- Simultaneous frequent approximation of the origin in the `ι`-torus:
+    for any `M`, some `k ≥ M` has `angleErr ξ k < 1/12`. -/
+theorem angleErr_frequently_lt {ι : Type*} [Fintype ι] (ξ : ι → ℝ) :
+    ∃ᶠ k : ℕ in atTop, angleErr ξ k < 1 / 12 := by
+  classical
+  by_cases hne : Nonempty ι
+  · rw [frequently_atTop]
+    intro M
+    by_cases hzero : ∃ q : ℕ, 0 < q ∧ angleErr ξ q = 0
+    · rcases hzero with ⟨q, hqpos, hq0⟩
+      refine ⟨q * (M / q + 1), ?_, ?_⟩
+      · have hM : M = q * (M / q) + M % q := (Nat.div_add_mod M q).symm
+        have hmod : M % q < q := Nat.mod_lt M hqpos
+        rw [Nat.mul_add, Nat.mul_one]
+        omega
+      · rw [angleErr_mul_of_zero ξ hq0]
+        norm_num
+    · let M' := max M 1
+      have hM'ne : (Finset.Icc 1 M').Nonempty := ⟨1, by simp [M']⟩
+      let δ : ℝ := (Finset.Icc 1 M').inf' hM'ne (angleErr ξ)
+      have hδ_pos : 0 < δ := by
+        change 0 < (Finset.Icc 1 M').inf' hM'ne (angleErr ξ)
+        rw [Finset.lt_inf'_iff]
+        intro j hj
+        have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
+        have hj0 : angleErr ξ j ≠ 0 := by
+          intro h
+          exact hzero ⟨j, by omega, h⟩
+        exact lt_of_le_of_ne (angleErr_nonneg ξ j) (Ne.symm hj0)
+      obtain ⟨N, hN⟩ := exists_nat_gt (max ((Fintype.card ι : ℝ) / δ) (12 * (Fintype.card ι : ℝ)))
+      have hNpos : 0 < N := by
+        have hmax_nonneg : 0 ≤ max ((Fintype.card ι : ℝ) / δ) (12 * (Fintype.card ι : ℝ)) :=
+          le_max_of_le_left (by positivity)
+        have hNreal : (0 : ℝ) < (N : ℝ) := lt_of_le_of_lt hmax_nonneg hN
+        exact_mod_cast hNreal
+      obtain ⟨k, hkpos, hk_err⟩ := angleErr_dirichlet hne ξ hNpos
+      refine ⟨k, ?_, ?_⟩
+      · by_contra hnotge
+        have hkle : k ≤ M := Nat.le_of_lt (Nat.lt_of_not_ge hnotge)
+        have hkIcc : k ∈ Finset.Icc 1 M' :=
+          Finset.mem_Icc.mpr ⟨hkpos, hkle.trans (le_max_left M 1)⟩
+        have hδle : δ ≤ angleErr ξ k := Finset.inf'_le (angleErr ξ) hkIcc
+        have hsmall : (Fintype.card ι : ℝ) / (N : ℝ) < δ := by
+          have hmax : (Fintype.card ι : ℝ) / δ < (N : ℝ) := (le_max_left _ _).trans_lt hN
+          rw [div_lt_iff₀ hδ_pos] at hmax
+          rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (N : ℝ))]
+          nlinarith
+        linarith
+      · have hsmall : (Fintype.card ι : ℝ) / (N : ℝ) < 1 / 12 := by
+          have hmax : 12 * (Fintype.card ι : ℝ) < (N : ℝ) := (le_max_right _ _).trans_lt hN
+          rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (N : ℝ))]
+          nlinarith
+        linarith
+  · rw [frequently_atTop]
+    intro M
+    refine ⟨M, le_rfl, ?_⟩
+    have hempty : IsEmpty ι := not_nonempty_iff.mp hne
+    simp [angleErr]
+
+/-- Multidimensional Dirichlet: for any finite family of real angles `θ`,
+    `cos (n θ_i) ≥ 1/2` for all `i` simultaneously, frequently in `n`. -/
+theorem cos_nat_mul_frequently_ge_half_fin {ι : Type*} [Fintype ι] (θ : ι → ℝ) :
+    ∃ᶠ n : ℕ in atTop, ∀ i : ι, (1 / 2 : ℝ) ≤ Real.cos ((n : ℝ) * θ i) := by
+  let ξ : ι → ℝ := fun i => θ i / (2 * π)
+  refine (angleErr_frequently_lt ξ).mono ?_
+  intro k hk i
+  have hterm : |(k : ℝ) * ξ i - round ((k : ℝ) * ξ i)| < 1 / 12 := by
+    have ht : |(k : ℝ) * ξ i - round ((k : ℝ) * ξ i)| ≤ angleErr ξ k := by
+      unfold angleErr
+      exact Finset.single_le_sum
+        (fun j _ => abs_nonneg ((k : ℝ) * ξ j - round ((k : ℝ) * ξ j))) (Finset.mem_univ i)
+    exact lt_of_le_of_lt ht hk
+  set m : ℤ := round ((k : ℝ) * ξ i)
+  have hangle : |(k : ℝ) * θ i - (m : ℝ) * (2 * π)| ≤ π / 3 := by
+    have hscale : (k : ℝ) * θ i - (m : ℝ) * (2 * π) =
+        (2 * π) * (((k : ℝ) * ξ i - (m : ℝ))) := by
+      dsimp [ξ]
+      field_simp [show (2 * π : ℝ) ≠ 0 by positivity]
+    rw [hscale, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * π)]
+    calc 2 * π * |(k : ℝ) * ξ i - (m : ℝ)|
+        ≤ 2 * π * (1 / 12) := mul_le_mul_of_nonneg_left hterm.le (by positivity)
+      _ = π / 6 := by ring
+      _ ≤ π / 3 := by nlinarith [Real.pi_pos]
+  have hcos_eq : Real.cos ((k : ℝ) * θ i) =
+      Real.cos ((k : ℝ) * θ i - (m : ℝ) * (2 * π)) := by
+    have h := (Real.cos_add_int_mul_two_pi ((k : ℝ) * θ i) (-m)).symm
+    convert h using 2
+    push_cast
+    ring
+  rw [hcos_eq]
+  have habs : |(k : ℝ) * θ i - (m : ℝ) * (2 * π)| ≤ π / 3 := hangle
+  have hnonneg : 0 ≤ |(k : ℝ) * θ i - (m : ℝ) * (2 * π)| := abs_nonneg _
+  have hpi3 : (π / 3 : ℝ) ≤ π := by nlinarith [Real.pi_pos]
+  have hcos_ge : Real.cos (π / 3) ≤ Real.cos |(k : ℝ) * θ i - (m : ℝ) * (2 * π)| :=
+    Real.cos_le_cos_of_nonneg_of_le_pi hnonneg hpi3 habs
+  rw [Real.cos_abs] at hcos_ge
+  linarith [Real.cos_pi_div_three]
+
+/-- Unconditional finite dominance for any dominant subset size: multidimensional
+    Dirichlet supplies the simultaneous positive-angle approximation, closing
+    the Diophantine gap for finite Li sums. -/
+theorem liPair_sum_re_frequently_neg_of_dominant_unconditional {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (z : ι → ℂ) (S : Finset ι) (R r : ℝ)
+    (hR : 1 < R) (hr0 : 0 ≤ r) (hrR : r < R) (hSne : S.Nonempty)
+    (hS : ∀ i ∈ S, ‖z i‖ = R)
+    (hnotS : ∀ i ∉ S, ‖z i‖ ≤ r)
+    (hone : ∀ i, 1 ≤ ‖z i‖) :
+    ∃ᶠ n : ℕ in atTop, (∑ i : ι, liPair (z i) n).re < 0 := by
+  let θ : {i // i ∈ S} → ℝ := fun i => Complex.arg (z i.1)
+  refine liPair_sum_re_frequently_neg_of_dominant z S R r hR hr0 hrR hSne hS hnotS hone ?_
+  refine (cos_nat_mul_frequently_ge_half_fin θ).mono ?_
+  intro n hn i hi
+  simpa [θ] using hn (⟨i, hi⟩ : {i // i ∈ S})
+
+/-- Closed instance of the unconditional dominance machinery with |S| = 2. -/
+theorem liPair_sum_re_frequently_neg_fin_two_two :
+    ∃ᶠ n : ℕ in atTop, (∑ i : Fin 2, liPair (2 : ℂ) n).re < 0 := by
+  simpa using (liPair_sum_re_frequently_neg_of_dominant_unconditional
+    (fun _ : Fin 2 => (2 : ℂ)) (Finset.univ : Finset (Fin 2)) 2 0
+    (by norm_num) (by norm_num) (by norm_num) Finset.univ_nonempty
+    (by intro _ _; simp) (by intro i hi; exact False.elim (hi (Finset.mem_univ i)))
+    (by intro i; simp))
+
 end FortyTwoI.Analytic.LiConverse

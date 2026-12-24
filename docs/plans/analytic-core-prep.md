@@ -1035,7 +1035,20 @@ non-dominant `‖z i‖ ≤ r < R`, and the explicit Diophantine hypothesis
 negative. `liPair_sum_re_frequently_neg_of_unique_dominant` discharges the
 hypothesis unconditionally when `S` is a singleton (via `cos_nat_mul_frequently_ge_half`).
 
+### Li: multidimensional Kronecker closed (2026-12-24)
+
+`angleErr_frequently_lt` and `cos_nat_mul_frequently_ge_half_fin` prove the
+Diophantine input **unconditionally** for any nonempty finite index type `ι`,
+with no independence hypothesis on the angles: for every finite family `θ`,
+`∃ᶠ n in atTop, ∀ i, 1/2 ≤ cos (n · θ_i)`. Since only approximation of the
+*origin* of the torus is needed, mathlib's finite-dimensional Dirichlet
+(`exists_pi_nat_abs_mul_sub_lt`) plus a finite-minimum/recurrence split suffices:
+either some positive `q` has `q·ξ ∈ ℤ^ι` (all multiples of `q` work), or the
+minimum of `angleErr` on `1..M` is positive and a Dirichlet step with error
+below that minimum must exceed `M`. This closes the `|S| ≥ 2` gap:
+`liPair_sum_re_frequently_neg_of_dominant_unconditional` gives the finite
+dominance lemma with no Diophantine hypothesis.
+
 Still open for the full converse: dominance over the infinite zero set
 (supremum of `|z_ρ|`, finiteness of the maximal-modulus subset, decay of the
-remainder) and multidimensional Kronecker for arbitrarily large `n` when
-`|S| ≥ 2`.
+remainder) and assembling the `tsum` limit for `liCoeffPair n`.
