@@ -284,6 +284,25 @@ theorem vonKochOscillationOnDyadic_of_global
   obtain ⟨C, hC, hbound⟩ := h
   refine ⟨C, hC, fun x hx y hy => hbound y (le_trans hx hy.1.le)⟩
 
+/-- **Ring 4 search-space reduction for Robin's `7! = 5040` criterion (conditional).**
+If the asymptotic von Koch route supplies a cutoff `N₀` above which
+`σ(n) < e^γ n log log n` holds, then checking the finite window `5040 < n ≤ N₀`
+discharges `RobinSplitCriterion`. Neither `N₀` nor either bound is asserted here:
+all Ring 4 hypotheses remain open, so no unconditional bound on the search space
+is obtained. -/
+theorem robin_search_space_reduction (eulerGamma : ℝ) (N₀ : ℕ)
+    (htail : ∀ n : ℕ, N₀ < n →
+      (FortyTwoI.WobbleWavePipeline.sigma n : ℝ) <
+        FortyTwoI.WobbleWavePipeline.robinCeiling eulerGamma n)
+    (hfin : ∀ n : ℕ, Nat.factorial 7 < n → n ≤ N₀ →
+      (FortyTwoI.WobbleWavePipeline.sigma n : ℝ) <
+        FortyTwoI.WobbleWavePipeline.robinCeiling eulerGamma n) :
+    FortyTwoI.WobbleWavePipeline.RobinSplitCriterion eulerGamma := by
+  intro n hn
+  by_cases hle : n ≤ N₀
+  · exact hfin n hn hle
+  · exact htail n (lt_of_not_ge hle)
+
 /-- Li route: `∀ n, 0 ≤ (liCoeffPair n).re` remains the single unproved premise feeding
 `li_converse_full` (see `reversePrimeLi_conditional`); the multidimensional Dirichlet
 angle gap is already proved and is not rebuilt here. -/
