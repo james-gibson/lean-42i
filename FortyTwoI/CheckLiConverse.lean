@@ -1,4 +1,5 @@
 import FortyTwoI.Analytic.LiConverse
+import FortyTwoI.Analytic.LiModulusSubset
 
 namespace FortyTwoI.CheckLiConverse
 
@@ -42,6 +43,9 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiConverse.angleErr_frequently_lt (Fin 1) _ (fun _ => (0 : ℝ))
   have _ := @FortyTwoI.Analytic.LiConverse.cos_nat_mul_frequently_ge_half_fin (Fin 1) _ (fun _ => (0 : ℝ))
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_sum_re_frequently_neg_fin_two_two
+  have _ := @FortyTwoI.Analytic.LiModulusSubset.zval_norm_le_one_add_inv
+  have _ := @FortyTwoI.Analytic.LiModulusSubset.exists_finite_dominant_modulus_subset
+  have _ := @FortyTwoI.Analytic.LiModulusSubset.exists_finite_dominant_modulus_subset_of_offline
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 

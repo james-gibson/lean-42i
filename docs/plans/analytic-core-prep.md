@@ -1049,6 +1049,17 @@ below that minimum must exceed `M`. This closes the `|S| ≥ 2` gap:
 `liPair_sum_re_frequently_neg_of_dominant_unconditional` gives the finite
 dominance lemma with no Diophantine hypothesis.
 
-Still open for the full converse: dominance over the infinite zero set
-(supremum of `|z_ρ|`, finiteness of the maximal-modulus subset, decay of the
-remainder) and assembling the `tsum` limit for `liCoeffPair n`.
+### Li: maximal-modulus subset closed (2026-12-24)
+
+`FortyTwoI/Analytic/LiModulusSubset.lean` proves `zval_norm_le_one_add_inv`
+(`‖z_ρ‖ ≤ 1 + ‖ρ‖⁻¹`, triangle inequality) and
+`exists_finite_dominant_modulus_subset`: if one zero has `‖z_ρ‖ > 1` (an
+off-line zero), choose `B = 2/(‖z_{p₀}‖ − 1)` so `1 + B⁻¹ < ‖z_{p₀}‖`; the
+finitely many zeros with `‖ρ‖ ≤ B` (`finite_divisorZeroIndex₀_subtype_norm_le`)
+attain the global maximum `R > 1` on a finite nonempty subset `S`, and every
+other zero has `‖z_ρ‖ ≤ r < R`. The maximal-modulus subset of the infinite zero
+set is therefore finite and strictly separated.
+
+Still open for the full converse: assembling the infinite `tsum` limit for
+`liCoeffPair n` (splitting off the finite `S`, bounding the `r < R` remainder,
+and passing the finite dominance lemma to the limit).
