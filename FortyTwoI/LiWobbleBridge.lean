@@ -370,4 +370,34 @@ theorem wobble_0_eq_zero_iff_liCoeffPair_nonneg_proved :
     exact (wobble_0_eq_zero_iff s).mpr
       ((riemann_invariance_42i_iff_liCoeffPair_nonneg_proved).mpr hPos s hz)
 
+/-- Single-zero term non-negativity on the critical line: if `s.re = 1/2`, then
+`Re(1 - (1 - 1/s)^n) ≥ 0` for every `n : ℕ`. -/
+lemma li_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
+    0 ≤ (1 - (1 - 1 / s) ^ n).re := by
+  have hs : s ≠ 0 := by
+    intro h
+    subst h
+    norm_num at hre
+  have hnorm : ‖(1 : ℂ) - 1 / s‖ = 1 :=
+    (wobble_Li_eq_one_iff hs).mpr hre
+  have hpow : ‖((1 : ℂ) - 1 / s) ^ n‖ = 1 := by
+    rw [norm_pow, hnorm, one_pow]
+  have hle : (((1 : ℂ) - 1 / s) ^ n).re ≤ ‖((1 : ℂ) - 1 / s) ^ n‖ :=
+    Complex.re_le_norm (((1 : ℂ) - 1 / s) ^ n)
+  rw [hpow] at hle
+  simp only [Complex.sub_re, Complex.one_re]
+  linarith
+
+/-- Paired Li term non-negativity on the critical line: applying the single-zero
+lemma to `s` and its mirror `1 - s` (also on `Re = 1/2`). -/
+lemma li_pair_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
+    0 ≤ (1 - (1 - 1 / s) ^ n + (1 - (1 - 1 / (1 - s)) ^ n)).re := by
+  have h1 := li_term_re_nonneg_of_re_eq_half hre n
+  have hre' : (1 - s).re = 1 / 2 := by
+    simp only [Complex.sub_re, Complex.one_re]
+    linarith
+  have h2 := li_term_re_nonneg_of_re_eq_half hre' n
+  simp only [Complex.add_re]
+  linarith
+
 end FortyTwoI

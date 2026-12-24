@@ -30,3 +30,5 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.wobble_0_eq_zero_iff_liCoeffPair_nonneg
 #print axioms FortyTwoI.riemann_invariance_42i_iff_liCoeffPair_nonneg_proved
 #print axioms FortyTwoI.wobble_0_eq_zero_iff_liCoeffPair_nonneg_proved
+#print axioms FortyTwoI.li_term_re_nonneg_of_re_eq_half
+#print axioms FortyTwoI.li_pair_term_re_nonneg_of_re_eq_half
