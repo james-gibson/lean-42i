@@ -806,4 +806,68 @@ theorem riemann_invariance_42i_tfae4_of_tsum
   tfae_have 2 ↔ 4 := h24
   tfae_finish
 
+/-- Choose one divisor-fiber index for each nontrivial zero. -/
+noncomputable def zeroIndexOfNontrivialZero (s : {s : ℂ // NontrivialZero s}) :
+    FortyTwoI.Analytic.LiTail.zeroIdx :=
+  Classical.choose (FortyTwoI.Analytic.LiTail.exists_zeroIndex_eq_of_nontrivialZero s.property)
+
+lemma zeroIndexOfNontrivialZero_val (s : {s : ℂ // NontrivialZero s}) :
+    Complex.Hadamard.divisorZeroIndex₀_val (zeroIndexOfNontrivialZero s) = s.val :=
+  Classical.choose_spec (FortyTwoI.Analytic.LiTail.exists_zeroIndex_eq_of_nontrivialZero s.property)
+
+lemma zeroIndexOfNontrivialZero_injective : Function.Injective zeroIndexOfNontrivialZero := by
+  intro a b h
+  apply Subtype.ext
+  rw [← zeroIndexOfNontrivialZero_val a, ← zeroIndexOfNontrivialZero_val b, h]
+
+/-- **The `hSum` summability premise is proved unconditionally.** The paired Li series
+over distinct nontrivial zeros is a subseries (via `zeroIndexOfNontrivialZero`) of the
+already-proved `FortyTwoI.WobbleBridge.summable_liTerm_add_one_sub`; no RH needed. -/
+lemma li_pair_tsum_summable (n : ℕ) :
+    Summable (fun s : {s : ℂ // NontrivialZero s} =>
+      (1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)) := by
+  have hsum := FortyTwoI.WobbleBridge.summable_liTerm_add_one_sub n
+  have hcomp : Summable (fun s : {s : ℂ // NontrivialZero s} =>
+      FortyTwoI.WobbleBridge.liTerm
+        (Complex.Hadamard.divisorZeroIndex₀_val (zeroIndexOfNontrivialZero s)) n +
+      FortyTwoI.WobbleBridge.liTerm
+        (1 - Complex.Hadamard.divisorZeroIndex₀_val (zeroIndexOfNontrivialZero s)) n) :=
+    hsum.comp_injective zeroIndexOfNontrivialZero_injective
+  simpa [FortyTwoI.WobbleBridge.liTerm, zeroIndexOfNontrivialZero_val] using hcomp
+
+/-- `hSum`-free version of the `tsum`-wired critical-line ↔ Li positivity equivalence. -/
+lemma riemann_invariance_42i_iff_liCoeffPair_nonneg_of_tsum_no_sum
+    (liCoeffPair : ℕ → ℂ)
+    (hDef : ∀ n : ℕ,
+      liCoeffPair n =
+        ∑' s : {s : ℂ // NontrivialZero s},
+          ((1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)))
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) ↔
+    (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) :=
+  riemann_invariance_42i_iff_liCoeffPair_nonneg_of_tsum
+    liCoeffPair hDef (fun _ n => li_pair_tsum_summable n) hLiConverse
+
+/-- `hSum`-free 4-way `List.TFAE`, using the proved `li_pair_tsum_summable`. -/
+theorem riemann_invariance_42i_tfae4_of_tsum_no_sum
+    (liCoeffPair : ℕ → ℂ)
+    (hDef : ∀ n : ℕ,
+      liCoeffPair n =
+        ∑' s : {s : ℂ // NontrivialZero s},
+          ((1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)))
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , ∀ s : ℂ, NontrivialZero s → s.re = 1 / 2
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (liCoeffPair n).re ] :=
+  riemann_invariance_42i_tfae4_of_tsum
+    liCoeffPair hDef (fun _ n => li_pair_tsum_summable n) hLiConverse
+
 end FortyTwoI
