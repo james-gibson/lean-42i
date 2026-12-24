@@ -633,28 +633,46 @@ lemma dyadicPsiOscillation_of_vonKoch
   have h2 : |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2 := hvk x hx
   linarith
 
-/-- Wires the standard pointwise von Koch bound `|ψ x - x| ≤ K * √x * (log x)²`
-directly through `dyadicPsiOscillation_of_vonKoch` into
-`riemann_invariance_42i_of_dyadic_psi_oscillation`. -/
+/-- Unconditional-downstream rewrite of `riemann_invariance_42i_of_vonKoch`: routes
+`hvk` → `DyadicPsiOscillation` → `ForcingProfile` → Li positivity, then closes
+`Wobble_0 s = 0` directly via `li_criterion_iff_RhStatement` with no `hLiConverse`. -/
 lemma riemann_invariance_42i_of_vonKoch
-    (liCoeffPair : ℕ → ℂ)
     (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
     (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2)
     (hBridge :
       DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) →
-      ∀ n : ℕ, 0 ≤ (liCoeffPair n).re)
-    (hLiConverse :
-      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
-      ∀ s : ℂ, NontrivialZero s →
-        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+      ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 := by
+  have hOsc := dyadicPsiOscillation_of_vonKoch ψ K hK hvk
+  have hPos : ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re :=
+    liCoeffPair_nonneg_of_forcingProfile
+      (vonKochForcingProfile FortyTwoI.WobbleBridge.liCoeffPair ψ ((4 * Real.sqrt 2 + 1) * K) hBridge)
+      hOsc
+  have hRH : FortyTwoI.Partition.RhStatement :=
+    FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement.mp hPos
+  intro s hz
+  exact (wobble_0_eq_zero_iff s).mpr (hRH s hz)
+
+/-- Minimal `hvk` → `RhStatement` bridge using `li_criterion_iff_RhStatement` directly. -/
+lemma rhStatement_of_vonKoch
+    (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2)
+    (hBridge :
+      DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) →
+      ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    FortyTwoI.Partition.RhStatement :=
+  FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement.mp
+    (hBridge (dyadicPsiOscillation_of_vonKoch ψ K hK hvk))
+
+/-- One-line `Wobble_0` corollary delegating directly to `rhStatement_of_vonKoch`. -/
+lemma wobble_0_eq_zero_of_vonKoch
+    (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2)
+    (hBridge :
+      DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) →
+      ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
     ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 :=
-  riemann_invariance_42i_of_dyadic_psi_oscillation
-    liCoeffPair
-    ψ
-    ((4 * Real.sqrt 2 + 1) * K)
-    (dyadicPsiOscillation_of_vonKoch ψ K hK hvk)
-    hBridge
-    hLiConverse
+  fun s hz => (wobble_0_eq_zero_iff s).mpr (rhStatement_of_vonKoch ψ K hK hvk hBridge s hz)
 
 /-- `Wobble_Li = 1` corollary matching `riemann_invariance_42i_iff_liCoeffPair_nonneg_of_tsum`.
 Bridges `Wobble_Li s = 1` to `s.re = 1 / 2` via `wobble_Li_eq_one_iff`, discharging
