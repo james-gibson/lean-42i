@@ -1025,6 +1025,17 @@ form — **frequently**, not eventually, since the sign oscillates (e.g. `z = -2
   `exp_pi_square_class_primes_empty_of_irrational` makes the `e^π` square class
   empty given Gelfond's irrationality.
 
+### Li: finite dominance step (2026-12-24)
+
+`liPair_re_le_of_one_le_norm`, `liPair_re_le_of_dominant`, and
+`liPair_sum_re_frequently_neg_of_dominant` prove the finite dominance bound:
+with a dominant subset `S` of common modulus `R > 1`, all `1 ≤ ‖z i‖` and
+non-dominant `‖z i‖ ≤ r < R`, and the explicit Diophantine hypothesis
+`∃ᶠ n, ∀ i ∈ S, 1/2 ≤ cos (n · arg (z i))`, the finite Li sum is frequently
+negative. `liPair_sum_re_frequently_neg_of_unique_dominant` discharges the
+hypothesis unconditionally when `S` is a singleton (via `cos_nat_mul_frequently_ge_half`).
+
 Still open for the full converse: dominance over the infinite zero set
 (supremum of `|z_ρ|`, finiteness of the maximal-modulus subset, decay of the
-remainder) and simultaneous approximation for finitely many dominant angles.
+remainder) and multidimensional Kronecker for arbitrarily large `n` when
+`|S| ≥ 2`.

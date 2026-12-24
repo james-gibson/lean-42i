@@ -28,6 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 open Filter Real Complex
+open scoped Topology
 
 noncomputable section
 
@@ -671,5 +672,155 @@ theorem exp_pi_square_class_primes_empty_of_irrational (hc : Irrational (Real.ex
   simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
   rintro ⟨hp, q, h⟩
   exact zero_primes_square_class_of_irrational hc p q hp h
+
+
+/-- Upper bound on the real part of one Li pair when `1 ≤ ‖z‖`. -/
+theorem liPair_re_le_of_one_le_norm {z : ℂ} (hz1 : 1 ≤ ‖z‖) (n : ℕ) :
+    (liPair z n).re ≤ 2 + 2 * ‖z‖ ^ n := by
+  rw [liPair_def, inv_pow, liPair_re_eq, norm_pow]
+  have hpow1 : 1 ≤ ‖z‖ ^ n := one_le_pow₀ hz1
+  have hsq : 1 ≤ (‖z‖ ^ n) ^ 2 := by nlinarith [sq_nonneg (‖z‖ ^ n - 1)]
+  have hinv : ((‖z‖ ^ n) ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hsq
+  have hc : 1 + ((‖z‖ ^ n) ^ 2)⁻¹ ≤ 2 := by linarith
+  have hc0 : 0 ≤ 1 + ((‖z‖ ^ n) ^ 2)⁻¹ := by positivity
+  have hre_ge : -‖z‖ ^ n ≤ (z ^ n).re := by
+    have habs : |(z ^ n).re| ≤ ‖z ^ n‖ := Complex.abs_re_le_norm _
+    rw [norm_pow] at habs
+    exact (abs_le.mp habs).1
+  have hmul : -‖z‖ ^ n * (1 + ((‖z‖ ^ n) ^ 2)⁻¹) ≤
+      (z ^ n).re * (1 + ((‖z‖ ^ n) ^ 2)⁻¹) :=
+    mul_le_mul_of_nonneg_right hre_ge hc0
+  have hbound : -‖z‖ ^ n * (1 + ((‖z‖ ^ n) ^ 2)⁻¹) ≥ -2 * ‖z‖ ^ n := by
+    have := mul_le_mul_of_nonneg_left hc (by positivity : 0 ≤ ‖z‖ ^ n)
+    linarith
+  linarith
+
+/-- Dominant Li pair: `‖z‖ = R > 1` and `cos (n arg z) ≥ 1/2`. -/
+theorem liPair_re_le_of_dominant {z : ℂ} {R : ℝ} (hR : 1 < R) (hz : ‖z‖ = R)
+    {n : ℕ} (hcos : (1 / 2 : ℝ) ≤ Real.cos ((n : ℝ) * Complex.arg z)) :
+    (liPair z n).re ≤ 2 - (1 / 2 : ℝ) * R ^ n := by
+  rw [liPair_def, inv_pow, liPair_re_eq, norm_pow, hz]
+  rw [re_pow_eq_norm_pow_mul_cos, hz]
+  have hRpos : 0 < R := by linarith
+  have hre : (1 / 2 : ℝ) * R ^ n ≤ R ^ n * Real.cos ((n : ℝ) * Complex.arg z) := by
+    nlinarith [pow_pos hRpos n]
+  have hc1 : 1 ≤ 1 + ((R ^ n) ^ 2)⁻¹ := by
+    have : 0 ≤ ((R ^ n) ^ 2)⁻¹ := by positivity
+    linarith
+  have hre_nonneg : 0 ≤ R ^ n * Real.cos ((n : ℝ) * Complex.arg z) := by
+    nlinarith [pow_pos hRpos n]
+  have hmul : (1 / 2 : ℝ) * R ^ n ≤
+      (R ^ n * Real.cos ((n : ℝ) * Complex.arg z)) * (1 + ((R ^ n) ^ 2)⁻¹) := by
+    calc (1 / 2 : ℝ) * R ^ n ≤ R ^ n * Real.cos ((n : ℝ) * Complex.arg z) := hre
+      _ ≤ (R ^ n * Real.cos ((n : ℝ) * Complex.arg z)) * (1 + ((R ^ n) ^ 2)⁻¹) := by
+        have := mul_le_mul_of_nonneg_left hc1 hre_nonneg
+        simpa using this
+  linarith
+
+/-- Finite dominance lemma (conditional on simultaneous positive-angle approximation):
+    with a dominant subset `S` of common modulus `R > 1`, all other `‖z i‖ ≤ r < R`,
+    and all `1 ≤ ‖z i‖`, the finite Li sum is frequently negative. -/
+theorem liPair_sum_re_frequently_neg_of_dominant {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (z : ι → ℂ) (S : Finset ι) (R r : ℝ)
+    (hR : 1 < R) (hr0 : 0 ≤ r) (hrR : r < R) (hSne : S.Nonempty)
+    (hS : ∀ i ∈ S, ‖z i‖ = R)
+    (hnotS : ∀ i ∉ S, ‖z i‖ ≤ r)
+    (hone : ∀ i, 1 ≤ ‖z i‖)
+    (hangles : ∃ᶠ n : ℕ in atTop,
+      ∀ i ∈ S, (1 / 2 : ℝ) ≤ Real.cos ((n : ℝ) * Complex.arg (z i))) :
+    ∃ᶠ n : ℕ in atTop, (∑ i : ι, liPair (z i) n).re < 0 := by
+  let s : ℝ := (S.card : ℝ)
+  let m : ℝ := ((Finset.univ \ S).card : ℝ)
+  have hs_pos : 0 < s := by
+    dsimp [s]
+    exact_mod_cast hSne.card_pos
+  have hm_nonneg : 0 ≤ m := by positivity
+  have hpow_inf : Tendsto (fun n : ℕ => (s / 4) * R ^ n) atTop atTop :=
+    (tendsto_pow_atTop_atTop_of_one_lt hR).const_mul_atTop (by linarith : 0 < s / 4)
+  have hlarge : ∀ᶠ n : ℕ in atTop, 2 * s + 2 * m + 2 < (s / 4) * R ^ n :=
+    hpow_inf.eventually (eventually_gt_atTop (2 * s + 2 * m + 2))
+  have hratio : Tendsto (fun n : ℕ => (r / R) ^ n) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hr0 (by linarith : 0 ≤ R)) ((div_lt_one (by linarith : 0 < R)).mpr (by linarith))
+  have hsmall : ∀ᶠ n : ℕ in atTop, 2 * m * (r / R) ^ n ≤ s / 4 := by
+    have hlim0 : Tendsto (fun n : ℕ => 2 * m * (r / R) ^ n) atTop (𝓝 (2 * m * 0)) :=
+      hratio.const_mul (2 * m)
+    have h := hlim0.eventually (Iio_mem_nhds (by
+      simpa using (by positivity : (0 : ℝ) < s / 4) : (2 * m * 0 : ℝ) < s / 4))
+    filter_upwards [h] with n hn
+    exact hn.le
+  refine (hangles.and_eventually (hlarge.and hsmall)).mono ?_
+  intro n ⟨hcos, hbig, htail⟩
+  have hdom : ∑ i ∈ S, (liPair (z i) n).re ≤ s * (2 - (1 / 2 : ℝ) * R ^ n) := by
+    calc ∑ i ∈ S, (liPair (z i) n).re
+        ≤ ∑ i ∈ S, (2 - (1 / 2 : ℝ) * R ^ n) := by
+          exact Finset.sum_le_sum (fun i hi => liPair_re_le_of_dominant hR (hS i hi) (hcos i hi))
+      _ = s * (2 - (1 / 2 : ℝ) * R ^ n) := by simp [s]; ring
+  have hrest : ∑ i ∈ Finset.univ \ S, (liPair (z i) n).re ≤ m * (2 + 2 * r ^ n) := by
+    calc ∑ i ∈ Finset.univ \ S, (liPair (z i) n).re
+        ≤ ∑ i ∈ Finset.univ \ S, (2 + 2 * (‖z i‖) ^ n) := by
+          exact Finset.sum_le_sum (fun i hi =>
+            liPair_re_le_of_one_le_norm (hone i) n)
+      _ ≤ ∑ i ∈ Finset.univ \ S, (2 + 2 * r ^ n) := by
+          refine Finset.sum_le_sum (fun i hi => ?_)
+          have hir : ‖z i‖ ≤ r := hnotS i (by
+            intro his
+            exact (Finset.mem_sdiff.mp hi).2 his)
+          have hpow : (‖z i‖) ^ n ≤ r ^ n := pow_le_pow_left₀ (norm_nonneg _) hir n
+          linarith
+      _ = m * (2 + 2 * r ^ n) := by simp [m]; ring
+  have hsplit : (∑ i : ι, liPair (z i) n).re =
+      (∑ i ∈ S, (liPair (z i) n).re) + (∑ i ∈ Finset.univ \ S, (liPair (z i) n).re) := by
+    rw [← Finset.sum_sdiff (Finset.subset_univ S)]
+    simp
+  rw [hsplit]
+  have hrpow : r ^ n ≤ R ^ n := pow_le_pow_left₀ hr0 hrR.le n
+  have htail' : 2 * m * r ^ n ≤ (s / 4) * R ^ n := by
+    have hRpos : 0 < R := by linarith
+    have heq : r ^ n = (r / R) ^ n * R ^ n := by
+      rw [div_pow]
+      field_simp [hRpos.ne']
+    rw [heq]
+    nlinarith [pow_pos hRpos n]
+  have htotal : (∑ i : ι, liPair (z i) n).re ≤
+      2 * s + 2 * m + (s / 4) * R ^ n - (s / 2) * R ^ n := by
+    rw [hsplit]
+    calc (∑ i ∈ S, (liPair (z i) n).re) + (∑ i ∈ Finset.univ \ S, (liPair (z i) n).re)
+        ≤ s * (2 - (1 / 2 : ℝ) * R ^ n) + m * (2 + 2 * r ^ n) := add_le_add hdom hrest
+      _ = 2 * s + 2 * m + 2 * m * r ^ n - (s / 2) * R ^ n := by ring
+      _ ≤ 2 * s + 2 * m + (s / 4) * R ^ n - (s / 2) * R ^ n := by linarith
+  have hneg : 2 * s + 2 * m + (s / 4) * R ^ n - (s / 2) * R ^ n < 0 := by
+    have heq : (s / 4) * R ^ n - (s / 2) * R ^ n = -(s / 4) * R ^ n := by ring
+    nlinarith [heq]
+  linarith
+
+/-- Unconditional unique-dominant case: one maximal modulus `R > 1`, all other
+    `‖z i‖ ≤ r < R`, and all `1 ≤ ‖z i‖`. The angle hypothesis of the general
+    dominance lemma is supplied by 1D Dirichlet (`cos_nat_mul_frequently_ge_half`). -/
+theorem liPair_sum_re_frequently_neg_of_unique_dominant {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (z : ι → ℂ) (i₀ : ι) (R r : ℝ)
+    (hR : 1 < R) (hr0 : 0 ≤ r) (hrR : r < R)
+    (hi₀ : ‖z i₀‖ = R)
+    (hnot : ∀ i ≠ i₀, ‖z i‖ ≤ r)
+    (hone : ∀ i, 1 ≤ ‖z i‖) :
+    ∃ᶠ n : ℕ in atTop, (∑ i : ι, liPair (z i) n).re < 0 := by
+  refine liPair_sum_re_frequently_neg_of_dominant z {i₀} R r hR hr0 hrR ⟨i₀, by simp⟩ ?_ ?_ hone ?_
+  · intro i hi
+    have : i = i₀ := by simpa using hi
+    subst i
+    exact hi₀
+  · intro i hi
+    exact hnot i (by simpa using hi)
+  · exact (cos_nat_mul_frequently_ge_half (Complex.arg (z i₀))).mono (fun n hn i hi => by
+      have : i = i₀ := by simpa using hi
+      subst i
+      exact hn)
+
+/-- Closed instance of the dominance machinery: `z = 2` on `Fin 1`. -/
+theorem liPair_sum_re_frequently_neg_fin_one_two :
+    ∃ᶠ n : ℕ in atTop, (liPair (2 : ℂ) n).re < 0 := by
+  simpa using (liPair_sum_re_frequently_neg_of_unique_dominant
+    (fun _ : Fin 1 => (2 : ℂ)) 0 2 1
+    (by norm_num) (by norm_num) (by norm_num)
+    (by simp) (by intro i hi; exact False.elim (hi (Subsingleton.elim i 0))) (by intro i; simp))
 
 end FortyTwoI.Analytic.LiConverse
