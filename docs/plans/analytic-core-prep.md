@@ -1060,6 +1060,19 @@ attain the global maximum `R > 1` on a finite nonempty subset `S`, and every
 other zero has `‖z_ρ‖ ≤ r < R`. The maximal-modulus subset of the infinite zero
 set is therefore finite and strictly separated.
 
-Still open for the full converse: assembling the infinite `tsum` limit for
-`liCoeffPair n` (splitting off the finite `S`, bounding the `r < R` remainder,
-and passing the finite dominance lemma to the limit).
+### Li: infinite-sum assembly (2026-12-24)
+
+`FortyTwoI/Analytic/LiConverseAssembly.lean` proves `pairOf_eq_liPair`
+(`liTerm ρ n + liTerm (1−ρ) n = liPair (1 − 1/ρ) n`), the explicit finite
+bound `pairOf_sum_frequently_le_of_dominant`, and `li_converse_of_tail_small` /
+`li_converse_xi`: via `Summable.sum_add_tsum_subtype_compl` on
+`summable_liTerm_add_one_sub`, if the complement tail of `liCoeffPair n` is
+eventually `≤ (1/4)·Rⁿ` in real part absolute value, an off-line zero forces
+some `(liCoeffPair n).re < 0` — i.e. Li's positivity fails.
+
+Only the quantitative tail estimate remains for the full converse: from
+`Σ ‖ρ‖⁻² < ∞` plus zero-counting (`N(T) = O(T log T)`), show
+`|(∑' p ∉ S, pairOf p n).re| ≤ (1/4)·Rⁿ` eventually. The crude available bound
+`O(n² 8ⁿ ‖ρ‖⁻²)` has exponential base 8, so it is insufficient when `R < 8`;
+the sharper bound needs `w_p = max(‖z_ρ‖, ‖z_ρ‖⁻¹) = 1 + O(‖ρ‖⁻²)` and a
+dyadic zero count to make the tail subexponential in `Rⁿ`.

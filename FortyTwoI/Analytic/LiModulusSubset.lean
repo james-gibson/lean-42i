@@ -1,7 +1,7 @@
 import FortyTwoI.WobbleBridge
 import FortyTwoI.Analytic.LiConverse
 
-open FortyTwoI Complex Complex.Hadamard
+open FortyTwoI FortyTwoI.WobbleBridge Complex.Hadamard
 noncomputable section
 
 namespace FortyTwoI.Analytic.LiModulusSubset
