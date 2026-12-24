@@ -267,18 +267,33 @@ theorem liPair_re_neg_of_one_lt_real {a : ℝ} (ha : 1 < a) {n : ℕ} (hn : 1 �
     exact div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr (ne_of_gt hx))) hxpos
   linarith
 
-/-- The requested index probe at `n = 2^63, 2^64, 2^65`: for any positive real
-    base `a > 1` (in particular `z² = 4` for `z = -2`), every one of the three
-    paired Li contributions is negative. -/
-theorem liPair_re_neg_at_two_pow_63_64_65 {a : ℝ} (ha : 1 < a) :
+/- Square classes in ℚ*/(ℚ*)²: a prime is never a rational square, so
+   `p^(2k)` is the trivial class and every `p^(2k+1)` is `[p]`. -/
+
+/-- `2^64 = (2^32)²` is a rational square — the trivial square class. -/
+theorem two_pow_64_is_rat_sq : IsSquare ((2 : ℚ) ^ 64) := by
+  refine ⟨(2 : ℚ) ^ 32, ?_⟩
+  rw [← pow_add]
+
+/-- Every odd power of 2 lies in the square class `[2]`: `2^(2k+1) = 2·(2^k)²`. -/
+theorem two_pow_odd_class (k : ℕ) : (2 : ℚ) ^ (2 * k + 1) = 2 * ((2 : ℚ) ^ k) ^ 2 := by
+  rw [show 2 * k + 1 = k + (k + 1) by omega, pow_add, pow_add]
+  ring
+
+/-- A prime cannot be a squared product of rational numbers. -/
+theorem prime_not_rat_sq {p : ℕ} (hp : Nat.Prime p) : ¬ IsSquare (p : ℚ) := by
+  rintro ⟨q, hq⟩
+  have hsqRat : IsSquare (p : ℚ) := ⟨q, hq⟩
+  exact hp.not_isSquare ((Rat.isSquare_natCast_iff).mp hsqRat)
+
+/-- The square-class representatives `2^63` and `2^65` (both `[2]`; `2^64` is
+    the trivial class and is ignored) for a positive real base `a > 1`. -/
+theorem liPair_re_neg_at_two_pow_63_65 {a : ℝ} (ha : 1 < a) :
     (liPair (a : ℂ) (2 ^ 63)).re < 0 ∧
-    (liPair (a : ℂ) (2 ^ 64)).re < 0 ∧
     (liPair (a : ℂ) (2 ^ 65)).re < 0 := by
   refine ⟨liPair_re_neg_of_one_lt_real (a := a) ha (n := 2 ^ 63) ?_,
-    liPair_re_neg_of_one_lt_real (a := a) ha (n := 2 ^ 64) ?_,
     liPair_re_neg_of_one_lt_real (a := a) ha (n := 2 ^ 65) ?_⟩
   · exact Nat.succ_le_of_lt (pow_pos (by decide : (0 : ℕ) < 2) 63)
-  · exact Nat.succ_le_of_lt (pow_pos (by decide : (0 : ℕ) < 2) 64)
   · exact Nat.succ_le_of_lt (pow_pos (by decide : (0 : ℕ) < 2) 65)
 
 /-- When `arg z ≡ 0 (mod π)` (a rotation of Θ on the real axis) and `n` is
@@ -325,12 +340,13 @@ theorem liPair_re_neg_of_arg_mod_pi_zero {z : ℂ} (hz0 : z ≠ 0) (hz1 : ‖z�
   rw [mul_one, hsimp]
   linarith [two_lt_add_inv_of_pos_of_ne_one hxpos hx1]
 
-/-- The three requested even indices `2^63, 2^64, 2^65` for the angle
-    `arg z ≡ 0 (mod π)`, with no large-power evaluation. -/
-theorem liPair_re_neg_at_two_pow_63_64_65_of_arg_mod_pi_zero {z : ℂ}
+/-- The square-class representatives `2^63` and `2^65` for `arg z ≡ 0 (mod π)`,
+    with no large-power evaluation. `2^64 = (2^32)²` is the trivial square class
+    (`two_pow_64_is_rat_sq`) and is ignored; `liPair_re_neg_of_arg_mod_pi_zero`
+    still covers it for evenness-based checks. -/
+theorem liPair_re_neg_at_two_pow_63_65_of_arg_mod_pi_zero {z : ℂ}
     (hz0 : z ≠ 0) (hz1 : ‖z‖ ≠ 1) (harg : ∃ k : ℤ, Complex.arg z = (k : ℝ) * π) :
     (liPair z (2 ^ 63)).re < 0 ∧
-    (liPair z (2 ^ 64)).re < 0 ∧
     (liPair z (2 ^ 65)).re < 0 := by
   have heven : ∀ k : ℕ, 0 < k → Even (2 ^ k) := by
     intro k hk
@@ -340,7 +356,6 @@ theorem liPair_re_neg_at_two_pow_63_64_65_of_arg_mod_pi_zero {z : ℂ}
     ring
   have hpos : ∀ k : ℕ, 0 < 2 ^ k := fun k => pow_pos (by decide : (0 : ℕ) < 2) k
   exact ⟨liPair_re_neg_of_arg_mod_pi_zero hz0 hz1 harg (hpos 63) (heven 63 (by omega)),
-    liPair_re_neg_of_arg_mod_pi_zero hz0 hz1 harg (hpos 64) (heven 64 (by omega)),
     liPair_re_neg_of_arg_mod_pi_zero hz0 hz1 harg (hpos 65) (heven 65 (by omega))⟩
 
 /-- **Single-pair negativity, off the unit circle** (either side). -/

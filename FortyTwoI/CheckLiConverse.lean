@@ -11,10 +11,13 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiConverse.re_pow_eq_norm_pow_mul_cos
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg_of_one_lt_norm
   have _ := @FortyTwoI.Analytic.LiConverse.two_lt_add_inv_of_pos_of_ne_one
+  have _ := @FortyTwoI.Analytic.LiConverse.two_pow_64_is_rat_sq
+  have _ := @FortyTwoI.Analytic.LiConverse.two_pow_odd_class
+  have _ := @FortyTwoI.Analytic.LiConverse.prime_not_rat_sq
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_of_one_lt_real
-  have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_at_two_pow_63_64_65
+  have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_at_two_pow_63_65
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_of_arg_mod_pi_zero
-  have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_at_two_pow_63_64_65_of_arg_mod_pi_zero
+  have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_at_two_pow_63_65_of_arg_mod_pi_zero
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 

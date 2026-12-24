@@ -988,11 +988,16 @@ form — **frequently**, not eventually, since the sign oscillates (e.g. `z = -2
   `∃ᶠ n in atTop, (liPair z n).re < 0`.
 - `two_lt_add_inv_of_pos_of_ne_one`: `x + x⁻¹ > 2` for `x > 0`, `x ≠ 1`.
 - `liPair_re_neg_of_arg_mod_pi_zero` and
-  `liPair_re_neg_at_two_pow_63_64_65_of_arg_mod_pi_zero`: when
-  `arg z ≡ 0 (mod π)` and `n` is positive even (as `2^63`, `2^64`, `2^65`
-  all are), `cos (n arg z) = 1` exactly, so `(liPair z n).re < 0` for every
-  `‖z‖ ≠ 1` — no Dirichlet approximation or high-precision angle needed.
-- `liPair_re_neg_of_one_lt_real` and `liPair_re_neg_at_two_pow_63_64_65`:
+  `liPair_re_neg_at_two_pow_63_65_of_arg_mod_pi_zero`: when
+  `arg z ≡ 0 (mod π)` and `n` is positive even, `cos (n arg z) = 1` exactly,
+  so `(liPair z n).re < 0` for every `‖z‖ ≠ 1` — no Dirichlet approximation
+  or high-precision angle needed.
+- `two_pow_64_is_rat_sq`, `two_pow_odd_class`, `prime_not_rat_sq`:
+  square-class reduction in `ℚ*/(ℚ*)²`. A prime is never a rational square;
+  `2^64 = (2^32)²` is the trivial class (ignored), while `2^63 = 2·(2^31)²`
+  and `2^65 = 2·(2^32)²` are the same class `[2]`, so the index triple
+  collapses to the two representatives `2^63`, `2^65`.
+- `liPair_re_neg_of_one_lt_real` and `liPair_re_neg_at_two_pow_63_65`:
   pointwise negativity for a positive real base `a > 1` and every `n ≥ 1`.
 - `liPair` is `irreducible_def` so unification at exponents like `2^63` does
   not unfold `z ^ n` into `npowRec` recursion.

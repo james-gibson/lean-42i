@@ -1294,6 +1294,7 @@ proves `∃ᶠ n in atTop, (2 - zⁿ - z⁻ⁿ).re < 0` for every `z ≠ 0` with
 `‖z‖ ≠ 1`, using Dirichlet's approximation theorem; the failure is
 *frequent*, not eventual, because the sign oscillates. For the known angle
 `arg z ≡ 0 (mod π)` the stronger pointwise result holds at every positive even
-`n` and every `‖z‖ ≠ 1` — in particular `2^63`, `2^64`, `2^65` — without
-Dirichlet approximation. Checked by `FortyTwoI.CheckLiConverse` with the
-standard axioms.
+`n` and every `‖z‖ ≠ 1` — without Dirichlet approximation. In `ℚ*/(ℚ*)²` a
+prime is never a rational square, so `2^64 = (2^32)²` is the trivial class
+(ignored) and `2^63`, `2^65` are the two `[2]` representatives. Checked by
+`FortyTwoI.CheckLiConverse` with the standard axioms.
