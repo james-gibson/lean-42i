@@ -594,4 +594,65 @@ theorem riemann_invariance_42i_of_dyadic_psi_oscillation
     hOsc
     hLiConverse
 
+/-- Derives the dyadic `(x, 2x]` oscillation bound `DyadicPsiOscillation ψ C` from a
+standard pointwise von Koch bound `|ψ x - x| ≤ K * √x * (log x)²` for all `x ≥ 2`,
+with explicit constant `C = (4 * √2 + 1) * K`. -/
+lemma dyadicPsiOscillation_of_vonKoch
+    (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2) :
+    DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) := by
+  refine ⟨by positivity, ?_⟩
+  intro x hx
+  have hx0 : 0 ≤ x := by linarith
+  have h2x : 2 ≤ 2 * x := by linarith
+  have hlog2_le : Real.log 2 ≤ Real.log x :=
+    Real.log_le_log (by norm_num) hx
+  have hlogx_nonneg : 0 ≤ Real.log x :=
+    Real.log_nonneg (by linarith)
+  have hlog2x_nonneg : 0 ≤ Real.log (2 * x) :=
+    Real.log_nonneg (by linarith)
+  have hlog2x_le : Real.log (2 * x) ≤ 2 * Real.log x := by
+    rw [Real.log_mul (by norm_num) (by linarith)]
+    linarith
+  have hlog2x_sq : (Real.log (2 * x)) ^ 2 ≤ 4 * (Real.log x) ^ 2 := by
+    nlinarith
+  have hsqrt_mul : Real.sqrt (2 * x) = Real.sqrt 2 * Real.sqrt x :=
+    Real.sqrt_mul (by norm_num) x
+  have htri :
+      |(ψ (2 * x) - ψ x) - x| ≤ |ψ (2 * x) - 2 * x| + |ψ x - x| := by
+    have heq : (ψ (2 * x) - ψ x) - x = (ψ (2 * x) - 2 * x) - (ψ x - x) := by ring
+    rw [heq]
+    exact abs_sub _ _
+  have h1 : |ψ (2 * x) - 2 * x| ≤ K * (Real.sqrt 2 * Real.sqrt x) * (4 * (Real.log x) ^ 2) := by
+    calc |ψ (2 * x) - 2 * x|
+        ≤ K * Real.sqrt (2 * x) * (Real.log (2 * x)) ^ 2 := hvk (2 * x) h2x
+      _ = K * (Real.sqrt 2 * Real.sqrt x) * (Real.log (2 * x)) ^ 2 := by rw [hsqrt_mul]
+      _ ≤ K * (Real.sqrt 2 * Real.sqrt x) * (4 * (Real.log x) ^ 2) := by
+          gcongr
+  have h2 : |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2 := hvk x hx
+  linarith
+
+/-- Wires the standard pointwise von Koch bound `|ψ x - x| ≤ K * √x * (log x)²`
+directly through `dyadicPsiOscillation_of_vonKoch` into
+`riemann_invariance_42i_of_dyadic_psi_oscillation`. -/
+lemma riemann_invariance_42i_of_vonKoch
+    (liCoeffPair : ℕ → ℂ)
+    (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2)
+    (hBridge :
+      DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) →
+      ∀ n : ℕ, 0 ≤ (liCoeffPair n).re)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 :=
+  riemann_invariance_42i_of_dyadic_psi_oscillation
+    liCoeffPair
+    ψ
+    ((4 * Real.sqrt 2 + 1) * K)
+    (dyadicPsiOscillation_of_vonKoch ψ K hK hvk)
+    hBridge
+    hLiConverse
+
 end FortyTwoI

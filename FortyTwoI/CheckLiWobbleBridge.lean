@@ -47,3 +47,5 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.DyadicPsiOscillation
 #print axioms FortyTwoI.vonKochForcingProfile
 #print axioms FortyTwoI.riemann_invariance_42i_of_dyadic_psi_oscillation
+#print axioms FortyTwoI.dyadicPsiOscillation_of_vonKoch
+#print axioms FortyTwoI.riemann_invariance_42i_of_vonKoch
