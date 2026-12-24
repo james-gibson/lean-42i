@@ -18,3 +18,7 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.riemann_invariance_42i_of_le_one_max_wobble_Li
 #print axioms FortyTwoI.riemann_invariance_42i_re_half_of_le_one_max_wobble_Li
 #print axioms FortyTwoI.riemann_invariance_42i_target_of_le_one_max_wobble_Li
+#print axioms FortyTwoI.hLiBound_of_liCoeffPair_nonneg
+#print axioms FortyTwoI.riemann_invariance_42i_of_liCoeffPair_nonneg
+#print axioms FortyTwoI.hLiConverse_of_li_criterion
+#print axioms FortyTwoI.riemann_invariance_42i_of_liCoeffPair_nonneg_only

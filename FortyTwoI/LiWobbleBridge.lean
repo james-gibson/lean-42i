@@ -1,4 +1,5 @@
 import FortyTwoI.Analytic
+import FortyTwoI.Analytic.LiTail
 
 /-!
 # Ring 0/1 ↔ Ring 3 wobble bridge (vanishing vs. Li-modulus wobble)
@@ -194,5 +195,65 @@ theorem riemann_invariance_42i_target_of_le_one_max_wobble_Li
     (hpos : 0 < s.re) (hlt : s.re < 1) : s.re = 1 / 2 :=
   riemann_invariance_42i_re_half_of_le_one_max_wobble_Li hLiBound s
     ⟨hζ, hne, hpos, hlt⟩
+
+/-- Ring 3 → Target bridge signature: connects the single unproved Li positivity
+premise (`∀ n, 0 ≤ (liCoeffPair n).re`) to `hLiBound`, isolating the analytic
+converse in `hLiConverse`. -/
+theorem hLiBound_of_liCoeffPair_nonneg
+    (liCoeffPair : ℕ → ℂ)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1)
+    (hPos : ∀ n : ℕ, 0 ≤ (liCoeffPair n).re) :
+    ∀ s : ℂ, NontrivialZero s →
+      max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1 :=
+  hLiConverse hPos
+
+/-- End-to-end conditional reduction from Ring 3 Li positivity to `Wobble_0 s = 0`
+(no `sorry`; `hPos` is the sole unproved analytic premise at this bridge layer). -/
+theorem riemann_invariance_42i_of_liCoeffPair_nonneg
+    (liCoeffPair : ℕ → ℂ)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1)
+    (hPos : ∀ n : ℕ, 0 ≤ (liCoeffPair n).re) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 :=
+  riemann_invariance_42i_of_le_one_max_wobble_Li
+    (hLiBound_of_liCoeffPair_nonneg liCoeffPair hLiConverse hPos)
+
+/-- **The analytic converse is already proved**: `li_criterion_iff_RhStatement` gives
+`s.re = 1/2` for every `NontrivialZero s` from Li positivity, so both paired Li
+moduli equal 1 and `hLiBound` follows without a new hypothesis. -/
+theorem hLiConverse_of_li_criterion :
+    (∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) →
+    ∀ s : ℂ, NontrivialZero s →
+      max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1 := by
+  intro hPos s hz
+  have hre : s.re = 1 / 2 :=
+    (FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement).mp hPos s hz
+  have hs0 : s ≠ 0 := by
+    intro h
+    subst h
+    unfold NontrivialZero at hz
+    norm_num at hz
+  have hs1 : s ≠ 1 := hz.2.1
+  have hLi_s : Wobble_Li s = 1 := (wobble_Li_eq_one_iff hs0).mpr hre
+  have hLi_1s : Wobble_Li (1 - s) = 1 := by
+    apply (wobble_Li_eq_one_iff (sub_ne_zero.mpr hs1.symm)).mpr
+    simp only [Complex.sub_re, Complex.one_re]
+    linarith
+  rw [hLi_s, hLi_1s]
+  norm_num
+
+/-- Single-premise reduction: with the proved analytic converse supplied, Li positivity
+alone gives `Wobble_0 s = 0` for every `NontrivialZero s`. The positivity premise is
+open (equivalent to RH), so the target remains `(unproved)`. -/
+theorem riemann_invariance_42i_of_liCoeffPair_nonneg_only
+    (hPos : ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 :=
+  riemann_invariance_42i_of_le_one_max_wobble_Li
+    (hLiConverse_of_li_criterion hPos)
 
 end FortyTwoI
