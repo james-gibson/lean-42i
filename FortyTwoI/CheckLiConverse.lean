@@ -18,6 +18,11 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_at_two_pow_63_65
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_of_arg_mod_pi_zero
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_neg_at_two_pow_63_65_of_arg_mod_pi_zero
+  have _ := @FortyTwoI.Analytic.LiConverse.pi_rpow_exp_bounds
+  have _ := @FortyTwoI.Analytic.LiConverse.pi_rpow_exp_not_nat
+  have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_pi_pow_e_square_class
+  have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_pi_pow_e_phase_shift
+  have _ := @FortyTwoI.Analytic.LiConverse.no_prime_pi_pow_e_phase_shift_zero
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 

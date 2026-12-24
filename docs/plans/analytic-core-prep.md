@@ -1001,6 +1001,15 @@ form — **frequently**, not eventually, since the sign oscillates (e.g. `z = -2
   pointwise negativity for a positive real base `a > 1` and every `n ≥ 1`.
 - `liPair` is `irreducible_def` so unification at exponents like `2^63` does
   not unfold `z ^ n` into `npowRec` recursion.
+- Primes at a variation of `π^e` (three readings):
+  - square-class `π^e·q²` (`q ∈ ℚ*`): **at most one** (`at_most_one_prime_pi_pow_e_square_class`,
+    by `padicValRat p₁ (p₁/p₂) = 1` odd); zero if `π^e` is irrational (open);
+  - phase shifts `π^e + nπ` (`n ∈ ℤ`): **at most one**
+    (`at_most_one_prime_pi_pow_e_phase_shift`, by `irrational_pi`), and **none at
+    `n = 0`** since `pi_rpow_exp_bounds` proves `22 < π^e < 23`; a hit at
+    `n ≠ 0` forces `π^e = p − nπ` transcendental (expected, not proved);
+  - asymptotic constant class `O(π^e·n^k)`: **infinitely many** (all primes),
+    via `WobbleBridge.pi_rpow_exp_absorbed` and `polyScale_eq_prime`.
 
 Still open for the full converse: dominance over the infinite zero set
 (supremum of `|z_ρ|`, finiteness of the maximal-modulus subset, decay of the

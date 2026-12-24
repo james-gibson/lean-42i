@@ -21,6 +21,11 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Real.Pi.Irrational
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 open Filter Real Complex
 
@@ -369,5 +374,163 @@ theorem liPair_re_frequently_neg {z : ℂ} (hz0 : z ≠ 0) (hz1 : ‖z‖ ≠ 1)
     have hfreq := liPair_re_frequently_neg_of_one_lt_norm (z := z⁻¹) hgtinv
     simpa [liPair_inv] using hfreq
   · exact liPair_re_frequently_neg_of_one_lt_norm hgt
+
+/- How many primes land at a variation of `π^e`? Three readings, three counts.
+   (1) Square-class variations `π^e·q²` (`q ∈ ℚ*`): at most one prime.
+       Two distinct ones would force `p₁/p₂` to be a rational square, impossible
+       for distinct primes by `p₁`-adic valuation (= 1, odd). Zero if `π^e` is
+       irrational, which is open.
+   (2) Phase shifts `π^e + nπ` (`n ∈ ℤ`): at most one prime, and none at `n = 0`
+       since `22 < π^e < 23`. A hit at `n ≠ 0` forces `π^e = p − nπ`
+       transcendental — expected, not proved.
+   (3) Asymptotic constant class: infinitely many (every prime), by
+       `FortyTwoI.WobbleBridge.pi_rpow_exp_absorbed` and `polyScale_eq_prime`. -/
+
+/-- `22 < π^e < 23`, from mathlib's 20-digit π and 9-digit e/log bounds. -/
+theorem pi_rpow_exp_bounds : (22 : ℝ) < Real.pi ^ Real.exp 1 ∧ Real.pi ^ Real.exp 1 < 23 := by
+  have hlog_mul : Real.log Real.pi = Real.log 3 + Real.log (Real.pi / 3) := by
+    rw [← Real.log_mul (by norm_num) (by positivity)]
+    congr 1
+    ring
+  have hlog_le : Real.log Real.pi < 1.1458099 := by
+    rw [hlog_mul]
+    have h3 : Real.log 3 < 1.0986122888 := Real.log_three_lt_d9
+    have hxle : Real.log (Real.pi / 3) ≤ Real.pi / 3 - 1 :=
+      Real.log_le_sub_one_of_pos (by positivity)
+    have hpi : Real.pi < 3.14159265358979323847 := Real.pi_lt_d20
+    nlinarith
+  have hlog_ge : 1.14359 < Real.log Real.pi := by
+    rw [hlog_mul]
+    have h3 : 1.0986122885 < Real.log 3 := Real.log_three_gt_d9
+    have hxle : 1 - (Real.pi / 3)⁻¹ ≤ Real.log (Real.pi / 3) :=
+      Real.one_sub_inv_le_log_of_pos (by positivity)
+    have hpi : 3.14159265358979323846 < Real.pi := Real.pi_gt_d20
+    have hinv : (Real.pi / 3)⁻¹ < 0.95493 := by
+      rw [inv_lt_comm₀ (by positivity) (by norm_num)]
+      nlinarith
+    nlinarith
+  have hE_le : Real.exp 1 * Real.log Real.pi < 3.1149 := by
+    have he : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+    have hlogpos : 0 < Real.log Real.pi := by positivity
+    nlinarith
+  have hE_ge : 3.1085 < Real.exp 1 * Real.log Real.pi := by
+    have he : 2.7182818283 < Real.exp 1 := Real.exp_one_gt_d9
+    have hlogpos : 0 < Real.log Real.pi := by positivity
+    nlinarith
+  rw [Real.rpow_def_of_pos Real.pi_pos]
+  have hE_comm : Real.log Real.pi * Real.exp 1 = Real.exp 1 * Real.log Real.pi := mul_comm _ _
+  rw [hE_comm]
+  constructor
+  · have hexp3 : 20.085536 < Real.exp 3 := by
+      rw [show (3 : ℝ) = 1 + 1 + 1 by norm_num, Real.exp_add, Real.exp_add]
+      have he : 2.7182818283 < Real.exp 1 := Real.exp_one_gt_d9
+      have hepos : 0 < Real.exp 1 := Real.exp_pos 1
+      nlinarith [sq_pos_of_pos hepos]
+    have hdelta_low : (Real.exp 1 * Real.log Real.pi - 3) + 1 ≤
+        Real.exp (Real.exp 1 * Real.log Real.pi - 3) := Real.add_one_le_exp _
+    rw [show Real.exp 1 * Real.log Real.pi = 3 + (Real.exp 1 * Real.log Real.pi - 3) by ring, Real.exp_add]
+    nlinarith
+  · have hexp3 : Real.exp 3 < 20.085538 := by
+      rw [show (3 : ℝ) = 1 + 1 + 1 by norm_num, Real.exp_add, Real.exp_add]
+      have he : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+      have hepos : 0 < Real.exp 1 := Real.exp_pos 1
+      nlinarith [sq_pos_of_pos hepos]
+    have hexpδ : Real.exp (Real.exp 1 * Real.log Real.pi - 3) <
+        1 / (1 - (Real.exp 1 * Real.log Real.pi - 3)) :=
+      exp_bound_div_one_sub_of_interval' (by linarith) (by linarith)
+    rw [show Real.exp 1 * Real.log Real.pi = 3 + (Real.exp 1 * Real.log Real.pi - 3) by ring, Real.exp_add]
+    have hfrac : 1 / (1 - (Real.exp 1 * Real.log Real.pi - 3)) < 1.13 := by
+      rw [div_lt_iff₀ (by linarith)]
+      nlinarith
+    have hδfrac : Real.exp (Real.exp 1 * Real.log Real.pi - 3) < 1.13 := hexpδ.trans hfrac
+    have hprod : Real.exp 3 * Real.exp (Real.exp 1 * Real.log Real.pi - 3) < 20.085538 * 1.13 := by
+      calc Real.exp 3 * Real.exp (Real.exp 1 * Real.log Real.pi - 3)
+          < 20.085538 * Real.exp (Real.exp 1 * Real.log Real.pi - 3) :=
+            mul_lt_mul_of_pos_right hexp3 (Real.exp_pos _)
+        _ < 20.085538 * 1.13 := mul_lt_mul_of_pos_left hδfrac (by norm_num)
+    nlinarith
+
+/-- `π^e` is not a natural number: no prime lands at the unshifted phase `π^e`. -/
+theorem pi_rpow_exp_not_nat (n : ℕ) : Real.pi ^ Real.exp 1 ≠ (n : ℝ) := by
+  rcases pi_rpow_exp_bounds with ⟨hlo, hhi⟩
+  intro h
+  by_cases hn : n ≤ 22
+  · have : (n : ℝ) ≤ 22 := by exact_mod_cast hn
+    linarith
+  · have : (23 : ℝ) ≤ n := by exact_mod_cast (Nat.succ_le_of_lt (Nat.lt_of_not_ge hn))
+    linarith
+
+/- At most one prime lands at a rational-square variation `π^e · q²`. -/
+set_option linter.style.haveILetI false in
+theorem at_most_one_prime_pi_pow_e_square_class :
+    ∀ p₁ p₂ : ℕ, Nat.Prime p₁ → Nat.Prime p₂ →
+      (∃ q₁ : ℚ, (p₁ : ℝ) = Real.pi ^ Real.exp 1 * (q₁ : ℝ) ^ 2) →
+      (∃ q₂ : ℚ, (p₂ : ℝ) = Real.pi ^ Real.exp 1 * (q₂ : ℝ) ^ 2) →
+      p₁ = p₂ := by
+  intro p₁ p₂ hp₁ hp₂ ⟨q₁, h₁⟩ ⟨q₂, h₂⟩
+  by_contra hne
+  have hq₁ : (q₁ : ℝ) ≠ 0 := by
+    intro h
+    rw [h] at h₁
+    norm_num at h₁
+    exact hp₁.ne_zero (by exact_mod_cast h₁)
+  have hq₂ : (q₂ : ℝ) ≠ 0 := by
+    intro h
+    rw [h] at h₂
+    norm_num at h₂
+    exact hp₂.ne_zero (by exact_mod_cast h₂)
+  have hpie : Real.pi ^ Real.exp 1 ≠ 0 := (Real.rpow_pos_of_pos Real.pi_pos _).ne'
+  have hratio_real : (p₁ : ℝ) / (p₂ : ℝ) = ((q₁ : ℝ) / (q₂ : ℝ)) ^ 2 := by
+    rw [h₁, h₂]
+    field_simp [hpie, hq₁, hq₂]
+  have hratio_rat : (p₁ : ℚ) / (p₂ : ℚ) = (q₁ / q₂) ^ 2 := by
+    apply Rat.cast_injective (α := ℝ)
+    simpa [Rat.cast_div, Rat.cast_pow] using hratio_real
+  have hsq : IsSquare ((p₁ : ℚ) / (p₂ : ℚ)) := ⟨q₁ / q₂, by rw [hratio_rat, sq]⟩
+  letI : Fact (Nat.Prime p₁) := ⟨hp₁⟩
+  have heven := (Rat.isSquare_iff_even_factorization.mp hsq).2 p₁ hp₁
+  have hp2_ne : padicValRat p₁ (p₂ : ℚ) = 0 := by
+    rw [padicValRat.of_nat]
+    have hndvd : ¬ p₁ ∣ p₂ := by
+      rw [Nat.dvd_prime hp₂]
+      rintro (h | h)
+      · exact hp₁.ne_one h
+      · exact hne h
+    rw [multiplicity_eq_zero_of_not_dvd hndvd]
+    norm_num
+  have hval : padicValRat p₁ ((p₁ : ℚ) / (p₂ : ℚ)) = 1 := by
+    rw [padicValRat.div (by exact_mod_cast hp₁.ne_zero) (by exact_mod_cast hp₂.ne_zero),
+      padicValRat.self hp₁.one_lt, hp2_ne, sub_zero]
+  rw [hval] at heven
+  norm_num at heven
+
+/-- At most one prime lands anywhere on the phase lattice `π^e + nπ` (`n ∈ ℤ`). -/
+theorem at_most_one_prime_pi_pow_e_phase_shift :
+    ∀ p₁ p₂ : ℕ, Nat.Prime p₁ → Nat.Prime p₂ →
+      (∃ n₁ : ℤ, (p₁ : ℝ) = Real.pi ^ Real.exp 1 + (n₁ : ℝ) * Real.pi) →
+      (∃ n₂ : ℤ, (p₂ : ℝ) = Real.pi ^ Real.exp 1 + (n₂ : ℝ) * Real.pi) →
+      p₁ = p₂ := by
+  intro p₁ p₂ hp₁ hp₂ ⟨n₁, h₁⟩ ⟨n₂, h₂⟩
+  have hsub : (p₁ : ℝ) - (p₂ : ℝ) = ((n₁ - n₂ : ℤ) : ℝ) * Real.pi := by
+    push_cast
+    linarith
+  by_contra hne
+  have hn : n₁ - n₂ ≠ 0 := by
+    intro h
+    rw [h] at hsub
+    norm_num at hsub
+    have hp : (p₁ : ℝ) = (p₂ : ℝ) := by linarith
+    exact hne (by exact_mod_cast hp)
+  have hpi : Real.pi = (((p₁ : ℚ) - (p₂ : ℚ)) / ((n₁ - n₂ : ℤ) : ℚ) : ℝ) := by
+    push_cast
+    rw [eq_div_iff (by exact_mod_cast hn)]
+    linarith
+  exact irrational_pi ⟨((p₁ : ℚ) - (p₂ : ℚ)) / ((n₁ - n₂ : ℤ) : ℚ),
+    by simpa [Rat.cast_div, Rat.cast_sub] using hpi.symm⟩
+
+/-- No prime lands at the unshifted phase `π^e` (the `n = 0` case). -/
+theorem no_prime_pi_pow_e_phase_shift_zero (p : ℕ) :
+    (p : ℝ) ≠ Real.pi ^ Real.exp 1 := by
+  exact Ne.symm (pi_rpow_exp_not_nat p)
 
 end FortyTwoI.Analytic.LiConverse
