@@ -86,4 +86,46 @@ lemma wobble_Li_lt_one_of_half_lt_re {s : ℂ} (hs : s ≠ 0) (hre : 1 / 2 < s.r
     linarith
   nlinarith [norm_nonneg (s - 1), norm_nonneg s]
 
+/-- Paired symmetry for the non-vanishing Li-modulus wobble: for any off-line point
+`s ≠ 0, 1`, at least one of `s` or `1 - s` has Li modulus strictly greater than 1. -/
+theorem one_lt_max_wobble_Li_of_re_ne_half
+    {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) (hre : s.re ≠ 1 / 2) :
+    1 < max (Wobble_Li s) (Wobble_Li (1 - s)) := by
+  rcases lt_or_gt_of_ne hre with hlt | hgt
+  · exact lt_max_of_lt_left (one_lt_wobble_Li_of_re_lt_half hs0 hlt)
+  · have h1s : (1 - s : ℂ) ≠ 0 := sub_ne_zero.mpr hs1.symm
+    have hre' : (1 - s).re < 1 / 2 := by
+      simp only [Complex.sub_re, Complex.one_re]
+      linarith
+    exact lt_max_of_lt_right (one_lt_wobble_Li_of_re_lt_half h1s hre')
+
+/-- Reciprocal pairing identity: `Wobble_Li s` and `Wobble_Li (1 - s)` are exact
+multiplicative inverses (for `s ≠ 0, 1`); they meet at `1` only when `s.re = 1/2`. -/
+lemma wobble_Li_mul_one_sub {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
+    Wobble_Li s * Wobble_Li (1 - s) = 1 := by
+  unfold Wobble_Li
+  have h1 : (1 : ℂ) - 1 / s = (s - 1) / s := by field_simp [hs0]
+  have h2 : (1 : ℂ) - 1 / (1 - s) = -s / (1 - s) := by
+    field_simp [sub_ne_zero.mpr hs1.symm]
+    ring
+  rw [h1, h2, norm_div, norm_div, norm_neg, norm_sub_rev (1 : ℂ) s]
+  have hns : ‖s‖ ≠ 0 := norm_ne_zero_iff.mpr hs0
+  have hns1 : ‖s - 1‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hs1)
+  field_simp [hns, hns1]
+
+/-- Critical-strip corollary: inside `0 < s.re < 1`, off-line `s.re ≠ 1/2` gives
+`s ≠ 0`, `s ≠ 1`, and hence `max (Wobble_Li s) (Wobble_Li (1 - s)) > 1`. -/
+theorem one_lt_max_wobble_Li_of_strip_ne_half
+    {s : ℂ} (hstrip : 0 < s.re ∧ s.re < 1) (hre : s.re ≠ 1 / 2) :
+    1 < max (Wobble_Li s) (Wobble_Li (1 - s)) := by
+  have hs0 : s ≠ 0 := by
+    intro h
+    subst h
+    norm_num at hstrip
+  have hs1 : s ≠ 1 := by
+    intro h
+    subst h
+    norm_num at hstrip
+  exact one_lt_max_wobble_Li_of_re_ne_half hs0 hs1 hre
+
 end FortyTwoI
