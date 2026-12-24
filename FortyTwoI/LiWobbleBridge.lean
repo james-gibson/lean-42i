@@ -313,4 +313,61 @@ theorem exists_liCoeffPair_re_neg_of_nontrivialZero_re_ne_half_strip
     FortyTwoI.WobbleBridge.liCoeffPair hLiConverse_of_li_criterion
     hz ⟨hz.2.2.1, hz.2.2.2⟩ hre
 
+/-- Full equivalence between the critical-line statement (`s.re = 1/2`) and Li pair
+positivity (`∀ n, 0 ≤ (liCoeffPair n).re`). Zero `sorry`: both analytic directions are
+passed as explicit hypotheses. -/
+theorem riemann_invariance_42i_iff_liCoeffPair_nonneg
+    (liCoeffPair : ℕ → ℂ)
+    (hLiForward :
+      (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) →
+      ∀ n : ℕ, 0 ≤ (liCoeffPair n).re)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) ↔
+    (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) := by
+  constructor
+  · exact hLiForward
+  · intro hPos s hz
+    exact (wobble_0_eq_zero_iff s).mp
+      (riemann_invariance_42i_of_liCoeffPair_nonneg liCoeffPair hLiConverse hPos s hz)
+
+/-- Optional corollary in `Wobble_0` form, matching the Ring 0/1 target directly. -/
+theorem wobble_0_eq_zero_iff_liCoeffPair_nonneg
+    (liCoeffPair : ℕ → ℂ)
+    (hLiForward :
+      (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) →
+      ∀ n : ℕ, 0 ≤ (liCoeffPair n).re)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    (∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0) ↔
+    (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) := by
+  constructor
+  · intro hW
+    exact hLiForward (fun s hz => (wobble_0_eq_zero_iff s).mp (hW s hz))
+  · exact riemann_invariance_42i_of_liCoeffPair_nonneg liCoeffPair hLiConverse
+
+/-- **Both analytic directions are already proved** in `FortyTwoI.Analytic.LiTail`
+(`li_criterion_iff_RhStatement`) and in `hLiConverse_of_li_criterion` above, so the
+full equivalence holds unconditionally in this bridge form (neither side asserted). -/
+theorem riemann_invariance_42i_iff_liCoeffPair_nonneg_proved :
+    (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) ↔
+    (∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :=
+  (FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement).symm
+
+/-- The same equivalence in Ring 0/1 `Wobble_0` form. -/
+theorem wobble_0_eq_zero_iff_liCoeffPair_nonneg_proved :
+    (∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0) ↔
+    (∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) := by
+  constructor
+  · intro hW
+    exact (riemann_invariance_42i_iff_liCoeffPair_nonneg_proved).mp
+      (fun s hz => (wobble_0_eq_zero_iff s).mp (hW s hz))
+  · intro hPos s hz
+    exact (wobble_0_eq_zero_iff s).mpr
+      ((riemann_invariance_42i_iff_liCoeffPair_nonneg_proved).mpr hPos s hz)
+
 end FortyTwoI
