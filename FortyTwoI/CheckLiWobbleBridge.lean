@@ -42,3 +42,8 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.riemann_invariance_42i_of_forcingProfile
 #print axioms FortyTwoI.riemann_invariance_42i_re_half_of_forcingProfile
 #print axioms FortyTwoI.riemann_invariance_42i_of_forcingProfile_only
+#print axioms FortyTwoI.riemann_invariance_42i_iff_liCoeffPair_nonneg_of_tsum
+#print axioms FortyTwoI.wobble_0_eq_zero_iff_liCoeffPair_nonneg_of_tsum
+#print axioms FortyTwoI.DyadicPsiOscillation
+#print axioms FortyTwoI.vonKochForcingProfile
+#print axioms FortyTwoI.riemann_invariance_42i_of_dyadic_psi_oscillation

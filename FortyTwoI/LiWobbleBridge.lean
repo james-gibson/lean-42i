@@ -509,4 +509,89 @@ theorem riemann_invariance_42i_of_forcingProfile_only
   riemann_invariance_42i_of_liCoeffPair_nonneg_only
     (liCoeffPair_nonneg_of_forcingProfile fp hPrime)
 
+/-- Wires `li_pair_tsum_re_nonneg_of_rh` directly into `hLiForward` inside
+`riemann_invariance_42i_iff_liCoeffPair_nonneg`. Remaining requirements: the `tsum`
+identification `hDef`, summability under RH `hSum`, and the Ring 3 converse. -/
+lemma riemann_invariance_42i_iff_liCoeffPair_nonneg_of_tsum
+    (liCoeffPair : ℕ → ℂ)
+    (hDef : ∀ n : ℕ,
+      liCoeffPair n =
+        ∑' s : {s : ℂ // NontrivialZero s},
+          ((1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)))
+    (hSum :
+      (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) →
+      ∀ n : ℕ, Summable (fun s : {s : ℂ // NontrivialZero s} =>
+        (1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)))
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) ↔
+    (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) :=
+  riemann_invariance_42i_iff_liCoeffPair_nonneg
+    liCoeffPair
+    (fun hRH n => by
+      rw [hDef n]
+      exact li_pair_tsum_re_nonneg_of_rh hRH n (hSum hRH n))
+    hLiConverse
+
+/-- `Wobble_0` corollary matching `riemann_invariance_42i_iff_liCoeffPair_nonneg_of_tsum`. -/
+lemma wobble_0_eq_zero_iff_liCoeffPair_nonneg_of_tsum
+    (liCoeffPair : ℕ → ℂ)
+    (hDef : ∀ n : ℕ,
+      liCoeffPair n =
+        ∑' s : {s : ℂ // NontrivialZero s},
+          ((1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)))
+    (hSum :
+      (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) →
+      ∀ n : ℕ, Summable (fun s : {s : ℂ // NontrivialZero s} =>
+        (1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)))
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    (∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0) ↔
+    (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) :=
+  wobble_0_eq_zero_iff_liCoeffPair_nonneg
+    liCoeffPair
+    (fun hRH n => by
+      rw [hDef n]
+      exact li_pair_tsum_re_nonneg_of_rh hRH n (hSum hRH n))
+    hLiConverse
+
+/-- Concrete Ring 2 `(x, 2x]` prime oscillation bound (von Koch envelope): for all
+`x ≥ 2`, the dyadic Chebyshev remainder `|(ψ (2x) - ψ x) - x|` is bounded by
+`C * √x * (log x)²`. -/
+def DyadicPsiOscillation (ψ : ℝ → ℝ) (C : ℝ) : Prop :=
+  0 < C ∧ ∀ x : ℝ, 2 ≤ x →
+    |(ψ (2 * x) - ψ x) - x| ≤ C * Real.sqrt x * (Real.log x) ^ 2
+
+/-- Instantiation of `ForcingProfile` with the concrete `(x, 2x]` dyadic oscillation
+predicate as `primeBound`. Zero `sorry`: the hard analytic arrow from
+`DyadicPsiOscillation ψ C` to Li pair positivity is passed explicitly as `hBridge`. -/
+def vonKochForcingProfile
+    (liCoeffPair : ℕ → ℂ)
+    (ψ : ℝ → ℝ) (C : ℝ)
+    (hBridge : DyadicPsiOscillation ψ C → ∀ n : ℕ, 0 ≤ (liCoeffPair n).re) :
+    ForcingProfile liCoeffPair where
+  primeBound := DyadicPsiOscillation ψ C
+  forces_li_nonneg := hBridge
+
+/-- End-to-end conditional closure from the concrete `(x, 2x]` oscillation bound
+directly to `Wobble_0 s = 0` for all nontrivial zeros. -/
+theorem riemann_invariance_42i_of_dyadic_psi_oscillation
+    (liCoeffPair : ℕ → ℂ)
+    (ψ : ℝ → ℝ) (C : ℝ)
+    (hOsc : DyadicPsiOscillation ψ C)
+    (hBridge : DyadicPsiOscillation ψ C → ∀ n : ℕ, 0 ≤ (liCoeffPair n).re)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0 :=
+  riemann_invariance_42i_of_forcingProfile
+    (vonKochForcingProfile liCoeffPair ψ C hBridge)
+    hOsc
+    hLiConverse
+
 end FortyTwoI
