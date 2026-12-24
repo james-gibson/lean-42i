@@ -303,6 +303,26 @@ theorem robin_search_space_reduction (eulerGamma : ℝ) (N₀ : ℕ)
   · exact hfin n hn hle
   · exact htail n (lt_of_not_ge hle)
 
+/-- **Pitting the von Koch bound `|ψ(x) − x| ≪ √x log²x` against both Ring 4 bounds.**
+The global upper bound `PrimeSideVonKochBound` (a) kills any off-line resonance lower
+bound `c·x^(1/2+δ) ≤ |ψ(x) − x|` (`resonance_contradicts_vonKoch`), and (b) once an
+explicit cutoff `N₀` is supplied for its Robin tail, reduces `RobinSplitCriterion` to
+the finite window `5040 < n ≤ N₀` (`robin_search_space_reduction`). The classical
+Robin/Schoenfeld step from `PrimeSideVonKochBound` to `htail` is **not** asserted here. -/
+theorem vonKoch_pitted_against_robin (eulerGamma : ℝ) (N₀ : ℕ)
+    (M : FortyTwoI.WobbleWavePipeline.PrimeResonanceModel)
+    (hkoch : FortyTwoI.WobbleWavePipeline.PrimeSideVonKochBound M)
+    (htail : ∀ n : ℕ, N₀ < n →
+      (FortyTwoI.WobbleWavePipeline.sigma n : ℝ) <
+        FortyTwoI.WobbleWavePipeline.robinCeiling eulerGamma n)
+    (hfin : ∀ n : ℕ, Nat.factorial 7 < n → n ≤ N₀ →
+      (FortyTwoI.WobbleWavePipeline.sigma n : ℝ) <
+        FortyTwoI.WobbleWavePipeline.robinCeiling eulerGamma n) :
+    FortyTwoI.WobbleWavePipeline.RobinSplitCriterion eulerGamma ∧
+      ¬ FortyTwoI.WobbleWavePipeline.OffLineResonanceSpike M :=
+  ⟨robin_search_space_reduction eulerGamma N₀ htail hfin,
+    fun hs => FortyTwoI.WobbleWavePipeline.resonance_contradicts_vonKoch M hs hkoch⟩
+
 /-- Li route: `∀ n, 0 ≤ (liCoeffPair n).re` remains the single unproved premise feeding
 `li_converse_full` (see `reversePrimeLi_conditional`); the multidimensional Dirichlet
 angle gap is already proved and is not rebuilt here. -/
