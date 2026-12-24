@@ -426,4 +426,29 @@ lemma li_pair_sum_re_nonneg_of_re_eq_half
   rw [Complex.re_sum]
   exact Finset.sum_nonneg (fun s hs => li_pair_term_re_nonneg_of_re_eq_half (hS s hs) n)
 
+/-- Infinite-sum version: for any index family `f` on the critical line whose paired
+Li series is summable, the real part of the `tsum` is non-negative for every `n`. -/
+lemma li_pair_tsum_re_nonneg_of_re_eq_half
+    {α : Type*} (f : α → ℂ) (hf : ∀ a, (f a).re = 1 / 2) (n : ℕ)
+    (hsum : Summable (fun a =>
+      ((1 - (1 - 1 / f a) ^ n) + (1 - (1 - 1 / (1 - f a)) ^ n)))) :
+    0 ≤ (∑' a, ((1 - (1 - 1 / f a) ^ n) + (1 - (1 - 1 / (1 - f a)) ^ n))).re := by
+  rw [Complex.re_tsum hsum]
+  exact tsum_nonneg (fun a => li_pair_term_re_nonneg_of_re_eq_half (hf a) n)
+
+/-- Specialization to the subtype `{s : ℂ // NontrivialZero s}`: if every
+nontrivial zero lies on `Re(s) = 1 / 2` and the paired Li series is summable, the
+infinite sum has non-negative real part for every `n : ℕ`. -/
+lemma li_pair_tsum_re_nonneg_of_rh
+    (hRH : ∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) (n : ℕ)
+    (hsum : Summable (fun s : {s : ℂ // NontrivialZero s} =>
+      (1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n))) :
+    0 ≤ (∑' s : {s : ℂ // NontrivialZero s},
+      ((1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n))).re :=
+  li_pair_tsum_re_nonneg_of_re_eq_half
+    Subtype.val
+    (fun s => hRH s.val s.property)
+    n
+    hsum
+
 end FortyTwoI
