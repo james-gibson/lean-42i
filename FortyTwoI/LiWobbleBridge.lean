@@ -256,4 +256,33 @@ theorem riemann_invariance_42i_of_liCoeffPair_nonneg_only
   riemann_invariance_42i_of_le_one_max_wobble_Li
     (hLiConverse_of_li_criterion hPos)
 
+/-- Contrapositive of the Ring 3 Li wall: if there exists an off-line `NontrivialZero`
+(`Wobble_0 s ≠ 0`), then at least one Li pair coefficient has strictly negative
+real part. -/
+theorem exists_liCoeffPair_re_neg_of_nontrivialZero_offline
+    (liCoeffPair : ℕ → ℂ)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1)
+    {s : ℂ} (hz : NontrivialZero s) (hstrip : 0 < s.re ∧ s.re < 1)
+    (hoff : Wobble_0 s ≠ 0) :
+    ∃ n : ℕ, (liCoeffPair n).re < 0 := by
+  by_contra hnone
+  push Not at hnone
+  have hle : max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1 :=
+    hLiConverse hnone s hz
+  have hgt : 1 < max (Wobble_Li s) (Wobble_Li (1 - s)) :=
+    one_lt_max_wobble_Li_of_nontrivialZero_offline hz hstrip hoff
+  linarith
+
+/-- Strip-free specialization using `hz.2.2` and the proved analytic converse:
+any off-line `NontrivialZero` forces some `liCoeffPair` real part to be negative. -/
+theorem exists_liCoeffPair_re_neg_of_nontrivialZero_offline_strip
+    {s : ℂ} (hz : NontrivialZero s) (hoff : Wobble_0 s ≠ 0) :
+    ∃ n : ℕ, (FortyTwoI.WobbleBridge.liCoeffPair n).re < 0 :=
+  exists_liCoeffPair_re_neg_of_nontrivialZero_offline
+    FortyTwoI.WobbleBridge.liCoeffPair hLiConverse_of_li_criterion
+    hz ⟨hz.2.2.1, hz.2.2.2⟩ hoff
+
 end FortyTwoI

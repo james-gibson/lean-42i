@@ -22,3 +22,5 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.riemann_invariance_42i_of_liCoeffPair_nonneg
 #print axioms FortyTwoI.hLiConverse_of_li_criterion
 #print axioms FortyTwoI.riemann_invariance_42i_of_liCoeffPair_nonneg_only
+#print axioms FortyTwoI.exists_liCoeffPair_re_neg_of_nontrivialZero_offline
+#print axioms FortyTwoI.exists_liCoeffPair_re_neg_of_nontrivialZero_offline_strip
