@@ -50,3 +50,4 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.dyadicPsiOscillation_of_vonKoch
 #print axioms FortyTwoI.riemann_invariance_42i_of_vonKoch
 #print axioms FortyTwoI.wobble_Li_eq_one_iff_liCoeffPair_nonneg_of_tsum
+#print axioms FortyTwoI.riemann_invariance_42i_three_way_iff_of_tsum
