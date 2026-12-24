@@ -1127,3 +1127,11 @@ for any `a^n = 1` with `0 < n` and `a² ≠ 1` (fold 6, fold 7, 7/6, …), `a`
 has nonzero imaginary part, so `s ↦ a·s + b` sends the vertical strip outside
 itself. Only the half-turn `±1` survives; no finite fold > 2 gives a strip
 symmetry or zero wobble.
+
+### Seam 7/13 and 14/13 (2026-12-24)
+
+`strip_symm_of_re_formula`: a map with `(f s).re = 2a − s.re` preserves the
+critical strip `(0,1)` iff `a = 1/2`. So seam `7/13` (duality-pair sum
+`L + R = 14/13`) is free as plane geometry but not a strip symmetry;
+`seam_7_13_not_strip_symm` gives the witness `1/100 ↦ 1387/1300 > 1`.
+Nothing is gained at `14/13` toward `RhStatement`.

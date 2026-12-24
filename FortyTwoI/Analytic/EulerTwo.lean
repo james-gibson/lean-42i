@@ -154,5 +154,68 @@ theorem no_fold_gt_two_preserves_strip {a b : ℂ} {n : ℕ} (hnpos : 0 < n)
     rw [hsmall] at hpos
     norm_num at hpos
 
+set_option linter.unnecessarySeqFocus false
+set_option linter.unusedTactic false in
+theorem strip_symm_of_re_formula {a : ℝ} {f : ℂ → ℂ}
+    (hf : ∀ s : ℂ, (f s).re = 2 * a - s.re) :
+    (∀ s : ℂ, inStrip s → inStrip (f s)) ↔ a = 1 / 2 := by
+  constructor
+  · intro h
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have h2a : 2 * a < 1 := by linarith
+      let ε : ℝ := (1 - 2 * a) / 2
+      have hεpos : 0 < ε := by dsimp [ε]; linarith
+      by_cases hε1 : ε < 1
+      · let s : ℂ := ((1 - ε : ℝ) : ℂ)
+        have hs : inStrip s := by
+          constructor <;> simp [s] <;> linarith
+        have hle := (h _ hs).1
+        rw [hf] at hle
+        dsimp [s] at hle
+        dsimp [ε] at hle
+        linarith
+      · let s : ℂ := ((1 / 2 : ℝ) : ℂ)
+        have hs : inStrip s := by constructor <;> simp [s] <;> norm_num
+        have hle := (h _ hs).1
+        rw [hf] at hle
+        dsimp [s] at hle
+        dsimp [ε] at hε1
+        linarith
+    · have h2a : 1 < 2 * a := by linarith
+      let ε : ℝ := (2 * a - 1) / 2
+      have hεpos : 0 < ε := by dsimp [ε]; linarith
+      by_cases hε1 : ε < 1
+      · let s : ℂ := (ε : ℂ)
+        have hs : inStrip s := by
+          constructor <;> simp [s] <;> linarith
+        have hlt := (h _ hs).2
+        rw [hf] at hlt
+        dsimp [s] at hlt
+        dsimp [ε] at hlt
+        linarith
+      · let s : ℂ := ((1 / 2 : ℝ) : ℂ)
+        have hs : inStrip s := by constructor <;> simp [s] <;> norm_num
+        have hlt := (h _ hs).2
+        rw [hf] at hlt
+        dsimp [s] at hlt
+        dsimp [ε] at hε1
+        linarith
+  · intro ha s hs
+    constructor <;> rw [hf, ha] <;> linarith [hs.1, hs.2]
+
+set_option linter.unnecessarySeqFocus false
+set_option linter.unusedTactic false in
+theorem seam_7_13_not_strip_symm {f : ℂ → ℂ}
+    (hf : ∀ s : ℂ, (f s).re = (14 / 13 : ℝ) - s.re) :
+    ¬ ∀ s : ℂ, inStrip s → inStrip (f s) := by
+  intro h
+  let s : ℂ := ((1 / 100 : ℝ) : ℂ)
+  have hs : inStrip s := by constructor <;> simp [s] <;> norm_num
+  have hlt := (h _ hs).2
+  rw [hf] at hlt
+  dsimp [s] at hlt
+  norm_num at hlt
+
 end FortyTwoI.Analytic.EulerTwo
 
