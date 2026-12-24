@@ -417,4 +417,13 @@ lemma li_pair_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : �
   rw [li_pair_term_re_eq_two_mul_of_re_eq_half hre n]
   linarith [li_term_re_nonneg_of_re_eq_half hre n]
 
+/-- Finite-sum version: for any finite set `S` of points on the critical line
+`s.re = 1 / 2`, the sum of their paired Li contributions has non-negative real part
+for every `n : ℕ`. -/
+lemma li_pair_sum_re_nonneg_of_re_eq_half
+    (S : Finset ℂ) (hS : ∀ s ∈ S, s.re = 1 / 2) (n : ℕ) :
+    0 ≤ (∑ s ∈ S, ((1 - (1 - 1 / s) ^ n) + (1 - (1 - 1 / (1 - s)) ^ n))).re := by
+  rw [Complex.re_sum]
+  exact Finset.sum_nonneg (fun s hs => li_pair_term_re_nonneg_of_re_eq_half (hS s hs) n)
+
 end FortyTwoI
