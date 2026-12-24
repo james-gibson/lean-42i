@@ -152,7 +152,7 @@ research-grade (expected stall).
 | --- | --- | --- | --- | --- | --- |
 | **L1** | General-n pair bound | `|pair n| ≤ n²·‖1-z‖²` for `‖z‖ = 1`, where `pair n = (1-z^n) + (1-z̄^n)` | In `WobbleBridge.lean`, prove `‖(1 - z^n) + (1 - conj z^n)‖ ≤ n^2 * ‖1 - z‖^2` via `1 - cos x ≤ x²/2` and `θ ≤ π‖1-z‖/2` | **Stalls** — first missing lemma: the unit-circle parametrization `z = exp(θ·I)` (not found as `Complex.exp_arg_mul_I` / `eq_exp_mul_I_of_norm_one`). Available: `Real.mul_le_sin`, `Complex.add_conj`, `Real.abs_sin_add_le` (the `n`-fold sin bound follows by induction). | `M` |
 | **L2** | Pair summability from a zero weight | If an enumeration `ρ : ℕ → ℂ` has `Σ ‖ρ k‖⁻² < ∞` then the paired Li series is summable | `Summable (fun k => liTerm (ρ k) n + liTerm (1 - ρ k) n)` from `Summable (fun k => (‖ρ k‖)⁻²)` via L1 | Holds | `M` |
-| **L3** | Li converse | `(∀ n, 0 ≤ (λ_n).re)` with the full zero set forces no off-line pair | Requires: `‖z‖ ≠ 1` ⇒ eventually `Re(2 - zⁿ - z⁻ⁿ) < 0`; proof needs Kronecker density of `{nθ}` | **Stalls** at density | `H` |
+| **L3** | Li converse | `(∀ n, 0 ≤ (λ_n).re)` with the full zero set forces no off-line pair | Single-pair step in `FortyTwoI/Analytic/LiConverse.lean`: `‖z‖ ≠ 1` ⇒ **frequently** (not eventually — the sign oscillates) `Re(2 - zⁿ - z⁻ⁿ) < 0`, via Dirichlet approximation (`exists_nat_abs_mul_sub_round_le`). The full converse still needs dominance over the infinite zero set and simultaneous approximation for finitely many dominant angles. | **Single pair done** (2026-12-24); full converse open | `H` |
 
 ### Track Z — zero counting
 
@@ -971,3 +971,32 @@ the Hadamard order-one product:
 The Li converse (all `λₙ ≥ 0` ⇒ RH) remains open: it needs a dominance
 argument over the `z_ρ`, since the pair with the largest `|z_ρ|` can mask the
 negative contribution of a smaller one.
+
+### Li: the single-pair step (2026-12-24)
+
+`FortyTwoI/Analytic/LiConverse.lean` (checked by `FortyTwoI.CheckLiConverse`,
+standard axioms only) proves the single-pair blocker of L3 in its correct modal
+form — **frequently**, not eventually, since the sign oscillates (e.g. `z = -2`):
+
+- `liPair_re_eq`: `(2 - w - w⁻¹).re = 2 - w.re * (1 + (‖w‖²)⁻¹)`;
+- `liPair_re_nonneg_of_norm_eq_one`: unit-circle pairs are nonnegative;
+- `cos_nat_mul_frequently_ge_half`: for every real `θ`, `cos (nθ) ≥ 1/2`
+  frequently, by Dirichlet's approximation theorem (rational angles use
+  multiples of the denominator);
+- `re_pow_eq_norm_pow_mul_cos`: `(zⁿ).re = ‖z‖ⁿ cos (n arg z)`;
+- `liPair_re_frequently_neg`: for `z ≠ 0` with `‖z‖ ≠ 1`,
+  `∃ᶠ n in atTop, (liPair z n).re < 0`.
+- `two_lt_add_inv_of_pos_of_ne_one`: `x + x⁻¹ > 2` for `x > 0`, `x ≠ 1`.
+- `liPair_re_neg_of_arg_mod_pi_zero` and
+  `liPair_re_neg_at_two_pow_63_64_65_of_arg_mod_pi_zero`: when
+  `arg z ≡ 0 (mod π)` and `n` is positive even (as `2^63`, `2^64`, `2^65`
+  all are), `cos (n arg z) = 1` exactly, so `(liPair z n).re < 0` for every
+  `‖z‖ ≠ 1` — no Dirichlet approximation or high-precision angle needed.
+- `liPair_re_neg_of_one_lt_real` and `liPair_re_neg_at_two_pow_63_64_65`:
+  pointwise negativity for a positive real base `a > 1` and every `n ≥ 1`.
+- `liPair` is `irreducible_def` so unification at exponents like `2^63` does
+  not unfold `z ^ n` into `npowRec` recursion.
+
+Still open for the full converse: dominance over the infinite zero set
+(supremum of `|z_ρ|`, finiteness of the maximal-modulus subset, decay of the
+remainder) and simultaneous approximation for finitely many dominant angles.

@@ -6,6 +6,7 @@ import FortyTwoI.CheckComplementarity
 import FortyTwoI.CheckCoordinateWindow
 import FortyTwoI.CheckInversionPosture
 import FortyTwoI.CheckLedgerBridge
+import FortyTwoI.CheckLiConverse
 import FortyTwoI.CheckLimitSelection
 import FortyTwoI.CheckNegativeZero
 import FortyTwoI.CheckNominalLine
@@ -45,6 +46,7 @@ theorem release_receipt : True := by
   have _ := @FortyTwoI.CheckCoordinateWindow.coordinate_window_receipt
   have _ := @FortyTwoI.CheckInversionPosture.inversion_posture_receipt
   have _ := @FortyTwoI.CheckLedgerBridge.ledger_bridge_receipt
+  have _ := @FortyTwoI.CheckLiConverse.li_converse_receipt
   have _ := @FortyTwoI.CheckLimitSelection.limit_selection_receipt
   have _ := @FortyTwoI.CheckNegativeZero.negative_zero_receipt
   have _ := @FortyTwoI.CheckNominalLine.nominal_line_receipt

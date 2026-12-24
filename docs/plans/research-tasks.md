@@ -1288,3 +1288,12 @@ product (`summable_riemannXi_divisorZeroIndex₀_norm_inv_sq`).
 What is *not* proved: the converse `(∀ n, 0 ≤ (λₙ).re) → RH`. It needs a
 dominance argument over the `z_ρ = 1 - 1/ρ` (the largest modulus wins), not just
 the density of `{nθ}` - a zero with a larger `|z|` can mask the negative pair.
+
+Single-pair progress (2026-12-24): `FortyTwoI/Analytic/LiConverse.lean`
+proves `∃ᶠ n in atTop, (2 - zⁿ - z⁻ⁿ).re < 0` for every `z ≠ 0` with
+`‖z‖ ≠ 1`, using Dirichlet's approximation theorem; the failure is
+*frequent*, not eventual, because the sign oscillates. For the known angle
+`arg z ≡ 0 (mod π)` the stronger pointwise result holds at every positive even
+`n` and every `‖z‖ ≠ 1` — in particular `2^63`, `2^64`, `2^65` — without
+Dirichlet approximation. Checked by `FortyTwoI.CheckLiConverse` with the
+standard axioms.
