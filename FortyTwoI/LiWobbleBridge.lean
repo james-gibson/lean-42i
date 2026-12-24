@@ -404,4 +404,33 @@ lemma li_pair_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : �
   rw [Complex.add_re]
   exact add_nonneg h1 h2
 
+/-- On the critical line `s.re = 1 / 2`, reflection `1 - s` equals complex
+conjugation `star s`. -/
+lemma one_sub_eq_star_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) :
+    1 - s = star s := by
+  apply Complex.ext
+  · simp only [Complex.sub_re, Complex.one_re, Complex.star_def, Complex.conj_re]
+    linarith
+  · simp only [Complex.sub_im, Complex.one_im, Complex.star_def, Complex.conj_im]
+    ring
+
+/-- Because `1 - s = star s` on the critical line, the paired Li term sum has real
+part equal to twice the single-zero term. -/
+lemma li_pair_term_re_eq_two_mul_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
+    ((1 - (1 - 1 / s) ^ n) + (1 - (1 - 1 / (1 - s)) ^ n)).re =
+      2 * (1 - (1 - 1 / s) ^ n).re := by
+  rw [one_sub_eq_star_of_re_eq_half hre]
+  have hconj :
+      (1 - (1 - 1 / star s) ^ n) = star (1 - (1 - 1 / s) ^ n) := by
+    simp
+  rw [hconj, Complex.add_re, Complex.star_def, Complex.conj_re]
+  ring
+
+/-- One-line consequence of the equality lemma: the paired real part is
+non-negative since it is twice a non-negative single-zero term. -/
+lemma li_pair_term_re_nonneg_of_two_mul {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
+    0 ≤ ((1 - (1 - 1 / s) ^ n) + (1 - (1 - 1 / (1 - s)) ^ n)).re := by
+  rw [li_pair_term_re_eq_two_mul_of_re_eq_half hre n]
+  exact mul_nonneg (by norm_num) (li_term_re_nonneg_of_re_eq_half hre n)
+
 end FortyTwoI
