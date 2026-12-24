@@ -60,3 +60,4 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.rhStatement_of_li_pos
 #print axioms FortyTwoI.h_bridge_of_li_pos
 #print axioms FortyTwoI.riemann_invariance_42i_of_li_pos
+#print axioms FortyTwoI.riemann_invariance_42i_tfae4

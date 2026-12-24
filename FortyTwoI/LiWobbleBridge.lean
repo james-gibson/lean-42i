@@ -891,4 +891,40 @@ theorem riemann_invariance_42i_tfae4_of_tsum_no_sum
   riemann_invariance_42i_tfae4_of_tsum
     liCoeffPair hDef (fun _ n => li_pair_tsum_summable n) hLiConverse
 
+/-- Unconditional 4-way equivalence in `List.TFAE` form linking:
+    1. Ring 0/1: `Wobble_0 s = 0`
+    2. Critical line (`RhStatement`): `∀ s, NontrivialZero s → s.re = 1 / 2`
+    3. Ring 3 geometry: `Wobble_Li s = 1`
+    4. Ring 3 analytic: `∀ n, 0 ≤ (liCoeffPair n).re`
+    No open hypotheses (no `hDef`, `hSum`, `hLiConverse`): relies directly on
+    `li_criterion_iff_RhStatement`. Asserting neither side, so RH stays open. -/
+theorem riemann_invariance_42i_tfae4 :
+    List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re ] := by
+  have h12 :
+      (∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0) ↔
+      FortyTwoI.Partition.RhStatement := by
+    constructor <;> intro h s hz
+    · exact (wobble_0_eq_zero_iff s).mp (h s hz)
+    · exact (wobble_0_eq_zero_iff s).mpr (h s hz)
+  have h23 :
+      FortyTwoI.Partition.RhStatement ↔
+      (∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1) := by
+    constructor <;> intro h s hz
+    · have hs : s ≠ 0 := by intro h0; have hpos := hz.2.2.1; simp [h0] at hpos
+      exact (wobble_Li_eq_one_iff hs).mpr (h s hz)
+    · have hs : s ≠ 0 := by intro h0; have hpos := hz.2.2.1; simp [h0] at hpos
+      exact (wobble_Li_eq_one_iff hs).mp (h s hz)
+  have h24 :
+      FortyTwoI.Partition.RhStatement ↔
+      (∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :=
+    FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement.symm
+  tfae_have 1 ↔ 2 := h12
+  tfae_have 2 ↔ 3 := h23
+  tfae_have 2 ↔ 4 := h24
+  tfae_finish
+
 end FortyTwoI
