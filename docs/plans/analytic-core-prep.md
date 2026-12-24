@@ -1106,3 +1106,13 @@ zero counting:
 `Wobble = 0`, `Departure = 0`, `reflect` and `kleinTumble` both fix it.
 This is a coordinate identity locating the point where `RhStatement` asks
 every nontrivial zero to sit; it is not a proof that zeros sit there.
+
+### Quarter turn and `cos = 0` (2026-12-24)
+
+Half of Euler's rotation is the quarter turn `exp (π·i/2) = i` with
+`cos (π/2) = 0` (`half_euler_rotation`, `cos_half_euler_zero`). This is the
+positive extreme, not zero wobble: `liPair_re_eq_two_of_cos_zero` shows that at
+`‖z‖ = 1` with `cos (n·arg z) = 0`, `(liPair z n).re = 2`, whereas negative
+dominance requires `cos (n·arg z) ≥ 1/2`. It aligns with
+`QuarterTurn.no_quarterTurn_preserves_strip`: the quarter turn `±i` is not a
+symmetry of the critical strip.

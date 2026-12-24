@@ -68,6 +68,9 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.EulerTwo.wobble_two_pow_euler_id_zero
   have _ := @FortyTwoI.Analytic.EulerTwo.departure_two_pow_euler_id_zero
   have _ := @FortyTwoI.Analytic.EulerTwo.kleinTumble_two_pow_euler_id
+  have _ := @FortyTwoI.Analytic.EulerTwo.half_euler_rotation
+  have _ := @FortyTwoI.Analytic.EulerTwo.cos_half_euler_zero
+  have _ := @FortyTwoI.Analytic.EulerTwo.liPair_re_eq_two_of_cos_zero
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 

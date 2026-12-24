@@ -13,8 +13,9 @@ show that nontrivial zeros actually have real part `1 / 2`.
 import FortyTwoI.Analytic
 import FortyTwoI.Plane
 import FortyTwoI.WobbleBridge
+import FortyTwoI.Analytic.LiConverse
 
-open Real Complex FortyTwoI.Analytic
+open Real Complex FortyTwoI.Analytic FortyTwoI.Analytic.LiConverse
 
 namespace FortyTwoI.Analytic.EulerTwo
 
@@ -61,4 +62,22 @@ theorem kleinTumble_two_pow_euler_id :
   rw [hstar]
   norm_num
 
+
+/-- Half of Euler's rotation is the quarter turn: `exp (π·i/2) = i`, where
+    `cos (π/2) = 0`. -/
+theorem half_euler_rotation : Complex.exp (Real.pi * Complex.I / 2) = Complex.I := by
+  rw [show Real.pi * Complex.I / 2 = Real.pi / 2 * Complex.I by ring]
+  exact Complex.exp_pi_div_two_mul_I
+
+theorem cos_half_euler_zero : Real.cos (Real.pi / 2) = 0 := Real.cos_pi_div_two
+
+/-- At a `cos = 0` quarter turn on the unit circle, the Li pair contribution is
+    `2` — its maximal positive value, the opposite of the negative-dominance
+    condition `cos (n·arg z) ≥ 1/2`. -/
+theorem liPair_re_eq_two_of_cos_zero {z : ℂ} (hz : ‖z‖ = 1) {n : ℕ}
+    (hcos : Real.cos ((n : ℝ) * Complex.arg z) = 0) : (liPair z n).re = 2 := by
+  rw [liPair_def, inv_pow, liPair_re_eq, re_pow_eq_norm_pow_mul_cos, hz]
+  norm_num [hcos]
+
 end FortyTwoI.Analytic.EulerTwo
+
