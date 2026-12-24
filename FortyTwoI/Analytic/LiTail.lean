@@ -1,4 +1,5 @@
 import FortyTwoI.Analytic.LiConverseAssembly
+import FortyTwoI.Partition
 
 open Filter Real FortyTwoI.WobbleBridge FortyTwoI.Analytic.LiConverse
   FortyTwoI.Analytic.LiModulusSubset FortyTwoI.Analytic.LiConverseAssembly
@@ -774,6 +775,61 @@ theorem li_criterion_iff_wobble_zero :
       (∀ p : zeroIdx, FortyTwoI.Analytic.Wobble (Complex.Hadamard.divisorZeroIndex₀_val p) = 0) :=
   ⟨fun hpos p => li_converse_full hpos p,
     fun hw n => liCoeffPair_re_nonneg_of_all_wobble_zero hw n⟩
+
+abbrev zeroIdx := divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)
+
+theorem exists_zeroIndex_eq_of_nontrivialZero {s : ℂ} (hs : NontrivialZero s) :
+    ∃ p : zeroIdx, Complex.Hadamard.divisorZeroIndex₀_val p = s := by
+  classical
+  obtain ⟨hζ, hne1, hre0, hre1⟩ := hs
+  have hs0 : s ≠ 0 := by intro h; rw [h] at hre0; simp at hre0
+  have hΛ : completedRiemannZeta s = 0 := by
+    have hdef := riemannZeta_def_of_ne_zero hs0
+    rw [hζ] at hdef
+    have hG : Complex.Gammaℝ s ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos hre0
+    exact (div_eq_zero_iff.mp hdef.symm).resolve_right hG
+  have hξ : riemannXi s = 0 := by
+    rw [riemannXi_eq hs0 hne1, hΛ, mul_zero]
+  have hana : AnalyticAt ℂ riemannXi s := differentiable_riemannXi.analyticAt s
+  have h0_ne_top : analyticOrderAt riemannXi (0 : ℂ) ≠ ⊤ := by
+    have hz : riemannXi (0 : ℂ) ≠ 0 := by rw [riemannXi_zero]; norm_num
+    have h := ((differentiable_riemannXi.analyticAt (0 : ℂ)).analyticOrderAt_eq_zero).mpr hz
+    exact ne_of_eq_of_ne h (by norm_num)
+  have hne_top : analyticOrderAt riemannXi s ≠ ⊤ :=
+    AnalyticOnNhd.analyticOrderAt_ne_top_of_isPreconnected
+      (fun z _ => differentiable_riemannXi.analyticAt z) isPreconnected_univ
+      (Set.mem_univ (0 : ℂ)) (Set.mem_univ s) h0_ne_top
+  have hord_ne_zero : analyticOrderAt riemannXi s ≠ 0 := (hana.analyticOrderAt_ne_zero).mpr hξ
+  have hnat_pos : 0 < analyticOrderNatAt riemannXi s := by
+    unfold analyticOrderNatAt
+    exact ENat.toNat_pos hord_ne_zero hne_top
+  let p0 : divisorZeroIndex riemannXi (Set.univ : Set ℂ) :=
+    ⟨s, ⟨0, by
+      have hdiv : MeromorphicOn.divisor riemannXi (Set.univ : Set ℂ) s = (analyticOrderNatAt riemannXi s : ℤ) :=
+        Complex.Hadamard.divisor_univ_eq_analyticOrderNatAt_int differentiable_riemannXi s
+      rw [hdiv]
+      exact_mod_cast hnat_pos⟩⟩
+  exact ⟨⟨p0, hs0⟩, rfl⟩
+
+theorem li_criterion_iff_RhStatement :
+    (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) ↔ FortyTwoI.Partition.RhStatement := by
+  constructor
+  · intro hpos s hs
+    obtain ⟨p, hp⟩ := exists_zeroIndex_eq_of_nontrivialZero hs
+    have hw := li_criterion_iff_wobble_zero.mp hpos p
+    rw [hp] at hw
+    unfold Analytic.Wobble at hw
+    have : s.re - 1 / 2 = 0 := abs_eq_zero.mp hw
+    linarith
+  · intro hRH n
+    apply (li_criterion_iff_wobble_zero.mpr)
+    intro p
+    have hs : NontrivialZero (Complex.Hadamard.divisorZeroIndex₀_val p) :=
+      nontrivialZero_of_zeroIndex p
+    unfold Analytic.Wobble
+    have : (Complex.Hadamard.divisorZeroIndex₀_val p).re = 1 / 2 := hRH _ hs
+    rw [this]
+    norm_num
 
 end FortyTwoI.Analytic.LiTail
 

@@ -1092,3 +1092,8 @@ zero counting:
  Li criterion equivalence `(∀ n, 0 ≤ (liCoeffPair n).re) ↔ (∀ p, Wobble (ρ_p) = 0)`.
   Standard axioms; `H_bridge` and `riemann-invariance-42i` remain open
   (λₙ ≥ 0 is not established).
+- `exists_zeroIndex_eq_of_nontrivialZero` (via `analyticOrderAt_ne_top_of_isPreconnected`
+  and `divisor_univ_eq_analyticOrderNatAt_int`) and `li_criterion_iff_RhStatement`:
+  `(∀ n, 0 ≤ (liCoeffPair n).re) ↔ RhStatement`, applying Li's criterion directly
+  to the ledger's RH statement. Neither side is asserted; `H_bridge` is not
+  added as an axiom.

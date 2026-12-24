@@ -61,6 +61,8 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiTail.li_converse_full
   have _ := @FortyTwoI.Analytic.LiTail.liCoeffPair_re_nonneg_of_all_wobble_zero
   have _ := @FortyTwoI.Analytic.LiTail.li_criterion_iff_wobble_zero
+  have _ := @FortyTwoI.Analytic.LiTail.exists_zeroIndex_eq_of_nontrivialZero
+  have _ := @FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 
