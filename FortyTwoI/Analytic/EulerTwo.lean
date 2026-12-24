@@ -217,5 +217,32 @@ theorem seam_7_13_not_strip_symm {f : ℂ → ℂ}
   dsimp [s] at hlt
   norm_num at hlt
 
+
+/-- Opposing tan phases cancel identically, so a pair of opposite rotations
+    carries no zero-locus information by itself. -/
+theorem opposing_tans_cancel (x : ℝ) : Real.tan x + Real.tan (-x) = 0 := by
+  rw [Real.tan_neg, add_neg_cancel]
+
+/-- Rotating by `e` instead of `4` does not put `tan = 1`: `tan (π/e) ≠ 1`. -/
+theorem tan_pi_div_e_ne_one : Real.tan (Real.pi / Real.exp 1) ≠ 1 := by
+  intro h
+  have hlt : -(Real.pi / 2) < Real.pi / Real.exp 1 := by
+    have : 0 < Real.pi / Real.exp 1 := div_pos Real.pi_pos (Real.exp_pos 1)
+    linarith [Real.pi_pos]
+  have hgt : Real.pi / Real.exp 1 < Real.pi / 2 := by
+    rw [div_lt_div_iff₀ (Real.exp_pos 1) (by norm_num : (0 : ℝ) < 2)]
+    have he : 2 < Real.exp 1 := Real.exp_one_gt_two
+    nlinarith [Real.pi_pos]
+  have harctan := congrArg Real.arctan (h.trans Real.tan_pi_div_four.symm)
+  rw [Real.arctan_tan hlt hgt,
+    Real.arctan_tan (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])] at harctan
+  have heq : Real.exp 1 = 4 := by
+    have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+    field_simp [hpi] at harctan
+    linarith
+  have he3 : Real.exp 1 < 3 := Real.exp_one_lt_three
+  linarith
+
 end FortyTwoI.Analytic.EulerTwo
+
 

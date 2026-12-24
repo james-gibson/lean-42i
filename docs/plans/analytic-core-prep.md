@@ -1135,3 +1135,13 @@ critical strip `(0,1)` iff `a = 1/2`. So seam `7/13` (duality-pair sum
 `L + R = 14/13`) is free as plane geometry but not a strip symmetry;
 `seam_7_13_not_strip_symm` gives the witness `1/100 ↦ 1387/1300 > 1`.
 Nothing is gained at `14/13` toward `RhStatement`.
+
+### Opposing tans and rotation by e (2026-12-24)
+
+`opposing_tans_cancel`: `tan x + tan (−x) = 0` identically, so two opposing
+tan groups cancel algebraically and carry no zero-locus information alone.
+`tan_pi_div_e_ne_one`: replacing `4` by `e` in `tan(π/4) = 1` does not give
+`tan = 1` (`arctan` injectivity on `(−π/2, π/2)` plus `2 < e < 3`). Trivial
+zeros remain `−2(n+1)` and nontrivial zeros the strip `0 < re < 1`
+(`zero_locus_partition`); no tan identity connects a rotation by `e` to that
+classification. The shadow `PhaseRHLink` (tan phase ↔ RH) stays unproved.

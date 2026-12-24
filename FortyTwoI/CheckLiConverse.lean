@@ -76,6 +76,8 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.EulerTwo.no_fold_gt_two_preserves_strip
   have _ := @FortyTwoI.Analytic.EulerTwo.strip_symm_of_re_formula
   have _ := @FortyTwoI.Analytic.EulerTwo.seam_7_13_not_strip_symm
+  have _ := @FortyTwoI.Analytic.EulerTwo.opposing_tans_cancel
+  have _ := @FortyTwoI.Analytic.EulerTwo.tan_pi_div_e_ne_one
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 
