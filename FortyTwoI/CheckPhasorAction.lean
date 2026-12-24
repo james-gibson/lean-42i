@@ -776,3 +776,23 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.f_mem_Ico_of_le_neg_two
 #print axioms FortyTwoI.Lab.PhasorAction.f_neg_one
 #print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_derivative_checks
+
+#print axioms FortyTwoI.Lab.PhasorAction.SortedDesc
+#print axioms FortyTwoI.Lab.PhasorAction.AllPrime
+#print axioms FortyTwoI.Lab.PhasorAction.SortedDescAllPrime
+#print axioms FortyTwoI.Lab.PhasorAction.primeStepList
+#print axioms FortyTwoI.Lab.PhasorAction.primeStepList_sorted_desc_all_prime
+#print axioms FortyTwoI.Lab.PhasorAction.foldGate
+#print axioms FortyTwoI.Lab.PhasorAction.foldGate_of_sq_eq_one
+#print axioms FortyTwoI.Lab.PhasorAction.not_foldGate_of_sq_ne_one
+#print axioms FortyTwoI.Lab.PhasorAction.pi_e_order_unique
+#print axioms FortyTwoI.Lab.PhasorAction.pi_e_unique
+#print axioms FortyTwoI.Lab.PhasorAction.SameSqClass
+#print axioms FortyTwoI.Lab.PhasorAction.sq_class_sep
+#print axioms FortyTwoI.Lab.PhasorAction.ForcingProfile
+#print axioms FortyTwoI.Lab.PhasorAction.primeStepPhase
+#print axioms FortyTwoI.Lab.PhasorAction.primeStepPhase_norm
+#print axioms FortyTwoI.Lab.PhasorAction.primeStepPhase_zero
+#print axioms FortyTwoI.Lab.PhasorAction.primeStepPhase_eq_one_iff
+#print axioms FortyTwoI.Lab.PhasorAction.forcingProfile_primeSteps
+#print axioms FortyTwoI.Lab.PhasorAction.primeStepPhase_forcing

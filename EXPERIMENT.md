@@ -1959,3 +1959,26 @@ Calculus corroboration of Pass 84 on the real axis:
 
 Gate: `scripts/check-phasor.sh` — 692 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-sixth pass — `ForcingProfile` / `primeStepPhase` with all three parts explicit
+
+- **Part 1 (`sorted_desc` + `all_prime`)**: `SortedDesc L := L.Pairwise (· > ·)`,
+  `AllPrime L := ∀ p ∈ L, p.Prime`, `SortedDescAllPrime`. The witness list
+  `primeStepList = [7, 5, 3, 2]` satisfies both (`primeStepList_sorted_desc_all_prime`).
+- **Part 2 (fold gate + `π/e` lattice uniqueness)**: `foldGate a` = `F (a : ℂ)` preserves
+  `inStrip`. `foldGate_of_sq_eq_one` (`a = ±1` passes); `not_foldGate_of_sq_ne_one`:
+  for `a ≠ 0` with `a² ≠ 1`, the explicit witness `s = 1/2 + 1/(2a)` is in the strip and
+  `F a s = 1`, so the strip breaks (`a = 0` collapses to the seam and is excluded).
+  `pi_e_unique`: the `e^π` log lattice is exactly `π + 2πℤi`
+  (`Complex.exp_eq_exp_iff_exists_int`); `pi_e_order_unique`: `π^e < e^π`.
+- **Part 3 (`sq_class_sep`, p-adic valuation)**: `SameSqClass q r := ∃ c ≠ 0, r = c²q`;
+  `sq_class_sep` shows differing `padicValNat p` parity separates square classes (a square
+  has even `padicValRat`).
+- `ForcingProfile L` bundles the three parts explicitly; `primeStepPhase p t =
+  exp(-i t log p)` is the unit prime-step phasor (`primeStepPhase_norm`,
+  `primeStepPhase_zero`, `primeStepPhase_eq_one_iff`: `t log p ∈ 2πℤ`). Witness
+  `forcingProfile_primeSteps` on `primeStepList` and `primeStepPhase_forcing` keep all
+  three parts explicit. No RH/abc discharge; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 711 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

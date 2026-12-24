@@ -9075,6 +9075,227 @@ theorem trivialZeroMap_derivative_checks :
     strictAntiOn_f_Iic_neg_two,
     fun {s : ℝ} (hs : s ≤ -2) => f_mem_Ico_of_le_neg_two hs⟩
 
+/-! ## Pass 86 — `ForcingProfile` / `primeStepPhase`: all three parts explicit
+
+A forcing profile on a descending list of prime steps keeps three parts explicit, with no
+hidden hypothesis and no RH/abc discharge:
+
+1. **`sorted_desc` + `all_prime`**: `SortedDesc L` (`Pairwise (· > ·)`) and
+   `AllPrime L` (`∀ p ∈ L, p.Prime`). Witness `primeStepList = [7, 5, 3, 2]` proves
+   `SortedDescAllPrime primeStepList`, so `ForcingProfile primeStepList` is inhabited.
+2. **The fold gate and `π/e` lattice uniqueness**: `foldGate a` says the affine action
+   `F (a : ℂ)` preserves the critical strip. `foldGate_of_sq_eq_one`: `a² = 1` (`a = ±1`)
+   preserves it; `not_foldGate_of_sq_ne_one`: for `a ≠ 0` with `a² ≠ 1`, the strip breaks —
+   the explicit witness `s = 1/2 + 1/(2a)` lies in the strip and `F a s = 1`. (`a = 0`
+   collapses everything to the seam, so it is excluded explicitly.) `pi_e_unique`: the
+   logarithm lattice of `e^π` is exactly `π + 2πℤi` (`Complex.exp_eq_exp_iff_exists_int`);
+   `pi_e_order_unique`: `π^e < e^π`, so the π/e ordering is unique too.
+3. **`sq_class_sep` (p-adic valuation)**: nonzero rationals in the same square class differ
+   by a rational square, so their `padicValRat` parities agree. Hence differing
+   `padicValNat p` parity separates square classes (`sq_class_sep`).
+
+`primeStepPhase p t = exp(-i t log p)` is the unit phasor of a prime step at height `t`;
+`primeStepPhase_eq_one_iff` gives its `2π`-lattice, and `primeStepPhase_forcing` states the
+whole profile (all three parts) alongside the prime-step phasor. No bridge; `H_bridge` open.
+-/
+
+/-- Strictly descending order of a step list. -/
+def SortedDesc (L : List ℕ) : Prop := L.Pairwise (· > ·)
+
+/-- Every entry of a step list is prime. -/
+def AllPrime (L : List ℕ) : Prop := ∀ p ∈ L, p.Prime
+
+/-- Part 1: descending and all-prime. -/
+def SortedDescAllPrime (L : List ℕ) : Prop := SortedDesc L ∧ AllPrime L
+
+/-- Descending prime steps `[7, 5, 3, 2]`. -/
+def primeStepList : List ℕ := [7, 5, 3, 2]
+
+theorem primeStepList_sorted_desc_all_prime : SortedDescAllPrime primeStepList := by
+  unfold SortedDescAllPrime SortedDesc AllPrime
+  constructor <;> decide
+
+/-- **Fold gate**: the affine action `F (a : ℂ)` about the seam preserves the strip. -/
+def foldGate (a : ℤ) : Prop := ∀ s : ℂ, inStrip s → inStrip (F (a : ℂ) s)
+
+/-- `a² = 1` (`a = ±1`) passes the fold gate: identity or tumble. -/
+theorem foldGate_of_sq_eq_one {a : ℤ} (ha : a ^ 2 = 1) : foldGate a := by
+  have ha' : a = 1 ∨ a = -1 := by
+    have hsq : a ^ 2 = (1 : ℤ) ^ 2 := by simpa using ha
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with h | h
+    · exact Or.inl h
+    · exact Or.inr (by linarith)
+  intro s hs
+  rcases ha' with rfl | rfl
+  · simpa [F] using hs
+  · unfold inStrip at hs ⊢
+    simp [F]
+    constructor <;> linarith [hs.1, hs.2]
+
+/-- **`a² ≠ 1` breaks the strip**: for `a ≠ 0` with `a² ≠ 1`, `s = 1/2 + 1/(2a)` is in
+the critical strip while `F a s = 1` is on its boundary. -/
+theorem not_foldGate_of_sq_ne_one {a : ℤ} (ha0 : a ≠ 0) (ha : a ^ 2 ≠ 1) : ¬ foldGate a := by
+  intro hgate
+  have hnat : 2 ≤ a.natAbs := by
+    have hpos : 0 < a.natAbs := Int.natAbs_pos.mpr ha0
+    have hne1 : a.natAbs ≠ 1 := by
+      intro h
+      have hs : a ^ 2 = (1 : ℤ) ^ 2 := by
+        rw [← Int.natAbs_eq_iff_sq_eq]
+        simpa using h
+      exact ha (by simpa using hs)
+    exact lt_of_le_of_ne hpos hne1.symm
+  have habs : 2 ≤ |(a : ℝ)| := by
+    rw [← Int.cast_abs]
+    have hcast : (a.natAbs : ℤ) = |a| := by simp
+    rw [← hcast]
+    exact_mod_cast hnat
+  let b : ℝ := a
+  have hbne : b ≠ 0 := by
+    have : (a : ℝ) ≠ 0 := by exact_mod_cast ha0
+    simpa [b] using this
+  have hb2 : 2 ≤ |b| := by simpa [b] using habs
+  let s : ℂ := ((1 / 2 : ℝ) + 1 / (2 * b) : ℝ)
+  have hs : inStrip s := by
+    unfold inStrip
+    change 0 < (1 / 2 : ℝ) + 1 / (2 * b) ∧ (1 / 2 : ℝ) + 1 / (2 * b) < 1
+    have habs_inv : |1 / (2 * b)| ≤ 1 / 4 := by
+      rw [abs_div, abs_mul, abs_one, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      have hbpos : 0 < |b| := by linarith
+      have hbne' : 2 * |b| ≠ 0 := by positivity
+      field_simp [hbne']
+      nlinarith
+    have hlt : |1 / (2 * b)| < 1 / 2 := lt_of_le_of_lt habs_inv (by norm_num)
+    rw [abs_lt] at hlt
+    constructor <;> linarith
+  have himg : (F (a : ℂ) s).re = 1 := by
+    change (1 / 2 + ((a : ℂ)) * (s - 1 / 2)).re = 1
+    simp [s, b]
+    field_simp [hbne]
+    norm_num
+  have hnot := hgate s hs
+  unfold inStrip at hnot
+  rw [himg] at hnot
+  norm_num at hnot
+
+/-- **`π/e` order uniqueness**: `π^e < e^π`, from `log(π/e) < π/e − 1`. -/
+theorem pi_e_order_unique : Real.pi ^ Real.exp 1 < Real.exp Real.pi := by
+  have he_lt_pi : Real.exp 1 < Real.pi := lt_trans Real.exp_one_lt_three Real.pi_gt_three
+  have hquot_pos : 0 < Real.pi / Real.exp 1 := div_pos Real.pi_pos (Real.exp_pos 1)
+  have hquot_ne : Real.pi / Real.exp 1 ≠ 1 := by
+    intro h
+    have : Real.pi = Real.exp 1 := (div_eq_one_iff_eq (Real.exp_ne_zero 1)).mp h
+    linarith
+  have hlogquot := Real.log_lt_sub_one_of_pos hquot_pos hquot_ne
+  have hlogdiv : Real.log (Real.pi / Real.exp 1) = Real.log Real.pi - 1 := by
+    rw [Real.log_div Real.pi_pos.ne' (Real.exp_ne_zero 1), Real.log_exp]
+  rw [hlogdiv] at hlogquot
+  have hmul : Real.exp 1 * Real.log Real.pi < Real.pi := by
+    have h' : Real.log Real.pi < Real.pi / Real.exp 1 := by linarith
+    have := (lt_div_iff₀ (Real.exp_pos 1)).mp h'
+    simpa [mul_comm] using this
+  have hpow_pos : 0 < Real.pi ^ Real.exp 1 := Real.rpow_pos_of_pos Real.pi_pos _
+  have hexp_pos : 0 < Real.exp Real.pi := Real.exp_pos _
+  apply (Real.log_lt_log_iff hpow_pos hexp_pos).mp
+  rw [Real.log_rpow Real.pi_pos, Real.log_exp]
+  exact hmul
+
+/-- **`e^π` lattice uniqueness**: the complex logarithms of `e^π` are exactly the coset
+`π + 2πℤi` — unique modulo the period lattice `2πℤi`. -/
+theorem pi_e_unique (z : ℂ) :
+    Complex.exp z = (Real.exp Real.pi : ℂ) ↔
+      ∃ k : ℤ, z = (Real.pi : ℂ) + k * (2 * (Real.pi : ℂ)) * Complex.I := by
+  have hexp : ((Real.exp Real.pi : ℝ) : ℂ) = Complex.exp (Real.pi : ℂ) := by
+    simp
+  rw [hexp, Complex.exp_eq_exp_iff_exists_int]
+  constructor <;> rintro ⟨k, hk⟩
+  · exact ⟨k, by simpa [mul_assoc] using hk⟩
+  · exact ⟨k, by simpa [mul_assoc] using hk⟩
+
+/-- Two nonzero rationals are in the same square class iff their ratio is a rational square. -/
+def SameSqClass (q r : ℚ) : Prop := ∃ c : ℚ, c ≠ 0 ∧ r = c ^ 2 * q
+
+/-- **`sq_class_sep`**: differing `p`-adic valuation parity separates square classes, since
+`padicValRat` of a square is even. -/
+theorem sq_class_sep {p a b : ℕ} (hp : p.Prime) (ha : a ≠ 0) (_hb : b ≠ 0)
+    (hpar : padicValNat p a % 2 ≠ padicValNat p b % 2) :
+    ¬ SameSqClass (a : ℚ) (b : ℚ) := by
+  let _ : Fact p.Prime := ⟨hp⟩
+  rintro ⟨c, hc, hcb⟩
+  have hval := congrArg (padicValRat p) hcb
+  rw [padicValRat.mul (pow_ne_zero 2 hc) (by exact_mod_cast ha), padicValRat.pow] at hval
+  rw [padicValRat.of_nat, padicValRat.of_nat, ← Nat.padicValNat_def, ← Nat.padicValNat_def] at hval
+  have hmod : (padicValNat p b : ℤ) % 2 = (padicValNat p a : ℤ) % 2 := by
+    omega
+  have hcastb : (padicValNat p b : ℤ) % 2 = (padicValNat p b % 2 : ℕ) := by omega
+  have hcasta : (padicValNat p a : ℤ) % 2 = (padicValNat p a % 2 : ℕ) := by omega
+  omega
+
+/-- A forcing profile on a list of prime steps, with all three parts explicit:
+(1) `sorted_desc` + `all_prime`; (2) the fold gate (`a² ≠ 1` breaks the strip) and
+`e^π` log-lattice uniqueness; (3) `p`-adic square-class separation. -/
+def ForcingProfile (L : List ℕ) : Prop :=
+  SortedDesc L ∧ AllPrime L ∧
+    (∀ a : ℤ, a ≠ 0 → a ^ 2 ≠ 1 → ¬ foldGate a) ∧
+    (∀ z : ℂ, Complex.exp z = (Real.exp Real.pi : ℂ) →
+      ∃ k : ℤ, z = (Real.pi : ℂ) + k * (2 * (Real.pi : ℂ)) * Complex.I) ∧
+    (∀ {a b : ℕ}, a ≠ 0 → b ≠ 0 →
+      padicValNat 2 a % 2 ≠ padicValNat 2 b % 2 → ¬ SameSqClass (a : ℚ) (b : ℚ))
+
+/-- The unit phasor of a prime step `p` at height `t`: `p^(-it) = exp(-i t log p)`. -/
+noncomputable def primeStepPhase (p : ℕ) (t : ℝ) : ℂ :=
+  Complex.exp (-((t * Real.log p : ℝ) : ℂ) * Complex.I)
+
+theorem primeStepPhase_norm (p : ℕ) (t : ℝ) : ‖primeStepPhase p t‖ = 1 := by
+  unfold primeStepPhase
+  simpa using Complex.norm_exp_ofReal_mul_I (-(t * Real.log p))
+
+theorem primeStepPhase_zero (p : ℕ) : primeStepPhase p 0 = 1 := by
+  simp [primeStepPhase]
+
+/-- The phase lattice of a prime step: `primeStepPhase p t = 1 ↔ t log p ∈ 2πℤ`. -/
+theorem primeStepPhase_eq_one_iff (p : ℕ) (t : ℝ) :
+    primeStepPhase p t = 1 ↔ ∃ k : ℤ, t * Real.log p = k * (2 * Real.pi) := by
+  unfold primeStepPhase
+  rw [Complex.exp_eq_one_iff]
+  constructor
+  · rintro ⟨k, hk⟩
+    refine ⟨-k, ?_⟩
+    have h := congrArg Complex.im hk
+    have hlhs : (-↑(t * Real.log (p : ℝ)) * Complex.I).im = -(t * Real.log (p : ℝ)) := by
+      simp only [Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.ofReal_im,
+        Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, Complex.ofReal_re]
+    have hrhs : (↑k * (2 * (Real.pi : ℂ) * Complex.I)).im =
+        (k : ℝ) * (2 * Real.pi) := by
+      simp [mul_assoc]
+    rw [hlhs, hrhs] at h
+    push_cast
+    linarith
+  · rintro ⟨k, hk⟩
+    refine ⟨-k, ?_⟩
+    rw [hk]
+    push_cast
+    ring
+
+/-- The concrete forcing profile on the descending prime steps `[7, 5, 3, 2]`. -/
+theorem forcingProfile_primeSteps : ForcingProfile primeStepList :=
+  ⟨primeStepList_sorted_desc_all_prime.1, primeStepList_sorted_desc_all_prime.2,
+    fun a ha0 ha => not_foldGate_of_sq_ne_one ha0 ha,
+    fun z hz => (pi_e_unique z).mp hz,
+    fun {a b} ha hb hpar => sq_class_sep (by norm_num : Nat.Prime 2) ha hb hpar⟩
+
+/-- **`primeStepPhase`**: all three parts of the forcing profile are explicit for the
+descending prime steps, together with the unit prime-step phasor and its `2π`-lattice. -/
+theorem primeStepPhase_forcing :
+    ForcingProfile primeStepList ∧
+      (∀ p ∈ primeStepList, 1 < p ∧
+        ∀ t : ℝ, ‖primeStepPhase p t‖ = 1 ∧
+          (primeStepPhase p t = 1 ↔ ∃ k : ℤ, t * Real.log p = k * (2 * Real.pi))) := by
+  refine ⟨forcingProfile_primeSteps, ?_⟩
+  intro p hp
+  have hprime := primeStepList_sorted_desc_all_prime.2 p hp
+  exact ⟨hprime.one_lt, fun t => ⟨primeStepPhase_norm p t, primeStepPhase_eq_one_iff p t⟩⟩
+
 end FortyTwoI.Lab.PhasorAction
 
 
