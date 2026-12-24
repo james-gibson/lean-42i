@@ -31,6 +31,11 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_exp_pi_square_class
   have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_exp_pi_phase_shift
   have _ := @FortyTwoI.Analytic.LiConverse.no_prime_exp_pi_phase_shift_zero
+  have _ := @FortyTwoI.Analytic.LiConverse.square_class_collapse
+  have _ := @FortyTwoI.Analytic.LiConverse.phase_class_collapse
+  have _ := @FortyTwoI.Analytic.LiConverse.square_class_primes_subsingleton
+  have _ := @FortyTwoI.Analytic.LiConverse.phase_class_primes_subsingleton
+  have _ := @FortyTwoI.Analytic.LiConverse.exp_pi_square_class_primes_empty_of_irrational
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 

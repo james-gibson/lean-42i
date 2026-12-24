@@ -632,4 +632,44 @@ theorem no_prime_exp_pi_phase_shift_zero (p : ℕ) :
     (p : ℝ) ≠ Real.exp Real.pi :=
   Ne.symm (exp_pi_not_nat p)
 
+/- Collapse: every nonzero rational-square variation of `c` lies in one class
+   of `ℝ*/(ℚ*)²`, and every shift `c + nπ` lies in one coset of `πℤ`. -/
+
+/-- Any two nonzero rational-square variations of the same `c` differ by a
+    nonzero rational square: the whole family is one square class. -/
+theorem square_class_collapse {c : ℝ} {q₁ q₂ : ℚ} (hq₁ : q₁ ≠ 0) (hq₂ : q₂ ≠ 0) :
+    ∃ r : ℚ, r ≠ 0 ∧ c * (q₁ : ℝ) ^ 2 = (c * (q₂ : ℝ) ^ 2) * (r : ℝ) ^ 2 := by
+  refine ⟨q₁ / q₂, div_ne_zero hq₁ hq₂, ?_⟩
+  push_cast
+  field_simp [hq₂]
+
+/-- Any two phase shifts of `c` differ by an integer multiple of `π`:
+    the whole lattice is one coset of `πℤ`. -/
+theorem phase_class_collapse (c : ℝ) (n₁ n₂ : ℤ) :
+    ∃ m : ℤ, c + (n₁ : ℝ) * Real.pi = (c + (n₂ : ℝ) * Real.pi) + (m : ℝ) * Real.pi := by
+  refine ⟨n₁ - n₂, ?_⟩
+  push_cast
+  ring
+
+/-- At most one prime per square class `c·ℚ*²` (`c ≠ 0`). -/
+theorem square_class_primes_subsingleton {c : ℝ} (hc : c ≠ 0) :
+    {p : ℕ | Nat.Prime p ∧ ∃ q : ℚ, (p : ℝ) = c * (q : ℝ) ^ 2}.Subsingleton := by
+  rintro p₁ ⟨hp₁, q₁, h₁⟩ p₂ ⟨hp₂, q₂, h₂⟩
+  exact at_most_one_prime_square_class hc p₁ p₂ hp₁ hp₂ ⟨q₁, h₁⟩ ⟨q₂, h₂⟩
+
+/-- At most one prime per phase coset `c + πℤ`. -/
+theorem phase_class_primes_subsingleton (c : ℝ) :
+    {p : ℕ | Nat.Prime p ∧ ∃ n : ℤ, (p : ℝ) = c + (n : ℝ) * Real.pi}.Subsingleton := by
+  rintro p₁ ⟨hp₁, n₁, h₁⟩ p₂ ⟨hp₂, n₂, h₂⟩
+  exact at_most_one_prime_phase_shift c p₁ p₂ hp₁ hp₂ ⟨n₁, h₁⟩ ⟨n₂, h₂⟩
+
+/-- For `c = e^π`, Gelfond's irrationality collapses the square class to
+    *zero* primes: `Irrational (exp π) →` the square-class prime set is empty. -/
+theorem exp_pi_square_class_primes_empty_of_irrational (hc : Irrational (Real.exp Real.pi)) :
+    {p : ℕ | Nat.Prime p ∧ ∃ q : ℚ, (p : ℝ) = Real.exp Real.pi * (q : ℝ) ^ 2} = ∅ := by
+  ext p
+  simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+  rintro ⟨hp, q, h⟩
+  exact zero_primes_square_class_of_irrational hc p q hp h
+
 end FortyTwoI.Analytic.LiConverse

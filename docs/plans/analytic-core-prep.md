@@ -1018,6 +1018,12 @@ form — **frequently**, not eventually, since the sign oscillates (e.g. `z = -2
   classical, not in mathlib), `zero_primes_square_class_of_irrational` makes
   the `e^π·q²` square-class count **unconditionally zero** — unlike `π^e`, whose
   irrationality is open. A prime on `e^π + nπ` with `n ≠ 0` remains open.
+- Collapse: `square_class_collapse` puts all nonzero `c·q²` in one class of
+  `ℝ*/(ℚ*)²` and `phase_class_collapse` puts all `c + nπ` in one coset of `πℤ`;
+  `square_class_primes_subsingleton` and `phase_class_primes_subsingleton`
+  bound each class at ≤ 1 prime, and
+  `exp_pi_square_class_primes_empty_of_irrational` makes the `e^π` square class
+  empty given Gelfond's irrationality.
 
 Still open for the full converse: dominance over the infinite zero set
 (supremum of `|z_ρ|`, finiteness of the maximal-modulus subset, decay of the
