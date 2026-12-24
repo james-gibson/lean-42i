@@ -8928,6 +8928,153 @@ theorem trivialZeroMap_grading_package :
     trivialZeroMap_trivialZero_im_zero, trivialZeroMap_trivialZero_seam_iff,
     trivialZeroMap_neg_one, trivialZeroMap_eq_zero_iff, neg_one_ne_trivialZero⟩
 
+/-! ## Pass 85 — Keeping the derivative checks: `r' = -1`, `w' = 2(x − 1/2)`,
+`f' = -1/s^2 < 0` for `s ≤ -2`
+
+The calculus corroboration of Pass 84's `[1/2, 1)` image, on the real axis:
+
+- **Reflection** `r(x) = 1 − x` (the real twin map, `Tumble` on ℝ): `deriv_r`:
+  `r'(x) = -1` everywhere — the halfturn has constant slope −1.
+- **Squared wobble** `w(x) = (x − 1/2)^2`: `deriv_w`: `w'(x) = 2(x − 1/2)`, so
+  `w'(x) = 0 ↔ x = 1/2` (`deriv_w_eq_zero_iff`) — the seam is the unique critical point,
+  the minimum of the squared distance to the null.
+- **Real reciprocal shift** `f(s) = 1 + 1/s` (the real face of `trivialZeroMap`):
+  `deriv_f`: `f'(s) = -1/s^2` for `s ≠ 0`, hence `deriv_f_neg_of_le_neg_two`:
+  `f'(s) < 0` on `s ≤ -2`. By `strictAntiOn_of_deriv_neg`, `f` is strictly antitone on
+  `Set.Iic (-2)`, so `f(-2) = 1/2` is the minimum on the trivial-zero ray and
+  `f(s) ∈ [1/2, 1)` for all `s ≤ -2` (`f_mem_Ico_of_le_neg_two`), matching the discrete
+  family `f ((trivialZero n).re)` (`f_trivialZero_mem_Ico`). The boundary marker is
+  `f(-1) = 0` (`f_neg_one`).
+
+No RH/abc discharge; `H_bridge` unchanged.
+-/
+
+/-- The real reflection `r(x) = 1 − x` (the twin map on the real axis). -/
+noncomputable def r (x : ℝ) : ℝ := 1 - x
+
+/-- Squared wobble `w(x) = (x − 1/2)^2` on the real axis. -/
+noncomputable def w (x : ℝ) : ℝ := (x - 1 / 2) ^ 2
+
+/-- The real face `f(s) = 1 + 1/s` of `trivialZeroMap`. -/
+noncomputable def f (s : ℝ) : ℝ := 1 + 1 / s
+
+theorem hasDerivAt_r (x : ℝ) : HasDerivAt r (-1) x := by
+  have h := (hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)
+  convert h using 1
+  · funext y
+    simp [r]
+  · norm_num
+
+theorem deriv_r (x : ℝ) : deriv r x = -1 := (hasDerivAt_r x).deriv
+
+theorem hasDerivAt_w (x : ℝ) : HasDerivAt w (2 * (x - 1 / 2)) x := by
+  have h := ((hasDerivAt_id x).sub_const (1 / 2 : ℝ)).pow 2
+  convert h using 1
+  · funext y
+    simp [w]
+  · simp only [id_eq]
+    ring
+
+theorem deriv_w (x : ℝ) : deriv w x = 2 * (x - 1 / 2) := (hasDerivAt_w x).deriv
+
+/-- The seam `1/2` is the unique critical point of the squared wobble. -/
+theorem deriv_w_eq_zero_iff (x : ℝ) : deriv w x = 0 ↔ x = 1 / 2 := by
+  rw [deriv_w]
+  constructor
+  · intro h
+    linarith
+  · intro h
+    subst x
+    norm_num
+
+theorem hasDerivAt_f {s : ℝ} (hs : s ≠ 0) : HasDerivAt f (-1 / s ^ 2) s := by
+  have h := (hasDerivAt_inv hs).const_add (1 : ℝ)
+  convert h using 1
+  · funext t
+    simp [f, one_div]
+  · rw [neg_div, one_div]
+
+theorem deriv_f {s : ℝ} (hs : s ≠ 0) : deriv f s = -1 / s ^ 2 :=
+  (hasDerivAt_f hs).deriv
+
+/-- On the trivial-zero ray `s ≤ -2`, `f'(s) = -1/s^2 < 0`. -/
+theorem deriv_f_neg_of_le_neg_two {s : ℝ} (hs : s ≤ -2) : deriv f s < 0 := by
+  have hs0 : s ≠ 0 := by linarith
+  rw [deriv_f hs0]
+  have hpos : 0 < s ^ 2 := sq_pos_of_ne_zero hs0
+  exact div_neg_of_neg_of_pos (by norm_num) hpos
+
+/-- Strict antitonicity of `f` on `(-∞, -2]` follows from the negative derivative. -/
+theorem strictAntiOn_f_Iic_neg_two : StrictAntiOn f (Set.Iic (-2 : ℝ)) := by
+  apply strictAntiOn_of_deriv_neg (convex_Iic (-2 : ℝ))
+  · change ContinuousOn (fun s : ℝ => 1 + 1 / s) (Set.Iic (-2 : ℝ))
+    have hinv : ContinuousOn (fun s : ℝ => s⁻¹) (Set.Iic (-2 : ℝ)) := by
+      exact continuousOn_id.inv₀ (s := Set.Iic (-2 : ℝ)) (by
+        intro x hx
+        change x ≠ 0
+        have hle : x ≤ -2 := hx
+        linarith)
+    have hcont : ContinuousOn (fun s : ℝ => (1 : ℝ) + s⁻¹) (Set.Iic (-2 : ℝ)) :=
+      (continuousOn_const (c := (1 : ℝ))).add hinv
+    simpa [one_div] using hcont
+  · intro x hx
+    have hle : x ≤ -2 := by
+      rw [interior_Iic] at hx
+      exact le_of_lt hx
+    exact deriv_f_neg_of_le_neg_two hle
+
+/-- The real face `f` agrees with the real part of `trivialZeroMap`. -/
+theorem f_real_of_trivialZeroMap (s : ℝ) :
+    f s = (trivialZeroMap (s : ℂ)).re := by
+  by_cases hs : s = 0
+  · subst s
+    simp [f, trivialZeroMap]
+  · rw [trivialZeroMap_ofReal]
+    rfl
+
+/-- The discrete image from Pass 84 recovered on the real face. -/
+theorem f_trivialZero_mem_Ico (n : ℕ) :
+    f ((trivialZero n).re) ∈ Set.Ico (1 / 2 : ℝ) 1 := by
+  have hcast : (((trivialZero n).re : ℝ) : ℂ) = trivialZero n := by
+    apply Complex.ext <;> simp [trivialZero_re, trivialZero_im_zero]
+  rw [f_real_of_trivialZeroMap, hcast]
+  exact trivialZeroMap_trivialZero_mem_Ico n
+
+/-- Continuous ray version: `f(s) ∈ [1/2, 1)` for every `s ≤ -2`. -/
+theorem f_mem_Ico_of_le_neg_two {s : ℝ} (hs : s ≤ -2) :
+    f s ∈ Set.Ico (1 / 2 : ℝ) 1 := by
+  constructor
+  · by_cases h : s = -2
+    · subst s
+      norm_num [f]
+    · have hslt : s < -2 := lt_of_le_of_ne hs h
+      have hlt : f (-2 : ℝ) < f s := strictAntiOn_f_Iic_neg_two hs (by norm_num) hslt
+      norm_num [f] at hlt ⊢
+      linarith
+  · have hsneg : s < 0 := by linarith
+    have hinvneg : 1 / s < 0 := one_div_neg.mpr hsneg
+    simp only [f]
+    linarith
+
+/-- The boundary marker on the real face. -/
+theorem f_neg_one : f (-1 : ℝ) = 0 := by
+  simp [f]
+
+/-- **Packet**: the three derivative checks and their monotone consequence. -/
+theorem trivialZeroMap_derivative_checks :
+    (∀ x : ℝ, deriv r x = -1) ∧
+      (∀ x : ℝ, deriv w x = 2 * (x - 1 / 2)) ∧
+      (∀ x : ℝ, deriv w x = 0 ↔ x = 1 / 2) ∧
+      (∀ {s : ℝ}, s ≠ 0 → deriv f s = -1 / s ^ 2) ∧
+      (∀ {s : ℝ}, s ≤ -2 → deriv f s < 0) ∧
+      StrictAntiOn f (Set.Iic (-2 : ℝ)) ∧
+      (∀ {s : ℝ}, s ≤ -2 → f s ∈ Set.Ico (1 / 2 : ℝ) 1) :=
+  ⟨deriv_r, deriv_w, deriv_w_eq_zero_iff,
+    fun {s : ℝ} (hs : s ≠ 0) => deriv_f hs,
+    fun {s : ℝ} (hs : s ≤ -2) => deriv_f_neg_of_le_neg_two hs,
+    strictAntiOn_f_Iic_neg_two,
+    fun {s : ℝ} (hs : s ≤ -2) => f_mem_Ico_of_le_neg_two hs⟩
+
 end FortyTwoI.Lab.PhasorAction
 
 

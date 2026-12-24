@@ -758,3 +758,21 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.neg_one_ne_trivialZero
 #print axioms FortyTwoI.Lab.PhasorAction.neg_one_not_in_strip
 #print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_grading_package
+
+#print axioms FortyTwoI.Lab.PhasorAction.r
+#print axioms FortyTwoI.Lab.PhasorAction.w
+#print axioms FortyTwoI.Lab.PhasorAction.f
+#print axioms FortyTwoI.Lab.PhasorAction.hasDerivAt_r
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_r
+#print axioms FortyTwoI.Lab.PhasorAction.hasDerivAt_w
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_w
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_w_eq_zero_iff
+#print axioms FortyTwoI.Lab.PhasorAction.hasDerivAt_f
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_f
+#print axioms FortyTwoI.Lab.PhasorAction.deriv_f_neg_of_le_neg_two
+#print axioms FortyTwoI.Lab.PhasorAction.strictAntiOn_f_Iic_neg_two
+#print axioms FortyTwoI.Lab.PhasorAction.f_real_of_trivialZeroMap
+#print axioms FortyTwoI.Lab.PhasorAction.f_trivialZero_mem_Ico
+#print axioms FortyTwoI.Lab.PhasorAction.f_mem_Ico_of_le_neg_two
+#print axioms FortyTwoI.Lab.PhasorAction.f_neg_one
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_derivative_checks

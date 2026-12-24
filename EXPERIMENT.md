@@ -1937,3 +1937,25 @@ Add `trivialZeroMap s = 1 + 1 / s` and apply it to the explicit trivial zeros
 
 Gate: `scripts/check-phasor.sh` — 675 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-fifth pass — Keeping the derivative checks: `r' = -1`, `w' = 2(x − 1/2)`, `f' = -1/s^2 < 0` for `s ≤ -2`
+
+Calculus corroboration of Pass 84 on the real axis:
+
+- **Reflection** `r(x) = 1 − x` (real twin map): `hasDerivAt_r` / `deriv_r`:
+  `r'(x) = -1` everywhere.
+- **Squared wobble** `w(x) = (x − 1/2)^2`: `hasDerivAt_w` / `deriv_w`:
+  `w'(x) = 2(x − 1/2)`, and `deriv_w_eq_zero_iff`: `w'(x) = 0 ↔ x = 1/2` — the seam is
+  the unique critical point.
+- **Real reciprocal shift** `f(s) = 1 + 1/s` (real face of `trivialZeroMap`):
+  `hasDerivAt_f` / `deriv_f`: `f'(s) = -1/s^2` for `s ≠ 0`, hence
+  `deriv_f_neg_of_le_neg_two`: `f'(s) < 0` for `s ≤ -2`. By `strictAntiOn_of_deriv_neg`,
+  `strictAntiOn_f_Iic_neg_two`: strictly antitone on `Set.Iic (-2)`, so
+  `f_mem_Ico_of_le_neg_two`: `f(s) ∈ [1/2, 1)` for every `s ≤ -2` (`f(-2) = 1/2`);
+  `f_trivialZero_mem_Ico` recovers the discrete family of Pass 84, and
+  `f_real_of_trivialZeroMap` / `f_neg_one` tie it to `trivialZeroMap` and the boundary
+  marker.
+- `trivialZeroMap_derivative_checks` packages. No RH/abc discharge; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 692 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
