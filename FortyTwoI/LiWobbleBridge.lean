@@ -285,4 +285,32 @@ theorem exists_liCoeffPair_re_neg_of_nontrivialZero_offline_strip
     FortyTwoI.WobbleBridge.liCoeffPair hLiConverse_of_li_criterion
     hz ⟨hz.2.2.1, hz.2.2.2⟩ hoff
 
+/-- Direct contrapositive variant of the Ring 3 Li wall: taking `s.re ≠ 1/2`
+directly bypasses `Wobble_0` and calls `one_lt_max_wobble_Li_of_strip_ne_half`. -/
+theorem exists_liCoeffPair_re_neg_of_nontrivialZero_re_ne_half
+    (liCoeffPair : ℕ → ℂ)
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1)
+    {s : ℂ} (hz : NontrivialZero s) (hstrip : 0 < s.re ∧ s.re < 1)
+    (hre : s.re ≠ 1 / 2) :
+    ∃ n : ℕ, (liCoeffPair n).re < 0 := by
+  by_contra hnone
+  push Not at hnone
+  have hle : max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1 :=
+    hLiConverse hnone s hz
+  have hgt : 1 < max (Wobble_Li s) (Wobble_Li (1 - s)) :=
+    one_lt_max_wobble_Li_of_strip_ne_half hstrip hre
+  linarith
+
+/-- Strip-free direct variant: `NontrivialZero`'s own strip `hz.2.2` plus the proved
+analytic converse discharge everything except `s.re ≠ 1/2`. -/
+theorem exists_liCoeffPair_re_neg_of_nontrivialZero_re_ne_half_strip
+    {s : ℂ} (hz : NontrivialZero s) (hre : s.re ≠ 1 / 2) :
+    ∃ n : ℕ, (FortyTwoI.WobbleBridge.liCoeffPair n).re < 0 :=
+  exists_liCoeffPair_re_neg_of_nontrivialZero_re_ne_half
+    FortyTwoI.WobbleBridge.liCoeffPair hLiConverse_of_li_criterion
+    hz ⟨hz.2.2.1, hz.2.2.2⟩ hre
+
 end FortyTwoI
