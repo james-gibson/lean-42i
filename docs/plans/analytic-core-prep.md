@@ -1116,3 +1116,14 @@ positive extreme, not zero wobble: `liPair_re_eq_two_of_cos_zero` shows that at
 dominance requires `cos (n·arg z) ≥ 1/2`. It aligns with
 `QuarterTurn.no_quarterTurn_preserves_strip`: the quarter turn `±i` is not a
 symmetry of the critical strip.
+
+### Six-fold and higher folds (2026-12-24)
+
+`zeta6_cos`: `cos(π/3) = 1/2` (not 0), and `zeta6_half`:
+`(exp(πi/3) + exp(−πi/3))/2 = 1/2` — the six-fold rotation averages onto
+the nominal axis, the `half_via_e_and_pi` identity from the shadow notes.
+`no_fold_gt_two_preserves_strip` generalizes `no_quarterTurn_preserves_strip`:
+for any `a^n = 1` with `0 < n` and `a² ≠ 1` (fold 6, fold 7, 7/6, …), `a`
+has nonzero imaginary part, so `s ↦ a·s + b` sends the vertical strip outside
+itself. Only the half-turn `±1` survives; no finite fold > 2 gives a strip
+symmetry or zero wobble.

@@ -13,9 +13,10 @@ show that nontrivial zeros actually have real part `1 / 2`.
 import FortyTwoI.Analytic
 import FortyTwoI.Plane
 import FortyTwoI.WobbleBridge
+import FortyTwoI.QuarterTurn
 import FortyTwoI.Analytic.LiConverse
 
-open Real Complex FortyTwoI.Analytic FortyTwoI.Analytic.LiConverse
+open Real Complex FortyTwoI.Analytic FortyTwoI.Analytic.LiConverse FortyTwoI.QuarterTurn
 
 namespace FortyTwoI.Analytic.EulerTwo
 
@@ -78,6 +79,80 @@ theorem liPair_re_eq_two_of_cos_zero {z : ℂ} (hz : ‖z‖ = 1) {n : ℕ}
     (hcos : Real.cos ((n : ℝ) * Complex.arg z) = 0) : (liPair z n).re = 2 := by
   rw [liPair_def, inv_pow, liPair_re_eq, re_pow_eq_norm_pow_mul_cos, hz]
   norm_num [hcos]
+
+theorem zeta6_cos : Real.cos (Real.pi / 3) = 1 / 2 := Real.cos_pi_div_three
+
+theorem zeta6_half :
+    (Complex.exp (Real.pi * Complex.I / 3) + Complex.exp (-(Real.pi * Complex.I / 3))) / 2 = 1 / 2 := by
+  have hconj : (starRingEnd ℂ) (Complex.exp ((Real.pi / 3) * Complex.I)) =
+      Complex.exp (-(Real.pi / 3) * Complex.I) := by
+    rw [← Complex.exp_conj]
+    congr 1
+    have hdiv : ((Real.pi : ℂ) / 3) = ((Real.pi / 3 : ℝ) : ℂ) := by norm_num
+    rw [map_mul, hdiv, Complex.conj_ofReal (Real.pi / 3)]
+    simp
+  rw [show Real.pi * Complex.I / 3 = (Real.pi / 3) * Complex.I by ring]
+  rw [show -((Real.pi / 3) * Complex.I) = (-(Real.pi / 3)) * Complex.I by ring, ← hconj]
+  rw [Complex.add_conj]
+  have hdivC : ((Real.pi : ℂ) / 3) = ((Real.pi / 3 : ℝ) : ℂ) := by norm_num
+  have hexp_re : (Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I)).re = 1 / 2 := by
+    rw [Complex.exp_mul_I, ← Complex.ofReal_cos (Real.pi / 3), ← Complex.ofReal_sin (Real.pi / 3)]
+    simp [Real.cos_pi_div_three]
+  rw [hdivC, hexp_re]
+  norm_num
+
+theorem no_fold_gt_two_preserves_strip {a b : ℂ} {n : ℕ} (hnpos : 0 < n)
+    (hn : a ^ n = 1) (h2 : a ^ 2 ≠ 1) :
+    ¬ ∀ s : ℂ, inStrip s → inStrip (affine a b s) := by
+  intro h
+  have him : a.im ≠ 0 := by
+    intro him0
+    have ha : a = (a.re : ℂ) := by apply Complex.ext <;> simp [him0]
+    have hrpow : |a.re| ^ n = 1 := by
+      have hcast : ((a.re ^ n : ℝ) : ℂ) = 1 := by
+        rw [Complex.ofReal_pow, ← ha, hn]
+      have hreal : a.re ^ n = 1 := Complex.ofReal_injective hcast
+      rw [← abs_pow, hreal, abs_one]
+    have habs : |a.re| = 1 := (pow_eq_one_iff_of_nonneg (abs_nonneg _) hnpos.ne').mp hrpow
+    rcases le_total 0 a.re with hnonneg | hneg
+    · have hre : a.re = 1 := by rwa [abs_of_nonneg hnonneg] at habs
+      exact h2 (by rw [ha, hre]; norm_num)
+    · have hre : a.re = -1 := by linarith [abs_of_nonpos hneg]
+      exact h2 (by rw [ha, hre]; norm_num)
+  by_cases himpos : 0 < a.im
+  · let t : ℝ := (a.re * (1/2 : ℝ) + b.re - 2) / a.im
+    let s : ℂ := ((1/2 : ℝ) : ℂ) + (t : ℂ) * Complex.I
+    have hs : inStrip s := by
+      constructor <;> simp [s]
+      norm_num
+    have hre : (affine a b s).re = a.re * (1/2 : ℝ) + b.re - a.im * t := by
+      simp [affine, s, Complex.mul_re, Complex.add_re]
+      ring
+    have hbig : (affine a b s).re = 2 := by
+      rw [hre]
+      dsimp [t]
+      field_simp [him]
+      ring
+    have hlt := (h _ hs).2
+    rw [hbig] at hlt
+    norm_num at hlt
+  · have himneg : a.im < 0 := lt_of_le_of_ne (le_of_not_gt himpos) him
+    let t : ℝ := (a.re * (1/2 : ℝ) + b.re + 1) / a.im
+    let s : ℂ := ((1/2 : ℝ) : ℂ) + (t : ℂ) * Complex.I
+    have hs : inStrip s := by
+      constructor <;> simp [s]
+      norm_num
+    have hre : (affine a b s).re = a.re * (1/2 : ℝ) + b.re - a.im * t := by
+      simp [affine, s, Complex.mul_re, Complex.add_re]
+      ring
+    have hsmall : (affine a b s).re = -1 := by
+      rw [hre]
+      dsimp [t]
+      field_simp [him]
+      ring
+    have hpos := (h _ hs).1
+    rw [hsmall] at hpos
+    norm_num at hpos
 
 end FortyTwoI.Analytic.EulerTwo
 

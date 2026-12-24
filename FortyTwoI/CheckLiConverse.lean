@@ -71,6 +71,9 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.EulerTwo.half_euler_rotation
   have _ := @FortyTwoI.Analytic.EulerTwo.cos_half_euler_zero
   have _ := @FortyTwoI.Analytic.EulerTwo.liPair_re_eq_two_of_cos_zero
+  have _ := @FortyTwoI.Analytic.EulerTwo.zeta6_cos
+  have _ := @FortyTwoI.Analytic.EulerTwo.zeta6_half
+  have _ := @FortyTwoI.Analytic.EulerTwo.no_fold_gt_two_preserves_strip
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 
