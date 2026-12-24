@@ -59,6 +59,8 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiTail.tail_eventually_le
   have _ := @FortyTwoI.Analytic.LiTail.exists_finite_dominant_wval_subset
   have _ := @FortyTwoI.Analytic.LiTail.li_converse_full
+  have _ := @FortyTwoI.Analytic.LiTail.liCoeffPair_re_nonneg_of_all_wobble_zero
+  have _ := @FortyTwoI.Analytic.LiTail.li_criterion_iff_wobble_zero
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 

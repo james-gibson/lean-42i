@@ -748,7 +748,35 @@ theorem li_converse_full (hpos : ∀ n : ℕ, 0 ≤ (liCoeffPair n).re) (p : zer
     exact le_antisymm hzle hzge
   exact (norm_one_sub_inv_eq_one_iff hρ0).mp hnorm_eq
 
+
+/-- Easy direction of Li's criterion in the infinite paired form: if every
+    indexed zero has zero Wobble (‖z_ρ‖ = 1), then every `(liCoeffPair n).re ≥ 0`. -/
+theorem liCoeffPair_re_nonneg_of_all_wobble_zero
+    (hw : ∀ p : zeroIdx, FortyTwoI.Analytic.Wobble (Complex.Hadamard.divisorZeroIndex₀_val p) = 0)
+    (n : ℕ) : 0 ≤ (liCoeffPair n).re := by
+  have hsumm : Summable (fun p : zeroIdx => pairOf p n) := by
+    simpa [pairOf] using summable_liTerm_add_one_sub n
+  have hre : (liCoeffPair n).re = ∑' p : zeroIdx, (pairOf p n).re := by
+    rw [liCoeffPair_eq_tsum_pairOf n]
+    exact Complex.reCLM.map_tsum hsumm
+  rw [hre]
+  exact tsum_nonneg (fun p => by
+    rw [pairOf_eq_liPair]
+    have hnorm : ‖zval p‖ = 1 := by
+      dsimp [zval]
+      exact (norm_one_sub_inv_eq_one_iff (divisorZeroIndex₀_val_ne_zero p)).mpr (hw p)
+    exact liPair_re_nonneg_of_norm_eq_one hnorm n)
+
+/-- **Li's criterion for the `riemannXi` zero set**, both directions:
+    `(∀ n, 0 ≤ (liCoeffPair n).re) ↔ (∀ p, Wobble (ρ_p) = 0)`. -/
+theorem li_criterion_iff_wobble_zero :
+    (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) ↔
+      (∀ p : zeroIdx, FortyTwoI.Analytic.Wobble (Complex.Hadamard.divisorZeroIndex₀_val p) = 0) :=
+  ⟨fun hpos p => li_converse_full hpos p,
+    fun hw n => liCoeffPair_re_nonneg_of_all_wobble_zero hw n⟩
+
 end FortyTwoI.Analytic.LiTail
+
 
 
 

@@ -1085,5 +1085,10 @@ zero counting:
 - `exists_finite_dominant_wval_subset`, `liPair_re_le_of_wval_eq` (mirror
   symmetry `arg z⁻¹ = ±arg z`), and `li_converse_full`:
   `(∀ n, 0 ≤ (liCoeffPair n).re) → ∀ p, Wobble (ρ_p) = 0` — Li's converse for
-  the `ξ` zero set. Standard axioms; `H_bridge` and `riemann-invariance-42i`
-  remain open (λₙ ≥ 0 is not established).
+  the `ξ` zero set.
+- `liCoeffPair_re_nonneg_of_all_wobble_zero` and `li_criterion_iff_wobble_zero`:
+  the easy direction (`‖z_ρ‖ = 1` ⇒ every pair nonnegative, summed by
+  `Complex.reCLM.map_tsum` on `summable_liTerm_add_one_sub`) gives the full
+ Li criterion equivalence `(∀ n, 0 ≤ (liCoeffPair n).re) ↔ (∀ p, Wobble (ρ_p) = 0)`.
+  Standard axioms; `H_bridge` and `riemann-invariance-42i` remain open
+  (λₙ ≥ 0 is not established).
