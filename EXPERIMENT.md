@@ -1912,3 +1912,28 @@ impacted by a formula like this"*.
 
 Gate: `scripts/check-phasor.sh` — 660 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-fourth pass — Trivial zeros under `s ↦ 1 + 1/s`: seam at 1/2, `[1/2, 1)`, and `s = −1` boundary marker
+
+Add `trivialZeroMap s = 1 + 1 / s` and apply it to the explicit trivial zeros
+`trivialZero n = −2(n+1)` (Pass 23):
+
+- **First trivial zero on the seam**: `trivialZeroMap_neg_two`:
+  `trivialZeroMap (-2) = 1/2`, i.e. `trivialZeroMap_trivialZero_zero`:
+  `trivialZeroMap (trivialZero 0) = 1/2`. Only `n = 0` lands on the seam
+  (`trivialZeroMap_trivialZero_seam_iff`: `re = 1/2 ↔ n = 0`).
+- **Whole family in `[1/2, 1)`**: `trivialZeroMap_trivialZero` gives the closed form
+  `(1 − 1/(2(n+1)) : ℝ)` embedded in ℂ; `trivialZeroMap_trivialZero_mem_Ico`:
+  `(trivialZeroMap (trivialZero n)).re ∈ Set.Ico (1/2) 1`, and
+  `trivialZeroMap_trivialZero_im_zero`: imaginary part `0`, for every `n`. The images
+  climb from the seam `1/2` toward `1`, never reaching it.
+- **Boundary marker `s = −1`**: `trivialZeroMap_neg_one`: `trivialZeroMap (-1) = 0`,
+  and `trivialZeroMap_eq_zero_iff`: `trivialZeroMap s = 0 ↔ s = -1` (unique preimage).
+  `neg_one_ne_trivialZero` and `neg_one_not_in_strip`: `-1` is not a trivial zero and
+  lies outside the strip, so `0` marks the boundary between the `[1/2, 1)` image and
+  the pole at `s = 0`.
+- `trivialZeroMap_grading_package` packages. Pure algebra; no RH/abc discharge;
+  `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 675 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

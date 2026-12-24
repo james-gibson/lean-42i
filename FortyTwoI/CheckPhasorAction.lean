@@ -742,3 +742,19 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.formulaPrime_imp_natPrime
 #print axioms FortyTwoI.Lab.PhasorAction.formulaPrime_iff_natPrime_of_total
 #print axioms FortyTwoI.Lab.PhasorAction.perfect_line_projection_grading_package
+
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZero_eq_real
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_ofReal
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_neg_two
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_trivialZero_zero
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_trivialZero
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_trivialZero_re
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_trivialZero_im_zero
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_trivialZero_mem_Ico
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_trivialZero_seam_iff
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_neg_one
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_eq_zero_iff
+#print axioms FortyTwoI.Lab.PhasorAction.neg_one_ne_trivialZero
+#print axioms FortyTwoI.Lab.PhasorAction.neg_one_not_in_strip
+#print axioms FortyTwoI.Lab.PhasorAction.trivialZeroMap_grading_package

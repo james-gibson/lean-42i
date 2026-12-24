@@ -8778,6 +8778,156 @@ theorem perfect_line_projection_grading_package :
     false_fact_seamDistortion_pos, seamDistortion_twin, seamProject_natCast,
     formulaPrime_imp_natPrime, formulaPrime_iff_natPrime_of_total⟩
 
+/-! ## Pass 84 — Mapping the trivial zeros by `s ↦ 1 + 1/s`: seam at 1/2, interval `[1/2, 1)`,
+and `s = −1` as the boundary marker
+
+The trivial zeros `trivialZero n = −2(n+1)` live on the negative real axis, outside the
+critical strip (`trivialZero_not_in_strip`, Pass 23). The reciprocal shift `s ↦ 1 + 1/s`
+sends them onto the real half-open interval `[1/2, 1)`:
+
+- **The first trivial zero lands on the seam**: at `s = -2` (`n = 0`),
+  `trivialZeroMap (-2) = 1/2`; equivalently `trivialZeroMap (trivialZero 0) = 1/2`.
+  It is the only member of the family on the seam
+  (`trivialZeroMap_trivialZero_seam_iff`: `re = 1/2 ↔ n = 0`).
+- **The whole family lies in `[1/2, 1)`**: `trivialZeroMap (trivialZero n) =
+  1 − 1/(2(n+1))` on the real axis, so `(trivialZeroMap (trivialZero n)).re ∈
+  Set.Ico (1/2) 1` and its imaginary part is `0` for every `n`. The images climb from
+  the seam `1/2` towards (never reaching) `1`.
+- **Boundary marker `s = −1`**: `trivialZeroMap (-1) = 0`, and `-1` is the *unique*
+  preimage of `0` (`trivialZeroMap_eq_zero_iff`). It is not a trivial zero
+  (`neg_one_ne_trivialZero`) and lies outside the strip (`neg_one_not_in_strip`), so `0`
+  is the boundary marker separating the `[1/2, 1)` image from the pole at `s = 0`.
+
+Pure algebra; no RH/abc discharge; `H_bridge` unchanged.
+-/
+
+/-- The reciprocal shift `s ↦ 1 + 1/s` (on ℂ; `1 / 0 = 0` by the field convention). -/
+noncomputable def trivialZeroMap (s : ℂ) : ℂ := 1 + 1 / s
+
+/-- `trivialZero n = −2(n+1)` is the real embedding of `−2(n+1) : ℝ`. -/
+theorem trivialZero_eq_real (n : ℕ) :
+    trivialZero n = ((-2 * ((n : ℝ) + 1) : ℝ) : ℂ) := by
+  apply Complex.ext <;> simp [trivialZero]
+
+/-- On a real argument, `trivialZeroMap` is the real reciprocal shift. -/
+theorem trivialZeroMap_ofReal (x : ℝ) :
+    trivialZeroMap (x : ℂ) = ((1 + 1 / x : ℝ) : ℂ) := by
+  unfold trivialZeroMap
+  change ((1 : ℝ) : ℂ) + ((1 : ℝ) : ℂ) / (x : ℂ) = ((1 + 1 / x : ℝ) : ℂ)
+  rw [← Complex.ofReal_div, ← Complex.ofReal_add]
+
+/-- The first trivial zero `s = -2` maps to the seam `1/2`. -/
+theorem trivialZeroMap_neg_two : trivialZeroMap (-2 : ℂ) = 1 / 2 := by
+  unfold trivialZeroMap
+  norm_num
+
+/-- `trivialZeroMap 0 = 1/2`: the `n = 0` trivial zero (`s = -2`) lands on the seam. -/
+theorem trivialZeroMap_trivialZero_zero : trivialZeroMap (trivialZero 0) = 1 / 2 := by
+  have h0 : trivialZero 0 = (-2 : ℂ) := by
+    unfold trivialZero
+    norm_num
+  rw [h0]
+  exact trivialZeroMap_neg_two
+
+/-- Closed form: `trivialZeroMap (trivialZero n) = 1 − 1/(2(n+1))`. -/
+theorem trivialZeroMap_trivialZero (n : ℕ) :
+    trivialZeroMap (trivialZero n) =
+      ((1 - 1 / (2 * ((n : ℝ) + 1)) : ℝ) : ℂ) := by
+  rw [trivialZero_eq_real, trivialZeroMap_ofReal]
+  congr 1
+  have hne : (2 * ((n : ℝ) + 1)) ≠ 0 := by positivity
+  field_simp [hne]
+  ring
+
+theorem trivialZeroMap_trivialZero_re (n : ℕ) :
+    (trivialZeroMap (trivialZero n)).re = 1 - 1 / (2 * ((n : ℝ) + 1)) := by
+  rw [trivialZeroMap_trivialZero n]
+  rfl
+
+theorem trivialZeroMap_trivialZero_im_zero (n : ℕ) :
+    (trivialZeroMap (trivialZero n)).im = 0 := by
+  rw [trivialZeroMap_trivialZero n]
+  rfl
+
+/-- Every mapped trivial zero lies in the half-open real interval `[1/2, 1)` on the axis. -/
+theorem trivialZeroMap_trivialZero_mem_Ico (n : ℕ) :
+    (trivialZeroMap (trivialZero n)).re ∈ Set.Ico (1 / 2 : ℝ) 1 := by
+  rw [trivialZeroMap_trivialZero_re]
+  constructor
+  · have hn0 : (0 : ℝ) ≤ n := by positivity
+    have hpos : 0 < 2 * ((n : ℝ) + 1) := by positivity
+    field_simp
+    linarith
+  · have hpos : 0 < 1 / (2 * ((n : ℝ) + 1) : ℝ) := by positivity
+    linarith
+
+/-- Only the first trivial zero (`n = 0`, `s = -2`) lands on the seam `1/2`. -/
+theorem trivialZeroMap_trivialZero_seam_iff (n : ℕ) :
+    (trivialZeroMap (trivialZero n)).re = 1 / 2 ↔ n = 0 := by
+  rw [trivialZeroMap_trivialZero_re]
+  constructor
+  · intro h
+    have hpos : 0 < 2 * ((n : ℝ) + 1) := by positivity
+    field_simp [hpos.ne'] at h
+    have hn0 : (0 : ℝ) ≤ n := by positivity
+    have : (n : ℝ) = 0 := by linarith
+    exact_mod_cast this
+  · intro hn
+    subst n
+    norm_num
+
+/-- **Boundary marker**: `s = -1` maps to `0`. -/
+theorem trivialZeroMap_neg_one : trivialZeroMap (-1 : ℂ) = 0 := by
+  unfold trivialZeroMap
+  norm_num
+
+/-- `s = -1` is the unique preimage of `0` under `trivialZeroMap`. -/
+theorem trivialZeroMap_eq_zero_iff (s : ℂ) :
+    trivialZeroMap s = 0 ↔ s = -1 := by
+  constructor
+  · intro h
+    unfold trivialZeroMap at h
+    have hs : s ≠ 0 := by
+      intro hs0
+      subst s
+      norm_num at h
+    have h1 : (1 / s : ℂ) = -1 := eq_neg_of_add_eq_zero_right h
+    have hmul := congrArg (fun z : ℂ => z * s) h1
+    simp [hs] at hmul
+    linear_combination hmul
+  · intro hs
+    rw [hs]
+    exact trivialZeroMap_neg_one
+
+/-- The boundary marker `s = -1` is not a trivial zero. -/
+theorem neg_one_ne_trivialZero (n : ℕ) : (-1 : ℂ) ≠ trivialZero n := by
+  intro h
+  have hre := congrArg Complex.re h
+  rw [trivialZero_re] at hre
+  have hn : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
+  norm_num at hre
+  linarith
+
+theorem neg_one_not_in_strip : ¬ inStrip (-1 : ℂ) := by
+  intro h
+  unfold inStrip at h
+  norm_num at h
+
+/-- **Packet**: `trivialZeroMap 0 = 1/2` (at `s = -2`), the whole family lies in
+`[1/2, 1)` on the real axis with only `n = 0` on the seam, and `s = -1` is the unique
+boundary marker mapping to `0`. -/
+theorem trivialZeroMap_grading_package :
+    trivialZeroMap (trivialZero 0) = 1 / 2 ∧
+      (∀ n : ℕ, (trivialZeroMap (trivialZero n)).re ∈ Set.Ico (1 / 2 : ℝ) 1) ∧
+      (∀ n : ℕ, (trivialZeroMap (trivialZero n)).im = 0) ∧
+      (∀ n : ℕ, (trivialZeroMap (trivialZero n)).re = 1 / 2 ↔ n = 0) ∧
+      trivialZeroMap (-1 : ℂ) = 0 ∧
+      (∀ s : ℂ, trivialZeroMap s = 0 ↔ s = -1) ∧
+      (∀ n : ℕ, (-1 : ℂ) ≠ trivialZero n) :=
+  ⟨trivialZeroMap_trivialZero_zero, trivialZeroMap_trivialZero_mem_Ico,
+    trivialZeroMap_trivialZero_im_zero, trivialZeroMap_trivialZero_seam_iff,
+    trivialZeroMap_neg_one, trivialZeroMap_eq_zero_iff, neg_one_ne_trivialZero⟩
+
 end FortyTwoI.Lab.PhasorAction
 
 
