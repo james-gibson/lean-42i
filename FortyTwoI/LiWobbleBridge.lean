@@ -761,4 +761,49 @@ theorem riemann_invariance_42i_tfae_of_tsum
   tfae_have 2 ↔ 3 := h23
   tfae_finish
 
+/-- 4-way equivalence in `List.TFAE` form linking:
+    1. Ring 0/1: `Wobble_0 s = 0`
+    2. Critical line: `s.re = 1 / 2`
+    3. Ring 3 geometry: `Wobble_Li s = 1`
+    4. Ring 3 analytic: `∀ n, 0 ≤ (liCoeffPair n).re` -/
+theorem riemann_invariance_42i_tfae4_of_tsum
+    (liCoeffPair : ℕ → ℂ)
+    (hDef : ∀ n : ℕ,
+      liCoeffPair n =
+        ∑' s : {s : ℂ // NontrivialZero s},
+          ((1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)))
+    (hSum :
+      (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) →
+      ∀ n : ℕ, Summable (fun s : {s : ℂ // NontrivialZero s} =>
+        (1 - (1 - 1 / s.val) ^ n) + (1 - (1 - 1 / (1 - s.val)) ^ n)))
+    (hLiConverse :
+      (∀ n : ℕ, 0 ≤ (liCoeffPair n).re) →
+      ∀ s : ℂ, NontrivialZero s →
+        max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , ∀ s : ℂ, NontrivialZero s → s.re = 1 / 2
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (liCoeffPair n).re ] := by
+  have h12 :
+      (∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0) ↔
+      (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) := by
+    constructor <;> intro h s hz
+    · exact (wobble_0_eq_zero_iff s).mp (h s hz)
+    · exact (wobble_0_eq_zero_iff s).mpr (h s hz)
+  have h23 :
+      (∀ s : ℂ, NontrivialZero s → s.re = 1 / 2) ↔
+      (∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1) := by
+    constructor <;> intro h s hz
+    · have hs : s ≠ 0 := by intro h0; have hpos := hz.2.2.1; simp [h0] at hpos
+      exact (wobble_Li_eq_one_iff hs).mpr (h s hz)
+    · have hs : s ≠ 0 := by intro h0; have hpos := hz.2.2.1; simp [h0] at hpos
+      exact (wobble_Li_eq_one_iff hs).mp (h s hz)
+  have h24 :=
+    riemann_invariance_42i_iff_liCoeffPair_nonneg_of_tsum liCoeffPair hDef hSum hLiConverse
+  tfae_have 1 ↔ 2 := h12
+  tfae_have 2 ↔ 3 := h23
+  tfae_have 2 ↔ 4 := h24
+  tfae_finish
+
 end FortyTwoI
