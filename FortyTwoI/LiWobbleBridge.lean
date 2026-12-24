@@ -21,6 +21,8 @@ All statements are pure complex arithmetic; no `H_pos_sign`, no `H_bridge`, no R
 
 namespace FortyTwoI
 
+open FortyTwoI.Analytic (NontrivialZero)
+
 /-- Vanishing geometric wobble: equals 0 iff `s.re = 1/2`. -/
 noncomputable def Wobble_0 (s : ℂ) : ℝ := |s.re - 1 / 2|
 
@@ -127,5 +129,42 @@ theorem one_lt_max_wobble_Li_of_strip_ne_half
     subst h
     norm_num at hstrip
   exact one_lt_max_wobble_Li_of_re_ne_half hs0 hs1 hre
+
+/-- Ring 3 hand-off: any off-line `NontrivialZero` immediately produces a Li modulus
+strictly greater than 1 in the paired symmetry `(s, 1 - s)`. -/
+theorem one_lt_max_wobble_Li_of_nontrivialZero_offline
+    {s : ℂ} (_hz : NontrivialZero s) (hstrip : 0 < s.re ∧ s.re < 1)
+    (hoff : Wobble_0 s ≠ 0) :
+    1 < max (Wobble_Li s) (Wobble_Li (1 - s)) := by
+  have hre : s.re ≠ 1 / 2 := by
+    intro h
+    exact hoff ((wobble_0_eq_zero_iff s).mpr h)
+  exact one_lt_max_wobble_Li_of_strip_ne_half hstrip hre
+
+/-- Contrapositive form matching the Ring 3 Li wall: if the paired Li modulus stays
+`≤ 1`, the nontrivial zero lies on `Re(s) = 1/2` (`Wobble_0 s = 0`). -/
+theorem wobble_0_eq_zero_of_le_one_max_wobble_Li
+    {s : ℂ} (hz : NontrivialZero s) (hstrip : 0 < s.re ∧ s.re < 1)
+    (hbound : max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    Wobble_0 s = 0 := by
+  by_contra hoff
+  have hgt : 1 < max (Wobble_Li s) (Wobble_Li (1 - s)) :=
+    one_lt_max_wobble_Li_of_nontrivialZero_offline hz hstrip hoff
+  linarith
+
+/-- Strip-free specialization: `NontrivialZero` already carries `0 < s.re ∧ s.re < 1`
+as `hz.2.2`, so the explicit `hstrip` argument is redundant. -/
+theorem one_lt_max_wobble_Li_of_nontrivialZero_offline_strip
+    {s : ℂ} (hz : NontrivialZero s) (hoff : Wobble_0 s ≠ 0) :
+    1 < max (Wobble_Li s) (Wobble_Li (1 - s)) :=
+  one_lt_max_wobble_Li_of_nontrivialZero_offline hz ⟨hz.2.2.1, hz.2.2.2⟩ hoff
+
+/-- Strip-free contrapositive: `max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1` forces
+`Wobble_0 s = 0` for every `NontrivialZero s`. -/
+theorem wobble_0_eq_zero_of_le_one_max_wobble_Li_strip
+    {s : ℂ} (hz : NontrivialZero s)
+    (hbound : max (Wobble_Li s) (Wobble_Li (1 - s)) ≤ 1) :
+    Wobble_0 s = 0 :=
+  wobble_0_eq_zero_of_le_one_max_wobble_Li hz ⟨hz.2.2.1, hz.2.2.2⟩ hbound
 
 end FortyTwoI

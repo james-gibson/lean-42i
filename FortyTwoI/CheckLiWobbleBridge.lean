@@ -11,3 +11,7 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.one_lt_max_wobble_Li_of_re_ne_half
 #print axioms FortyTwoI.wobble_Li_mul_one_sub
 #print axioms FortyTwoI.one_lt_max_wobble_Li_of_strip_ne_half
+#print axioms FortyTwoI.one_lt_max_wobble_Li_of_nontrivialZero_offline
+#print axioms FortyTwoI.wobble_0_eq_zero_of_le_one_max_wobble_Li
+#print axioms FortyTwoI.one_lt_max_wobble_Li_of_nontrivialZero_offline_strip
+#print axioms FortyTwoI.wobble_0_eq_zero_of_le_one_max_wobble_Li_strip
