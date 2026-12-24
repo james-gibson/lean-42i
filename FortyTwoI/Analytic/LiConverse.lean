@@ -460,12 +460,13 @@ theorem pi_rpow_exp_not_nat (n : ℕ) : Real.pi ^ Real.exp 1 ≠ (n : ℝ) := by
   · have : (23 : ℝ) ≤ n := by exact_mod_cast (Nat.succ_le_of_lt (Nat.lt_of_not_ge hn))
     linarith
 
-/- At most one prime lands at a rational-square variation `π^e · q²`. -/
+/- At most one prime lands at a rational-square variation `c · q²`, for any
+   nonzero real constant `c` (in particular `π^e` and `e^π`). -/
 set_option linter.style.haveILetI false in
-theorem at_most_one_prime_pi_pow_e_square_class :
+theorem at_most_one_prime_square_class {c : ℝ} (hc : c ≠ 0) :
     ∀ p₁ p₂ : ℕ, Nat.Prime p₁ → Nat.Prime p₂ →
-      (∃ q₁ : ℚ, (p₁ : ℝ) = Real.pi ^ Real.exp 1 * (q₁ : ℝ) ^ 2) →
-      (∃ q₂ : ℚ, (p₂ : ℝ) = Real.pi ^ Real.exp 1 * (q₂ : ℝ) ^ 2) →
+      (∃ q₁ : ℚ, (p₁ : ℝ) = c * (q₁ : ℝ) ^ 2) →
+      (∃ q₂ : ℚ, (p₂ : ℝ) = c * (q₂ : ℝ) ^ 2) →
       p₁ = p₂ := by
   intro p₁ p₂ hp₁ hp₂ ⟨q₁, h₁⟩ ⟨q₂, h₂⟩
   by_contra hne
@@ -479,10 +480,9 @@ theorem at_most_one_prime_pi_pow_e_square_class :
     rw [h] at h₂
     norm_num at h₂
     exact hp₂.ne_zero (by exact_mod_cast h₂)
-  have hpie : Real.pi ^ Real.exp 1 ≠ 0 := (Real.rpow_pos_of_pos Real.pi_pos _).ne'
   have hratio_real : (p₁ : ℝ) / (p₂ : ℝ) = ((q₁ : ℝ) / (q₂ : ℝ)) ^ 2 := by
     rw [h₁, h₂]
-    field_simp [hpie, hq₁, hq₂]
+    field_simp [hc, hq₁, hq₂]
   have hratio_rat : (p₁ : ℚ) / (p₂ : ℚ) = (q₁ / q₂) ^ 2 := by
     apply Rat.cast_injective (α := ℝ)
     simpa [Rat.cast_div, Rat.cast_pow] using hratio_real
@@ -504,11 +504,12 @@ theorem at_most_one_prime_pi_pow_e_square_class :
   rw [hval] at heven
   norm_num at heven
 
-/-- At most one prime lands anywhere on the phase lattice `π^e + nπ` (`n ∈ ℤ`). -/
-theorem at_most_one_prime_pi_pow_e_phase_shift :
+/-- At most one prime lands anywhere on the phase lattice `c + nπ` (`n ∈ ℤ`),
+    for any real constant `c` — in particular `π^e` and `e^π`. -/
+theorem at_most_one_prime_phase_shift (c : ℝ) :
     ∀ p₁ p₂ : ℕ, Nat.Prime p₁ → Nat.Prime p₂ →
-      (∃ n₁ : ℤ, (p₁ : ℝ) = Real.pi ^ Real.exp 1 + (n₁ : ℝ) * Real.pi) →
-      (∃ n₂ : ℤ, (p₂ : ℝ) = Real.pi ^ Real.exp 1 + (n₂ : ℝ) * Real.pi) →
+      (∃ n₁ : ℤ, (p₁ : ℝ) = c + (n₁ : ℝ) * Real.pi) →
+      (∃ n₂ : ℤ, (p₂ : ℝ) = c + (n₂ : ℝ) * Real.pi) →
       p₁ = p₂ := by
   intro p₁ p₂ hp₁ hp₂ ⟨n₁, h₁⟩ ⟨n₂, h₂⟩
   have hsub : (p₁ : ℝ) - (p₂ : ℝ) = ((n₁ - n₂ : ℤ) : ℝ) * Real.pi := by
@@ -532,5 +533,103 @@ theorem at_most_one_prime_pi_pow_e_phase_shift :
 theorem no_prime_pi_pow_e_phase_shift_zero (p : ℕ) :
     (p : ℝ) ≠ Real.pi ^ Real.exp 1 := by
   exact Ne.symm (pi_rpow_exp_not_nat p)
+
+/-- Specializations to `π^e`, keeping the ledger's theorem addresses stable. -/
+theorem at_most_one_prime_pi_pow_e_square_class :
+    ∀ p₁ p₂ : ℕ, Nat.Prime p₁ → Nat.Prime p₂ →
+      (∃ q₁ : ℚ, (p₁ : ℝ) = Real.pi ^ Real.exp 1 * (q₁ : ℝ) ^ 2) →
+      (∃ q₂ : ℚ, (p₂ : ℝ) = Real.pi ^ Real.exp 1 * (q₂ : ℝ) ^ 2) →
+      p₁ = p₂ :=
+  at_most_one_prime_square_class (Real.rpow_pos_of_pos Real.pi_pos (Real.exp 1)).ne'
+
+theorem at_most_one_prime_pi_pow_e_phase_shift :
+    ∀ p₁ p₂ : ℕ, Nat.Prime p₁ → Nat.Prime p₂ →
+      (∃ n₁ : ℤ, (p₁ : ℝ) = Real.pi ^ Real.exp 1 + (n₁ : ℝ) * Real.pi) →
+      (∃ n₂ : ℤ, (p₂ : ℝ) = Real.pi ^ Real.exp 1 + (n₂ : ℝ) * Real.pi) →
+      p₁ = p₂ :=
+  at_most_one_prime_phase_shift (Real.pi ^ Real.exp 1)
+
+/-- If `c` is irrational, **no** prime lands at `c·q²` with rational `q`.
+    Gelfond's theorem gives `Irrational (exp π)` classically (not in mathlib),
+    so for `c = e^π` the square-class count is unconditionally zero. -/
+theorem zero_primes_square_class_of_irrational {c : ℝ} (hc : Irrational c)
+    (p : ℕ) (q : ℚ) (hp : Nat.Prime p) : (p : ℝ) ≠ c * (q : ℝ) ^ 2 := by
+  intro h
+  by_cases hq : q = 0
+  · subst q
+    norm_num at h
+    exact hp.ne_zero (by exact_mod_cast h)
+  · have hcq : c = (p : ℝ) / (q : ℝ) ^ 2 := by
+      field_simp [hq] at h ⊢
+      linarith
+    exact hc ⟨p / q ^ 2, by
+      rw [Rat.cast_div, Rat.cast_pow, Rat.cast_natCast]
+      exact hcq.symm⟩
+
+/-- `23 < e^π < 24`, from mathlib's 20-digit π and 9-digit e bounds. -/
+theorem exp_pi_bounds : (23 : ℝ) < Real.exp Real.pi ∧ Real.exp Real.pi < 24 := by
+  have hpi_lo : 3.14159265358979323846 < Real.pi := Real.pi_gt_d20
+  have hpi_hi : Real.pi < 3.14159265358979323847 := Real.pi_lt_d20
+  constructor
+  · have hexp3 : 20.085536 < Real.exp 3 := by
+      rw [show (3 : ℝ) = 1 + 1 + 1 by norm_num, Real.exp_add, Real.exp_add]
+      have he : 2.7182818283 < Real.exp 1 := Real.exp_one_gt_d9
+      have hepos : 0 < Real.exp 1 := Real.exp_pos 1
+      nlinarith [sq_pos_of_pos hepos]
+    have hhalf : 1 + (Real.pi - 3) / 2 ≤ Real.exp ((Real.pi - 3) / 2) := by
+      have h := Real.add_one_le_exp ((Real.pi - 3) / 2)
+      linarith
+    have hδbound : (1 + (Real.pi - 3) / 2) ^ 2 ≤ Real.exp (Real.pi - 3) := by
+      rw [show Real.exp (Real.pi - 3) =
+          Real.exp ((Real.pi - 3) / 2) * Real.exp ((Real.pi - 3) / 2) by
+        rw [← Real.exp_add]; congr 1; ring]
+      nlinarith [Real.exp_pos ((Real.pi - 3) / 2)]
+    rw [show Real.pi = 3 + (Real.pi - 3) by ring, Real.exp_add]
+    have hmul := mul_le_mul_of_nonneg_left hδbound (le_of_lt (Real.exp_pos 3))
+    nlinarith
+  · have hexp3 : Real.exp 3 < 20.085538 := by
+      rw [show (3 : ℝ) = 1 + 1 + 1 by norm_num, Real.exp_add, Real.exp_add]
+      have he : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+      have hepos : 0 < Real.exp 1 := Real.exp_pos 1
+      nlinarith [sq_pos_of_pos hepos]
+    have hδ : 0 < Real.pi - 3 := by linarith
+    have hbound : Real.exp (Real.pi - 3) < 1 / (1 - (Real.pi - 3)) :=
+      exp_bound_div_one_sub_of_interval' hδ (by linarith)
+    rw [show Real.pi = 3 + (Real.pi - 3) by ring, Real.exp_add]
+    have hfrac : 1 / (1 - (Real.pi - 3)) < 1.165 := by
+      rw [div_lt_iff₀ (by linarith)]
+      nlinarith
+    have h := mul_lt_mul_of_pos_left (hbound.trans hfrac) (Real.exp_pos 3)
+    nlinarith
+
+/-- `e^π` is not a natural number: no prime lands at the unshifted phase `e^π`. -/
+theorem exp_pi_not_nat (n : ℕ) : Real.exp Real.pi ≠ (n : ℝ) := by
+  rcases exp_pi_bounds with ⟨hlo, hhi⟩
+  intro h
+  by_cases hn : n ≤ 23
+  · have : (n : ℝ) ≤ 23 := by exact_mod_cast hn
+    linarith
+  · have : (24 : ℝ) ≤ n := by exact_mod_cast (Nat.succ_le_of_lt (Nat.lt_of_not_ge hn))
+    linarith
+
+/-- The `e^π` prime-count results: at most one prime at a rational-square
+    variation or on the phase lattice, and none at the unshifted phase. -/
+theorem at_most_one_prime_exp_pi_square_class :
+    ∀ p₁ p₂ : ℕ, Nat.Prime p₁ → Nat.Prime p₂ →
+      (∃ q₁ : ℚ, (p₁ : ℝ) = Real.exp Real.pi * (q₁ : ℝ) ^ 2) →
+      (∃ q₂ : ℚ, (p₂ : ℝ) = Real.exp Real.pi * (q₂ : ℝ) ^ 2) →
+      p₁ = p₂ :=
+  at_most_one_prime_square_class (Real.exp_pos Real.pi).ne'
+
+theorem at_most_one_prime_exp_pi_phase_shift :
+    ∀ p₁ p₂ : ℕ, Nat.Prime p₁ → Nat.Prime p₂ →
+      (∃ n₁ : ℤ, (p₁ : ℝ) = Real.exp Real.pi + (n₁ : ℝ) * Real.pi) →
+      (∃ n₂ : ℤ, (p₂ : ℝ) = Real.exp Real.pi + (n₂ : ℝ) * Real.pi) →
+      p₁ = p₂ :=
+  at_most_one_prime_phase_shift (Real.exp Real.pi)
+
+theorem no_prime_exp_pi_phase_shift_zero (p : ℕ) :
+    (p : ℝ) ≠ Real.exp Real.pi :=
+  Ne.symm (exp_pi_not_nat p)
 
 end FortyTwoI.Analytic.LiConverse

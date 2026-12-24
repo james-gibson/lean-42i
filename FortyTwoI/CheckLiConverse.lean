@@ -23,6 +23,14 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_pi_pow_e_square_class
   have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_pi_pow_e_phase_shift
   have _ := @FortyTwoI.Analytic.LiConverse.no_prime_pi_pow_e_phase_shift_zero
+  have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_square_class
+  have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_phase_shift
+  have _ := @FortyTwoI.Analytic.LiConverse.zero_primes_square_class_of_irrational
+  have _ := @FortyTwoI.Analytic.LiConverse.exp_pi_bounds
+  have _ := @FortyTwoI.Analytic.LiConverse.exp_pi_not_nat
+  have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_exp_pi_square_class
+  have _ := @FortyTwoI.Analytic.LiConverse.at_most_one_prime_exp_pi_phase_shift
+  have _ := @FortyTwoI.Analytic.LiConverse.no_prime_exp_pi_phase_shift_zero
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 

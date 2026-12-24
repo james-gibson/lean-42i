@@ -1010,6 +1010,14 @@ form — **frequently**, not eventually, since the sign oscillates (e.g. `z = -2
     `n ≠ 0` forces `π^e = p − nπ` transcendental (expected, not proved);
   - asymptotic constant class `O(π^e·n^k)`: **infinitely many** (all primes),
     via `WobbleBridge.pi_rpow_exp_absorbed` and `polyScale_eq_prime`.
+- The same results hold with `e^π` in place of `π^e`: the "at most one"
+  theorems are generalized over any real constant `c`
+  (`at_most_one_prime_square_class`, `at_most_one_prime_phase_shift`) and
+  specialized to `exp π`. `exp_pi_bounds` proves `23 < e^π < 24`, so no prime
+  lands at the unshifted phase. With Gelfond's theorem (`Irrational (exp π)`,
+  classical, not in mathlib), `zero_primes_square_class_of_irrational` makes
+  the `e^π·q²` square-class count **unconditionally zero** — unlike `π^e`, whose
+  irrationality is open. A prime on `e^π + nπ` with `n ≠ 0` remains open.
 
 Still open for the full converse: dominance over the infinite zero set
 (supremum of `|z_ρ|`, finiteness of the maximal-modulus subset, decay of the
