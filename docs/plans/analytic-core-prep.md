@@ -1070,9 +1070,20 @@ bound `pairOf_sum_frequently_le_of_dominant`, and `li_converse_of_tail_small` /
 eventually `≤ (1/4)·Rⁿ` in real part absolute value, an off-line zero forces
 some `(liCoeffPair n).re < 0` — i.e. Li's positivity fails.
 
-Only the quantitative tail estimate remains for the full converse: from
-`Σ ‖ρ‖⁻² < ∞` plus zero-counting (`N(T) = O(T log T)`), show
-`|(∑' p ∉ S, pairOf p n).re| ≤ (1/4)·Rⁿ` eventually. The crude available bound
-`O(n² 8ⁿ ‖ρ‖⁻²)` has exponential base 8, so it is insufficient when `R < 8`;
-the sharper bound needs `w_p = max(‖z_ρ‖, ‖z_ρ‖⁻¹) = 1 + O(‖ρ‖⁻²)` and a
-dyadic zero count to make the tail subexponential in `Rⁿ`.
+### Li: tail estimate and converse closed (2026-12-24)
+
+`FortyTwoI/Analytic/LiTail.lean` closes the full converse without quantitative
+zero counting:
+
+- `nontrivialZero_of_zeroIndex` / `zeroIndex_im_ne_zero`: every `ξ` zero index
+  is a nontrivial `ζ` zero in the strip with nonzero imaginary part.
+- `w_norm_le`: `w_ρ = max(‖z_ρ‖, ‖z_ρ‖⁻¹) ≤ 1 + 2/‖ρ‖²` for `‖ρ‖² ≥ 2`.
+- `pairOf_norm_le`: `‖pairOf p n‖ ≤ n²(1 + 2/‖ρ‖²)^{3n}‖ρ‖⁻²`.
+- `tail_eventually_le`: from `Σ ‖ρ‖⁻² < ∞`, split zeros at `‖ρ‖² < T` (finite),
+  `T ≤ ‖ρ‖² ≤ 18n` (base `q = (1+2/T)³ < R`), and `‖ρ‖² > 18n` (`u^{3n} ≤ 2`);
+  each piece is `o(Rⁿ)`, so the complement tail is eventually `≤ (1/4)Rⁿ`.
+- `exists_finite_dominant_wval_subset`, `liPair_re_le_of_wval_eq` (mirror
+  symmetry `arg z⁻¹ = ±arg z`), and `li_converse_full`:
+  `(∀ n, 0 ≤ (liCoeffPair n).re) → ∀ p, Wobble (ρ_p) = 0` — Li's converse for
+  the `ξ` zero set. Standard axioms; `H_bridge` and `riemann-invariance-42i`
+  remain open (λₙ ≥ 0 is not established).

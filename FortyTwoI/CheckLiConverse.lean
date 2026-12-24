@@ -1,6 +1,7 @@
 import FortyTwoI.Analytic.LiConverse
 import FortyTwoI.Analytic.LiModulusSubset
 import FortyTwoI.Analytic.LiConverseAssembly
+import FortyTwoI.Analytic.LiTail
 
 namespace FortyTwoI.CheckLiConverse
 
@@ -52,6 +53,12 @@ theorem li_converse_receipt : True := by
   have _ := @FortyTwoI.Analytic.LiConverseAssembly.li_converse_of_tail_small
   have _ := @FortyTwoI.Analytic.LiConverseAssembly.li_converse_xi
   have _ := @FortyTwoI.Analytic.LiConverseAssembly.li_converse_of_offline_and_tail
+  have _ := @FortyTwoI.Analytic.LiTail.nontrivialZero_of_zeroIndex
+  have _ := @FortyTwoI.Analytic.LiTail.w_norm_le
+  have _ := @FortyTwoI.Analytic.LiTail.pairOf_norm_le
+  have _ := @FortyTwoI.Analytic.LiTail.tail_eventually_le
+  have _ := @FortyTwoI.Analytic.LiTail.exists_finite_dominant_wval_subset
+  have _ := @FortyTwoI.Analytic.LiTail.li_converse_full
   have _ := @FortyTwoI.Analytic.LiConverse.liPair_re_frequently_neg
   trivial
 
