@@ -1,0 +1,9 @@
+import FortyTwoI.RobinTailAssembly
+
+#print axioms FortyTwoI.RobinTailAssembly.mertensProduct
+#print axioms FortyTwoI.RobinTailAssembly.SchoenfeldVonKoch
+#print axioms FortyTwoI.RobinTailAssembly.ExplicitMertensBound
+#print axioms FortyTwoI.RobinTailAssembly.RobinStructuralBound
+#print axioms FortyTwoI.RobinTailAssembly.robin_tail_assembly
+#print axioms FortyTwoI.RobinTailAssembly.robin_criterion_conditional
+#print axioms FortyTwoI.RobinTailAssembly.robin_criterion_of_schoenfeld
