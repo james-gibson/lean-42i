@@ -388,16 +388,20 @@ lemma li_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
   simp only [Complex.sub_re, Complex.one_re]
   linarith
 
-/-- Paired Li term non-negativity on the critical line: applying the single-zero
-lemma to `s` and its mirror `1 - s` (also on `Re = 1/2`). -/
+/-- Paired-zero Li term non-negativity on the critical line: if `s.re = 1 / 2`, then
+the summed Li contribution of `s` and `1 - s` has non-negative real part for every
+`n : ℕ`. (The mirror `1 - s` is the conjugate `star s`, so both terms have the same
+real part `1 - cos(n θ) ≥ 0`.) -/
 lemma li_pair_term_re_nonneg_of_re_eq_half {s : ℂ} (hre : s.re = 1 / 2) (n : ℕ) :
-    0 ≤ (1 - (1 - 1 / s) ^ n + (1 - (1 - 1 / (1 - s)) ^ n)).re := by
-  have h1 := li_term_re_nonneg_of_re_eq_half hre n
+    0 ≤ ((1 - (1 - 1 / s) ^ n) + (1 - (1 - 1 / (1 - s)) ^ n)).re := by
   have hre' : (1 - s).re = 1 / 2 := by
     simp only [Complex.sub_re, Complex.one_re]
     linarith
-  have h2 := li_term_re_nonneg_of_re_eq_half hre' n
-  simp only [Complex.add_re]
-  linarith
+  have h1 : 0 ≤ (1 - (1 - 1 / s) ^ n).re :=
+    li_term_re_nonneg_of_re_eq_half hre n
+  have h2 : 0 ≤ (1 - (1 - 1 / (1 - s)) ^ n).re :=
+    li_term_re_nonneg_of_re_eq_half hre' n
+  rw [Complex.add_re]
+  exact add_nonneg h1 h2
 
 end FortyTwoI
