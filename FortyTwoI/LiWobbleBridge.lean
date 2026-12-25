@@ -982,12 +982,15 @@ lemma wobble_Li_eq_one_of_vonKoch_direct
   exact (htfae.out 3 4).mpr
     (hBridge (dyadicPsiOscillation_of_vonKoch ψ K hK hvk))
 
-/-- Bundled 42i closure record holding Ring 0/1 (`Wobble_0 s = 0`), Ring 3 geometry
-(`Wobble_Li s = 1`), and `RhStatement` together. -/
+/-- Bundled 42i closure record holding all four equivalent statements from
+`riemann_invariance_42i_tfae4`: Ring 0/1 (`Wobble_0 s = 0`), Ring 3 geometry
+(`Wobble_Li s = 1`), `RhStatement`, and Li positivity
+(`∀ n, 0 ≤ (liCoeffPair n).re`). -/
 structure FortyTwoIClosure where
   wobble_0_zero  : ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
   wobble_Li_one  : ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
   rh             : FortyTwoI.Partition.RhStatement
+  li_nonneg      : ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re
 
 /-- Constructs `FortyTwoIClosure` from `hvk` and `hBridge` by feeding the single `hPos`
 proof into the ascending `List.TFAE` links (`out 1 2`, `out 2 4`, `out 3 4`, `.mpr`);
@@ -1010,6 +1013,16 @@ theorem fortyTwoIClosure_of_vonKoch
   exact
     { wobble_0_zero := (htfae.out 1 2).mpr ((htfae.out 2 4).mpr hPos)
     , wobble_Li_one := (htfae.out 3 4).mpr hPos
-    , rh            := (htfae.out 2 4).mpr hPos }
+    , rh            := (htfae.out 2 4).mpr hPos
+    , li_nonneg     := hPos }
+
+/-- Maps any `FortyTwoIClosure` directly to `FortyTwoI.Analytic.H_bridge` via
+`FortyTwoI.Partition.h_bridge_iff_zeros_on_line` (with `RhStatement` converted to
+`RiemannZetaZerosOnLine` via the two mathlib equivalences). -/
+theorem h_bridge_of_fortyTwoIClosure (c : FortyTwoIClosure) :
+    FortyTwoI.Analytic.H_bridge :=
+  FortyTwoI.Partition.h_bridge_iff_zeros_on_line.mpr
+    ((FortyTwoI.Partition.rhStatement_iff_mathlib.trans
+      FortyTwoI.Partition.zerosOnLine_iff_mathlib.symm).mp c.rh)
 
 end FortyTwoI

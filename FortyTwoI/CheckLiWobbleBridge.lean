@@ -67,3 +67,4 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.wobble_Li_eq_one_of_vonKoch_direct
 #print axioms FortyTwoI.FortyTwoIClosure
 #print axioms FortyTwoI.fortyTwoIClosure_of_vonKoch
+#print axioms FortyTwoI.h_bridge_of_fortyTwoIClosure
