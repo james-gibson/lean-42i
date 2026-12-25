@@ -63,3 +63,4 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.h_bridge_of_li_pos
 #print axioms FortyTwoI.riemann_invariance_42i_of_li_pos
 #print axioms FortyTwoI.riemann_invariance_42i_tfae4
+#print axioms FortyTwoI.wobble_Li_eq_one_of_vonKoch

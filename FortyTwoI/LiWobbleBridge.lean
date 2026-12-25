@@ -945,4 +945,22 @@ theorem riemann_invariance_42i_tfae4 :
   tfae_have 2 ↔ 4 := h24
   tfae_finish
 
+/-- One-line `Wobble_Li s = 1` corollary composing the `RhStatement ↔ Wobble_Li = 1`
+link of `riemann_invariance_42i_tfae4` directly with `rhStatement_of_vonKoch`.
+(`List.TFAE.out` is 1-based, so `out 2 3` selects the 0-based entries 1 and 2.) -/
+lemma wobble_Li_eq_one_of_vonKoch
+    (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2)
+    (hBridge :
+      DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) →
+      ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1 := by
+  have htfae := riemann_invariance_42i_tfae4
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re ] at htfae
+  exact (htfae.out 2 3).mp (rhStatement_of_vonKoch ψ K hK hvk hBridge)
+
 end FortyTwoI
