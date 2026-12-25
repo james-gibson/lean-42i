@@ -68,3 +68,6 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.FortyTwoIClosure
 #print axioms FortyTwoI.fortyTwoIClosure_of_vonKoch
 #print axioms FortyTwoI.h_bridge_of_fortyTwoIClosure
+#print axioms FortyTwoI.fortyTwoIClosure_of_h_bridge
+#print axioms FortyTwoI.nonempty_fortyTwoIClosure_iff_h_bridge
+#print axioms FortyTwoI.h_bridge_of_vonKoch

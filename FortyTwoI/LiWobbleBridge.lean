@@ -1025,4 +1025,44 @@ theorem h_bridge_of_fortyTwoIClosure (c : FortyTwoIClosure) :
     ((FortyTwoI.Partition.rhStatement_iff_mathlib.trans
       FortyTwoI.Partition.zerosOnLine_iff_mathlib.symm).mp c.rh)
 
+/-- Constructs `FortyTwoIClosure` directly from `FortyTwoI.Analytic.H_bridge` via
+`h_bridge_iff_zeros_on_line.mp` (converted to `RhStatement`) and the ascending links
+of `riemann_invariance_42i_tfae4`. -/
+theorem fortyTwoIClosure_of_h_bridge (hB : FortyTwoI.Analytic.H_bridge) :
+    FortyTwoIClosure := by
+  have htfae := riemann_invariance_42i_tfae4
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re ] at htfae
+  let hRH : FortyTwoI.Partition.RhStatement :=
+    ((FortyTwoI.Partition.rhStatement_iff_mathlib.trans
+      FortyTwoI.Partition.zerosOnLine_iff_mathlib.symm).symm).mp
+      (FortyTwoI.Partition.h_bridge_iff_zeros_on_line.mp hB)
+  exact
+    { wobble_0_zero := (htfae.out 1 2).mpr hRH
+    , wobble_Li_one := (htfae.out 2 3).mp hRH
+    , rh            := hRH
+    , li_nonneg     := (htfae.out 2 4).mp hRH }
+
+/-- `Nonempty FortyTwoIClosure` is equivalent to `FortyTwoI.Analytic.H_bridge`,
+packaging `h_bridge_of_fortyTwoIClosure` and `fortyTwoIClosure_of_h_bridge`. -/
+theorem nonempty_fortyTwoIClosure_iff_h_bridge :
+    Nonempty FortyTwoIClosure ↔ FortyTwoI.Analytic.H_bridge :=
+  ⟨fun ⟨c⟩ => h_bridge_of_fortyTwoIClosure c,
+   fun hB => ⟨fortyTwoIClosure_of_h_bridge hB⟩⟩
+
+/-- One-line helper discharging `FortyTwoI.Analytic.H_bridge` from `hvk` and
+`hBridge` by composing `h_bridge_of_fortyTwoIClosure` with
+`fortyTwoIClosure_of_vonKoch`. -/
+theorem h_bridge_of_vonKoch
+    (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2)
+    (hBridge :
+      DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) →
+      ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    FortyTwoI.Analytic.H_bridge :=
+  h_bridge_of_fortyTwoIClosure (fortyTwoIClosure_of_vonKoch ψ K hK hvk hBridge)
+
 end FortyTwoI
