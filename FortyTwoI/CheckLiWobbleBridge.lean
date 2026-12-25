@@ -1,5 +1,22 @@
 import FortyTwoI.LiWobbleBridge
 
+open FortyTwoI
+
+/-! ### Verification block: types and axiom footprints -/
+
+-- Type checks
+#check @riemann_invariance_42i_tfae6
+#check @h_bridge_of_vonKoch
+#check @fortyTwoIClosure_of_vonKoch
+#check @fortyTwoIClosure_of_h_bridge
+#check @h_bridge_of_fortyTwoIClosure
+#check @nonempty_fortyTwoIClosure_iff_h_bridge
+
+-- Axiom audits (expected: only `propext`, `Classical.choice`, `Quot.sound` — no `sorryAx`)
+#print axioms riemann_invariance_42i_tfae6
+#print axioms h_bridge_of_vonKoch
+#print axioms nonempty_fortyTwoIClosure_iff_h_bridge
+
 #print axioms FortyTwoI.Wobble_0
 #print axioms FortyTwoI.Wobble_Li
 #print axioms FortyTwoI.Wobble_0_eq_analytic_Wobble
