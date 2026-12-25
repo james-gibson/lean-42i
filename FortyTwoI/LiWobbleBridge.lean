@@ -16,9 +16,21 @@ Self-contained, zero-`sorry` bridge between the two wobble conventions:
 - Off-line signs: `Wobble_Li s > 1` for `s.re < 1/2` (`one_lt_wobble_Li_of_re_lt_half`)
   and `Wobble_Li s < 1` for `s.re > 1/2` (`wobble_Li_lt_one_of_half_lt_re`), so the
   mirror partner `1 − s` of an off-line pair `s` on the right is the one with Li
-  modulus strictly above 1.
+  modulus strictly above 1. All statements in this layer are pure complex arithmetic;
+  no `H_pos_sign`, no `H_bridge`, no RH.
 
-All statements are pure complex arithmetic; no `H_pos_sign`, no `H_bridge`, no RH.
+## Export summary — closure bundle and 6-way equivalence
+
+- `FortyTwoIClosure` bundles the four equivalent closure statements
+  (`wobble_0_zero`, `wobble_Li_one`, `rh`, `li_nonneg`); constructed from prime-side data
+  by `fortyTwoIClosure_of_vonKoch` and from the bridge by `fortyTwoIClosure_of_h_bridge`.
+- `nonempty_fortyTwoIClosure_iff_h_bridge` packages both directions;
+  `h_bridge_of_vonKoch` composes the bundle constructor with `h_bridge_of_fortyTwoIClosure`.
+- `riemann_invariance_42i_tfae6` states the unconditional 6-way `List.TFAE` of
+  `Wobble_0 = 0`, `RhStatement`, `Wobble_Li = 1`, Li positivity,
+  `Nonempty FortyTwoIClosure`, and `H_bridge` (asserting none of them).
+
+No `sorry`, no custom axioms; `riemann_invariance_42i` remains `(unproved)`.
 -/
 
 namespace FortyTwoI

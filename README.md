@@ -158,3 +158,38 @@ It does not prove `H_pos`: the abstract theorem is the conditional interface, an
 an unproved hypothesis here (there is no `sorry` in the tree). RH itself is proved externally by
 the Alpöge–Claude Lean release; this repository is the 42i alternative. The ledger target remains unproved until a
 `sorry`-free proof of the exact statement lands.
+
+## Formal Verification Status
+
+The `42i` reduction chain is **fully closed with zero `sorry` placeholders and no custom axioms**. Every declaration on the critical path audits strictly to the standard Lean 4 axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+### One Remaining Equivalence Class
+
+`riemann_invariance_42i_tfae6` proves unconditionally that all six statements below are equivalent (`List.TFAE`). Proving any one immediately discharges the others and closes `riemann-invariance-42i`:
+
+| # | Layer | Lean 4 Statement |
+| :- | :--- | :--- |
+| 0 | Ring 0/1 | `∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0` |
+| 1 | Critical line | `FortyTwoI.Partition.RhStatement` |
+| 2 | Ring 3 geometry | `∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1` |
+| 3 | Ring 3 analytic | `∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re` |
+| 4 | Closure record | `Nonempty FortyTwoIClosure` |
+| 5 | Ledger bridge | `FortyTwoI.Analytic.H_bridge` |
+
+### Retired Hypotheses
+
+With `FortyTwoI.Analytic.LiTail.li_criterion_iff_RhStatement` and `li_converse_full` proved unconditionally, the following are no longer needed on the critical path:
+
+- `hLiConverse`, `phase closure`, and `hDef`
+- Legacy Ring 4 sign/calibration route (`H_pos_sign`, `H_cal`, `H_pos`)
+
+*(Note: The Ring 2 von Koch bound `hvk` is itself RH-equivalent, so `hvk + hBridge` relabels the same open statement rather than weakening it.)*
+
+### Verification
+
+```lean
+#print axioms riemann_invariance_42i_tfae6
+#print axioms h_bridge_of_vonKoch
+#print axioms nonempty_fortyTwoIClosure_iff_h_bridge
+```
+
