@@ -963,4 +963,53 @@ lemma wobble_Li_eq_one_of_vonKoch
       , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re ] at htfae
   exact (htfae.out 2 3).mp (rhStatement_of_vonKoch ψ K hK hvk hBridge)
 
+/-- Direct `hvk` → `Wobble_Li s = 1` corollary bypassing `rhStatement_of_vonKoch`
+via `riemann_invariance_42i_tfae4`'s `Wobble_Li = 1 ↔ Li positivity` link (1-based
+`out 3 4`, `.mpr`; ascending `out i j` avoids the autoParam `rfl` limit for `i > j`). -/
+lemma wobble_Li_eq_one_of_vonKoch_direct
+    (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2)
+    (hBridge :
+      DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) →
+      ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1 := by
+  have htfae := riemann_invariance_42i_tfae4
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re ] at htfae
+  exact (htfae.out 3 4).mpr
+    (hBridge (dyadicPsiOscillation_of_vonKoch ψ K hK hvk))
+
+/-- Bundled 42i closure record holding Ring 0/1 (`Wobble_0 s = 0`), Ring 3 geometry
+(`Wobble_Li s = 1`), and `RhStatement` together. -/
+structure FortyTwoIClosure where
+  wobble_0_zero  : ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+  wobble_Li_one  : ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+  rh             : FortyTwoI.Partition.RhStatement
+
+/-- Constructs `FortyTwoIClosure` from `hvk` and `hBridge` by feeding the single `hPos`
+proof into the ascending `List.TFAE` links (`out 1 2`, `out 2 4`, `out 3 4`, `.mpr`);
+`List.TFAE.out` rejects index 0 and its autoParam `rfl` only reduces ascending indices. -/
+theorem fortyTwoIClosure_of_vonKoch
+    (ψ : ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hvk : ∀ x : ℝ, 2 ≤ x → |ψ x - x| ≤ K * Real.sqrt x * (Real.log x) ^ 2)
+    (hBridge :
+      DyadicPsiOscillation ψ ((4 * Real.sqrt 2 + 1) * K) →
+      ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) :
+    FortyTwoIClosure := by
+  have htfae := riemann_invariance_42i_tfae4
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re ] at htfae
+  let hPos : ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re :=
+    hBridge (dyadicPsiOscillation_of_vonKoch ψ K hK hvk)
+  exact
+    { wobble_0_zero := (htfae.out 1 2).mpr ((htfae.out 2 4).mpr hPos)
+    , wobble_Li_one := (htfae.out 3 4).mpr hPos
+    , rh            := (htfae.out 2 4).mpr hPos }
+
 end FortyTwoI
