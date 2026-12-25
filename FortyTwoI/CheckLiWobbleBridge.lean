@@ -71,3 +71,9 @@ import FortyTwoI.LiWobbleBridge
 #print axioms FortyTwoI.fortyTwoIClosure_of_h_bridge
 #print axioms FortyTwoI.nonempty_fortyTwoIClosure_iff_h_bridge
 #print axioms FortyTwoI.h_bridge_of_vonKoch
+#print axioms FortyTwoI.riemann_invariance_42i_tfae6
+#print axioms FortyTwoI.wobble_0_zero_iff_nonempty_fortyTwoIClosure
+#print axioms FortyTwoI.wobble_0_zero_iff_h_bridge
+#print axioms FortyTwoI.wobble_Li_one_iff_h_bridge
+#print axioms FortyTwoI.li_nonneg_iff_nonempty_fortyTwoIClosure
+#print axioms FortyTwoI.wobble_Li_one_of_h_bridge

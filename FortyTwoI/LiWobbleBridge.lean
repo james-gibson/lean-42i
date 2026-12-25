@@ -1065,4 +1065,99 @@ theorem h_bridge_of_vonKoch
     FortyTwoI.Analytic.H_bridge :=
   h_bridge_of_fortyTwoIClosure (fortyTwoIClosure_of_vonKoch ψ K hK hvk hBridge)
 
+/-- Unconditional 6-way equivalence in `List.TFAE` form linking:
+    1. Ring 0/1: `∀ s, NontrivialZero s → Wobble_0 s = 0`
+    2. Critical line: `FortyTwoI.Partition.RhStatement`
+    3. Ring 3 geometry: `∀ s, NontrivialZero s → Wobble_Li s = 1`
+    4. Ring 3 analytic: `∀ n, 0 ≤ (liCoeffPair n).re`
+    5. Closure record: `Nonempty FortyTwoIClosure`
+    6. Ledger bridge: `FortyTwoI.Analytic.H_bridge`
+    Indexing note: in this Mathlib both `tfae_have` and `List.TFAE.out` are 1-based. -/
+theorem riemann_invariance_42i_tfae6 :
+    List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re
+      , Nonempty FortyTwoIClosure
+      , FortyTwoI.Analytic.H_bridge ] := by
+  have htfae4 := riemann_invariance_42i_tfae4
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re ] at htfae4
+  tfae_have 1 ↔ 2 := htfae4.out 1 2
+  tfae_have 2 ↔ 3 := htfae4.out 2 3
+  tfae_have 2 ↔ 4 := htfae4.out 2 4
+  tfae_have 2 ↔ 6 := FortyTwoI.Partition.h_bridge_iff_rhStatement.symm
+  tfae_have 5 ↔ 6 := nonempty_fortyTwoIClosure_iff_h_bridge
+  tfae_finish
+
+/-- `Wobble_0 s = 0` ↔ `Nonempty FortyTwoIClosure`. -/
+theorem wobble_0_zero_iff_nonempty_fortyTwoIClosure :
+    (∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0) ↔ Nonempty FortyTwoIClosure := by
+  have htfae6 := riemann_invariance_42i_tfae6
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re
+      , Nonempty FortyTwoIClosure
+      , FortyTwoI.Analytic.H_bridge ] at htfae6
+  exact htfae6.out 1 5
+
+/-- `Wobble_0 s = 0` ↔ `H_bridge`. -/
+theorem wobble_0_zero_iff_h_bridge :
+    (∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0) ↔ FortyTwoI.Analytic.H_bridge := by
+  have htfae6 := riemann_invariance_42i_tfae6
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re
+      , Nonempty FortyTwoIClosure
+      , FortyTwoI.Analytic.H_bridge ] at htfae6
+  exact htfae6.out 1 6
+
+/-- `Wobble_Li s = 1` ↔ `H_bridge`. -/
+theorem wobble_Li_one_iff_h_bridge :
+    (∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1) ↔ FortyTwoI.Analytic.H_bridge := by
+  have htfae6 := riemann_invariance_42i_tfae6
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re
+      , Nonempty FortyTwoIClosure
+      , FortyTwoI.Analytic.H_bridge ] at htfae6
+  exact htfae6.out 3 6
+
+/-- Li positivity ↔ `Nonempty FortyTwoIClosure`. -/
+theorem li_nonneg_iff_nonempty_fortyTwoIClosure :
+    (∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re) ↔
+      Nonempty FortyTwoIClosure := by
+  have htfae6 := riemann_invariance_42i_tfae6
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re
+      , Nonempty FortyTwoIClosure
+      , FortyTwoI.Analytic.H_bridge ] at htfae6
+  exact htfae6.out 4 5
+
+/-- Direct implication: `H_bridge` → `Wobble_Li s = 1` (ascending `out 3 6`, `.mpr`). -/
+theorem wobble_Li_one_of_h_bridge :
+    FortyTwoI.Analytic.H_bridge → (∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1) := by
+  have htfae6 := riemann_invariance_42i_tfae6
+  change List.TFAE
+      [ ∀ s : ℂ, NontrivialZero s → Wobble_0 s = 0
+      , FortyTwoI.Partition.RhStatement
+      , ∀ s : ℂ, NontrivialZero s → Wobble_Li s = 1
+      , ∀ n : ℕ, 0 ≤ (FortyTwoI.WobbleBridge.liCoeffPair n).re
+      , Nonempty FortyTwoIClosure
+      , FortyTwoI.Analytic.H_bridge ] at htfae6
+  exact (htfae6.out 3 6).mpr
+
 end FortyTwoI
