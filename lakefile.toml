@@ -5,7 +5,7 @@ defaultTargets = ["FortyTwoI"]
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+rev = "3b556f815b813d7d43e156c4ffc2c07abb413ce0"
 
 [[lean_lib]]
 name = "FortyTwoI"
@@ -13,9 +13,9 @@ name = "FortyTwoI"
 [[require]]
 name = "PrimeNumberTheoremAnd"
 git = "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd.git"
-rev = "471f10c8164d59ed782680c5cd5d884e632e43c9"
+rev = "c4281119245aeadd5ee226e42d6e4235ae966830"
 
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti.git"
-rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+rev = "v4.38.0-rc2"
