@@ -13,7 +13,7 @@ name = "FortyTwoI"
 [[require]]
 name = "PrimeNumberTheoremAnd"
 git = "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd.git"
-rev = "c4281119245aeadd5ee226e42d6e4235ae966830"
+rev = "471f10c8164d59ed782680c5cd5d884e632e43c9"
 
 [[require]]
 name = "TauCeti"

@@ -1,0 +1,84 @@
+diff --git a/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly/Growth.lean b/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly/Growth.lean
+index 25a614af..2335933e 100644
+--- a/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly/Growth.lean
++++ b/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly/Growth.lean
+@@ -59,7 +59,7 @@ private lemma exists_pow_eq_complex {n : ℕ} (hn : 0 < n) (w : ℂ) : ∃ z : 
+     calc
+       (Complex.exp (Complex.log w / n)) ^ n
+           = Complex.exp ((n : ℂ) * (Complex.log w / n)) := by
+-              simpa using (Complex.exp_nat_mul (Complex.log w / n) n).symm
++              simpa using (Complex.exp_natCast_mul n (Complex.log w / n)).symm
+       _ = Complex.exp (Complex.log w) := by
+             have : (n : ℂ) * (Complex.log w / n) = Complex.log w := by
+               field_simp [hn0]
+diff --git a/PrimeNumberTheoremAnd/Mathlib/NumberTheory/AbelSummation.lean b/PrimeNumberTheoremAnd/Mathlib/NumberTheory/AbelSummation.lean
+index 9dbbe54f..e5c69def 100644
+--- a/PrimeNumberTheoremAnd/Mathlib/NumberTheory/AbelSummation.lean
++++ b/PrimeNumberTheoremAnd/Mathlib/NumberTheory/AbelSummation.lean
+@@ -22,7 +22,7 @@ open scoped BigOperators
+ variable {𝕜 : Type*} [AddCommGroup 𝕜]
+ 
+ /-- Reindex `∑ k ∈ Icc 1 N, f k` as `∑ n ∈ range N, f (n + 1)`. -/
+-theorem _root_.Finset.sum_Icc_one_eq_sum_range {N : ℕ} (f : ℕ → 𝕜) :
++theorem _root_.Finset.sum_Icc_one_eq_sum_range_pnt {N : ℕ} (f : ℕ → 𝕜) :
+     ∑ k ∈ Icc 1 N, f k = ∑ n ∈ range N, f (n + 1) := by
+   symm
+   refine sum_bij (s := range N) (t := Icc 1 N)
+@@ -44,7 +44,7 @@ theorem _root_.Finset.sum_Icc_one_eq_sum_range {N : ℕ} (f : ℕ → 𝕜) :
+     rfl
+ 
+ /-- If `f 0 = 0`, the term at `0` in `Icc 0 N` is redundant. -/
+-theorem _root_.Finset.sum_Icc_zero_eq_sum_Icc_one {N : ℕ} {f : ℕ → 𝕜} (h0 : f 0 = 0) :
++theorem _root_.Finset.sum_Icc_zero_eq_sum_Icc_one_pnt {N : ℕ} {f : ℕ → 𝕜} (h0 : f 0 = 0) :
+     ∑ k ∈ Icc 0 N, f k = ∑ k ∈ Icc 1 N, f k := by
+   have hdecomp : insert 0 (Icc 1 N) = Icc 0 N := by
+     simpa [Nat.succ_eq_add_one] using
+@@ -58,11 +58,11 @@ theorem _root_.Finset.sum_Icc_zero_eq_sum_Icc_one {N : ℕ} {f : ℕ → 𝕜} (
+     _ = ∑ k ∈ Icc 1 N, f k := by simp [h0]
+ 
+ /-- If `f 0 = 0`, summing over `Icc 0 m` equals summing `f (n + 1)` over `range m`. -/
+-theorem _root_.Finset.sum_Icc_zero_eq_sum_range_succ {m : ℕ} {f : ℕ → 𝕜} (h0 : f 0 = 0) :
++theorem _root_.Finset.sum_Icc_zero_eq_sum_range_succ_pnt {m : ℕ} {f : ℕ → 𝕜} (h0 : f 0 = 0) :
+     ∑ k ∈ Icc 0 m, f k = ∑ n ∈ range m, f (n + 1) := by
+-  rw [sum_Icc_zero_eq_sum_Icc_one h0, sum_Icc_one_eq_sum_range]
++  rw [sum_Icc_zero_eq_sum_Icc_one_pnt h0, sum_Icc_one_eq_sum_range_pnt]
+ 
+ /-- Floor-summation reindexing for sequences with `c 0 = 0`. -/
+ theorem _root_.sum_Icc_zero_floor_eq_sum_range {c : ℕ → 𝕜} (hc0 : c 0 = 0) (t : ℝ) :
+     ∑ k ∈ Icc 0 ⌊t⌋₊, c k = ∑ n ∈ range ⌊t⌋₊, c (n + 1) :=
+-  Finset.sum_Icc_zero_eq_sum_range_succ (m := ⌊t⌋₊) (f := c) hc0
++  Finset.sum_Icc_zero_eq_sum_range_succ_pnt (m := ⌊t⌋₊) (f := c) hc0
+diff --git a/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaAbelContinuation.lean b/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaAbelContinuation.lean
+index 76fb9d78..9ea7104b 100644
+--- a/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaAbelContinuation.lean
++++ b/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaAbelContinuation.lean
+@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
+ -/
+ module
+ 
++public import Mathlib.Analysis.Analytic.Uniqueness
+ public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.Basic
+ public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.Convex
+ public import PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+diff --git a/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaPartialSum.lean b/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaPartialSum.lean
+index 068b4470..af86b939 100644
+--- a/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaPartialSum.lean
++++ b/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaPartialSum.lean
+@@ -71,7 +71,7 @@ private lemma abel_summation (s : ℂ) (N : ℕ) (hN : 1 ≤ N) :
+     sum_mul_eq_sub_integral_mul₀' (c := c) (f := f) (m := N)
+       (hc := by simp [c]) (hf_diff := hdiff) (hf_int := hint)
+   have hLHS : (∑ k ∈ Finset.Icc 0 N, f k * c k) = zetaPartialSum s N := by
+-    rw [Finset.sum_Icc_zero_eq_sum_range_succ (by simp [c])]
++    rw [Finset.sum_Icc_zero_eq_sum_range_succ_pnt (by simp [c])]
+     simp [zetaPartialSum, f, c]
+   have hInt_congr :
+       (∫ u in (1 : ℝ)..N, deriv f u * ∑ k ∈ Finset.Icc 0 ⌊u⌋₊, c k)
+@@ -91,7 +91,7 @@ private lemma abel_summation (s : ℂ) (N : ℕ) (hN : 1 ≤ N) :
+     _ = (N : ℂ) * (N : ℂ) ^ (-s)
+             - ∫ u in (1 : ℝ)..N, (Nat.floor u : ℂ) * (-s * (u : ℂ) ^ (-s - 1)) := by
+           have hMain : f N * (∑ k ∈ Finset.Icc 0 N, c k) = (N : ℂ) * f N := by
+-            rw [Finset.sum_Icc_zero_eq_sum_range_succ (by simp [c])]
++            rw [Finset.sum_Icc_zero_eq_sum_range_succ_pnt (by simp [c])]
+             simp [c, f, Finset.sum_const, Finset.card_range, mul_comm]
+           rw [hMain]; simp [f]
+ 
