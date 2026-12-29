@@ -182,8 +182,8 @@ function generate() {
   }
 
   const command = manifest?.checkScript
-    ? `lake update && lake exe cache get && lake build && bash ${manifest.checkScript}`
-    : `lake update && lake exe cache get && lake build && lake env lean ${check}`
+    ? `lake update && bash scripts/patch-deps.sh && lake exe cache get && lake build && bash ${manifest.checkScript}`
+    : `lake update && bash scripts/patch-deps.sh && lake exe cache get && lake build && lake env lean ${check}`
   const targetId = manifest
     ? manifest.target ?? null
     : analytic
@@ -279,7 +279,7 @@ function generate() {
         : 'Skeleton — the conditional interface (abstract carriers)',
       status: 'conditional',
       summary: hasMathlib
-        ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.36.0 pinned. It does not formalize ζ, Ξ, or the ledger target.'
+        ? 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers, with mathlib v4.38.0-rc2 pinned. It does not formalize ζ, Ξ, or the ledger target.'
         : 'Machine-checks the implication H_pos ⇒ zero departure on abstract carriers. It does not formalize ζ, Ξ, or the ledger target.',
       spec: {
         path: interfaceSpecPath,
