@@ -32,8 +32,19 @@ jobs:
       - name: Fetch mathlib cache
         run: lake exe cache get
 
+      - name: Restore witness checkpoints and TauCeti modules
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/restore-witness.py
+
       - name: Build
         run: lake build
+
+      - name: Build and check witness bridge
+        run: |
+          set -o pipefail
+          lake build FortyTwoI.CheckWitnessBridge
+          lake env lean FortyTwoI/CheckWitnessBridge.lean | tee check-witness.out
 
       - name: Check verified 42i tests
         run: bash scripts/check-42i.sh

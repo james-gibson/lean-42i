@@ -182,8 +182,8 @@ function generate() {
   }
 
   const command = manifest?.checkScript
-    ? `lake update && bash scripts/patch-deps.sh && lake exe cache get && lake build && bash ${manifest.checkScript}`
-    : `lake update && bash scripts/patch-deps.sh && lake exe cache get && lake build && lake env lean ${check}`
+    ? `lake update && bash scripts/patch-deps.sh && lake exe cache get && python3 scripts/restore-witness.py && lake build && bash ${manifest.checkScript}`
+    : `lake update && bash scripts/patch-deps.sh && lake exe cache get && python3 scripts/restore-witness.py && lake build && lake env lean ${check}`
   const targetId = manifest
     ? manifest.target ?? null
     : analytic

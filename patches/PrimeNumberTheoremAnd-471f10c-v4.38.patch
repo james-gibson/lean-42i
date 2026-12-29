@@ -1,3 +1,49 @@
+diff --git a/PrimeNumberTheoremAnd/Auxiliary.lean b/PrimeNumberTheoremAnd/Auxiliary.lean
+index 96cdc79d..9754fc1f 100644
+--- a/PrimeNumberTheoremAnd/Auxiliary.lean
++++ b/PrimeNumberTheoremAnd/Auxiliary.lean
+@@ -40,13 +40,13 @@ lemma Differentiable.comp_ofReal {e : ℂ → ℂ} (h : Differentiable ℂ e) :
+     Differentiable ℝ (fun x : ℝ ↦ e x) :=
+   fun _ ↦ h.differentiableAt.comp_ofReal
+ 
+-lemma DifferentiableAt.ofReal_comp {z : ℝ} {f : ℝ → ℝ} (hf : DifferentiableAt ℝ f z) :
++lemma DifferentiableAt.ofReal_comp_pnt {z : ℝ} {f : ℝ → ℝ} (hf : DifferentiableAt ℝ f z) :
+     DifferentiableAt ℝ (fun (y : ℝ) ↦ (f y : ℂ)) z :=
+   hf.hasDerivAt.ofReal_comp.differentiableAt
+ 
+-lemma Differentiable.ofReal_comp {f : ℝ → ℝ} (hf : Differentiable ℝ f) :
++lemma Differentiable.ofReal_comp_pnt {f : ℝ → ℝ} (hf : Differentiable ℝ f) :
+     Differentiable ℝ (fun (y : ℝ) ↦ (f y : ℂ)) :=
+-  fun _ ↦ hf.differentiableAt.ofReal_comp
++  fun _ ↦ hf.differentiableAt.ofReal_comp_pnt
+ 
+ open Complex ContinuousLinearMap in
+ lemma HasDerivAt.of_hasDerivAt_ofReal_comp {z : ℝ} {f : ℝ → ℝ} {u : ℂ}
+@@ -60,20 +60,20 @@ lemma HasDerivAt.of_hasDerivAt_ofReal_comp {z : ℝ} {f : ℝ → ℝ} {u : ℂ}
+   convert! (reCLM.hasFDerivAt.comp z hf.hasFDerivAt).hasDerivAt
+   rw [comp_apply, toSpanSingleton_apply_one, reCLM_apply, ofReal_re]
+ 
+-lemma DifferentiableAt.ofReal_comp_iff {z : ℝ} {f : ℝ → ℝ} :
++lemma DifferentiableAt.ofReal_comp_iff_pnt {z : ℝ} {f : ℝ → ℝ} :
+     DifferentiableAt ℝ (fun (y : ℝ) ↦ (f y : ℂ)) z ↔ DifferentiableAt ℝ f z := by
+-  refine ⟨fun H ↦ ?_, ofReal_comp⟩
++  refine ⟨fun H ↦ ?_, DifferentiableAt.ofReal_comp_pnt⟩
+   obtain ⟨u, _, hu₂⟩ := H.hasDerivAt.of_hasDerivAt_ofReal_comp
+   exact HasDerivAt.differentiableAt hu₂
+ 
+ lemma Differentiable.ofReal_comp_iff {f : ℝ → ℝ} :
+     Differentiable ℝ (fun (y : ℝ) ↦ (f y : ℂ)) ↔ Differentiable ℝ f :=
+-  forall_congr' fun _ ↦ DifferentiableAt.ofReal_comp_iff
++  forall_congr' fun _ ↦ DifferentiableAt.ofReal_comp_iff_pnt
+ 
+ lemma deriv.ofReal_comp {z : ℝ} {f : ℝ → ℝ} :
+     deriv (fun (y : ℝ) ↦ (f y : ℂ)) z = deriv f z := by
+   by_cases hf : DifferentiableAt ℝ f z
+   · exact hf.hasDerivAt.ofReal_comp.deriv
+-  · have hf' := mt DifferentiableAt.ofReal_comp_iff.mp hf
++  · have hf' := mt DifferentiableAt.ofReal_comp_iff_pnt.mp hf
+     rw [deriv_zero_of_not_differentiableAt hf, deriv_zero_of_not_differentiableAt hf',
+       Complex.ofReal_zero]
 diff --git a/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly/Growth.lean b/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly/Growth.lean
 index 25a614af..2335933e 100644
 --- a/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly/Growth.lean

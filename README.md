@@ -106,6 +106,7 @@ curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
 lake update
 bash scripts/patch-deps.sh
 lake exe cache get
+python3 scripts/restore-witness.py
 lake build
 lake env lean FortyTwoI/Check.lean
 node scripts/receipt.mjs
@@ -113,10 +114,18 @@ node scripts/receipt.mjs
 
 The pinned toolchain is `leanprover/lean4:v4.38.0-rc2`, matching the `rh-witness-action`
 witness runner; mathlib is pinned to `3b556f815b813d7d43e156c4ffc2c07abb413ce0` and TauCeti to
-`v4.38.0-rc2`. The legacy `PrimeNumberTheoremAnd` pin (`471f10c8`) carries a four-line
-compatibility patch applied by `scripts/patch-deps.sh` after `lake update` (one renamed argument
-order, one new Mathlib import, and three Finset helper names also supplied by TauCeti). The cache
+`v4.38.0-rc2`. The legacy `PrimeNumberTheoremAnd` pin (`471f10c8`) carries a small
+compatibility patch applied by `scripts/patch-deps.sh` after `lake update` (Mathlib import and
+argument-order fixes plus duplicate-helper renames so it coexists with TauCeti). The cache
 makes the mathlib build minutes rather than hours.
+
+`scripts/restore-witness.py` pulls the `rh-chunks-base` release checkpoints from
+`james-gibson/rh-witness-action` into `.lake/build/lib/lean` (including the
+`.olean.server`/`.olean.private` parts) and fetches the TauCeti modules imported by the upstream
+proof from TauCeti's public build cache. `FortyTwoI/WitnessBridge.lean` imports the restored
+`Main.olean` and proves `FortyTwoI.Analytic.H_bridge` and the unconditional target
+`riemann_invariance_42i` through the already-checked `h_bridge_iff_zeros_on_line`; `CheckWitnessBridge`
+audits only the standard trio.
 
 ## What is missing
 

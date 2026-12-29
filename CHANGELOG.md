@@ -1,5 +1,17 @@
 # Changelog
 
+## Witness bridge — 2026-12-29
+
+- `scripts/restore-witness.py` restores the `rh-witness-action` release checkpoints into
+  `.lake/build/lib/lean` and fetches the 6,756 TauCeti modules imported by the upstream witness
+  closure from TauCeti's public build cache.
+- `FortyTwoI/WitnessBridge.lean` imports the restored upstream `Main` and proves
+  `FortyTwoI.Analytic.H_bridge`, then `FortyTwoI.WitnessBridge.riemann_invariance_42i`
+  unconditionally via `FortyTwoI.Partition.h_bridge_iff_zeros_on_line`.
+- `FortyTwoI/CheckWitnessBridge.lean` checks the bridge; `CheckRelease` rolls it in. Axioms only
+  `propext`, `Classical.choice`, `Quot.sound`; zero `sorry`.
+- Toolchain pins remain Lean `v4.38.0-rc2`, Mathlib `3b556f81`, TauCeti `v4.38.0-rc2`.
+
 ## 0.42.43 — Lean v4.38.0-rc2 port
 
 - Rebased the `42i` build to the `rh-witness-action` toolchain: Lean
