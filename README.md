@@ -104,15 +104,19 @@ the target and may report `sorryAx`; failure there does not invalidate checked c
 # elan is the only toolchain assumption
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
 lake update
+bash scripts/patch-deps.sh
 lake exe cache get
 lake build
 lake env lean FortyTwoI/Check.lean
 node scripts/receipt.mjs
 ```
 
-The pinned toolchain is `leanprover/lean4:v4.36.0`; mathlib is pinned to its `v4.36.0` tag
-(`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`). The cache makes the mathlib build minutes rather
-than hours.
+The pinned toolchain is `leanprover/lean4:v4.38.0-rc2`, matching the `rh-witness-action`
+witness runner; mathlib is pinned to `3b556f815b813d7d43e156c4ffc2c07abb413ce0` and TauCeti to
+`v4.38.0-rc2`. The legacy `PrimeNumberTheoremAnd` pin (`471f10c8`) carries a four-line
+compatibility patch applied by `scripts/patch-deps.sh` after `lake update` (one renamed argument
+order, one new Mathlib import, and three Finset helper names also supplied by TauCeti). The cache
+makes the mathlib build minutes rather than hours.
 
 ## What is missing
 

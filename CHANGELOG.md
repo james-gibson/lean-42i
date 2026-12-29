@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.42.43 — Lean v4.38.0-rc2 port
+
+- Rebased the `42i` build to the `rh-witness-action` toolchain: Lean
+  `v4.38.0-rc2`, Mathlib `3b556f815b813d7d43e156c4ffc2c07abb413ce0`, TauCeti
+  `v4.38.0-rc2`, and the legacy `PrimeNumberTheoremAnd` pin `471f10c8` with a
+  minimal compatibility patch (`scripts/patch-deps.sh`).
+- `lake build`, `FortyTwoI.CheckRelease`, and every `scripts/check-*.sh` pass;
+  `FortyTwoI.release_receipt` reports only `propext`, `Classical.choice`,
+  `Quot.sound` and zero `sorry`.
+- Statement and target hashes are unchanged; version/receipt hashes are
+  rederived under the new pins for the port update.
+
 ## 0.42.42+ — Six-way closure equivalence (conditional ledger receipt `0.42.424202612250026`)
 
 - Added `FortyTwoI/LiWobbleBridge.lean`: vanishing `Wobble_0` / Li-modulus `Wobble_Li`
