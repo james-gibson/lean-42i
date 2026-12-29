@@ -149,6 +149,65 @@ function measure({ check, evidence, scope, theorem }) {
   }
 }
 
+/** Extract the type line that `#check` printed for a theorem into a statement and hypotheses. */
+function parseCheckType(evidence, theoremName) {
+  if (!existsSync(abs(evidence))) return null
+  const lines = text(evidence).split(/\r?\n/)
+  const shortName = theoremName.split('.').pop()
+  const start = lines.findIndex(
+    (line) =>
+      line.startsWith(theoremName + ' ') ||
+      line.startsWith(shortName + ' ') ||
+      line.includes('.' + shortName + ' '),
+  )
+  if (start < 0) return null
+  const collected = [lines[start]]
+  for (let i = start + 1; i < lines.length; i += 1) {
+    if (/^\s/.test(lines[i]) && !/^'/.test(lines[i])) collected.push(lines[i])
+    else break
+  }
+  const joined = collected.join(' ').replace(/\s+/g, ' ').trim()
+  const rest = joined.slice(joined.indexOf(' ') + 1).trim()
+  let depth = 0
+  let colon = -1
+  for (let i = 0; i < rest.length; i += 1) {
+    const ch = rest[i]
+    if ('([{'.includes(ch)) depth += 1
+    else if (')]}'.includes(ch)) depth = Math.max(0, depth - 1)
+    else if (ch === ':' && depth === 0) { colon = i; break }
+  }
+  const binderText = (colon < 0 ? rest : rest.slice(0, colon)).trim()
+  const type = colon < 0 ? 'True' : rest.slice(colon + 1).trim()
+  const binders = []
+  let begin = -1
+  depth = 0
+  for (let i = 0; i < binderText.length; i += 1) {
+    const ch = binderText[i]
+    if (ch === '(') {
+      if (depth === 0) begin = i
+      depth += 1
+    } else if (ch === ')') {
+      depth -= 1
+      if (depth === 0 && begin >= 0) {
+        const inner = binderText.slice(begin + 1, i)
+        const split = inner.indexOf(' : ')
+        if (split > 0) binders.push({ name: inner.slice(0, split).trim(), type: inner.slice(split + 3).trim() })
+        begin = -1
+      }
+    }
+  }
+  const statement = `theorem ${theoremName}${binderText ? ` ${binderText}` : ''} : ${type}`
+  const hypotheses = []
+  for (const binder of binders) {
+    for (const name of ['H_bridge', 'H_pos', 'H_cal']) {
+      if (new RegExp(`(^|[^A-Za-z0-9_])${name}([^A-Za-z0-9_]|$)`).test(binder.type) && !hypotheses.includes(name)) {
+        hypotheses.push(name)
+      }
+    }
+  }
+  return { statement, binders, hypotheses, type }
+}
+
 function generate() {
   const manifestPath =
     flag('--manifest') ??
@@ -161,7 +220,6 @@ function generate() {
   const analytic = existsSync(abs('FortyTwoI/Analytic.lean'))
 
   if (!existsSync(abs(check))) die(`${check} does not exist`)
-  const statement = manifest?.statement ?? text('statement.txt')
 
   const theoremName =
     manifest?.theorem ??
@@ -171,14 +229,32 @@ function generate() {
   const m = measure({ check, evidence, scope, theorem: theoremName })
   if (!m.axioms) die(`${evidence} is missing; run the check first`)
 
+  const checkedType = parseCheckType(evidence, theoremName)
+  const statement =
+    manifest?.statement ?? checkedType?.statement ?? text('statement.txt')
+  const hypotheses =
+    manifest?.hypotheses ??
+    (analytic
+      ? (checkedType?.hypotheses?.length
+          ? checkedType.hypotheses
+          : m.sorry_count === 0
+            ? []
+            : ['H_bridge'])
+      : ['H_pos', 'H_cal'])
   const status =
-    manifest?.status ?? (analytic ? (m.sorry_count === 0 ? 'verified' : 'draft') : 'conditional')
+    manifest?.status ??
+    (analytic
+      ? (m.sorry_count > 0 ? 'draft' : hypotheses.length ? 'conditional' : 'verified')
+      : 'conditional')
 
   if (status === 'verified' && m.sorry_count > 0) {
     die(`refusing verified: ${m.sorry_count} sorry in the closure of ${check}`)
   }
   if (status === 'verified' && m.axioms.some((axiom) => !ALLOWED.includes(axiom))) {
     die(`refusing verified: axioms [${m.axioms.join(', ')}] are not all allowed`)
+  }
+  if (status === 'verified' && !hypotheses.length && checkedType?.hypotheses?.includes('H_bridge')) {
+    die(`refusing verified with hypotheses []: ${theoremName} takes H_bridge in its type`)
   }
 
   const command = manifest?.checkScript
@@ -237,9 +313,7 @@ function generate() {
       built_at: new Date().toISOString(),
       command,
     },
-    hypotheses:
-      manifest?.hypotheses ??
-      (analytic ? (m.sorry_count === 0 ? [] : ['H_bridge']) : ['H_pos', 'H_cal']),
+    hypotheses,
   }
 
   const out = flag('--out') ?? 'receipt.json'
