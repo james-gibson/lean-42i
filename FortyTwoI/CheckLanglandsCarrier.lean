@@ -1,0 +1,11 @@
+import FortyTwoI.LanglandsCarrier
+
+#check FortyTwoI.LanglandsCarrier.zeroSet_kleinTumble
+#check FortyTwoI.LanglandsCarrier.zeroSet_reflect
+#check FortyTwoI.LanglandsCarrier.zeroSet_balanced_iff_left_barrier
+#check FortyTwoI.LanglandsCarrier.zeroSet_grh_iff_wobble_zero
+
+#print axioms FortyTwoI.LanglandsCarrier.zeroSet_kleinTumble
+#print axioms FortyTwoI.LanglandsCarrier.zeroSet_reflect
+#print axioms FortyTwoI.LanglandsCarrier.zeroSet_balanced_iff_left_barrier
+#print axioms FortyTwoI.LanglandsCarrier.zeroSet_grh_iff_wobble_zero
