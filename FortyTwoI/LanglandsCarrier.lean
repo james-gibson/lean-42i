@@ -1,5 +1,4 @@
 import FortyTwoI.Plane
-import FortyTwoI.WobbleBridge
 
 /-!
 # The 42i coordinate over a completed L-function
@@ -20,7 +19,6 @@ zero wobble in 42i's coordinate.
 namespace FortyTwoI.LanglandsCarrier
 
 open FortyTwoI.Plane
-open FortyTwoI.ConjugateWaveClosure
 
 /-- A completed L-function at the level of its functional equation and zeros. -/
 structure CompletedLFunction where
@@ -33,29 +31,28 @@ structure CompletedLFunction where
 /-- The zero predicate of a completed L-function. -/
 def ZeroSet (F : CompletedLFunction) (s : ℂ) : Prop := F.Λ s = 0
 
-/-- The functional equation closes the zero set under the Klein tumble `s ↦ 1 - conj s`. -/
-theorem zeroSet_kleinTumble (F : CompletedLFunction) {s : ℂ}
-    (hs : ZeroSet F s) : ZeroSet F (kleinTumble s) := by
+/-- The functional equation closes the zero set under `s ↦ 1 - conj s`
+    (the Klein tumble). -/
+theorem zeroSet_conjReflect (F : CompletedLFunction) {s : ℂ}
+    (hs : ZeroSet F s) : ZeroSet F (1 - starRingEnd ℂ s) := by
   unfold ZeroSet at *
-  rw [F.fe (kleinTumble s)]
-  have harg : 1 - starRingEnd ℂ (kleinTumble s) = s := by
-    rw [kleinTumble_eq]
+  rw [F.fe (1 - starRingEnd ℂ s)]
+  have harg : 1 - starRingEnd ℂ (1 - starRingEnd ℂ s) = s := by
     simp [map_sub]
   rw [harg, hs]
   simp
 
-/-- Real coefficients turn the Klein tumble closure into `reflect` closure `s ↦ 1 - s`. -/
+/-- Real coefficients turn that closure into `reflect` closure `s ↦ 1 - s`. -/
 theorem zeroSet_reflect (F : CompletedLFunction) {s : ℂ}
     (hs : ZeroSet F s) : ZeroSet F (reflect s) := by
-  unfold ZeroSet at *
   have hc : ZeroSet F (starRingEnd ℂ s) := by
     unfold ZeroSet
     rw [F.real_coeff s, hs]
     simp
-  have ht := zeroSet_kleinTumble F hc
-  unfold ZeroSet at ht
-  convert ht using 1
-  simp [reflect, kleinTumble_eq]
+  have ht := zeroSet_conjReflect F hc
+  unfold ZeroSet at ht ⊢
+  rw [reflect]
+  simpa using ht
 
 /-- The functional equation supplies exactly one half of 42i balance:
     reflection closure is unconditional, and the one-sided barrier is the whole debt. -/
