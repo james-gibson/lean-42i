@@ -1,0 +1,7 @@
+import FortyTwoI.LanglandsBridgeObstruction
+
+#check FortyTwoI.LanglandsBridgeObstruction.unit_local_data_not_sufficient
+#check FortyTwoI.LanglandsBridgeObstruction.leftBarrier_imp_completedZeta_one_ne_zero
+
+#print axioms FortyTwoI.LanglandsBridgeObstruction.unit_local_data_not_sufficient
+#print axioms FortyTwoI.LanglandsBridgeObstruction.leftBarrier_imp_completedZeta_one_ne_zero
