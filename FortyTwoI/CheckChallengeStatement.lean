@@ -1,0 +1,9 @@
+import FortyTwoI.ChallengeStatement
+
+#check FortyTwoI.ChallengeStatement.challengeRH_eq_mathlib
+#check FortyTwoI.ChallengeStatement.challengeRH_iff_h_bridge
+#check FortyTwoI.ChallengeStatement.challengeRH_iff_wobble_zero
+
+#print axioms FortyTwoI.ChallengeStatement.challengeRH_eq_mathlib
+#print axioms FortyTwoI.ChallengeStatement.challengeRH_iff_h_bridge
+#print axioms FortyTwoI.ChallengeStatement.challengeRH_iff_wobble_zero
