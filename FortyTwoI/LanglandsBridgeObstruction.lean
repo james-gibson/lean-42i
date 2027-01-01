@@ -38,7 +38,7 @@ noncomputable def eulerΛ (s : ℂ) : ℂ :=
 /-- `Λ (1 - s) = Λ s` by commutativity of multiplication. -/
 theorem eulerΛ_one_sub (s : ℂ) : eulerΛ (1 - s) = eulerΛ s := by
   unfold eulerΛ
-  ring
+  ring_nf
 
 /-- Real coefficients, from `Complex.exp_conj`. -/
 theorem eulerΛ_conj (s : ℂ) : eulerΛ (starRingEnd ℂ s) = starRingEnd ℂ (eulerΛ s) := by
