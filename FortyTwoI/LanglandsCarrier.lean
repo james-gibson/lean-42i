@@ -63,6 +63,13 @@ theorem zeroSet_balanced_iff_left_barrier (F : CompletedLFunction) :
   · intro hb
     exact ⟨fun s hs => zeroSet_reflect F hs, hb⟩
 
+/-- The socket is live: a one-sided barrier on any `CompletedLFunction`'s zero set
+    discharges GRH through 42i's core balance theorem, with no extra assumption. -/
+theorem grh_of_left_barrier (F : CompletedLFunction)
+    (hb : ∀ s : ℂ, ZeroSet F s → 1 / 2 ≤ s.re)
+    {s : ℂ} (hs : ZeroSet F s) : s.re = 1 / 2 :=
+  onNominalPlane_of_balanced ((zeroSet_balanced_iff_left_barrier F).mpr hb) hs
+
 /-- GRH on the 1/2 line is zero wobble in 42i's coordinate, pointwise and without
     any hypothesis on the functional equation. -/
 theorem zeroSet_grh_iff_wobble_zero (F : CompletedLFunction) :
