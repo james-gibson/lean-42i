@@ -1,0 +1,11 @@
+import FortyTwoI.LanglandsZeta
+
+#check FortyTwoI.LanglandsZeta.completedZetaCarrier
+#check FortyTwoI.LanglandsZeta.completedZeta_zeroSet_reflect
+#check FortyTwoI.LanglandsZeta.completedZeta_grh_of_left_barrier
+#check FortyTwoI.LanglandsZeta.completedZeta_wobble_zero_of_left_barrier
+
+#print axioms FortyTwoI.LanglandsZeta.completedZetaCarrier
+#print axioms FortyTwoI.LanglandsZeta.completedZeta_zeroSet_reflect
+#print axioms FortyTwoI.LanglandsZeta.completedZeta_grh_of_left_barrier
+#print axioms FortyTwoI.LanglandsZeta.completedZeta_wobble_zero_of_left_barrier
