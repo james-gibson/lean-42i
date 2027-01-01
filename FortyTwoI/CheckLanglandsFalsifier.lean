@@ -1,0 +1,9 @@
+import FortyTwoI.LanglandsFalsifier
+
+#check FortyTwoI.LanglandsFalsifier.toy_zero_off_line
+#check FortyTwoI.LanglandsFalsifier.toy_zero_left
+#check FortyTwoI.LanglandsFalsifier.fe_real_coeff_not_sufficient
+#check FortyTwoI.LanglandsFalsifier.fe_real_coeff_not_balanced
+
+#print axioms FortyTwoI.LanglandsFalsifier.fe_real_coeff_not_sufficient
+#print axioms FortyTwoI.LanglandsFalsifier.fe_real_coeff_not_balanced
