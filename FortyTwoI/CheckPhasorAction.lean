@@ -804,3 +804,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.deriv_linearWobble_of_lt
 #print axioms FortyTwoI.Lab.PhasorAction.deriv_linearWobble_of_gt
 #print axioms FortyTwoI.Lab.PhasorAction.not_differentiableAt_linearWobble_half
+
+#print axioms FortyTwoI.Lab.PhasorAction.four_mul_three_eq_one_clock11
+#print axioms FortyTwoI.Lab.PhasorAction.clock11_four_three_inverse
+#print axioms FortyTwoI.Lab.PhasorAction.clock11_one_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.four_sub_three_eq_one_clock11
+#print axioms FortyTwoI.Lab.PhasorAction.four_mul_three_ne_one_ring
+#print axioms FortyTwoI.Lab.PhasorAction.four_mul_three_null_clock12
+#print axioms FortyTwoI.Lab.PhasorAction.clock11_counterpart_claim

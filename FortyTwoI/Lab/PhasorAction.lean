@@ -9370,6 +9370,63 @@ theorem not_differentiableAt_linearWobble_half :
     simp [Function.comp_apply, linearWobble]
   exact not_differentiableAt_abs_zero hc'
 
+/-! ## Pass 88 — `4 × 3 = 1` on the 11 clock, counterpart to `4 − 3 = 1`
+
+The reader's correction, verbatim: *"sorry, use an 11 clock. i think its a counter part to our 4-3"*.
+
+Graded exactly:
+
+- **`4 × 3 = 1` on the 11 clock**: `four_mul_three_eq_one_clock11` holds in `ZMod 11`
+  (`(4 : ZMod 11) * 3 = 1`), with `(1 : ZMod 11) ≠ 0`; 3 and 4 are multiplicative inverses
+  there (`clock11_four_three_inverse`). This is the multiplicative counterpart to Pass 73's
+  `four_sub_three_eq_one_ring`: subtraction identifies the unit in every ring, while
+  multiplication returns the unit only on the 11 clock (`four_mul_three_ne_one_ring` records
+  the failure in ℕ, ℤ, ℝ).
+- **Clock contrast**: on the 12-hour face (`exp/sixth-clock`), `(4 : ZMod 12) * 3 = 0`
+  (`four_mul_three_null_clock12`) — neither 1 nor 11; hour 6 is that face's null, and
+  `4 × 3` lands at hour 0. On the 11 clock, `11 = 0` and `4 × 3 = 1`, so 11 is the clock's
+  zero, not its product.
+- `four_sub_three_eq_one_clock11` puts both identities on the same carrier (`ZMod 11`):
+  `4 − 3 = 1` and `4 × 3 = 1` coexist there without collapsing the ring (`1 ≠ 0`).
+- Exact arithmetic only; no RH content, no bridge touched. `H_bridge` open.
+-/
+
+/-- On the 11 clock, `4 × 3 = 1`: 4 and 3 are multiplicative inverses mod 11. -/
+theorem four_mul_three_eq_one_clock11 : (4 : ZMod 11) * 3 = 1 := by
+  decide
+
+/-- The inverse also holds in the other order. -/
+theorem clock11_four_three_inverse : (3 : ZMod 11) * 4 = 1 := by
+  decide
+
+/-- The 11 clock is nontrivial: its unit is not its zero. -/
+theorem clock11_one_ne_zero : (1 : ZMod 11) ≠ 0 := by
+  decide
+
+/-- On the same carrier, the Pass 73 subtraction identity also holds. -/
+theorem four_sub_three_eq_one_clock11 : (4 : ZMod 11) - 3 = 1 := by
+  decide
+
+/-- The multiplicative identity is not universal: `4 × 3 ≠ 1` in ℕ, ℤ, and ℝ. -/
+theorem four_mul_three_ne_one_ring :
+    ((4 : ℕ) * 3 ≠ 1) ∧ ((4 : ℤ) * 3 ≠ 1) ∧ ((4 : ℝ) * 3 ≠ 1) := by
+  norm_num
+
+/-- On the 12 clock, `4 × 3 = 0` (the null of `exp/sixth-clock`), not 1 and not 11. -/
+theorem four_mul_three_null_clock12 : (4 : ZMod 12) * 3 = 0 := by
+  decide
+
+/-- **11-clock counterpart graded**: `4 × 3 = 1` in `ZMod 11` (with `1 ≠ 0`), alongside
+`4 − 3 = 1`; the multiplicative identity needs mod 11, and the 12 clock sends `4 × 3` to
+its null. -/
+theorem clock11_counterpart_claim :
+    (4 : ZMod 11) * 3 = 1 ∧ (3 : ZMod 11) * 4 = 1 ∧ (1 : ZMod 11) ≠ 0 ∧
+      (4 : ZMod 11) - 3 = 1 ∧
+      ((4 : ℕ) * 3 ≠ 1 ∧ (4 : ℤ) * 3 ≠ 1 ∧ (4 : ℝ) * 3 ≠ 1) ∧
+      (4 : ZMod 12) * 3 = 0 := by
+  exact ⟨four_mul_three_eq_one_clock11, clock11_four_three_inverse, clock11_one_ne_zero,
+    four_sub_three_eq_one_clock11, four_mul_three_ne_one_ring, four_mul_three_null_clock12⟩
+
 end FortyTwoI.Lab.PhasorAction
 
 

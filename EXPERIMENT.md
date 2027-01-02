@@ -2001,3 +2001,23 @@ Step-by-step audit of the base-layer calculus (Pass 85):
 
 Gate: `scripts/check-phasor.sh` — 718 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-eighth pass — `4 × 3 = 1` on the 11 clock, counterpart to `4 − 3 = 1`
+
+*"sorry, use an 11 clock. i think its a counter part to our 4-3"*.
+
+- **11-clock identity**: `four_mul_three_eq_one_clock11` — `(4 : ZMod 11) * 3 = 1`, with
+  `clock11_four_three_inverse` (`3 * 4 = 1`) and `clock11_one_ne_zero` (`1 ≠ 0`): 3 and 4
+  are multiplicative inverses mod 11. Multiplicative counterpart to Pass 73's
+  `four_sub_three_eq_one_ring`, which holds in every ring.
+- **Same carrier, both identities**: `four_sub_three_eq_one_clock11` — `(4 : ZMod 11) - 3 = 1`
+  coexists with `4 × 3 = 1` without collapsing the ring.
+- **Clock contrast**: `four_mul_three_ne_one_ring` (`4 * 3 ≠ 1` in ℕ, ℤ, ℝ) and
+  `four_mul_three_null_clock12` (`(4 : ZMod 12) * 3 = 0`): on the 12 clock of
+  `exp/sixth-clock`, `4 × 3` lands on the null (hour 0), neither 1 nor 11; on the 11 clock,
+  11 is zero and the product is 1.
+- `clock11_counterpart_claim` packages. Exact arithmetic only; no RH content, no bridge
+  touched; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 725 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.
