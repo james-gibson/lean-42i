@@ -1,0 +1,7 @@
+import FortyTwoI.Bridge.ProbeGlobalLanglandsGroup
+
+#check @FortyTwoI.Bridge.global_langlands_group_statement_bridge
+#check @FortyTwoI.Bridge.global_langlands_group_probe_correspondence
+
+#print axioms FortyTwoI.Bridge.global_langlands_group_statement_bridge
+#print axioms FortyTwoI.Bridge.global_langlands_group_probe_correspondence
