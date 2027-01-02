@@ -1,0 +1,7 @@
+import FortyTwoI.Bridge.ProbeGeneralizedRamanujan
+
+#check @FortyTwoI.Bridge.generalized_ramanujan_statement_bridge
+#check @FortyTwoI.Bridge.generalized_ramanujan_probe_unit_satake
+
+#print axioms FortyTwoI.Bridge.generalized_ramanujan_statement_bridge
+#print axioms FortyTwoI.Bridge.generalized_ramanujan_probe_unit_satake

@@ -1,0 +1,7 @@
+import FortyTwoI.Bridge.ProbeLanglandsFunctoriality
+
+#check @FortyTwoI.Bridge.langlands_functoriality_statement_bridge
+#check @FortyTwoI.Bridge.langlands_functoriality_probe_isobaric_transfer
+
+#print axioms FortyTwoI.Bridge.langlands_functoriality_statement_bridge
+#print axioms FortyTwoI.Bridge.langlands_functoriality_probe_isobaric_transfer
