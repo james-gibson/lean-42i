@@ -2021,3 +2021,24 @@ Gate: `scripts/check-phasor.sh` — 718 axiom sets, all within the standard trio
 
 Gate: `scripts/check-phasor.sh` — 725 axiom sets, all within the standard trio, no
 `sorryAx`/`native_decide`/`UNPARSED`.
+
+## Eighty-ninth pass — `mod π = 0` on primes: trivial or vacuous, never a witness
+
+*"well i think most sharply, if we didnt test for it, every prime has zero wobble when mod pi = 0"*.
+
+- **Mathlib `%` on ℝ**: `real_mod_pi_eq_zero` — `x % Real.pi = 0` for every real `x`
+  (EuclideanDomain mod; `π ≠ 0` divides all of a field), hence `prime_mod_pi_eq_zero` for
+  every prime. The condition filters nothing. `prime_wobble_pos` (Pass 83's
+  `wobble_natCast_prime` with `p ≥ 2`) gives `0 < Wobble ((p : ℕ) : ℂ)`, so
+  `prime_mod_pi_zero_imp_wobble_zero_false`: the "zero wobble when mod π = 0" claim is
+  **false** on every prime under this reading.
+- **Clock/floor remainder `p − π·⌊p/π⌋`**: `prime_floor_mod_pi_ne_zero` — no prime satisfies
+  `= 0`, from `irrational_pi` (`p = kπ` has no integer solution `k`). So
+  `prime_floor_mod_pi_zero_imp_wobble_zero` holds only **vacuously**.
+- `prime_mod_pi_vacuity_claim` packages. `mod π = 0` fires on all primes or none: it is not
+  a prime witness (the pile's non-vacuity trap, `exp/falsifier-content` / `guard_fires`).
+  Contrast with Pass 88's `ZMod 11`, a decidable carrier where `4 × 3 = 1` fires with
+  `1 ≠ 0` and `ZMod 12` gives `4 × 3 = 0`. No RH content; `H_bridge` open.
+
+Gate: `scripts/check-phasor.sh` — 732 axiom sets, all within the standard trio, no
+`sorryAx`/`native_decide`/`UNPARSED`.

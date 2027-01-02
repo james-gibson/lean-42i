@@ -9427,6 +9427,101 @@ theorem clock11_counterpart_claim :
   exact ⟨four_mul_three_eq_one_clock11, clock11_four_three_inverse, clock11_one_ne_zero,
     four_sub_three_eq_one_clock11, four_mul_three_ne_one_ring, four_mul_three_null_clock12⟩
 
+/-! ## Pass 89 — `mod π = 0` on primes: trivial or vacuous, never a witness
+
+The reader's sharpest point: *"well i think most sharply, if we didnt test for it, every prime
+has zero wobble when mod pi = 0"*.
+
+Graded by actually testing the condition, in both readings:
+
+- **Mathlib's `(x : ℝ) % Real.pi`** is `EuclideanDomain` mod, not a clock remainder. Since
+  `π ≠ 0` divides every real in a field, `real_mod_pi_eq_zero` gives `x % π = 0` for *every*
+  real `x`, hence `prime_mod_pi_eq_zero` for every prime. The condition filters nothing, and
+  the conclusion it would license is false: `prime_wobble_pos` (from Pass 83's
+  `wobble_natCast_prime`) shows every prime has strictly positive wobble on the real axis.
+- **Clock/floor remainder `p − π·⌊p/π⌋`**: `prime_floor_mod_pi_ne_zero` proves no prime
+  satisfies it, from `irrational_pi` (`p = kπ` has no integer solution `k`). So the
+  conditional "every prime has zero wobble when floor-mod π = 0" is vacuously true
+  (`prime_floor_mod_pi_zero_imp_wobble_zero`) and likewise selects no prime.
+- **Verdict**: `mod π = 0` is not a test on primes — it fires on all of them or none of them.
+  This is the pile's non-vacuity trap (`exp/falsifier-content`, `guard_fires`, "a claim needs
+  a witness", and the phase-monotone checker's rule that a check must be able to fail). The
+  11 clock of Pass 88 is the contrasting decidable carrier where `4 × 3 = 1` fires with
+  `1 ≠ 0` and the 12 clock gives `4 × 3 = 0`.
+- Exact arithmetic/analysis; no RH content, no bridge touched. `H_bridge` open.
+-/
+
+/-- In Mathlib, `%` on `ℝ` is `EuclideanDomain` mod: `π ≠ 0` divides every real, so every
+`x` is `0 mod π`. -/
+theorem real_mod_pi_eq_zero (x : ℝ) : x % Real.pi = 0 := by
+  rw [EuclideanDomain.mod_eq_zero]
+  exact ⟨x / Real.pi, by field_simp [Real.pi_ne_zero]⟩
+
+/-- Consequently every prime satisfies `(p : ℝ) % Real.pi = 0` — the condition filters
+nothing. -/
+theorem prime_mod_pi_eq_zero (p : ℕ) (hp : p.Prime) : (p : ℝ) % Real.pi = 0 :=
+  real_mod_pi_eq_zero (p : ℝ)
+
+/-- Under the clock/floor remainder, no prime is `0 mod π`: `π` is irrational, so
+`p = kπ` has no integer solution `k`. -/
+theorem prime_floor_mod_pi_ne_zero (p : ℕ) (hp : p.Prime) :
+    (p : ℝ) - Real.pi * (⌊(p : ℝ) / Real.pi⌋ : ℤ) ≠ 0 := by
+  intro h
+  let k : ℤ := ⌊(p : ℝ) / Real.pi⌋
+  have hk : (p : ℝ) = (k : ℝ) * Real.pi := by
+    dsimp [k] at h ⊢
+    linarith
+  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hk0z : k ≠ 0 := by
+    intro hkz
+    rw [hkz, Int.cast_zero, zero_mul] at hk
+    exact hp0 hk
+  have hk0r : (k : ℝ) ≠ 0 := by exact_mod_cast hk0z
+  have hpi : Real.pi = (p : ℤ) / k := by
+    rw [Int.cast_natCast]
+    field_simp [hk0r]
+    linarith [hk]
+  exact ((irrational_iff_ne_rational Real.pi).mp irrational_pi (p : ℤ) k hk0z) hpi
+
+/-- Every prime has strictly positive wobble on the real axis (Pass 83's
+`wobble_natCast_prime` with `p ≥ 2`), so the EuclideanDomain reading cannot give zero
+wobble for primes. -/
+theorem prime_wobble_pos (p : ℕ) (hp : p.Prime) : 0 < Wobble ((p : ℕ) : ℂ) := by
+  rw [wobble_natCast_prime p hp]
+  have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
+  linarith
+
+/-- The EuclideanDomain reading of "zero wobble when `mod π = 0`" is refuted on every
+prime. -/
+theorem prime_mod_pi_zero_imp_wobble_zero_false :
+    ¬ (∀ p : ℕ, p.Prime → (p : ℝ) % Real.pi = 0 → Wobble ((p : ℕ) : ℂ) = 0) := by
+  intro h
+  have hw := h 2 Nat.prime_two (prime_mod_pi_eq_zero 2 Nat.prime_two)
+  have hp := prime_wobble_pos 2 Nat.prime_two
+  linarith
+
+/-- The floor/clock reading of "every prime has zero wobble when `mod π = 0`" holds only
+vacuously, because its antecedent never fires. -/
+theorem prime_floor_mod_pi_zero_imp_wobble_zero :
+    ∀ p : ℕ, p.Prime →
+      (p : ℝ) - Real.pi * (⌊(p : ℝ) / Real.pi⌋ : ℤ) = 0 → Wobble ((p : ℕ) : ℂ) = 0 := by
+  intro p hp h
+  exact False.elim (prime_floor_mod_pi_ne_zero p hp h)
+
+/-- **Non-vacuity grading**: EuclideanDomain mod fires on all primes and the wobble claim
+is false; clock/floor mod fires on no prime and the wobble claim is vacuously true; either
+way `mod π = 0` is not a prime witness. -/
+theorem prime_mod_pi_vacuity_claim :
+    (∀ p : ℕ, p.Prime → (p : ℝ) % Real.pi = 0) ∧
+      (∀ p : ℕ, p.Prime → (p : ℝ) - Real.pi * (⌊(p : ℝ) / Real.pi⌋ : ℤ) ≠ 0) ∧
+      (∀ p : ℕ, p.Prime → 0 < Wobble ((p : ℕ) : ℂ)) ∧
+      ¬ (∀ p : ℕ, p.Prime → (p : ℝ) % Real.pi = 0 → Wobble ((p : ℕ) : ℂ) = 0) ∧
+      (∀ p : ℕ, p.Prime →
+        (p : ℝ) - Real.pi * (⌊(p : ℝ) / Real.pi⌋ : ℤ) = 0 →
+          Wobble ((p : ℕ) : ℂ) = 0) := by
+  exact ⟨prime_mod_pi_eq_zero, prime_floor_mod_pi_ne_zero, prime_wobble_pos,
+    prime_mod_pi_zero_imp_wobble_zero_false, prime_floor_mod_pi_zero_imp_wobble_zero⟩
+
 end FortyTwoI.Lab.PhasorAction
 
 

@@ -812,3 +812,11 @@ import FortyTwoI.Lab.PhasorAction
 #print axioms FortyTwoI.Lab.PhasorAction.four_mul_three_ne_one_ring
 #print axioms FortyTwoI.Lab.PhasorAction.four_mul_three_null_clock12
 #print axioms FortyTwoI.Lab.PhasorAction.clock11_counterpart_claim
+
+#print axioms FortyTwoI.Lab.PhasorAction.real_mod_pi_eq_zero
+#print axioms FortyTwoI.Lab.PhasorAction.prime_mod_pi_eq_zero
+#print axioms FortyTwoI.Lab.PhasorAction.prime_floor_mod_pi_ne_zero
+#print axioms FortyTwoI.Lab.PhasorAction.prime_wobble_pos
+#print axioms FortyTwoI.Lab.PhasorAction.prime_mod_pi_zero_imp_wobble_zero_false
+#print axioms FortyTwoI.Lab.PhasorAction.prime_floor_mod_pi_zero_imp_wobble_zero
+#print axioms FortyTwoI.Lab.PhasorAction.prime_mod_pi_vacuity_claim
